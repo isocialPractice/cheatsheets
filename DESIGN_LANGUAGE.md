@@ -1544,7 +1544,7 @@ the accent's own light tint, a keyword and a string are the two warm complements
 either side of it, and a comment is the ground's own hue lightened until it
 clears the text floor. **The plain ink is a cool off-white**, for the reason the
 third's is a warm one - a long listing set in `#FFFFFF` on a dark ground haloes,
-and the panels of this set are the longest of the three at 24 rows each.
+and the panels of this set are long listings at 24 rows each.
 
 #### The type scale, and what recedes in it
 
@@ -1987,13 +1987,31 @@ column, the footer strip's mark on the trim, and the panel inside the set's own
 freedom. Which run leads is the set's to say, so that file reads the ordering off
 the scale rather than holding every set to one.
 
-It reads one thing here that is not a figure, and that one was added because
-figures are all the rest of it reads: where a section of this record says in
-prose what colour the accent draws - the rail or spine, the divider, the rules
-flanking the title - the word has to be the word for that section's own
-accent. A paragraph written by editing another composition's arrives carrying
-that composition's word, and every table either side of it can be right while
-the sentence is wrong.
+It reads two things here that are not figures in a table, and both were added
+because figures are all the rest of it reads: every table either side of a
+sentence can be right while the sentence is wrong, and nothing reads a sentence.
+
+**The first is the colour a section says the accent draws.** Where a section of
+this record names in prose what the accent fills - the rail or spine, the
+divider, the rules flanking the title - the word has to be the word for that
+section's own accent. A paragraph written by editing another composition's
+arrives carrying that composition's word.
+
+**The second is a row count a section states in prose.** Where a composed set's
+section states its own count, that count is read back off the `code` length of
+the documents the set holds, and so is a count the section attributes to another
+set by the order that set was drawn in. A section that states no count is read
+for none: two of the three composed sets state their own and the third states
+none, so the case asserts a floor on how many state one rather than taking
+silence for agreement. A panel's window and a type scale's span are figures of
+the same shape, so the claims are read clause by clause and only the clause
+making a row claim is read for the comparison it makes. A **ranking** is not
+readable, which is the point of stating figures instead: this section closed
+*"the longest of the three"* over a figure that was correct then and is correct
+now, and the ranking over it went unread until 2026.11.27, when the fifth set's
+record stated all three counts plainly in the next record section and the
+document disagreed with itself. A record that wants to compare states the other
+set's figure, and a figure is held.
 
 ## Graphics
 

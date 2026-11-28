@@ -39,6 +39,42 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [Unreleased]
+
+A record correction and the check that would have caught it. Nothing in the
+published surface moved, so no version is applied: the work ships with the next
+version that is.
+
+### Fixed
+
+- **The `javascript-elements` record no longer ranks its own panels.** The
+  palette section of **javascript-elements: cyan on slate, receding masthead**
+  in `DESIGN_LANGUAGE.md` closed *"the panels of this set are the longest of the
+  three at 24 rows each"*, and the ranking was false on either reading of it. By
+  rows, the nine sheets of `javascript-general` are 25 and 26 against this set's
+  24; by panel height, both sets' code bands are 43 steps, so the figure was a
+  tie rather than a maximum. The clause now states this set's own length without
+  ranking it, which is what the fifth set's record already does; the third set's
+  record states no row count at all. The figure was always right and is kept;
+  every table in the section is untouched.
+
+### Added
+
+- **The record's row counts are read back off the sheets that carry them.**
+  `tools/test-set-compositions.mjs` holds a second claim that is not a figure in
+  a table, for the reason it already holds the accent word: a sentence can be
+  wrong while every table either side of it is right, and nothing read a
+  sentence. Each composed set's record section is scanned for its own row count,
+  in the two forms the record states it in, and for a count it attributes to
+  another set by the order that set was drawn in - *the third set's run 25 to
+  26 and the fourth's 24* - and every figure is compared with the `code` length
+  of the documents the set actually holds. Window arithmetic and type scale
+  spans are figures of the same shape and are read out by clause, so neither is
+  mistaken for a row count. Two guards keep it from passing on nothing: at
+  least two composed sets must state their own count, and at least one record
+  must compare with another set's, so a record reworded past either pattern
+  fails rather than reporting counts it never read.
+
 ## [1.0.0-alpha.1.15.0]
 
 The next two content items of **New Cheatsheets** `->` **JavaScript**, taken
