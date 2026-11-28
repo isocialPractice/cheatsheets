@@ -561,11 +561,19 @@ has a consequence a contributor meets:
   adds one: without it the case fails rather than passing a scale whose
   treatment nothing states.
 - **Two checks, because a correct record is not a correct sheet.** The first
-  reads the record against `DESIGN_LANGUAGE.md` - every figure, and, since
-  `1.0.0-alpha.1.13.2`, the one thing in that record that is not a figure: where
-  a section says in prose what colour its accent draws, the word has to be its
-  own accent's rather than the word a paragraph copied from another
-  composition's record brought with it. **It reads a composition's
+  reads the record against `DESIGN_LANGUAGE.md` - every figure, and the two
+  things in that record that are not figures in a table. The first, since
+  `1.0.0-alpha.1.13.2`: where a section says in prose what colour its accent
+  draws, the word has to be its own accent's rather than the word a paragraph
+  copied from another composition's record brought with it. The second, found on
+  2026.11.27: where a section states a row count in prose - its own set's, or
+  one it attributes to another set by the order that set was drawn in - the
+  figure is read back off the `code` length of the documents that set holds. So
+  **state a figure rather than a ranking.** The fourth composition's record
+  closed *"the longest of the three at 24 rows each"* over a count that was
+  correct, and the ranking was false both by rows and by panel height while
+  nothing could read it; a comparison written as the other set's figure fails
+  the day it goes stale. **It reads a composition's
   figures inside that composition's own record section**, since `1.0.0-alpha.1.14.0`:
   two sections head their palette table with the same words, so a heading
   looked up across the whole document would check the fourth composition's

@@ -625,6 +625,116 @@ test("the record names each composition's own accent where it says what the acce
   assert.equal(read.size, regions.length, `${read.size} of ${regions.length} regions say what colour their accent draws`);
 });
 
+// ## The record's prose, where it names a row count
+
+/**
+ * The ordinals the record refers to a set by, in the order the sets were drawn.
+ *
+ * A record names another set by its place in the listing table rather than by
+ * its id - *the third set's*, *the fourth's* - so the ordinal is an index into
+ * the same order that table is asserted to be in above.
+ */
+const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+
+/**
+ * The row counts every set's own documents hold, keyed by set id.
+ *
+ * A row is one entry of a sheet document's `code` array, which is what the
+ * record counts: the panel is drawn one run per entry. Every set is read, not
+ * only the composed ones, because a composed set's record compares itself with
+ * the sets before it and the first two of those were drawn in the recorded
+ * design - so their counts are claimed about too and derived here the one way
+ * they can be, from the path, as the catalog case below derives them.
+ *
+ * @returns {Record<string, number[]>}
+ */
+function rowsPerSet() {
+  const counts = {};
+  for (const sheet of manifest.categories.flatMap((category) => category.cheatsheets)) {
+    const [category, group] = sheet.path.split("/");
+    const set = sheet.composition ?? (category === "javascript" ? `javascript-${group}` : category);
+    const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
+    (counts[set] ??= []).push(doc.code.length);
+  }
+  return counts;
+}
+
+/** A set's row counts written the way the record writes them: one figure, or a span. */
+function asRecorded(counts) {
+  const low = Math.min(...counts);
+  const high = Math.max(...counts);
+  return low === high ? `${low}` : `${low} to ${high}`;
+}
+
+test("the record's row counts are the counts the sets' own documents hold", () => {
+  // The second claim here that is not a figure in a table, and it is held for
+  // the reason the accent word above it is: a sentence can be wrong while every
+  // table either side of it is right, and nothing reads a sentence.
+  //
+  // The defect it was added for, found on 11-27-26: the fourth composition's
+  // palette section closed *"the panels of this set are the longest of the three
+  // at 24 rows each"*. The figure was true and the ranking was false twice over
+  // - the third set's nine sheets are 25 and 26 rows, and both sets' code bands
+  // are 43 steps, so by height it was a tie rather than a maximum - and the
+  // fifth set's record stated all three counts plainly two sections later, so
+  // the document disagreed with itself.
+  //
+  // So a row count stated in prose is read back off the documents. A ranking is
+  // not readable, which is the point: a record that wants to compare states the
+  // other set's figure, and a figure is held.
+  const rows = rowsPerSet();
+  // The set's own count, in the two forms the record states it in: attached to
+  // the set as a whole, `at 24 rows each`, or made per sheet, `every one of the
+  // seven is 24 rows`. A count that qualifies neither is the panel's window
+  // arithmetic - `so 26 rows sit at 72.19 px of spacing` - which is a figure
+  // about what a panel may hold and not about what these sheets are.
+  const ownCount = /(\d+) rows? each\b|every one of the [a-z]+ is (\d+) rows?\b/g;
+  // Another set named by the order it was drawn in, with its count: `the third
+  // set's run 25 to 26 and the fourth's 24`.
+  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
+  const wrong = [];
+  const stated = new Set();
+  let compared = 0;
+  for (const id of COMPOSED) {
+    // Paragraph by paragraph wrapped to one line, as the accent case does it,
+    // because the record's own wrapping put `22` at the end of a line and
+    // `rows each` at the start of the next one.
+    for (const paragraph of recordOf(id).split(/\n[ \t]*\n/)) {
+      // Clause by clause, so the comparison below is read out of the clause
+      // that makes it and not out of a neighbouring sentence: a type scale span
+      // and a panel window are figures of exactly this shape.
+      for (const clause of paragraph.replace(/\s+/g, " ").split(/(?<=[.:;])\s/)) {
+        const own = [...clause.matchAll(ownCount)].map(([, each, per]) => Number(each ?? per));
+        if (own.length === 0) continue;
+        stated.add(id);
+        for (const count of own) {
+          if (asRecorded(rows[id]) !== `${count}`) {
+            wrong.push(`${id}: the record says ${count} rows each, and its sheets are ${asRecorded(rows[id])}`);
+          }
+        }
+        for (const [, ordinal, low, high] of clause.matchAll(otherSet)) {
+          const other = SET_COMPOSITION_IDS[ORDINALS.indexOf(ordinal)];
+          if (other === undefined || rows[other] === undefined) {
+            wrong.push(`${id}: the record names the ${ordinal} set, and the listing holds no such set`);
+            continue;
+          }
+          compared += 1;
+          const said = high === undefined ? `${low}` : `${low} to ${high}`;
+          if (asRecorded(rows[other]) !== said) {
+            wrong.push(`${id}: the record says the ${ordinal} set is ${said} rows, and it is ${asRecorded(rows[other])}`);
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual(wrong, [], "the record states a row count the documents do not hold");
+  // Asserted so neither pattern can pass by matching nothing. A record reworded
+  // past them would report every count held without having read one, which is
+  // the state this case exists to make impossible.
+  assert.ok(stated.size >= 2, `${stated.size} composed sets state their own row count, and two stated one when this was written`);
+  assert.ok(compared >= 1, "no composed set's record compares its row count with another set's");
+});
+
 // ## The catalog
 
 for (const id of COMPOSED) {
