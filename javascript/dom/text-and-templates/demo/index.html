@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text and Templates</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ #out {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 3rem;
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+ }
+ #out p { margin: 0; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--accent); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Text and Templates</h1>
+<p>
+ The dashed box is the only thing any control writes to, and each one fills it
+ from empty rather than adding to what the last one left, so a press answers
+ the same way every time.
+</p>
+<div id="out"></div>
+<div class="row">
+ <button id="text">Set it as text</button>
+ <button id="html">Set it as markup</button>
+ <button id="clone">Clone the template</button>
+ <button id="fragment">Build a fragment</button>
+ <button id="replace">Empty and fill at once</button>
+ <button id="empty">Empty it</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<template id="row"><p class="name"></p></template>
+<script type="module">
+ const log = document.querySelector("#log");
+ const out = document.querySelector("#out");
+ const row = document.querySelector("#row");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent`, which is the whole subject of this
+  * sheet: the lines below quote markup as a string, and a panel written with
+  * `innerHTML` would parse the very example it was reporting.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** A filled copy of the template, which three controls below want. */
+ function named(who) {
+  const copy = row.content.cloneNode(true);
+  copy.querySelector(".name").textContent = who;
+  return copy;
+ }
+
+ document.querySelector("#text").addEventListener("click", () => {
+  log.textContent = "";
+  // The value is markup and goes in as text, so the box shows the angle
+  // brackets rather than a bold word.
+  out.textContent = "<b>not bold</b>";
+  report(`out holds no element children: ${out.children.length === 0}`);
+  report(`its text reads ${JSON.stringify(out.textContent)}`);
+  report("so a value from a reader is safe here, whatever it carries");
+ });
+
+ document.querySelector("#html").addEventListener("click", () => {
+  log.textContent = "";
+  // The same string, parsed. This is the line that is never given a value
+  // from outside the page.
+  out.innerHTML = "<b>bold</b>";
+  report(`out now holds a ${out.firstElementChild.tagName} element`);
+  report(`and its text is ${JSON.stringify(out.textContent)}`);
+  report("innerHTML parses, which is why nothing untrusted reaches it");
+ });
+
+ document.querySelector("#clone").addEventListener("click", () => {
+  log.textContent = "";
+  out.replaceChildren(named("Jane Doe"));
+  // The template is inert: its own content is never rendered and is not
+  // touched by filling a clone of it.
+  const blank = row.content.querySelector(".name").textContent === "";
+  report(`the template's own name is still empty: ${blank}`);
+  report(`the clone in the box reads ${JSON.stringify(out.textContent)}`);
+ });
+
+ document.querySelector("#fragment").addEventListener("click", () => {
+  log.textContent = "";
+  const batch = new DocumentFragment();
+  for (const who of ["Alice", "Bob"]) {
+   const cell = document.createElement("p");
+   cell.textContent = who;
+   batch.append(cell);
+  }
+  const carried = [...batch.children].map((cell) => cell.textContent).join(", ");
+  out.replaceChildren(batch);
+  report(`the fragment carried: ${carried}`);
+  report(`and emptied itself on the way in: ${batch.childNodes.length === 0}`);
+  report("so the box took one insertion rather than two");
+ });
+
+ document.querySelector("#replace").addEventListener("click", () => {
+  log.textContent = "";
+  const cell = document.createElement("p");
+  cell.textContent = "Bob";
+  // One call, which is the point: the box is never seen empty between the
+  // clearing and the filling.
+  out.replaceChildren(named("Jane Doe"), cell);
+  report(`the box reads ${JSON.stringify(out.textContent)}`);
+  report("one call emptied it and filled it, so nothing flickers");
+ });
+
+ document.querySelector("#empty").addEventListener("click", () => {
+  log.textContent = "";
+  out.replaceChildren();
+  if (out.childNodes.length !== 0) {
+   warn("the box did not empty, which replaceChildren was asked to do");
+   return;
+  }
+  report("the box is empty, and replaceChildren was given nothing at all");
+  report("textContent = \"\" empties it too; any other string leaves one node");
+ });
+</script>
+</body>
+</html>

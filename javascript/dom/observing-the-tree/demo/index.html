@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Observing the Tree</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ #panel {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 3rem;
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+ }
+ #panel p { margin: 0; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--accent); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Observing the Tree</h1>
+<p>
+ The dashed panel is what all three observers watch. Each control connects its
+ own observer, makes one change, reports what came back and disconnects, so the
+ panel is left as it was found.
+</p>
+<div id="panel">
+ <p>Watched by a mutation, an intersection and a resize observer in turn.</p>
+</div>
+<div class="row">
+ <button id="mutate">Change it and wait</button>
+ <button id="drain">Drain the queue instead</button>
+ <button id="intersect">Ask how much is on screen</button>
+ <button id="resize">Ask for its box</button>
+ <button id="stop">Disconnect all three</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const panel = document.querySelector("#panel");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent`, as every demo in this repository does
+  * it: a line here carries a record type and a node's own id, neither of which
+  * is this page's text to parse as markup.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /**
+  * An observer's first answer, or `null` where it does not arrive in time.
+  *
+  * Every observer here reports asynchronously, so a control that simply awaited
+  * one would hang rather than refuse if the engine never called back. The race
+  * is what turns that into a line in the panel.
+  */
+ function firstAnswer(connect) {
+  return Promise.race([
+   new Promise(connect),
+   new Promise((done) => {
+    setTimeout(() => done(null), 1500);
+   }),
+  ]);
+ }
+
+ document.querySelector("#mutate").addEventListener("click", async () => {
+  log.textContent = "";
+  const tag = document.createElement("span");
+  const records = await firstAnswer((done) => {
+   const edits = new MutationObserver((all) => {
+    edits.disconnect();
+    done(all);
+   });
+   edits.observe(panel, { childList: true, attributes: true });
+   // Two changes of two kinds, both made before the callback can run. That is
+   // the whole shape of this observer: it reports afterwards, in a batch.
+   panel.dataset.state = "open";
+   panel.append(tag);
+  });
+  tag.remove();
+  delete panel.dataset.state;
+  if (records === null) {
+   warn("the observer did not report inside a second and a half");
+   return;
+  }
+  report(`it woke once, holding: ${records.map((one) => one.type).join(", ")}`);
+  report(`every record names its own target: #${records[0].target.id}`);
+  report("the changes were already made by the time it was told");
+ });
+
+ document.querySelector("#drain").addEventListener("click", () => {
+  log.textContent = "";
+  let woke = false;
+  const edits = new MutationObserver(() => {
+   woke = true;
+  });
+  edits.observe(panel, { attributes: true });
+  panel.dataset.state = "open";
+  // Taking the records empties the queue, so the callback above has nothing
+  // left to be called with.
+  const queued = edits.takeRecords();
+  edits.disconnect();
+  delete panel.dataset.state;
+  report(`the queue held: ${queued.map((one) => one.type).join(", ") || "nothing"}`);
+  report(`and the callback ran: ${woke}`);
+  report("takeRecords is how a teardown reads what it is about to lose");
+ });
+
+ document.querySelector("#intersect").addEventListener("click", async () => {
+  log.textContent = "";
+  const entry = await firstAnswer((done) => {
+   const seen = new IntersectionObserver((entries) => {
+    seen.disconnect();
+    done(entries[0]);
+   }, { threshold: [0, 0.5, 1] });
+   seen.observe(panel);
+  });
+  if (entry === null) {
+   warn("the observer did not report inside a second and a half");
+   return;
+  }
+  report(`isIntersecting: ${entry.isIntersecting}`);
+  report(`the ratio on screen is ${entry.intersectionRatio.toFixed(2)}`);
+  report("a threshold list is what makes the ratio worth reading");
+ });
+
+ document.querySelector("#resize").addEventListener("click", async () => {
+  log.textContent = "";
+  const box = await firstAnswer((done) => {
+   const sized = new ResizeObserver((boxes) => {
+    sized.disconnect();
+    done(boxes[0].contentRect);
+   });
+   sized.observe(panel);
+  });
+  if (box === null) {
+   warn("the observer did not report inside a second and a half");
+   return;
+  }
+  report(`the content box is ${Math.round(box.width)} by ${Math.round(box.height)}`);
+  report("it arrives with the box measured, so nothing asks the layout again");
+ });
+
+ document.querySelector("#stop").addEventListener("click", () => {
+  log.textContent = "";
+  const edits = new MutationObserver(() => {});
+  const seen = new IntersectionObserver(() => {});
+  const sized = new ResizeObserver(() => {});
+  edits.observe(panel, { attributes: true });
+  seen.observe(panel);
+  sized.observe(panel);
+  for (const watcher of [edits, seen, sized]) watcher.disconnect();
+  panel.dataset.state = "open";
+  delete panel.dataset.state;
+  report("all three were connected and then disconnected");
+  report(`the change after them left a queue: ${edits.takeRecords().length > 0}`);
+  report("an observer holds its target until this call, and a page should make it");
+ });
+</script>
+</body>
+</html>

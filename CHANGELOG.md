@@ -39,11 +39,28 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
-## [Unreleased]
+## [1.0.0-alpha.1.16.0]
 
-A record correction and the check that would have caught it. Nothing in the
-published surface moved, so no version is applied: the work ships with the next
-version that is.
+The next content item of **New Cheatsheets** `->` **JavaScript**: **JS DOM** at
+`javascript/dom/` as six cheatsheets, all of them `kind: embed`, so each one
+ships a `demo/index.html` the page frames and a reader presses. The catalog goes
+from 53 cheatsheets in two categories to 59. The record correction and the check
+below under **Fixed** were written on 2026.11.28 and held for the next version
+that moved; this is it, and they ship with it.
+
+A minor rather than a patch, for the reason `1.0.0-alpha.1.15.0`,
+`1.0.0-alpha.1.14.0` and `1.0.0-alpha.1.13.0` were: a batch is a **set**, and
+the repository is maintained under a standing rule that every new set is drawn
+in a design of its own rather than in the one the set before it used. So there
+is a sixth entry in `SET_COMPOSITIONS` - `javascript-dom`, rose on mulberry -
+and it is published surface in the same sense the three before it were: a caller
+naming that id in a document gets that design.
+
+**A batch is a set whether it holds one subject or two**, which is the one thing
+this release settles that none of the three before it could. Each of those took
+two subjects at once, so two looked like the shape of a batch; this is a single
+subject of six sheets, and it is still one set under one composition. What makes
+a batch is the run of work rather than the number of subjects in it.
 
 ### Fixed
 
@@ -74,6 +91,76 @@ version that is.
   least two composed sets must state their own count, and at least one record
   must compare with another set's, so a record reworded past either pattern
   fails rather than reporting counts it never read.
+- **`javascript-dom`, the sixth set composition: rose on mulberry, the wordmark
+  last.** Its own palette, type scale, grid and panel freedom, recorded in full
+  under **Set compositions** in `DESIGN_LANGUAGE.md` with the measured contrast
+  ratio of every pairing. The accent is a rose at 2.15:1 on paper, so the
+  substitution is live as it is in all four palettes before it - `#B01E46` is
+  that rose darkened to 6.73:1. **The four accents already on record are what
+  chose it**: they sit at 34, 122, 176 and 263 degrees of hue, which cuts the
+  wheel into arcs of 88, 54, 87 and 131 degrees, so the widest gap the
+  repository had left itself was the one from the violet round to the amber and
+  `#FF8FAB` at 345 degrees is inside it, 82 degrees past the violet and 49 short
+  of the amber. The ground is a mulberry carrying that rose's own cast.
+- **The four coloured panel inks are a square on the wheel at one lightness.**
+  The accent at 345 degrees and the three hues ninety degrees from it, each
+  tuned until it reaches the same ratio on the ground: they come out at 10.94 to
+  11.04:1, a span of a tenth, where the third's four coloured inks spread over
+  10.47 to 13.61, the fourth's over 9.06 to 12.33 and the fifth's over 10.06 to
+  13.93. So hue alone tells them apart and lightness tells nothing, which is
+  what makes this panel read as one flat surface - the right reading for a
+  sheet a reader opens a demo from, and the wrong one for a sheet a reader
+  studies.
+- **The title leads, the follow line is second and the wordmark is last.** Every
+  cap is the lead-in's 112 at a stated factor - 1, 1.125, 1.25, 1.625 - so
+  nothing in the scale is chosen. The recorded order is masthead, follow line,
+  title, lead-in, and this is the first composition to put the brand wordmark
+  *below* both of the other display runs: the title names the subject, the
+  follow line carries the domain, and that leaves the wordmark as the one
+  display run whose job another run on the same sheet is already doing. It is
+  the second shortest scale of the five at the top, spanning 112 to 182, behind
+  the fourth's 112 to 168.
+- **The masthead gives three steps to the code field, which is the largest delta
+  any composition has made.** A wordmark at 1.125 of the anchor is 126 px of cap
+  in a band the artwork sized for 220, so eight steps still hold the 242 px
+  lockup with paper either side; the heading band stays at the artwork's own
+  fourteen, which no composed set before this one can say, and the code field
+  reaches 45 steps. The rail widens to six steps - the mark square's own width -
+  so the left edge of the sheet is one column from the top of the panel to the
+  bottom of the footer. Every figure in `INSETS` is unmoved.
+- **Six `embed` demos, each held to the nine claims a demo answers.** The
+  controls of **Events and Listeners**, **Bubbling and Delegation**, **Forms and
+  Validity**, **Text and Templates**, **Observing the Tree** and **Dialogs and
+  Popovers** are each written to answer the same way however many times they are
+  pressed - every one adds its own listeners, fires its own events and takes the
+  listeners off again - which is what `tools/test-demo-pages-browser.mjs` reads
+  when it presses each control twice at each of the frame's two widths. The six
+  reach 569 px wide and 775 px narrow at their tallest, inside the frame's 672
+  and 832, so `element-observers` is still the demo those figures were measured
+  from.
+
+### Changed
+
+- **The order the catalog teaches is extended by hand, as it has to be.** The
+  `javascript` entry of the taught order in `tools/test-example-selection.mjs`
+  carries the six new titles in the order their `meta.json` files give. The list
+  is written out rather than derived on purpose - it is what pins the manifest's
+  own `order` fields, which no fixture covers - so a batch that adds sheets adds
+  its titles or the case fails.
+- **Two code lines were rewritten rather than excused, and the reason is in the
+  record.** `tools/test-sheet-accent-ink-browser.mjs` fails a line whose glyphs
+  are drawn a page pixel from where an unsplit line would put them, and two of
+  these six crossed it on the first writing: `const held = new
+  AbortController();` at 1.030 px and `report(email.validity.typeMismatch,
+  email.validity.valueMissing);` at 2.699. Both sit well inside every margin, so
+  the width said nothing; what costs is a pair the face kerns across a run
+  boundary, `" A"` at 55 units of the em and `"y."` at 74. **Where a new sheet
+  meets it** is now written down under **JavaScript** in `TODO.md`, as the two
+  shapes to write around rather than to measure afterwards.
+- **`CONTRIBUTING.md` carries this set's line-count window and its treatment.**
+  20 to 28 rows, the widest of the four composed sets, measured by composing a
+  probe document at every length from fourteen rows to thirty-four and reading
+  `variation.notes` rather than carried over from the set before it.
 
 ## [1.0.0-alpha.1.15.0]
 

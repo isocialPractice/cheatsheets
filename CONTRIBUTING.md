@@ -542,7 +542,7 @@ has a consequence a contributor meets:
   looking mis-set. A sheet written for a set should therefore be written to the
   line count that fills the set's panel - 20 to 26 lines for
   `javascript-general`, 19 to 24 for `javascript-elements`, 19 to 26 for
-  `javascript-statements` - rather than to
+  `javascript-statements` and 20 to 28 for `javascript-dom` - rather than to
   whatever length the example came out at. **Each set has its own window and
   the window is its top padding's doing**: the two bounds are where the fill
   floor stops being reachable and where the spacing floor is crossed, so a
@@ -553,8 +553,9 @@ has a consequence a contributor meets:
   Which display run leads the scale is the composition's decision - the
   recorded composition leads with the brand wordmark, `javascript-general` with
   the title, `javascript-elements` with nothing much, `javascript-statements`
-  with the brand again and the title promoted to second behind it - and the two
-  checks below
+  with the brand again and the title promoted to second behind it, and
+  `javascript-dom` with the title over a follow line that leaves the wordmark
+  last of the three - and the two checks below
   read the ordering off the set's own scale rather than holding every set to
   one. `tools/test-set-compositions.mjs` carries a `TREATMENT` entry per
   composed set naming the claim its factors are chosen to make, and a new set
@@ -640,10 +641,14 @@ scrolled.
 
 **A demo added since is measured against those two heights rather than
 reopening them.** The four of **JS Elements**, committed 2026.11.24, reach 514px
-wide and 753px narrow at their tallest, both inside the figures, so
+wide and 753px narrow at their tallest; the six of **JS DOM**, committed
+2026.11.29, reach 569px and 775px. All ten are inside the figures, so
 `element-observers` is still the demo that set them. Measure a new demo the same
 way before committing it, and say so where the figures are recorded if it is
-ever the tallest.
+ever the tallest. Two of the six were over the narrow figure when they were
+first written and were shortened rather than left to scroll - their opening
+paragraph, which is the one part of a demo that costs lines at 288px and teaches
+nothing a control cannot.
 
 `node --test tools/test-example-selection.mjs` holds all of it: the grant, that
 the markup ships no frame for a `src` to be rewritten on, that an `embed` sheet

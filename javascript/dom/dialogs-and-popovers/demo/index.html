@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialogs and Popovers</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--accent); }
+ .no { color: #FDC83A; }
+ dialog {
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  max-width: min(24rem, calc(100% - 2rem));
+ }
+ dialog::backdrop { background: rgb(2 4 51 / 70%); }
+ dialog h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+ dialog p { margin: 0 0 1rem; }
+ [popover] {
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+  padding: 0.75rem;
+  max-width: min(22rem, calc(100% - 2rem));
+ }
+</style>
+</head>
+<body>
+<h1>Dialogs and Popovers</h1>
+<p>
+ Both of these are the browser's own. The dialog brings a backdrop, a focus
+ trap and the Escape key; the popover is an attribute, and its own button needs
+ no script at all.
+</p>
+<div class="row">
+ <button id="modal">Open it modally</button>
+ <button id="plain">Open it without the block</button>
+ <button id="value">Read the last return value</button>
+ <button id="pop">Show the popover</button>
+ <button id="toggle">Toggle the popover</button>
+ <button id="layer">Ask what is in the top layer</button>
+</div>
+<div class="row">
+ <button popovertarget="tip">Its own button, no script</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<dialog id="ask">
+ <h2>Pick one</h2>
+ <p>Whichever button closes this dialog becomes its return value.</p>
+ <form method="dialog" class="row">
+  <button value="keep">Keep</button>
+  <button value="discard">Discard</button>
+ </form>
+</dialog>
+<div id="tip" popover>
+ A popover sits in the top layer too, and Escape closes this one as well.
+</div>
+<script type="module">
+ const log = document.querySelector("#log");
+ const ask = document.querySelector("#ask");
+ const tip = document.querySelector("#tip");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent`, as every demo in this repository does
+  * it: a line here carries a dialog's return value, which is whatever the
+  * button that closed it said rather than this page's own text.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** Whether a selector this page relies on is one the engine knows. */
+ function knows(selector) {
+  try {
+   document.body.matches(selector);
+   return true;
+  } catch {
+   return false;
+  }
+ }
+
+ /**
+  * Whether the popover's current change came from a script on this page.
+  *
+  * The `toggle` listener below is what answers for the declarative button, and
+  * that button runs no script of its own - so the listener has to report. Three
+  * controls here open the popover from script and report for themselves, and
+  * this is what keeps the listener out of their lines.
+  */
+ let scripted = false;
+
+ /** Opens or closes the popover from script, with the listener held off. */
+ function fromScript(move) {
+  scripted = true;
+  try {
+   return move();
+  } finally {
+   scripted = false;
+  }
+ }
+
+ tip.addEventListener("toggle", (event) => {
+  if (scripted) return;
+  log.textContent = "";
+  report(`the popover is now ${event.newState}`);
+  report("popovertarget on a button is the whole of what did that");
+ });
+
+ // Escape closes a modal dialog without pressing anything, so `close` is the
+ // event to listen to rather than the buttons: it fires on every route out,
+ // and the return value is `""` on the one nobody chose.
+ ask.addEventListener("close", () => {
+  report(`closed with: ${JSON.stringify(ask.returnValue)}`);
+  if (ask.returnValue === "") {
+   report("that was Escape or a script, which chose nothing");
+  }
+ });
+
+ document.querySelector("#modal").addEventListener("click", () => {
+  log.textContent = "";
+  // `showModal` is what brings the backdrop, the focus trap and Escape. The
+  // dialog is left open here, because closing it is the other half of this.
+  ask.showModal();
+ });
+
+ document.querySelector("#plain").addEventListener("click", () => {
+  log.textContent = "";
+  if (ask.open) ask.close("");
+  ask.show();
+  report(`open: ${ask.open}, and modal: ${knows(":modal") ? ask.matches(":modal") : "unknown"}`);
+  report("show brings no backdrop, no focus trap and no Escape");
+  // Closed from script, because a non-modal dialog has no Escape to close it
+  // and this control is not the one that leaves it open.
+  ask.close("shown");
+ });
+
+ document.querySelector("#value").addEventListener("click", () => {
+  log.textContent = "";
+  report(`returnValue is ${JSON.stringify(ask.returnValue)}`);
+  report(
+   ask.returnValue === ""
+    ? "nothing has closed it with a value yet"
+    : "that is what the last close left behind"
+  );
+ });
+
+ document.querySelector("#pop").addEventListener("click", () => {
+  log.textContent = "";
+  if (typeof tip.showPopover !== "function") {
+   warn("this engine has no popover API, so the attribute does nothing");
+   return;
+  }
+  fromScript(() => {
+   if (knows(":popover-open") && tip.matches(":popover-open")) tip.hidePopover();
+   tip.showPopover();
+  });
+  report(`the popover attribute reads ${JSON.stringify(tip.getAttribute("popover"))}`);
+  report(`open now: ${knows(":popover-open") ? tip.matches(":popover-open") : "unknown"}`);
+  fromScript(() => tip.hidePopover());
+  report("auto is the default, so a click outside would have closed it too");
+ });
+
+ document.querySelector("#toggle").addEventListener("click", () => {
+  log.textContent = "";
+  if (typeof tip.togglePopover !== "function") {
+   warn("this engine has no popover API, so there is nothing to toggle");
+   return;
+  }
+  // `togglePopover` answers with the state it left behind, which is what makes
+  // it readable without asking the element afterwards.
+  const [on, off] = fromScript(() => {
+   if (knows(":popover-open") && tip.matches(":popover-open")) tip.hidePopover();
+   return [tip.togglePopover(), tip.togglePopover()];
+  });
+  report(`toggled on: ${on}`);
+  report(`toggled off: ${off}`);
+  report("the button below these needs no script for the same two calls");
+ });
+
+ document.querySelector("#layer").addEventListener("click", () => {
+  log.textContent = "";
+  if (!knows(":modal") || !knows(":popover-open")) {
+   warn("this engine knows neither :modal nor :popover-open");
+   return;
+  }
+  report(`anything modal open: ${document.querySelector(":modal") !== null}`);
+  report(`the popover open: ${tip.matches(":popover-open")}`);
+  report("both are drawn in the top layer, above everything on the page");
+ });
+</script>
+</body>
+</html>

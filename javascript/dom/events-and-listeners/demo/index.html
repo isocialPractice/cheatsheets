@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events and Listeners</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ #stage {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+ }
+ #target {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  display: inline-block;
+ }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--accent); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Events and Listeners</h1>
+<p>
+ Nothing here waits for a click on the target. Each control adds its own
+ listeners, fires its own events, and takes them off again.
+</p>
+<div id="stage">
+ <span id="target">the target</span>
+</div>
+<div class="row">
+ <button id="twice">Add the same handler twice</button>
+ <button id="literal">Remove a literal</button>
+ <button id="once">Listen once</button>
+ <button id="capture">Capture before the target</button>
+ <button id="signal">Take a group off at once</button>
+ <button id="object">Listen with an object</button>
+ <button id="what">Read the event</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const stage = document.querySelector("#stage");
+ const target = document.querySelector("#target");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent`, as every demo in this repository does
+  * it: a line here carries an event type and a node's own id, neither of which
+  * is this page's text to parse as markup.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** A click at the target, bubbling, so an ancestor can hear it. */
+ function poke(type = "click") {
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+ }
+
+ document.querySelector("#twice").addEventListener("click", () => {
+  log.textContent = "";
+  let calls = 0;
+  const count = () => {
+   calls += 1;
+  };
+  // The same function and the same options, added twice. The second call is
+  // dropped rather than queued, which is why the counter below reads one.
+  target.addEventListener("click", count);
+  target.addEventListener("click", count);
+  poke();
+  target.removeEventListener("click", count);
+  report(`added twice, and the handler ran ${calls} time`);
+  report("the pair is the same type, the same function and the same options");
+ });
+
+ document.querySelector("#literal").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  let hits = 0;
+  // Added as a literal, so nothing holds a reference to it. The remove below
+  // names a function that looks identical and is a different object.
+  target.addEventListener("click", () => {
+   hits += 1;
+  }, { signal: run.signal });
+  target.removeEventListener("click", () => {
+   hits += 1;
+  });
+  poke();
+  report(`the literal is still listening: ${hits > 0}`);
+  report("a signal is how a literal gets taken off, and this one just did");
+  run.abort();
+ });
+
+ document.querySelector("#once").addEventListener("click", () => {
+  log.textContent = "";
+  let warmed = 0;
+  target.addEventListener("click", () => {
+   warmed += 1;
+  }, { once: true });
+  poke();
+  poke();
+  report(`two events arrived, and once ran the handler ${warmed} time`);
+  report("it took itself off after the first, so nothing is left to remove");
+ });
+
+ document.querySelector("#capture").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  const order = [];
+  stage.addEventListener("click", () => order.push("stage, capturing"), {
+   capture: true,
+   signal: run.signal,
+  });
+  stage.addEventListener("click", () => order.push("stage, bubbling"), { signal: run.signal });
+  target.addEventListener("click", () => order.push("target"), { signal: run.signal });
+  poke();
+  run.abort();
+  report(order.join("  ->  "));
+  report("capture reaches an ancestor on the way down, before the target");
+ });
+
+ document.querySelector("#signal").addEventListener("click", () => {
+  log.textContent = "";
+  const held = new AbortController();
+  const types = ["pointerdown", "pointerup", "keydown"];
+  let seen = 0;
+  for (const type of types) {
+   target.addEventListener(type, () => {
+    seen += 1;
+   }, { signal: held.signal });
+  }
+  for (const type of types) target.dispatchEvent(new Event(type));
+  report(`three types, three listeners, and ${seen} calls`);
+  held.abort();
+  for (const type of types) target.dispatchEvent(new Event(type));
+  report(`after one abort, still ${seen} calls`);
+  report("a signal takes a whole group off, whatever their types");
+ });
+
+ document.querySelector("#object").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  // An object is a listener where it carries `handleEvent`, and `this` inside
+  // that method is the object rather than the node - which is what lets one
+  // listener hold its own count across two types.
+  const seen = {
+   total: 0,
+   handleEvent(event) {
+    this.total += 1;
+    report(`handleEvent read a ${event.type}, and this is the object`);
+   },
+  };
+  target.addEventListener("click", seen, { signal: run.signal });
+  target.addEventListener("keydown", seen, { signal: run.signal });
+  poke();
+  target.dispatchEvent(new Event("keydown"));
+  run.abort();
+  report(`one object, two types, and its own counter reads ${seen.total}`);
+ });
+
+ document.querySelector("#what").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  target.addEventListener("click", (event) => {
+   report(`type ${event.type}, on #${event.currentTarget.id}`);
+   report(`it started at #${event.target.id}`);
+   // `isTrusted` is false for anything a script dispatched, which is every
+   // event on this page. A reader's own click reports true.
+   report(`isTrusted: ${event.isTrusted}, because a script sent it`);
+  }, { signal: run.signal });
+  poke();
+  run.abort();
+  if (log.textContent === "") {
+   warn("the handler never ran, so there is nothing to read");
+  }
+ });
+</script>
+</body>
+</html>

@@ -126,6 +126,16 @@ test("the examples are offered in the order they are taught", () => {
       "Keys and Values",
       "Copying and Merging",
       "Property Descriptors",
+      // Then JS DOM, ordered eighth. Those six are the next batch and so the
+      // next set, drawn in the sixth set composition, and all six embed: the
+      // tree is read by pressing a control and watching what happens, which is
+      // the one thing a console cannot show.
+      "Events and Listeners",
+      "Bubbling and Delegation",
+      "Forms and Validity",
+      "Text and Templates",
+      "Observing the Tree",
+      "Dialogs and Popovers",
     ],
     "html-css": [
       // General HTML Overview, which `meta.json` orders first in the category.

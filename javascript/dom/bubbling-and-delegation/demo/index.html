@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubbling and Delegation</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ ul {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+ }
+ li { padding: 0.125rem 0; }
+ #box {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+ }
+ label { display: inline-flex; gap: 0.4rem; align-items: center; }
+ input { accent-color: var(--accent); }
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--accent); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Bubbling and Delegation</h1>
+<p>
+ The list below is the tree every control reads. Each one adds its listeners,
+ fires its own events at a row, and takes them off again.
+</p>
+<ul id="rows">
+ <li data-id="alpha">Alpha</li>
+ <li data-id="beta">Beta</li>
+</ul>
+<div id="box">
+ <label for="agree"><input type="checkbox" id="agree"> Keep the box clear</label>
+</div>
+<div class="row">
+ <button id="rise">Follow the rise</button>
+ <button id="delegate">One listener for the list</button>
+ <button id="stop">Stop the rise</button>
+ <button id="default">Prevent the default</button>
+ <button id="norise">Find what does not rise</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const rows = document.querySelector("#rows");
+ const box = document.querySelector("#box");
+ const agree = document.querySelector("#agree");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent`, as every demo in this repository does
+  * it: a line here carries a tag name and a row's own data attribute, neither
+  * of which is this page's text to parse as markup.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** A bubbling click at one row, which is what every control here sends. */
+ function poke(node) {
+  node.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+ }
+
+ /** How a node reads in the path below: its tag, and its id where it has one. */
+ function name(node) {
+  const tag = node.nodeName.toLowerCase();
+  return node.id === "" ? tag : `${tag}#${node.id}`;
+ }
+
+ document.querySelector("#rise").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  const path = [];
+  const first = rows.querySelector("li");
+  for (const node of [first, rows, document.body]) {
+   node.addEventListener("click", (event) => path.push(name(event.currentTarget)), {
+    signal: run.signal,
+   });
+  }
+  poke(first);
+  run.abort();
+  report(path.join("  ->  "));
+  report("the target is heard first and the document last");
+ });
+
+ document.querySelector("#delegate").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  const picked = [];
+  // One listener, on the parent. Nothing below is bound to a row, which is
+  // what lets a row added after this line be answered for.
+  rows.addEventListener("click", (event) => {
+   const row = event.target.closest("[data-id]");
+   if (row === null) return;
+   picked.push(row.dataset.id);
+  }, { signal: run.signal });
+  const late = document.createElement("li");
+  late.dataset.id = "gamma";
+  late.textContent = "Gamma";
+  rows.append(late);
+  for (const row of rows.querySelectorAll("[data-id]")) poke(row);
+  run.abort();
+  late.remove();
+  report(`one listener answered for: ${picked.join(", ")}`);
+  report("gamma was added after the listener and is still in that list");
+ });
+
+ document.querySelector("#stop").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  const reached = [];
+  const first = rows.querySelector("li");
+  rows.addEventListener("click", () => reached.push("the list"), { signal: run.signal });
+  first.addEventListener("click", (event) => {
+   reached.push("the row");
+   event.stopPropagation();
+  }, { signal: run.signal });
+  poke(first);
+  run.abort();
+  report(`reached: ${reached.join(", ")}`);
+  report("the list never heard it, because the row ended the rise");
+ });
+
+ document.querySelector("#default").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  agree.checked = false;
+  agree.addEventListener("click", (event) => event.preventDefault(), { signal: run.signal });
+  let rose = false;
+  document.body.addEventListener("click", () => {
+   rose = true;
+  }, { signal: run.signal });
+  agree.click();
+  run.abort();
+  report(`the box ended up checked: ${agree.checked}`);
+  report(`and the event still rose to the body: ${rose}`);
+  report("preventDefault refuses the action, not the journey");
+ });
+
+ document.querySelector("#norise").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  const heard = [];
+  box.addEventListener("focus", () => heard.push("focus"), { signal: run.signal });
+  box.addEventListener("focusin", () => heard.push("focusin"), { signal: run.signal });
+  agree.focus();
+  run.abort();
+  agree.blur();
+  if (heard.length === 0) {
+   warn("the box heard neither, which this engine was not expected to do");
+   return;
+  }
+  report(`the box around the checkbox heard: ${heard.join(", ")}`);
+  report("focus does not rise; focusin is the version of it that does");
+ });
+</script>
+</body>
+</html>

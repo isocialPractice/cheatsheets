@@ -1258,6 +1258,7 @@ written before compositions existed carry.
 | `javascript-general` | The nine **General JavaScript Overview** and **JS Dates** sheets | 2026.11.21 | Amber on indigo, titled |
 | `javascript-elements` | The seven **JS Elements** and **JS Math** sheets | 2026.11.24 | Cyan on slate, receding masthead |
 | `javascript-statements` | The nine **JS Statements** and **JS Objects** sheets | 2026.11.27 | Violet on graphite, the title second |
+| `javascript-dom` | The six **JS DOM** sheets | 2026.11.29 | Rose on mulberry, the wordmark last |
 
 **The heading counts nothing on purpose.** It read *The three* until 2026.11.24,
 when a fourth set made it wrong - and the heading is what
@@ -1961,6 +1962,300 @@ every one of the nine is 22 rows, and measured on 2026.11.27 the nine compose at
 set-wide check allows - and 0.850 to 0.917 of fill, with every title at the 154
 px cap the scale names and no display run stepped down anywhere in the set.
 
+### javascript-dom: rose on mulberry, the wordmark last
+
+#### The palette, and the ratio each pairing is drawn at
+
+Chosen rather than derived, as the three compositions before it are and for the
+same reason: there is no figure to measure a hue off when a set has no artwork.
+What is not chosen is whether it may be used. `assertReadable` measures every
+pairing of ink and ground this palette and this layout imply against the 4.5:1
+text floor before a sheet composes, and these are the ratios it reports.
+
+| Role | Colour | On | Reaches |
+| --- | --- | --- | --- |
+| `navy`, the ground and the ink on paper | `#241319` | `#FFFFFF` | 17.76:1 |
+| `white`, the paper | `#FFFFFF` | `#241319` | 17.76:1 |
+| `green`, the accent | `#FF8FAB` | `#FFFFFF` | 2.15:1 |
+| `greenOnWhite`, the substitution | `#B01E46` | `#FFFFFF` | 6.73:1 |
+| `heading`, display type on paper | `#30212A` | `#FFFFFF` | 15.25:1 |
+
+**The accent is a rose, and the four accents already on record are what chose
+it.** They sit at 34, 122, 176 and 263 degrees of hue, which cuts the wheel into
+arcs of 88, 54, 87 and 131 degrees - so the widest gap this repository has left
+itself is the one running from the violet round to the amber, and `#FF8FAB` at
+345 degrees is inside it, 82 degrees past the violet and 49 short of the amber.
+Choosing inside the widest arc is the same decision the fourth composition took
+by naming a temperature, made with four accents on the wheel rather than two.
+The ground is a mulberry carrying that rose's own cast, and the display ink on
+paper takes the same cast.
+
+**The substitution is live here as it is in all four palettes before it.** The
+accent reaches 2.15:1 on the paper, under the 4.5:1 text floor and under the 3:1
+boundary floor, so on white it carries fills and nothing a reader has to read;
+`#B01E46` is the same rose darkened until it clears the text floor, and
+`readableInk` swaps it in for any run of the accent set on paper. The recorded
+palette's green is at 2.65:1, the third's amber at 2.08:1, the fourth's cyan at
+1.85:1 and the fifth's violet at 2.54:1, so this is the same decision taken a
+fifth time rather than a new one.
+
+The six inks of the code panel, each measured on the `#241319` ground:
+
+| Role | Colour | Reaches |
+| --- | --- | --- |
+| `plain` | `#F9F0F3` | 15.89:1 |
+| `comment` | `#A29096` | 5.89:1 |
+| `identifier` | `#FDB9CA` | 10.97:1 |
+| `keyword` | `#85DCC6` | 11.04:1 |
+| `string` | `#D1C4FA` | 10.99:1 |
+| `number` | `#BFD47F` | 10.94:1 |
+
+**The four coloured roles are a square on the wheel at one lightness**, and that
+is the decision this panel is built on. The accent sits at 345 degrees and the
+other three at 75, 165 and 255 - ninety degrees apart, so no two of the four are
+neighbours - and each was then tuned until it reached the same ratio on the
+ground. They come out at 10.94 to 11.04:1, a span of a tenth, where the third's
+four coloured inks spread over 10.47 to 13.61, the fourth's over 9.06 to 12.33
+and the fifth's over 10.06 to 13.93.
+
+So hue alone tells these four apart and lightness tells nothing, which is what
+makes the panel read as one flat surface rather than as a listing with emphasis
+in it. That is the right reading for this set and the wrong one for the sets
+before it: a sheet a reader studies wants the emphasis a spread buys, and a
+sheet a reader opens a demo from wants to be scanned and left. `plain` and
+`comment` sit outside the square, as the two roles that are not syntax - both
+are the ground's own hue, one lightened to near-paper and one to the middle -
+and `plain` is not `#FFFFFF`, for the reason no composed set's is: a long
+listing set in pure white on a dark ground haloes.
+
+#### The type scale, and what the wordmark gives up in it
+
+Every cap is the lead-in's 112 at a stated factor, and every stem is that cap
+times the share the recorded role already carries, so nothing in the scale is a
+figure that was chosen. The weights are the recorded weights.
+
+| Role | Factor | Cap | Recorded cap | Stem share | Stem | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| `leadIn` | 1 | 112 | 112 | 0.125 | 14 | 400 |
+| `masthead` | 1.125 | 126 | 220 | 0.086 | 11 | 300 |
+| `followLine` | 1.25 | 140 | 154 | 0.123 | 17 | 400 |
+| `title` | 1.625 | 182 | 141 | 0.128 | 23 | 400 |
+
+**The title leads, the follow line is second and the wordmark is last, which is
+the treatment.** The recorded order is masthead, follow line, title, lead-in.
+The third composition promotes the title to the top and leaves the masthead
+second; the fourth brings the masthead down to lead a scale pulled close
+together; the fifth keeps the brand at the top with the title promoted behind
+it. This is the first of them to put the wordmark *below* both of the other
+display runs, so the masthead is the smallest thing on the sheet that is not
+body type.
+
+The set it was drawn for is why, and it is the first set here whose sheets are
+not the end of the reading. **JS DOM** is six `embed` sheets: each one carries a
+live demo the reader opens, so what the head has to do is name the subject and
+then say where to go and run it. The title names the subject, the follow line
+carries the domain, and that leaves the wordmark as the one display run whose
+job another run on the same sheet is already doing.
+
+It is also the second shortest scale of the five at the top, spanning 112 to 182
+where the recorded scale spans 112 to 220, the third 112 to 196, the fourth 112
+to 168 and the fifth 112 to 224 - only the fourth's is shorter at the top. The
+four sit at 112, 126, 140 and 182: three of them are inside a quarter of the
+anchor of one another and the title stands away from all three, which is the
+arrangement a head with one thing to say wants.
+
+#### The grid, and the steps it conserves
+
+The canvas and the 48 px step are the record's and do not move. What moves is
+how the 75 steps are divided, and both totals hold:
+
+| Moved | Recorded | Here | Where the steps went |
+| --- | --- | --- | --- |
+| Masthead band | 11 steps | 8 | three to the code field |
+| Heading band | 14 steps | 14 | unmoved |
+| Code band | 42 steps | 45 | the masthead's three |
+| Divider band | 1 step | 1 | unmoved |
+| Footer band | 7 steps | 7 | unmoved |
+| Spine column | 5 steps | 6 | one from the panel |
+| Panel column | 64 steps | 63 | one to the rail |
+| Right margin | 6 steps | 6 | unmoved |
+
+So the sheet is a wider rose rail beside a narrower panel, under a masthead
+three steps shorter than the artwork's. Three steps move vertically and one
+horizontally, which makes this the largest vertical delta of the four composed
+grids and the smallest horizontal one: the third moves two and three, the fourth
+one and two, and the fifth one and one.
+
+**The heading band is the artwork's own fourteen steps, which no composed set
+before this one can say.** The third took fifteen to hold a title at the top of
+its scale; the fourth and the fifth each gave one away to a band that needed it
+more. Here the title is at the top of the scale and the band still does not need
+more room, because 182 px of cap is 14 px short of the third's 196 and the stack
+below it is the same two gaps.
+
+**The code field is the largest any composition has given it**, and the set is
+why: every one of the six is 24 rows, where the third set's run 25 to 26, the
+fourth's 24 and the fifth's 22. So this is not a set with more to list than the
+others. What it has is six listings that are each going to be run - the sheet is
+what a reader reads before opening the demo beside it, and a listing bound for a
+browser is worth room a summary is not.
+
+**The three steps come out of the masthead, and the type scale is why they
+could.** A wordmark at 1.125 of the anchor is 126 px of cap in a band the
+artwork sized for 220, so eight steps still hold the 242 px lockup with paper
+either side of it. The alternative was taking the steps off the heading band and
+the panel, and neither has them to give: the band is holding a title at the top
+of the scale, and the panel is where the step the rail took came from.
+
+**The rail is six steps, which is the mark square's own width.** The square is
+the footer's own link area and it sits on the left trim, so a rail of the same
+width makes the left edge of the sheet one column from the top of the code field
+to the bottom of the footer. The recorded rail is five steps against a square of
+six, which is a 48 px step in that edge nothing on the sheet explains; the fourth
+composition widened the rail to seven and moved the step the other way.
+
+#### The display stack, and the descender each gap clears
+
+The three display runs of the heading band are a stack, built the way all three
+composed sets before it build theirs: each run below the one above follows it by
+the descent that run's cap implies plus a share of that cap of clear paper,
+0.2699 of it, which is the narrower of the two clearances the recorded stack
+leaves below a display run.
+
+| Gap | Cap above | Descent it clears | Paper | Gap |
+| --- | --- | --- | --- | --- |
+| Title to subtitle | 182 | 55.44 | 49.12 | 104.55 |
+| Subtitle to lead-in | 112 | 34.11 | 30.23 | 64.34 |
+
+**The title is placed half a step into the band**, as the fifth composition's
+is, and the band here is the artwork's own fourteen steps. The stack's lowest
+descender reaches 1017.01 px against a band foot at 1056, so it clears by
+38.99 px: the roomiest of the five, where the fifth clears by 35.08, the fourth
+by 33.12, the recorded composition by 32.89 and the third by 16.95.
+
+The two bars flanking the title are **thick over thin**, which is the recorded
+direction written at the step. The recorded pair is 45 px over 20 and neither
+figure divides the step; the third's are a matched pair at half a step, the
+fourth's a matched pair at a quarter, and the fifth's a quarter over a half.
+These two rose rules are a half step over a quarter, so the weight gathers above
+the title the way the artwork gathers it and both figures divide the grid. Both
+bracket the title half a step above its ink and half a step below its baseline,
+so they move with it the way the stack does, and the upper one lands on the
+band's own top edge - which is the arithmetic of a title placed half a step in
+rather than a second decision.
+
+They are six steps long, and that is the title's measure talking. The measure is
+the canvas less a bar and a gutter either side, so a bar's length is how much
+room a title has: at six steps and a two step gutter it comes out at 2832 px,
+which is 15.6 times the 182 px cap where the artwork's 2544 is 18.0 times its
+141. Six steps is the longest bar that leaves every title of this set drawn at
+the cap the scale names, the longest of the six measuring 2757.84 px.
+
+`tools/test-set-composition-browser.mjs` rasterises each run alone and scans the
+band column by column, so what is held is the glyphs rather than the face's
+ascent and descent. No two runs of this set share an inked column.
+
+#### The masthead lockup, which the band is too short to place
+
+| Figure | Recorded | Third | Fifth | Here |
+| --- | --- | --- | --- | --- |
+| Masthead band | 528 | 432 | 576 | 384 |
+| Lockup top | 133 | 120 | 168 | 72 |
+| Lockup height | 242 | 242 | 242 | 242 |
+| Paper below it | 153 | 70 | 166 | 70 |
+
+The lockup is placed from its own top rather than from a baseline carried out of
+the record, as the third composition's and the fifth's are. Here it has to be:
+the band ends at 384 and the recorded wordmark baseline is 353, so a baseline
+held from the record would start 126 px of cap at 227 and put the lockup through
+the band's own foot.
+
+**A step and a half is not a choice.** The lockup is 242 px tall in a band of
+384, which leaves 142 px of paper to divide, and a half step is the finest
+division the grid offers: 72 above leaves 70 below, and every other half step
+puts the lockup against one edge or the other. The fifth composition centres its
+lockup with room to spare and says so; this one is centred because there is
+nowhere else for it to go.
+
+That is the cost of the three steps the band gave away, and it is the right cost
+here. A sheet whose brand is the smallest display run on it has no reason to
+hold that brand high in a band of its own - and the figure the paper below it
+lands on, 70 px, is the third composition's own.
+
+#### The footer, which this composition does not touch at all
+
+| Figure | Recorded | Third | Fourth | Fifth | Here |
+| --- | --- | --- | --- | --- | --- |
+| Footer slot | 3312 x 336 | 3312 x 336 | 3312 x 336 | 3312 x 336 | 3312 x 336 |
+| Mark square | 6 steps | 5 steps | 6 steps | 6 steps | 6 steps |
+| Mark to follow line | 6 steps | 6 steps | 4 steps | 6 steps | 6 steps |
+| Follow line cap | 154 | 140 | 154 | 126 | 140 |
+| Follow line measure | 2736 | 2784 | 2832 | 2736 | 2736 |
+| Follow line drawn at | 2797.27 | 2542.98 | 2797.27 | 2288.68 | 2542.98 |
+| Follow line stepped down | to 150 | no | no | no | no |
+
+`Follow along at practicing.xyz` measures 2542.98 px at a 140 px cap, in the
+2736 px the recorded footer leaves it, so it fits with 193 px to spare - where
+the same line at the artwork's own 154 px cap measures 2797.27 and does not fit
+2736 at all. Every sheet of the first two sets carries a note saying it was
+stepped down to 150 to get in; the fourth composition kept the cap and bought
+the room by taking two steps off the gap beside the mark. This composition is
+handed the room by a follow line one step down the scale from the artwork's,
+which is the third composition's answer reached from a different direction - the
+third wanted the room for a title, and this one wants it for a demo.
+
+The slot's width is the strip's own aspect at the band's height, rounded down to
+the step, which is how all three composed sets before it derive theirs and which
+comes out at the recorded 3312 here because this composition keeps the artwork's
+six step right margin. The derivation is kept rather than the figure: what puts
+the mark flush on the trim is the slot being no wider in aspect than the strip,
+and that is a property of the strip rather than of any one composition's
+margins.
+
+**No inset moves**, which the fifth composition is the only other one that can
+say. Every figure in `INSETS` is as the artwork has it, and the lead-in still
+clears the rail by the recorded 144 px - which here is the rail going *out* a
+step and the listing going out with it, where the fifth had the rail come in.
+
+#### The panel's freedom, narrowed
+
+| What varies | Recorded range | Here | In steps |
+| --- | --- | --- | --- |
+| The code panel's top padding | 37 to 152 px | 48 to 72 | 1 to 1.5 |
+| The leftmost code line's inset | 85 to 414 px | 144 to 168 | 3 to 3.5 |
+| The code line spacing | 56 to 116 px | 72 to 96 | 1.5 to 2 |
+
+Every bound is a multiple of the step and every one of them is **inside** the
+recorded range, so this is a narrowing of what the artwork left free rather than
+a new freedom. The top padding is the shallowest of the four composed sets at
+both ends, which is what a code field of 45 steps can afford: the block starts
+near the top of the field because there is more field under it than any set has
+had. The left inset is the deepest of the four, at three steps to three and a
+half where the fifth starts at two and a half and the other two at two - the
+rail went out a step and the listing went out with it.
+
+The line spacing is the other three's, and that is not a choice either: the
+recorded range is 56 to 116 px, so the only bounds that are whole half steps
+inside it are 1.5 and 2. Every set that narrows this figure to the half step
+narrows it to the same pair.
+
+**The top padding is what sets how long an example here may be.** Measured by
+composing a probe document at every length from fourteen rows to thirty-four and
+reading `variation.notes`, the window is 20 to 28 rows: at nineteen the 85% fill
+floor stops being reachable, and at twenty-nine the lines fall to 71.64 px and
+under the 72 px spacing floor the eleven were measured at. That is the widest
+window of the four composed sets, and a code field of 45 steps under a padding
+of a step to a step and a half is what buys it. It is measured rather than
+carried over from the set before it - the fifth's window is 19 to 26, the
+fourth's is 19 to 24 and the third's is 20 to 26 - because each set's top
+padding moves both of its bounds.
+
+The set is written in the middle of its window rather than at either end: every
+one of the six is 24 rows, and measured on 2026.11.29 the six compose at 78.55
+to 84.03 px of spacing - a span of 5.48 px against the half step the set-wide
+check allows - and 0.859 to 0.919 of fill, with every title at the 182 px cap
+the scale names and no display run stepped down anywhere in the set.
+
 ### Where this record is held
 
 `tools/test-set-compositions.mjs` reads this section and
@@ -2001,11 +2296,11 @@ arrives carrying that composition's word.
 section states its own count, that count is read back off the `code` length of
 the documents the set holds, and so is a count the section attributes to another
 set by the order that set was drawn in. A section that states no count is read
-for none: two of the three composed sets state their own and the third states
-none, so the case asserts a floor on how many state one rather than taking
-silence for agreement. A panel's window and a type scale's span are figures of
-the same shape, so the claims are read clause by clause and only the clause
-making a row claim is read for the comparison it makes. A **ranking** is not
+for none: not every composed set states its own, so the case asserts a floor on
+how many state one rather than taking silence for agreement. A panel's window
+and a type scale's span are figures of the same shape, so the claims are read
+clause by clause and only the clause making a row claim is read for the
+comparison it makes. A **ranking** is not
 readable, which is the point of stating figures instead: this section closed
 *"the longest of the three"* over a figure that was correct then and is correct
 now, and the ranking over it went unread until 2026.11.27, when the fifth set's

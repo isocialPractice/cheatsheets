@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forms and Validity</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ form {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--edge);
+  border-radius: 6px;
+ }
+ .line { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+ .line + .line { margin-top: 0.5rem; }
+ .send { margin: 0.75rem 0 0; }
+ label { min-width: 4rem; }
+ input {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font: inherit;
+  padding: 0.25rem 0.4rem;
+  max-width: 11rem;
+ }
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--accent); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Forms and Validity</h1>
+<p>
+ The form carries <code>novalidate</code>, so every question below is asked in
+ script. Each control puts back what it touched.
+</p>
+<form id="signup" novalidate>
+ <div class="line">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" value="jane.doe@example.com" required>
+ </div>
+ <div class="line">
+  <label for="seats">Seats</label>
+  <input id="seats" name="seats" type="number" value="2" min="1" max="4">
+ </div>
+ <div class="row send">
+  <button type="submit" id="send">Submit it</button>
+ </div>
+</form>
+<div class="row">
+ <button id="live">Watch input and change</button>
+ <button id="data">Read it as FormData</button>
+ <button id="ask">Ask whether it is valid</button>
+ <button id="flags">Break it and read the flags</button>
+ <button id="custom">Add a message of your own</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const signup = document.querySelector("#signup");
+ const email = signup.elements.email;
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent`, as every demo in this repository does
+  * it: a line here carries a field's own value and the browser's own validation
+  * message, neither of which is this page's text to parse as markup.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ // The submit is caught and refused, so nothing leaves the page. A form left
+ // to itself navigates, which is the one thing a demo in a frame must not do.
+ signup.addEventListener("submit", (event) => {
+  event.preventDefault();
+  log.textContent = "";
+  const sent = new FormData(signup);
+  report("submit was caught, and preventDefault kept the page where it is");
+  report(`it carried: ${[...sent].map(([key, value]) => `${key}=${value}`).join(", ")}`);
+  report(`the form reports itself valid: ${signup.checkValidity()}`);
+ });
+
+ document.querySelector("#live").addEventListener("click", () => {
+  log.textContent = "";
+  const run = new AbortController();
+  const heard = [];
+  email.addEventListener("input", () => heard.push("input"), { signal: run.signal });
+  email.addEventListener("change", () => heard.push("change"), { signal: run.signal });
+  const was = email.value;
+  // Two events, sent the way a reader's typing sends them: one while the value
+  // is moving, one once it has settled.
+  email.value = `${was}x`;
+  email.dispatchEvent(new Event("input", { bubbles: true }));
+  email.value = was;
+  email.dispatchEvent(new Event("change", { bubbles: true }));
+  run.abort();
+  report(`the field reported: ${heard.join(", then ")}`);
+  report("input fires as the value moves, change once it settles");
+ });
+
+ document.querySelector("#data").addEventListener("click", () => {
+  log.textContent = "";
+  const sent = new FormData(signup);
+  report(`named controls: ${[...sent.keys()].join(", ")}`);
+  report(`email reads back as ${JSON.stringify(sent.get("email"))}`);
+  report("a control with no name is not in there, whatever it holds");
+ });
+
+ document.querySelector("#ask").addEventListener("click", () => {
+  log.textContent = "";
+  report(`the form is valid: ${signup.checkValidity()}`);
+  report(`the email on its own: ${email.checkValidity()}`);
+  report("reportValidity asks the same question and shows the note too");
+ });
+
+ document.querySelector("#flags").addEventListener("click", () => {
+  log.textContent = "";
+  const was = email.value;
+  email.value = "not an address";
+  for (const flag of ["valueMissing", "typeMismatch", "tooShort", "customError"]) {
+   report(`${flag}: ${email.validity[flag]}`);
+  }
+  email.value = was;
+  report(`put back, and valid again: ${email.checkValidity()}`);
+ });
+
+ document.querySelector("#custom").addEventListener("click", () => {
+  log.textContent = "";
+  email.setCustomValidity("Use a work address");
+  if (!email.validity.customError) {
+   warn("this engine took the message and reports no custom error");
+   email.setCustomValidity("");
+   return;
+  }
+  report(`customError: ${email.validity.customError}`);
+  report(`the message reads ${JSON.stringify(email.validationMessage)}`);
+  // An empty string is what clears it. Anything else, including a space, is
+  // still a message and still holds the control invalid.
+  email.setCustomValidity("");
+  report(`cleared, and valid again: ${email.checkValidity()}`);
+ });
+</script>
+</body>
+</html>

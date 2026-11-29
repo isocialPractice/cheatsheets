@@ -94,7 +94,12 @@ const DREW_THE_RECORDED_COMPOSITION = ["javascript-arrays", "html-css"];
 const COMPOSED = SET_COMPOSITION_IDS.filter((id) => !DREW_THE_RECORDED_COMPOSITION.includes(id));
 
 /** The count of sheets each composed set was drawn as, from the record of it. */
-const SET_SIZE = { "javascript-general": 9, "javascript-elements": 7, "javascript-statements": 9 };
+const SET_SIZE = {
+  "javascript-general": 9,
+  "javascript-elements": 7,
+  "javascript-statements": 9,
+  "javascript-dom": 6,
+};
 
 /**
  * The one claim each composed set's factors are chosen to make.
@@ -131,6 +136,15 @@ const TREATMENT = {
       scale.masthead.cap / scale.leadIn.cap > TYPE_ROLES.masthead.cap / TYPE_ROLES.leadIn.cap,
       "and the four sit further apart than the artwork's four do, which is the opening up"
     );
+  },
+  "javascript-dom": (scale) => {
+    assert.ok(scale.title.cap > scale.followLine.cap, "the title leads the scale");
+    assert.ok(
+      scale.followLine.cap > scale.masthead.cap,
+      "and the follow line is second, which puts the wordmark last - the one ordering of the " +
+        "recorded four that leaves the brand below both of the other display runs"
+    );
+    assert.ok(scale.masthead.cap > scale.leadIn.cap, "the wordmark is still a display run and not body type");
   },
 };
 

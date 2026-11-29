@@ -1116,6 +1116,344 @@ const FIFTH_LANGUAGE = {
 };
 
 /**
+ * The factor each role of the sixth composition's scale takes the anchor at.
+ *
+ * **The title leads, the follow line is second and the wordmark is last, which
+ * is the treatment.** The recorded order is masthead, follow line, title,
+ * lead-in; the third promotes the title to the top and leaves the masthead
+ * second, the fourth brings the masthead down to lead a compressed scale and
+ * the fifth keeps it at the top with the title promoted behind it. This one is
+ * the first to put the brand wordmark *below* both of the other display runs,
+ * so the masthead is the smallest thing on the sheet that is not body type.
+ *
+ * The set it was drawn for is why, and it is the one set so far whose sheets are
+ * not the end of the reading. **JS DOM** is six `embed` sheets: each carries a
+ * live demo the reader opens, so what the head has to do is name the subject and
+ * then say where to go and run it. The title names the subject and the follow
+ * line carries the domain, which leaves the wordmark as the one display run on
+ * the sheet whose job another run is already doing.
+ *
+ * It is also the second narrowest scale of the five at the top, spanning 112 to
+ * 182 where the recorded scale spans 112 to 220, the third 112 to 196, the
+ * fourth 112 to 168 and the fifth 112 to 224 - the fourth's is the narrowest of
+ * them. The four sit at 112, 126, 140 and 182, so three of them are inside a
+ * quarter of the anchor of one another and the title stands away from all
+ * three.
+ */
+const SIXTH_FACTORS = { leadIn: 1, masthead: 1.125, followLine: 1.25, title: 1.625 };
+
+/**
+ * The sixth composition's type scale: the anchor at the four factors above.
+ *
+ * Derived exactly as {@link THIRD_SCALE}, {@link FOURTH_SCALE} and
+ * {@link FIFTH_SCALE} are, and for the same reason - a cap written down beside a
+ * factor is a second claim that can disagree with the first. The follow line
+ * comes out at the third composition's 140 and the title at 182, which is the
+ * arithmetic rather than a figure anyone chose.
+ */
+const SIXTH_SCALE = Object.fromEntries(
+  Object.entries(SIXTH_FACTORS).map(([role, factor]) => {
+    const cap = ANCHOR_CAP * factor;
+    return [
+      role,
+      {
+        cap,
+        stem: Math.round(cap * TYPE_ROLES[role].stemShare),
+        stemShare: TYPE_ROLES[role].stemShare,
+        fontWeight: TYPE_ROLES[role].fontWeight,
+      },
+    ];
+  })
+);
+
+/**
+ * The heading band of the sixth composition, and the masthead above it.
+ *
+ * **The heading band is the artwork's own fourteen steps, which no composed set
+ * before this one can say.** The third took fifteen to hold a title at the top
+ * of its scale; the fourth and the fifth each gave one away to a band that
+ * needed it more. Here the title is at the top of the scale and the band still
+ * does not need more room, because a title at 182 px of cap is 14 px short of
+ * the third's 196 and the stack below it is the same two gaps.
+ *
+ * So the three steps the masthead gives up all go to the code field. A wordmark
+ * at 1.125 of the anchor is the smallest display run any composition has set,
+ * and eight steps is the shortest band any of them has given it.
+ */
+const SIXTH_HEADING = { y: STEP * 8, height: STEP * 14 };
+
+/**
+ * Where the sixth composition's masthead lockup starts.
+ *
+ * **A step and a half, and the band is too short for it to be a choice.** The
+ * lockup is 242 px tall in a band of 384, so there are 142 px of paper to divide
+ * and a half step is the finest division the grid offers: 72 above leaves 70
+ * below, and every other half step leaves the lockup against one edge or the
+ * other.
+ *
+ * The fifth composition centres its lockup with room to spare and says so; this
+ * one is centred because there is nowhere else to put it. That is the cost of
+ * the three steps the band gave away, and it is the right cost here - a sheet
+ * whose brand is the smallest display run on it has no reason to hold that brand
+ * high in a band of its own.
+ */
+const SIXTH_LOCKUP_TOP = STEP * 1.5;
+
+/**
+ * The three display runs of the sixth composition's heading band.
+ *
+ * The same stack {@link STACK} builds, placed half a step into the band as the
+ * fifth composition's is. At a 182 px title cap the gaps come out at 104.55 px
+ * and 64.34 px and the stack's lowest descender reaches 1017.01 px against a
+ * band foot at 1056, so it clears by 38.99 px - the roomiest of the five, where
+ * the fifth clears by 35.08, the fourth by 33.12, the recorded composition by
+ * 32.89 and the third by 16.95.
+ */
+const SIXTH_STACK = (() => {
+  const titleInkTop = SIXTH_HEADING.y + STEP / 2;
+  const titleBaseline = titleInkTop + SIXTH_SCALE.title.cap;
+  const subtitleInkTop = titleBaseline + GAP_BELOW(SIXTH_SCALE.title.cap);
+  const subtitleBaseline = subtitleInkTop + ANCHOR_CAP;
+  const leadInInkTop = subtitleBaseline + GAP_BELOW(ANCHOR_CAP);
+  return {
+    titleInkTop,
+    titleBaseline,
+    subtitleInkTop,
+    subtitleBaseline,
+    leadInInkTop,
+    leadInBaseline: leadInInkTop + ANCHOR_CAP,
+  };
+})();
+
+/**
+ * The rail, the panel and the right margin of the sixth composition.
+ *
+ * **The rail is six steps, which is the mark square's own width.** The square is
+ * the footer's link area and it sits on the left trim, so a rail of the same
+ * width makes the left edge of the sheet one column from the top of the code
+ * field to the bottom of the footer. The recorded rail is five steps and the
+ * square six, which is a 48 px step in that edge nothing on the sheet explains;
+ * the fourth widened the rail to seven and moved the step the other way.
+ */
+const SIXTH_COLUMNS = {
+  spine: { x: 0, width: STEP * 6, steps: 6 },
+  panel: { x: STEP * 6, width: STEP * 63, steps: 63 },
+  rightMargin: { x: STEP * 69, width: STEP * 6, steps: 6 },
+};
+
+/**
+ * The bars flanking the sixth composition's title: thick over thin.
+ *
+ * **The recorded direction at the step, which is a pair no composition before
+ * this one has.** The recorded bars are 45 px over 20 - thick over thin, and
+ * neither figure a division of the step; the third's are a matched pair at half
+ * a step, the fourth's a matched pair at a quarter, and the fifth's a quarter
+ * over a half. This one is a half step over a quarter, so the weight gathers
+ * above the title as the artwork has it and both figures are divisions of the
+ * grid.
+ *
+ * Six steps long, and the title's measure is what sets that. The measure is the
+ * canvas less a bar and a gutter either side, so a bar's length is how much room
+ * a title has: at six steps and a two step gutter it comes out at 2832 px, which
+ * is 15.6 times the 182 px cap where the artwork's 2544 is 18.0 times its 141. A
+ * title at the top of the scale needs the shorter bar, and six steps is the
+ * longest that leaves every title of this set drawn at the cap the scale names.
+ */
+const SIXTH_BAR = { width: STEP * 6, gutter: STEP * 2 };
+
+/**
+ * The sixth composition's footer slot, derived the way the other three are.
+ *
+ * It comes out at the recorded 3312 px, because this composition keeps the
+ * artwork's six step right margin as the fourth and the fifth do. The derivation
+ * is kept rather than the figure, for the reason {@link FOOTER_SLOT} gives at
+ * length: the mark sits flush on the trim only while the slot is no wider in
+ * aspect than the strip, and that is a property of the strip.
+ */
+const SIXTH_FOOTER_SLOT = (() => {
+  const height = STEP * 7;
+  const aspect = FOOTER_LINKS.width / FOOTER_LINKS.height;
+  return { x: 0, y: STEP * 68, width: Math.floor((aspect * height) / STEP) * STEP, height };
+})();
+
+/**
+ * The sixth composition's design language record.
+ *
+ * A delta over `SHEET_LANGUAGE`, as the three before it are, and the one with
+ * the largest vertical move and the smallest horizontal one.
+ *
+ * | Moved | Recorded | Here | Where the steps went |
+ * | --- | --- | --- | --- |
+ * | Masthead band | 11 steps | 8 | three to the code field |
+ * | Code band | 42 steps | 45 | the masthead's three |
+ * | Spine column | 5 steps | 6 | one from the panel |
+ * | Panel column | 64 steps | 63 | one to the rail |
+ *
+ * Both totals hold at 75 steps, so the bands still tile the canvas top to bottom
+ * and the columns still tile it left to right. The heading band, the divider and
+ * the footer are the artwork's own, which means every row below the code field
+ * sits exactly where the artwork puts it.
+ *
+ * **The code field is the largest any composition has given it**, and the set is
+ * why. Six `embed` sheets each carry a demo the reader opens, so the listing on
+ * the sheet is the thing that demo runs rather than a summary of it - and a
+ * listing that is going to be run is a listing worth the room. Three steps is
+ * what the masthead had to give, because a wordmark at the bottom of the type
+ * scale does not need a band sized for one at the top of it.
+ */
+const SIXTH_LANGUAGE = {
+  ...SHEET_LANGUAGE,
+  // The palette, chosen as the three before it are chosen and under the same
+  // constraint: `assertReadable` measures every pairing of ink and ground this
+  // palette and this layout imply against the 4.5:1 text floor before a sheet
+  // composes, and the ratios it reports are in `DESIGN_LANGUAGE.md` under the
+  // record of this composition.
+  //
+  // The accent is a rose, and the four accents on record are what chose it. They
+  // sit at 34, 122, 176 and 263 degrees of hue, which cuts the wheel into arcs
+  // of 88, 54, 87 and 131 degrees - so the widest gap the repository has left is
+  // the one from the violet round to the amber, and this rose at 345 degrees is
+  // inside it, 82 degrees past the violet and 49 short of the amber. The ground
+  // is a mulberry carrying that rose's own cast, and the display ink on paper
+  // takes the same cast.
+  colors: {
+    navy: "#241319",
+    white: "#FFFFFF",
+    green: "#FF8FAB",
+    heading: "#30212A",
+    // The substitution, live here as it is in all four palettes before it: the
+    // accent reaches 2.15:1 on the paper, under both floors, so on white it
+    // carries fills and nothing a reader has to read. This is the same rose
+    // darkened until it clears the text floor, at 6.73:1.
+    greenOnWhite: "#B01E46",
+  },
+  // The six inks of the code panel, each measured on the ground above. **The
+  // four coloured roles are a square on the wheel at one lightness**, which is
+  // the decision this panel is built on: the accent at 345 degrees, and the
+  // three hues 90 degrees apart from it at 75, 165 and 255, each tuned until it
+  // reaches the same ratio on the ground. They come out at 10.94 to 11.04:1 - a
+  // span of a tenth - where the third's four coloured inks spread over 10.47 to
+  // 13.61, the fourth's over 9.06 to 12.33 and the fifth's over 10.06 to 13.93.
+  //
+  // So hue alone tells these four apart and lightness tells nothing, which is
+  // what makes the panel read as one flat surface. That is the right reading for
+  // this set and would be the wrong one for the sets before it: a sheet a reader
+  // studies wants the emphasis a spread buys, and a sheet a reader opens a demo
+  // from wants to be scanned and left.
+  //
+  // The plain ink and the comment sit outside the square, as the two roles that
+  // are not syntax: both are the ground's own hue, one lightened to near-paper
+  // and one to the middle. Plain is not `#FFFFFF`, for the reason no composed
+  // set's is - a long listing set in pure white on a dark ground haloes.
+  syntax: {
+    plain: "#F9F0F3",
+    comment: "#A29096",
+    identifier: "#FDB9CA",
+    keyword: "#85DCC6",
+    string: "#D1C4FA",
+    number: "#BFD47F",
+  },
+  // The bands: the masthead gives three steps to the code field, and the heading
+  // band, the divider and the footer are the artwork's own.
+  bands: {
+    masthead: { y: 0, height: STEP * 8, steps: 8 },
+    heading: { y: SIXTH_HEADING.y, height: SIXTH_HEADING.height, steps: 14 },
+    code: { y: STEP * 22, height: STEP * 45, steps: 45 },
+    divider: { y: STEP * 67, height: STEP, steps: 1 },
+    footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
+  },
+  // The columns: a rail a step wider than the artwork's, at the mark square's
+  // own width, and the panel gives the step. The rail is the one rose column of
+  // the sheet and still runs the height of the panel.
+  divisions: SIXTH_COLUMNS,
+  rules: {
+    width: SIXTH_BAR.width,
+    gap: STEP,
+    // Thick over thin, bracketing the title half a step above its ink and half a
+    // step below its baseline, so both move with the title the way the stack
+    // under it does. The upper bar lands on the band's own top edge, which is
+    // the arithmetic of a title placed half a step in rather than a second
+    // decision.
+    upper: { height: STEP / 2, y: SIXTH_STACK.titleInkTop - STEP / 2 },
+    lower: { height: STEP / 4, y: SIXTH_STACK.titleBaseline + STEP / 2 },
+    gutter: SIXTH_BAR.gutter,
+    measure: SHEET_LANGUAGE.canvas - 2 * (SIXTH_BAR.width + SIXTH_BAR.gutter),
+  },
+  // The five fixed runs. The lockup is placed from its own top, as the third
+  // composition's and the fifth's are, because a band of eight steps ends above
+  // the recorded wordmark baseline. The follow line keeps the artwork's baseline
+  // and takes its cap from the scale, so a smaller cap starts lower.
+  runs: {
+    wordmark: {
+      inkTop: SIXTH_LOCKUP_TOP,
+      cap: SIXTH_SCALE.masthead.cap,
+      baseline: SIXTH_LOCKUP_TOP + SIXTH_SCALE.masthead.cap,
+      left: SHEET_LANGUAGE.runs.wordmark.left,
+      width: SHEET_LANGUAGE.runs.wordmark.width,
+    },
+    title: {
+      inkTop: SIXTH_STACK.titleInkTop,
+      cap: SIXTH_SCALE.title.cap,
+      baseline: SIXTH_STACK.titleBaseline,
+      width: SHEET_LANGUAGE.runs.title.width,
+    },
+    subtitle: {
+      inkTop: SIXTH_STACK.subtitleInkTop,
+      cap: ANCHOR_CAP,
+      baseline: SIXTH_STACK.subtitleBaseline,
+    },
+    leadIn: {
+      inkTop: SIXTH_STACK.leadInInkTop,
+      cap: ANCHOR_CAP,
+      baseline: SIXTH_STACK.leadInBaseline,
+      left: SIXTH_COLUMNS.spine.x + SIXTH_COLUMNS.spine.width + INSETS.leadInFromSpine,
+      width: SHEET_LANGUAGE.runs.leadIn.width,
+    },
+    followLine: {
+      inkTop: SHEET_LANGUAGE.runs.followLine.baseline - SIXTH_SCALE.followLine.cap,
+      cap: SIXTH_SCALE.followLine.cap,
+      baseline: SHEET_LANGUAGE.runs.followLine.baseline,
+      left: MARK_SQUARE.width + INSETS.followLineFromMark,
+      width: SHEET_LANGUAGE.runs.followLine.width,
+    },
+  },
+  // The artwork's own square, and the artwork's own inset beside it. The follow
+  // line is set at 140 px rather than the artwork's 154, which hands this
+  // composition the room the fourth had to buy by moving the inset.
+  markSquare: { ...MARK_SQUARE },
+  brandSlots: {
+    logo: { ...SHEET_LANGUAGE.brandSlots.logo, top: SIXTH_LOCKUP_TOP },
+    footer: SIXTH_FOOTER_SLOT,
+  },
+  // Not one of them moved, which the fifth composition is the only other one
+  // that can say.
+  insets: { ...INSETS },
+  // The panel's own freedom, narrowed as all three before it are and to bounds
+  // of its own. The top padding is the shallowest of the four at both ends - a
+  // step to a step and a half, against the fifth's step and a half to two, the
+  // third's two to two and a half and the fourth's two and a half to three -
+  // because a code field of 45 steps is 144 px taller than the artwork's and the
+  // listing is set near the top of it rather than floated down the band.
+  //
+  // The left inset is the deepest of the four, at three steps to three and a
+  // half where the fifth starts at two and a half and the other two at two. The
+  // rail went out a step, so the listing goes out with it and keeps the gap it
+  // had.
+  //
+  // The line spacing is the other three's, and that is not a choice: the
+  // recorded range is 56 to 116 px, so the only bounds that are whole half steps
+  // inside it are 1.5 and 2. Every set that narrows this figure to the half step
+  // narrows it to the same pair.
+  panelFreedom: {
+    topPadding: { min: STEP, max: STEP * 1.5 },
+    leftInset: { min: STEP * 3, max: STEP * 3.5 },
+    lineSpacing: { min: STEP * 1.5, max: STEP * 2 },
+  },
+  // Not moved, and the header says why.
+  floors: { ...FLOORS },
+};
+
+/**
  * A composition entry whose theme and layout are derived from its record.
  *
  * @param {{ id: string, title: string, set: string, drawn: string, language: typeof SHEET_LANGUAGE, scale?: Record<string, { cap: number, stem: number, fontWeight: number }> }} entry
@@ -1176,6 +1514,14 @@ export const SET_COMPOSITIONS = {
     drawn: "2026.11.27",
     language: FIFTH_LANGUAGE,
     scale: FIFTH_SCALE,
+  }),
+  "javascript-dom": derived({
+    id: "javascript-dom",
+    title: "Rose on mulberry, the wordmark last",
+    set: "The six JS DOM sheets",
+    drawn: "2026.11.29",
+    language: SIXTH_LANGUAGE,
+    scale: SIXTH_SCALE,
   }),
 };
 
