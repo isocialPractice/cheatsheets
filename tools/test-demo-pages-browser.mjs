@@ -175,7 +175,17 @@ const FRAME_ROUTE = "/__framed/";
  * for a reader, and not because this file holds them - whether a demo fits is
  * measured in the record under `test-results/ui-ux-tester.agent/`. Each height
  * is the tallest of the committed demos at that width rounded up to the page's
- * 8px step, so nothing should scroll inside either.
+ * 8px step, so nothing should scroll inside either - which the narration walk
+ * at the foot of this file asserts after every press, rather than leaving it to
+ * the record as this comment did until 2026.12.01.
+ *
+ * **The harness frames them two pixels larger each way than the page does.**
+ * `div.demo iframe` in `index.html` carries `border: 1px` under a border-box
+ * rule, so a demo's own viewport there is 734 by 670 and 286 by 830. The
+ * harness below sets `border: 0`, which makes the box the viewport. Both
+ * figures are recorded in **Fit the frame** in `CONTRIBUTING.md`, measured at
+ * the page's boxes rather than these, so a demo that passes here with a
+ * two-pixel margin is read there as having none.
  *
  * **Both are here because one of them was all this file had until 2026.11.25.**
  * What a demo reports can depend on how much room the frame gives it: `#panel`
@@ -825,6 +835,18 @@ for (const demo of demos) {
 // - **A count that crosses one takes its wording with it.** Pressed twice, a
 //   control that counts answers with two figures; where one of them is 1 and
 //   the other is not, the words after the figure have to have changed.
+// - **Nothing takes a control's own lines away from it.** A line the control
+//   wrote while its click was still being dispatched is still in the panel once
+//   the press has settled. See **Whose lines they are** below for the defect
+//   this is, which is a line answering for a control that was not pressed.
+// - **Nothing scrolls inside the box the page gives the frame.** After each
+//   press, the document is no taller than the viewport the frame hands it. The
+//   header of {@link FRAME_BOXES} has said "nothing should scroll inside
+//   either" since the narrow box landed and left it to the record; **Forms and
+//   Validity** took the narrow box to 858 px against 830 on its submit, with
+//   the last line of the submit's own answer below the fold of the thing that
+//   had just answered, and the whole suite was green over it - including the two
+//   walks above, which press that control and read the line it wrote.
 //
 // **Why the count is read across two presses rather than off the document.**
 // `and holds 2 child element` reports the count the document holds - two - so
@@ -840,6 +862,43 @@ for (const demo of demos) {
 // series, so what the rest of the suite sees is a longer file rather than more
 // pages open at once - which is what the contention above was.
 
+// **Whose lines they are, and why a flag in the page cannot answer it.** A
+// control that writes into the panel writes while its own click is being
+// dispatched. Anything a demo listens to that is *queued* rather than
+// dispatched - a popover's `toggle`, a dialog's `close`, a mutation record -
+// arrives after that, so a listener of its own can clear the panel and write
+// over the lines the control just wrote, and the panel then answers for a
+// control nobody pressed.
+//
+// **Dialogs and Popovers** was in exactly that state until 2026.12.01: its
+// `#pop` and `#toggle` each wrote three lines and were overwritten by the
+// `toggle` listener that reports for the declarative button below them, which
+// the demo tried to hold off with a flag lowered in a `finally`. Both walks
+// above were green - a press that leaves somebody else's lines has still
+// written a line, in the accent, with nothing thrown.
+//
+// So the panel is read twice: once at the end of the click's own dispatch, and
+// once when the press has settled. The first reading is what the control wrote
+// for itself, and it has to still be there in the second. An `async` handler
+// leaves nothing in the first reading and is held to nothing, which is correct -
+// it had not written anything yet.
+const WATCH_OWN_LINES = () => {
+  window.__ownLines = null;
+  addEventListener(
+    "click",
+    () => {
+      const log = document.querySelector("#log");
+      window.__ownLines = log
+        ? [...log.querySelectorAll("span")].map((span) => span.textContent)
+        : [];
+    },
+    // Bubble, at the window: the last listener in the propagation path, so the
+    // control's own handler has already run and written whatever it writes
+    // synchronously. Capture would read the panel before the handler.
+    false
+  );
+};
+
 /**
  * What a press claimed, how it was drawn, and what the document behind it holds.
  *
@@ -851,9 +910,16 @@ for (const demo of demos) {
  * the colour is the half of what a line says that a reader meets first: the
  * accent reports and the amber refuses. The clamp this walk takes as an excuse
  * is only an excuse where the line making it is drawn as a refusal.
+ *
+ * **Everything a press is held to is read in this one call.** `own`, the panel
+ * as the control left it, and `fits`, the document against the frame, were two
+ * further `evaluate` calls when they landed, which is three round trips to the
+ * page per press where the walk makes 360 of them. The contention that costs is
+ * measured in the comment above the pressing pass; one call is one round trip.
  */
 const READ_CLAIMS = () => {
   const log = document.querySelector("#log");
+  const root = document.documentElement;
   return {
     lines: log
       ? [...log.querySelectorAll("span")].map((span) => ({
@@ -868,6 +934,19 @@ const READ_CLAIMS = () => {
         measured: element.getBoundingClientRect().width,
       }))
       .filter((entry) => /^-?[0-9.]+px$/.test(entry.asked)),
+    // What the control wrote for itself, recorded by WATCH_OWN_LINES at the end
+    // of its own click. Null until a click has been seen.
+    own: window.__ownLines,
+    fits: {
+      scroll: root.scrollHeight,
+      client: root.clientHeight,
+      tallest: [...document.querySelectorAll("body *")]
+        .map((element) => ({
+          name: element.id || element.tagName,
+          bottom: Math.round(element.getBoundingClientRect().bottom),
+        }))
+        .sort((a, b) => b.bottom - a.bottom)[0],
+    },
   };
 };
 
@@ -945,6 +1024,7 @@ for (const demo of demos) {
         { width: box.width + 48, height: box.height + 48 },
         name
       );
+      await frame.evaluate(WATCH_OWN_LINES);
       const controls = await frame.$$("button:not(dialog button)");
       assert.ok(controls.length > 0, `${demo.id} offers no control in the ${name} frame`);
       const at = `${demo.id} in the ${name} frame (${box.width}px)`;
@@ -970,6 +1050,30 @@ for (const demo of demos) {
           const claims = await frame.evaluate(READ_CLAIMS);
           rounds.push(claims.lines.map((line) => line.text));
           const namesClamp = claims.lines.some((line) => CLAMPED.test(line.text));
+
+          // --- Nothing takes a control's own lines away from it. Read first,
+          // because a press whose lines were replaced is answering for another
+          // control, and every claim below it is then read off the wrong lines.
+          const own = claims.own;
+          const settled = claims.lines.map((line) => line.text);
+          if (own && own.length > 0 && settled.slice(0, own.length).join("\n") !== own.join("\n")) {
+            contradictions.push(
+              `${at}: ${id} press ${round} wrote ${JSON.stringify(own)} while its click was ` +
+                `being dispatched, and the panel settled holding ${JSON.stringify(settled)} - ` +
+                `something queued answered over the control that was pressed`
+            );
+          }
+
+          // --- Nothing scrolls inside the box the page gives the frame.
+          const fits = claims.fits;
+          if (fits.scroll > fits.client) {
+            contradictions.push(
+              `${at}: ${id} press ${round} leaves the document ${fits.scroll}px tall in a ` +
+                `${fits.client}px frame, ${fits.scroll - fits.client}px over, with ` +
+                `${fits.tallest.name} reaching ${fits.tallest.bottom}px - the box is the page's ` +
+                `and the room has to come out of the demo`
+            );
+          }
 
           // --- A line that excuses a clamped width is drawn as a refusal.
           // Asserted ahead of the two widths below because it is what makes

@@ -640,15 +640,58 @@ and not the intention - a demo that needs more room is better split than
 scrolled.
 
 **A demo added since is measured against those two heights rather than
-reopening them.** The four of **JS Elements**, committed 2026.11.24, reach 514px
-wide and 753px narrow at their tallest; the six of **JS DOM**, committed
-2026.11.29, reach 569px and 775px. All ten are inside the figures, so
-`element-observers` is still the demo that set them. Measure a new demo the same
-way before committing it, and say so where the figures are recorded if it is
-ever the tallest. Two of the six were over the narrow figure when they were
-first written and were shortened rather than left to scroll - their opening
-paragraph, which is the one part of a demo that costs lines at 288px and teaches
-nothing a control cannot.
+reopening them, and it is measured with every control pressed twice.** The frame
+carries a 1px border under a border-box rule, so what a demo actually gets is
+**734px by 670px** wide and **286px by 830px** narrow. Read at those boxes, each
+control pressed twice, the tallest each group reaches is:
+
+| Group | Wide | Narrow |
+| --- | --- | --- |
+| The five of `html-apis`, 2026.10.26 | 622px, `element-observers` | 744px, `element-observers` |
+| The four of **JS Elements**, 2026.11.24 | 523px, **Creating and Inserting** | 817px, **Creating and Inserting** |
+| The six of **JS DOM**, 2026.11.29 | 561px, **Forms and Validity** | 819px, **Text and Templates** |
+
+All fifteen are inside the two figures. `element-observers` still sets the wide
+one with 48px of slack; **Text and Templates** sets the narrow one with 11px.
+Measure a new demo the same way before committing it, and say so here if it is
+ever the tallest.
+
+**Press the controls, and press them twice - that is the reading that was
+missed.** The figures first recorded for the two November sets, 753px narrow for
+**JS Elements** and 775px for **JS DOM**, were read at rest, and at rest is the
+one state a demo is never in while a reader is using it: a panel holding three
+wrapped answers is taller than an empty one, and a control that appends to the
+document leaves it taller again on the second press. Two demos were over their
+box on 2026.12.01 when they were first read this way, and the room came out of
+the demo in both cases, because the frame's height is one decision for all
+fifteen:
+
+- **Forms and Validity** read 775px at rest and 858px with its submit pressed,
+  28px over the 830px it is given, which put `valid as sent: true` - the last
+  line of the submit's own answer - below the fold of the thing that had just
+  answered. Its opening paragraph went from four lines to three and three of its
+  panel lines lost a line each, bringing it to 790px.
+- **Element Observers** read exactly 670px at rest in the wide box, with no slack
+  at all, and 694px with `#add` pressed twice, because `#add` appends a row to
+  `#list` on every press and nothing bounded the list. The list is now bounded
+  the way the demo's own log panel already was, with `max-height` and
+  `overflow: auto`, and its opening paragraph went from four lines to two: 622px.
+
+**A control that appends to the document is bounded by the demo, not by the
+frame.** A log panel that appends rather than clearing, a list a control adds
+to, a tree a control grows - each needs a height of its own and
+`overflow: auto`, or the demo is one a reader can push past the frame by
+pressing a button twice. The frame scrolling is the honest fallback and not the
+intention. Two of the six **JS DOM** demos had already been shortened for the
+same reason when they were first written, by their opening paragraph, which is
+the one part of a demo that costs lines at 286px and teaches nothing a control
+cannot.
+
+`node --test tools/test-demo-pages-browser.mjs` holds every press at both widths
+to leaving the document no taller than the frame, so the next demo that outgrows
+one says so rather than waiting to be measured by hand. The boxes it frames at
+carry no border, so it reads 736 by 672 and 288 by 832 - two pixels more than
+the page gives each way, which the figures above leave room for.
 
 `node --test tools/test-example-selection.mjs` holds all of it: the grant, that
 the markup ships no frame for a `src` to be rewritten on, that an `embed` sheet

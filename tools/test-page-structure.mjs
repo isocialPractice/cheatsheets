@@ -163,3 +163,34 @@ test("nothing derives a path from an option's display text any more", () => {
   // out with the hand maintained optgroup rather than being left unreferenced.
   assert.doesNotMatch(html, /removeSpaceInVariable/);
 });
+
+// **The demo note is one sentence for the whole catalog, so it may name no
+// capability only some demos use.** It read "storage and the clipboard are
+// refused" from the days when the five framed demos were the `html-apis` group,
+// two of which reach those two. Thirteen of the fifteen in the catalog now touch
+// neither, so on those thirteen the sentence promised a refusal the demo had
+// nothing to refuse. The note's own
+// comment in `index.html` says it is markup rather than script because the
+// sandbox "is one decision for the whole catalog, not a property of the sheet
+// selected" - and a capability is a property of the sheet selected.
+//
+// Held here rather than in `tools/test-page-structure-browser.mjs`, which the
+// finding named: the wording is source text, and every case in that file skips
+// where Playwright is absent. This one runs on a bare clone.
+test("the demo note names no capability only some demos reach", () => {
+  const note = html.match(/<p class="demo-note">([\s\S]*?)<\/p>/);
+  assert.ok(note, "index.html no longer carries a `p.demo-note`");
+  const text = note[1].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  // The claim that is true of all of them, and the route out of the frame.
+  assert.match(text, /sandboxed frame with no origin of its own/);
+  assert.match(text, /reports that rather than failing quietly/);
+  assert.match(text, /Open the demo in its own tab/);
+  // The named capabilities, each of which only some of the demos reach.
+  for (const named of ["storage", "clipboard", "camera", "microphone", "geolocation"]) {
+    assert.doesNotMatch(
+      text,
+      new RegExp(`\b${named}\b`, "i"),
+      `the demo note names ${named}, which not every demo reaches`
+    );
+  }
+});

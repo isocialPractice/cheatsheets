@@ -1228,12 +1228,33 @@ const SIXTH_STACK = (() => {
 /**
  * The rail, the panel and the right margin of the sixth composition.
  *
- * **The rail is six steps, which is the mark square's own width.** The square is
- * the footer's link area and it sits on the left trim, so a rail of the same
- * width makes the left edge of the sheet one column from the top of the code
- * field to the bottom of the footer. The recorded rail is five steps and the
- * square six, which is a 48 px step in that edge nothing on the sheet explains;
- * the fourth widened the rail to seven and moved the step the other way.
+ * **The rail is six steps, which is a step wider than the recorded five**, and
+ * the step comes out of the panel - 63 against the recorded 64 - rather than out
+ * of the right margin, which keeps the artwork's six. A rail is the one coloured
+ * column of a sheet of this set and it runs the height of the panel, so what its
+ * width is read against is the listing beside it: the rail went out a step, and
+ * {@link panelFreedom} sends the listing's left inset out with it, to three
+ * steps to three and a half, the deepest of the four composed sets. The fourth
+ * composition is the only one with a wider rail, at seven; the third and the
+ * fifth narrowed it, to three and to four.
+ *
+ * **It is not the mark square's width, and this header said it was until
+ * 2026.12.01.** The claim was that a rail of the square's own width makes the
+ * left edge of the sheet one column from the top of the code field to the bottom
+ * of the footer. It does not: the square the footer lockup draws measures about
+ * 390 px on a composed sheet, because the 799 x 81 strip is scaled into the
+ * 3312 x 336 footer slot every composition sizes, so the left edge steps about
+ * 100 px outward where the rail's foot meets the footer. No rail of whole steps
+ * matches 390 either - eight steps is 384, the nearest - so a rail of this grid
+ * cannot make that edge one column and no document here claims it can.
+ *
+ * `MARK_SQUARE.width` in `api/cheatsheet/language.mjs` reads `STEP * 6` from a
+ * 292 px measurement off the hand-composed artwork, and that is the figure the
+ * claim was built on. It is left as it is: `layout.mjs` builds `followLeft`
+ * from it and two compositions set `runs.followLine.left` from it directly, so
+ * raising it moves the follow line on every sheet of several sets and changes
+ * figures the records state. The slot itself is a navy fill under an opaque
+ * footer image, so the width it carries draws nothing a reader sees.
  */
 const SIXTH_COLUMNS = {
   spine: { x: 0, width: STEP * 6, steps: 6 },
@@ -1362,9 +1383,10 @@ const SIXTH_LANGUAGE = {
     divider: { y: STEP * 67, height: STEP, steps: 1 },
     footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
   },
-  // The columns: a rail a step wider than the artwork's, at the mark square's
-  // own width, and the panel gives the step. The rail is the one rose column of
-  // the sheet and still runs the height of the panel.
+  // The columns: a rail a step wider than the artwork's, and the panel gives the
+  // step. The rail is the one rose column of the sheet and still runs the height
+  // of the panel. {@link SIXTH_COLUMNS} says why six, and why it is not the mark
+  // square's width.
   divisions: SIXTH_COLUMNS,
   rules: {
     width: SIXTH_BAR.width,

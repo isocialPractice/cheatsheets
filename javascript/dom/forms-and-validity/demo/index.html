@@ -70,8 +70,8 @@
 <body>
 <h1>Forms and Validity</h1>
 <p>
- The form carries <code>novalidate</code>, so every question below is asked in
- script. Each control puts back what it touched.
+ The form carries <code>novalidate</code>, so every question is asked in script.
+ Each control puts itself back.
 </p>
 <form id="signup" novalidate>
  <div class="line">
@@ -129,9 +129,9 @@
   event.preventDefault();
   log.textContent = "";
   const sent = new FormData(signup);
-  report("submit was caught, and preventDefault kept the page where it is");
+  report("preventDefault caught the submit, so the page stays");
   report(`it carried: ${[...sent].map(([key, value]) => `${key}=${value}`).join(", ")}`);
-  report(`the form reports itself valid: ${signup.checkValidity()}`);
+  report(`valid as sent: ${signup.checkValidity()}`);
  });
 
  document.querySelector("#live").addEventListener("click", () => {
@@ -157,7 +157,7 @@
   const sent = new FormData(signup);
   report(`named controls: ${[...sent.keys()].join(", ")}`);
   report(`email reads back as ${JSON.stringify(sent.get("email"))}`);
-  report("a control with no name is not in there, whatever it holds");
+  report("a control with no name is never in there");
  });
 
  document.querySelector("#ask").addEventListener("click", () => {

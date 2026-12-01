@@ -39,6 +39,137 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.16.1]
+
+The UI/UX review of `1.0.0-alpha.1.16.0` read the six **JS DOM** demos a reader
+presses rather than the sheets that describe them, and filed four defects. All
+four are here, and none of them is in the API: three are in the demo pages the
+catalog frames and one is in the catalog page itself. A patch rather than a
+minor, because nothing was added to the published surface - the catalog still
+holds 59 cheatsheets in two categories, and `SET_COMPOSITIONS` still holds six
+entries drawing exactly what they drew before.
+
+**What the four have in common is that the whole suite was green over every one
+of them.** Forty-nine test files, 1,542 cases, pressed those controls, measured
+those frames and read those records on the day they landed. So each fix below
+carries the check that would have caught it, and the three new claims under
+**Added** are written as claims about any demo rather than about these ones.
+
+**One of those claims then found a fifth, in a demo nobody had asked about.**
+`element-observers` has been in the catalog since 2026.10.26 and sits exactly on
+the wide frame's inner height with no slack at all, and its `#add` control
+appends a row to a list that nothing bounded - so two presses put it 22px over.
+It is fixed here, because a check that is switched off for the one demo it
+catches is not a check. The two records this version corrects, in
+`CONTRIBUTING.md` and `DESIGN_LANGUAGE.md`, are listed with the code.
+
+### Fixed
+
+- **The two scripted popover controls keep their own answers.** In
+  `javascript/dom/dialogs-and-popovers/demo/index.html`, `#pop` and `#toggle`
+  each cleared the panel and wrote three lines naming the popover API they had
+  just called, and both were then overwritten by the `toggle` listener that
+  reports for the declarative `popovertarget` button below them. The demo tried
+  to hold that listener off with a `scripted` flag raised around the call and
+  lowered in a `finally`, and a flag cannot do it: a popover's `toggle` event is
+  queued rather than dispatched during `showPopover`, so it arrives after the
+  call has returned and after the flag is already down. Read at 0, 60, 200, 600
+  and 1500 ms, both controls left only the listener's two lines, so
+  `the popover attribute reads "auto"`, `open now: true`, `toggled on: true` and
+  `toggled off: false` were written and never seen. What survives the queue is
+  the press, which is over before the event lands, so the listener now reads
+  which control was pressed and stands down for those two. The declarative
+  button's own two lines are exactly what they were, which is the point of the
+  sheet.
+- **Forms and Validity fits the frame the page gives it, with every control
+  pressed.** The narrow frame is 288 by 832 with a 1px border under a
+  border-box rule, so a demo gets 286 by 830. `#send` took the document to
+  858px, 28px over, which put `valid as sent: true` - the last line of the
+  submit's own answer - below the fold of the thing that had just answered;
+  `#data` took it to 836px. The room came out of the demo rather than out of the
+  frame, whose height is one decision for all fifteen demos: the opening
+  paragraph goes from four lines to three, and three panel lines lose a line
+  each. It now reaches 790px at its tallest, 40px inside the box.
+- **Element Observers bounds the list its own control grows.** `#add` appends an
+  `li` to `#list` on every press, which is what the demo's MutationObserver is
+  there to report, and nothing capped the list - so the document grew 24px per
+  press with no limit. In the wide box the demo already stood at exactly 670px,
+  the whole of what the frame gives it, so two presses put it 22px over and any
+  number of presses puts it as far over as the reader likes. `#list` now carries
+  `max-height` and `overflow: auto`, which is what `#log` in the same demo has
+  carried from the start for the same reason: it is the one panel here that
+  appends rather than clearing. Its opening paragraph goes from four lines to
+  two as well, so the demo reads 622px at its tallest rather than sitting on the
+  limit. Nothing about the three observers changes, and the list still grows -
+  it scrolls inside its own box past two rows, as the log does past its own
+  height.
+
+- **The sixth composition's rail no longer claims the mark square's width.**
+  `SIXTH_COLUMNS` in `api/cheatsheet/compositions.mjs` set the `javascript-dom`
+  rail to six steps on the grounds that this is "the mark square's own width",
+  so that "the left edge of the sheet [is] one column from the top of the code
+  field to the bottom of the footer". The rail draws 288px and the square the
+  footer lockup draws measures about 390px - the 799 by 81 strip is scaled into
+  the 3312 by 336 footer slot every composition sizes - so the left edge steps
+  about 100px outward where the two meet, and no rail of whole steps matches
+  390 in any case. The rail is unchanged, at the six steps the panel and the
+  listing's inset are set against; what goes is the claim, in the header and in
+  the set's record in `DESIGN_LANGUAGE.md`, which
+  `tools/test-set-compositions.mjs` reads against each other.
+  `MARK_SQUARE.width` is left at `STEP * 6`: `layout.mjs` and two compositions
+  build the follow line from it, so raising it would move that line on every
+  sheet of several sets to change a slot that draws nothing a reader sees.
+- **The catalog's demo note names no capability only some demos reach.**
+  `p.demo-note` in `index.html` read "storage and the clipboard are refused
+  inside it", which was true of the five `html-apis` demos it was written for,
+  two of which reach those two. Thirteen of the fifteen demos in the catalog now
+  touch neither, so on those thirteen a reader was told to expect a refusal the
+  demo had nothing to refuse. It is still one sentence of markup for the whole
+  catalog, which is the decision its own comment records - the frame has no
+  origin of its own, so anything needing one is refused inside it and reported
+  rather than failing quietly.
+- **The record's demo heights are read with the controls pressed, twice.**
+  **Fit the frame** in `CONTRIBUTING.md` recorded 753px narrow for the four **JS
+  Elements** demos and 775px for the six **JS DOM** ones, and both were read at
+  rest - the one state a demo is never in while a reader is using it, since a
+  panel holding three wrapped answers is taller than an empty one and a control
+  that appends leaves it taller again on the second press. Read at the page's own
+  boxes of 734 by 670 and 286 by 830, each control pressed twice, the figures are
+  523px wide and 817px narrow for **JS Elements**, 561px and 819px for **JS
+  DOM**, and 622px and 744px for the five of `html-apis`. All fifteen are inside
+  the two frame heights; `element-observers` still sets the wide one and **Text
+  and Templates** now sets the narrow one, where the record had
+  `element-observers` setting both. The section also records the two pixels the
+  frame's border takes off each dimension, which nothing had stated, and the rule
+  that a control which appends to the document is bounded by its own demo.
+
+### Added
+
+- **Nothing takes a control's own lines away from it.** The narration walk in
+  `tools/test-demo-pages-browser.mjs` reads the panel twice per press: once at
+  the end of the click's own dispatch, from a bubble-phase listener at the
+  window, and once when the press has settled. What the control wrote for itself
+  has to still be there in the second reading. That is the popover defect stated
+  without naming a demo - anything a page listens to that is queued rather than
+  dispatched, a `toggle`, a `close`, a mutation record, can clear the panel after
+  the control has finished writing and leave it answering for a control nobody
+  pressed - and both existing walks were green over it, because a press that
+  leaves somebody else's lines has still written a line, in the accent, with
+  nothing thrown. An `async` handler leaves the first reading empty and is held
+  to nothing, which is correct: it had not written anything yet.
+- **Nothing scrolls inside the box the page gives the frame.** After every press,
+  at both of `FRAME_BOXES`, the document is no taller than the viewport the
+  frame hands it. The header of that constant has said "nothing should scroll
+  inside either" since the narrow box landed and left it to the record; the
+  record was measured by hand and at rest. The same header now also records that
+  the harness frames two pixels larger each way than the page does, since its
+  frame carries no border.
+- **The demo note's wording is held.** `tools/test-page-structure.mjs` reads the
+  note out of `index.html` and holds it to the claim that is true of every demo
+  while refusing the named capabilities. It is in the source-text file rather
+  than the browser one so that it runs on a bare clone, where Playwright is
+  absent and every browser case skips.
+
 ## [1.0.0-alpha.1.16.0]
 
 The next content item of **New Cheatsheets** `->` **JavaScript**: **JS DOM** at

@@ -70,15 +70,23 @@
   resize: horizontal;
   overflow: auto;
  }
- #list { margin: 1rem 0 0; padding-left: 1.25rem; }
+ /* Bounded the way #log above is, and for the same reason: `#add` appends a row
+    on every press, so an unbounded list is a demo a reader can push past the
+    frame the page gives it by pressing one button twice. Two rows show, the
+    rest scroll, and the MutationObserver still reports every one of them. */
+ #list {
+  margin: 1rem 0 0;
+  padding-left: 1.25rem;
+  max-height: 3rem;
+  overflow: auto;
+ }
 </style>
 </head>
 <body>
 <h1>Element Observers</h1>
 <p>
- Three observers, none of which polls. Scroll the framed strip to cross the
- first, drag the right edge of the bordered box for the second, and add a row
- for the third.
+ Three observers, none of which polls: scroll the strip, drag the box's right
+ edge, add a row to the list.
 </p>
 <pre id="log" aria-live="polite"></pre>
 <div class="row">

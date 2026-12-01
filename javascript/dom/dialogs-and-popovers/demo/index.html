@@ -136,28 +136,39 @@
   }
  }
 
- /**
-  * Whether the popover's current change came from a script on this page.
-  *
-  * The `toggle` listener below is what answers for the declarative button, and
-  * that button runs no script of its own - so the listener has to report. Three
-  * controls here open the popover from script and report for themselves, and
-  * this is what keeps the listener out of their lines.
-  */
- let scripted = false;
+ /** The controls here that move the popover from script rather than by attribute. */
+ const SCRIPTED = new Set(["pop", "toggle"]);
 
- /** Opens or closes the popover from script, with the listener held off. */
- function fromScript(move) {
-  scripted = true;
-  try {
-   return move();
-  } finally {
-   scripted = false;
-  }
- }
+ /**
+  * The id of the button last pressed, or `""` for anything else clicked.
+  *
+  * **This is what keeps the `toggle` listener out of the scripted controls'
+  * lines, and a flag raised around the call is not.** The listener below
+  * answers for the declarative button, which runs no script of its own, so
+  * something has to tell its own transitions from the two controls that report
+  * for themselves. A `scripted` flag lowered in a `finally` cannot: a popover's
+  * `toggle` event is queued rather than dispatched during `showPopover`, so it
+  * arrives after the call has returned and after the flag is already down - and
+  * the listener then cleared the panel and wrote its two lines over the
+  * control's three. What does survive the queue is the press, which is over
+  * before the event lands, so the control that was pressed is the control the
+  * panel answers for.
+  */
+ let lastPressed = "";
+
+ // Capture, so the press is recorded before the control's own handler runs and
+ // is in hand however late the `toggle` it causes arrives.
+ document.addEventListener(
+  "click",
+  (event) => {
+   const button = event.target instanceof Element ? event.target.closest("button") : null;
+   lastPressed = button ? button.id : "";
+  },
+  true
+ );
 
  tip.addEventListener("toggle", (event) => {
-  if (scripted) return;
+  if (SCRIPTED.has(lastPressed)) return;
   log.textContent = "";
   report(`the popover is now ${event.newState}`);
   report("popovertarget on a button is the whole of what did that");
@@ -207,13 +218,11 @@
    warn("this engine has no popover API, so the attribute does nothing");
    return;
   }
-  fromScript(() => {
-   if (knows(":popover-open") && tip.matches(":popover-open")) tip.hidePopover();
-   tip.showPopover();
-  });
+  if (knows(":popover-open") && tip.matches(":popover-open")) tip.hidePopover();
+  tip.showPopover();
   report(`the popover attribute reads ${JSON.stringify(tip.getAttribute("popover"))}`);
   report(`open now: ${knows(":popover-open") ? tip.matches(":popover-open") : "unknown"}`);
-  fromScript(() => tip.hidePopover());
+  tip.hidePopover();
   report("auto is the default, so a click outside would have closed it too");
  });
 
@@ -223,12 +232,11 @@
    warn("this engine has no popover API, so there is nothing to toggle");
    return;
   }
+  if (knows(":popover-open") && tip.matches(":popover-open")) tip.hidePopover();
   // `togglePopover` answers with the state it left behind, which is what makes
   // it readable without asking the element afterwards.
-  const [on, off] = fromScript(() => {
-   if (knows(":popover-open") && tip.matches(":popover-open")) tip.hidePopover();
-   return [tip.togglePopover(), tip.togglePopover()];
-  });
+  const on = tip.togglePopover();
+  const off = tip.togglePopover();
   report(`toggled on: ${on}`);
   report(`toggled off: ${off}`);
   report("the button below these needs no script for the same two calls");

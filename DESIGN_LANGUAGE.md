@@ -2107,12 +2107,27 @@ either side of it. The alternative was taking the steps off the heading band and
 the panel, and neither has them to give: the band is holding a title at the top
 of the scale, and the panel is where the step the rail took came from.
 
-**The rail is six steps, which is the mark square's own width.** The square is
-the footer's own link area and it sits on the left trim, so a rail of the same
-width makes the left edge of the sheet one column from the top of the code field
-to the bottom of the footer. The recorded rail is five steps against a square of
-six, which is a 48 px step in that edge nothing on the sheet explains; the fourth
-composition widened the rail to seven and moved the step the other way.
+**The rail is six steps, a step wider than the recorded five**, and the step
+comes out of the panel - 63 against the recorded 64 - rather than out of the
+right margin, which keeps the artwork's six. The rail is the one coloured column
+of a sheet here and it runs the height of the panel, so what its width is read
+against is the listing beside it: the rail went out a step, and the panel's left
+inset goes out with it, to three steps to three and a half, the deepest of the
+four composed sets. The fourth composition is the only one with a wider rail, at
+seven; the third and the fifth narrowed it, to three and to four.
+
+**It is not the mark square's width, and this record said it was until
+2026.12.01.** The claim was that a rail of the square's own width makes the left
+edge of the sheet one column from the top of the code field to the bottom of the
+footer. It does not. The square the footer lockup draws measures about 390 px on
+a composed sheet - the 799 x 81 strip is scaled into the 3312 x 336 footer slot
+every composition sizes - so the left edge steps about 100 px outward where the
+rail's foot meets the footer, and no rail of whole steps matches 390 in any case,
+eight steps being 384 and the nearest. `MARK_SQUARE.width` in
+`api/cheatsheet/language.mjs` reads six steps from a 292 px measurement off the
+hand-composed artwork, which is where the claim came from; it is left as it is,
+because `layout.mjs` and two compositions build the follow line from it and the
+slot draws nothing a reader sees.
 
 #### The display stack, and the descender each gap clears
 
