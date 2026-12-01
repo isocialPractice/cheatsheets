@@ -39,6 +39,56 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.16.2]
+
+The published site and a new set now choose colour by a recorded method rather
+than by eye. A colour added to or changed on the site, in `index.html` or
+`docs/docs.css`, is chosen with the `html-css-style-color-guide` skill and then
+held to its floor by the suite that already measures that stylesheet, and a new
+set's palette is chosen with the same skill alongside `graphic-designer`. A
+patch rather than a minor, because nothing was added to the published surface:
+the catalog still holds 59 cheatsheets in two categories, `SET_COMPOSITIONS`
+still holds six entries drawing exactly what they drew before, and no token on
+the site moved.
+
+**The method was read against the site before it was recorded.** Every token
+the two stylesheets declare was read against each of the guide's rules - the
+grounds, the text inks, the place of hot colours, the 60-30-10 split, gradients
+and contrast - and none needed to move. The guide's 60-30-10 names a hot
+accent, and the site keeps the mark's green in that role, because its palette
+is sampled from `mark.png`. Measuring every pairing again for the reading found
+three ratios in the record 0.01 off, which are corrected here.
+
+### Added
+
+- **The site's colour method.** **The documentation site** in
+  `DESIGN_LANGUAGE.md` states that a colour on either half of the site is
+  chosen with the colour guide, written into the record with its measured
+  ratio, and only then put in the stylesheet, where `tools/test-contrast.mjs`
+  or `tools/test-docs-site.mjs` holds it to its floor. A table beside it reads
+  the tokens as they stood on 2026.12.01 against each of the guide's rules.
+  **A colour goes in the record before it goes in the stylesheet** in
+  `CONTRIBUTING.md` names the skill for the same choice.
+- **A new set's colour method.** **Set compositions** in `DESIGN_LANGUAGE.md`
+  states that the colour half of a new set's composition is chosen with the
+  colour guide alongside `graphic-designer`, against the site's tokens and the
+  sets already drawn, and how the guide's rules map onto a sheet: its ground
+  rules bind the ground and the paper, its text rules every ink set on them, and
+  its 60-30-10 split is the ground, the panel and the accent. **A new set names
+  the composition it is drawn in** in `CONTRIBUTING.md` says the same where a
+  contributor meets the set rules. No floor moves: a palette still clears
+  `assertReadable` before it is recorded.
+
+### Fixed
+
+- **Three code surface ratios in The documentation site.** `#020433` on
+  `#EEEEF1` is 16.98:1 rather than 16.99:1, `#414566` on `#EEEEF1` is 8.00:1
+  rather than 7.99:1, and `#9EBEA7` on `#0A0C44` is 9.03:1 rather than 9.04:1,
+  by the WCAG formula `tools/test-docs-site.mjs` measures with. The comment
+  beside `--code` in `docs/docs.css` carried the first and is corrected with
+  it. All three clear their floors at either figure, which is why no check saw
+  them.
+
 ## [1.0.0-alpha.1.16.1]
 
 The UI/UX review of `1.0.0-alpha.1.16.0` read the six **JS DOM** demos a reader

@@ -19,7 +19,7 @@
  --text-secondary: #414566;
  --border: #6F6F8C;
  --accent: #2E7534;
- /* The code surface. #020433 reaches 16.99:1 on it and #2E7534 reaches
+ /* The code surface. #020433 reaches 16.98:1 on it and #2E7534 reaches
     4.89:1, so a listing carries body ink and an inline link at full strength
     rather than being a panel text has to be lightened for. */
  --code: #EEEEF1;

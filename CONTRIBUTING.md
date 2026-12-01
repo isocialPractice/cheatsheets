@@ -516,6 +516,14 @@ the one the set before it used. So a sheet names its set's composition in its
 own `sheet.json`, as `composition`, by the id
 `api/cheatsheet/compositions.mjs` records it under.
 
+**A new set's palette is chosen with the `html-css-style-color-guide` skill
+alongside `graphic-designer`**: the ground, the paper, the accent and its
+substitution on paper, the display ink and the six panel inks, read against the
+published site's tokens and every set already drawn. No floor moves for it. The
+palette still clears `assertReadable` before it is recorded, and its measured
+ratios go into the set's own record section under **Set compositions** in
+`DESIGN_LANGUAGE.md`, which says how the guide's rules map onto a sheet.
+
 | | |
 | --- | --- |
 | What a composition is, and the ones the repository holds | **Set compositions** in `DESIGN_LANGUAGE.md` |
@@ -1004,6 +1012,16 @@ blob URL renders, and it is the same document.
 test holds the shared tokens equal across the two and every colour in either
 against a table in `DESIGN_LANGUAGE.md`. A new ground is measured against the
 inks it carries and written into **The documentation site** there first.
+
+**The colour itself is chosen with the `html-css-style-color-guide` skill**,
+for `index.html` and `docs/docs.css` alike, the way `graphic-designer` is named
+for a drawing. That holds for a role added, a token changed and a page that
+brings a colour of its own. The guide chooses it, the record takes it with its
+measured ratio, and then the suite that already measures that stylesheet holds
+it to its floor: `tools/test-contrast.mjs` for the app page and
+`tools/test-docs-site.mjs` for the documentation. **The documentation site** in
+`DESIGN_LANGUAGE.md` records how the tokens read against each of the guide's
+rules.
 
 ## Before you commit
 

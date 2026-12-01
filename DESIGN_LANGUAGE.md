@@ -235,12 +235,12 @@ record was:
 
 | Pairing | Ratio | Passes |
 | --- | --- | --- |
-| `#020433` on `#EEEEF1` | 16.99:1 | AA normal |
-| `#414566` on `#EEEEF1` | 7.99:1 | AA normal |
+| `#020433` on `#EEEEF1` | 16.98:1 | AA normal |
+| `#414566` on `#EEEEF1` | 8.00:1 | AA normal |
 | `#2E7534` on `#EEEEF1` | 4.89:1 | AA normal |
 | `#6F6F8C` on `#EEEEF1` | 4.19:1 | AA non-text |
 | `#F8F8F9` on `#0A0C44` | 17.22:1 | AA normal |
-| `#9EBEA7` on `#0A0C44` | 9.04:1 | AA normal |
+| `#9EBEA7` on `#0A0C44` | 9.03:1 | AA normal |
 | `#4CAE50` on `#0A0C44` | 6.51:1 | AA normal |
 | `#6F6F8C` on `#0A0C44` | 3.77:1 | AA non-text |
 
@@ -278,6 +278,35 @@ JavaScript off is a cost nothing here is paying for.
 `aria-current="page"` and, with it, a 2px left border in the column and weight
 with an underline in the wrapped row. Either way there is a signal that
 survives a reader who cannot tell the two greens apart.
+
+**A colour on the site is chosen with the colour guide, then measured.** Both
+halves of the published site, the `<style>` block in `index.html` and
+`docs/docs.css`, take a colour the same way when a role is added, a token
+changes or a page gains one. It is chosen with the `html-css-style-color-guide`
+skill, the way `graphic-designer` is named for a drawing; it is written into
+**Palette and roles** or the tables in this section with its measured ratio;
+and only then does it go into the stylesheet, where the suite that already
+measures that stylesheet holds it to its floor - `tools/test-contrast.mjs` for
+`index.html` and `tools/test-docs-site.mjs` for `docs/docs.css`. The floor
+decides whether a colour can be read, and the guide decides whether it belongs
+beside the rest.
+
+The tokens both files declared on 2026.12.01, read against each of the guide's
+rules:
+
+| The guide's rule | The tokens it reads | Holds |
+| --- | --- | --- |
+| A ground is off white, a light cool colour or a subtle neutral, never a hot colour, a purple, a magenta or a pink | `#F8F8F9` and `#EEEEF1` on light, neutrals at hue 240; `#020433` and `#0A0C44` on dark, navies at hue 238 | Yes |
+| Text on a light ground is near black or a dark neutral, text on a dark ground is near white, and no text is yellow, pink, light on light or dark on dark | `#020433` and `#414566` on light; on dark `#F8F8F9`, inside the guide's near white span of `#F0F2F3` to `#FFFFFF`, and `#9EBEA7` | Yes |
+| Hot colours are held for alerts, warnings and errors | The site draws none of the three, and every token is a blue, a green or a neutral | Yes |
+| 60-30-10: a cool or light primary, a secondary, and an accent | The ground is the primary, the body ink and the code surface the secondary, and the brand green the accent | Yes, with the accent the mark's |
+| A gradient keeps to one colour family | The site draws no gradient | Nothing to read |
+| No pairing falls under its contrast floor | Every pairing in **Palette and roles** and in this section clears its floor | Yes |
+
+The guide's 60-30-10 names a hot accent, and the same guide holds hot colours
+for alerts. The site's accent stays the mark's green, because the palette is
+sampled from `mark.png` and a design specification is the case the guide sets
+its own preferences aside for. No token moved for the reading.
 
 ## The sheets
 
@@ -1243,6 +1272,19 @@ set is drawn in a design of its own - its own layout, type treatment and colour
 side by side can tell which batch each belongs to before reading a word of
 either. The sets are read three to a row on a profile grid as well as one at a
 time, which is where that reads as a rhythm rather than as inconsistency.
+
+**A new set's colour is chosen by a method, not by eye.** The colour half of
+its composition - the ground, the paper, the accent and its substitution on
+paper, the display ink and the six panel inks - is chosen with the
+`html-css-style-color-guide` skill alongside `graphic-designer`, the two read
+together: the guide's ground rules bind the ground and the paper, its text
+rules bind every ink set on them, and its 60-30-10 split is the ground, the
+panel and the accent. The palette is chosen against the published site's
+tokens, recorded under **The documentation site** and **Palette and roles**,
+and against every set already drawn, so a new set reads as its own and as this
+repository's at once. No floor moves for it: what the two give still clears
+`assertReadable` before it is recorded, and every measured ratio goes into the
+set's own record section below, as every set's has.
 
 A sheet names its composition in its own document, as `composition`, and
 `api/cheatsheet/compositions.mjs` is what the name resolves to. **A sheet naming
