@@ -145,6 +145,7 @@ export const SECTION_KINDS = ["entries", "listing"];
  * @property {number} [left] Where a left aligned run starts.
  * @property {number} [measure] How wide a run may be before it is stepped down.
  * @property {'left' | 'centre'} [align]
+ * @property {number} [centre] Where a centred run is centred, where it is not the canvas's middle.
  * @property {string} [reserve] A slot whose width and gap come out of this one's measure.
  * @property {number} [gap] For an asset slot, the space between it and the run beside it.
  */
@@ -199,6 +200,42 @@ export function layoutFor(language, options = {}) {
   // `shapes.mjs` resolved for a document, so every composition in no shape
   // derives exactly the slots it always has.
   const regionSlots = shapeSlots(language);
+  const railRight = language.rail === "right";
+
+  // **A full-height list** - shape C's - is a column from the foot of the
+  // masthead to the divider, so the title band shares the canvas with it. The
+  // column frames the band on its own side, so the two bars there are not
+  // drawn; the title and the subtitle are set between the column and the far
+  // bars, a gutter clear of each, and centred there. Every other composition
+  // keeps the band whole.
+  const column = language.regions?.list?.full
+    ? { from: divisions.spine.x, to: divisions.spine.x + divisions.spine.width }
+    : undefined;
+  const headingSpan = column
+    ? railRight
+      ? { from: rules.width + rules.gutter, to: column.from - rules.gutter }
+      : { from: column.to + rules.gutter, to: canvas - rules.width - rules.gutter }
+    : undefined;
+  const headingCentre = headingSpan ? (headingSpan.from + headingSpan.to) / 2 : undefined;
+  const headingMeasure = headingSpan ? headingSpan.to - headingSpan.from : rules.measure;
+
+  // **Shape D's mark square takes the rail's side**, so on a right-hand sheet
+  // the square sits at the right trim and the follow line is reflected with
+  // it. The masthead's order is the composition's, and is read where the
+  // lockup is placed.
+  const markRight = language.shape?.mark === "rail" && railRight;
+  const markBox = markRight ? { ...markSquare, x: canvas - markSquare.x - markSquare.width } : { ...markSquare };
+  const followMeasure = toRightMargin(followLeft);
+  const followStart = markRight ? canvas - followLeft - followMeasure : followLeft;
+
+  // The rail's column runs the whole height a shape's bands leave it: from
+  // the top of the title band for a full-height list, and past the panel's
+  // foot to the divider where a band was taken off the code band's foot.
+  const spineFoot = bands.divider.y - (bands.code.y + bands.code.height);
+  const spineBleed = {
+    top: column ? bands.code.y - bands.heading.y : insets.spineTop,
+    ...(spineFoot > 0 ? { bottom: spineFoot } : {}),
+  };
 
   /** One of the four bars flanking the title, which sit on no column. */
   const flank = (key, side) => ({
@@ -215,6 +252,13 @@ export function layoutFor(language, options = {}) {
       height: rules[key].height,
     },
   });
+  /** The bars a layout draws: all four, or the far pair beside a full-height column. */
+  const nearSide = railRight ? "right" : "left";
+  const flanks = ["upper", "lower"]
+    .flatMap((key) => [flank(key, "left"), flank(key, "right")])
+    .filter((bar) => !column || !bar.name.endsWith(`-${nearSide}`));
+  // Upper pair then lower pair, left before right, which is the order the
+  // four were always listed and painted in.
 
   return {
     name: options.name ?? "sheet",
@@ -256,21 +300,16 @@ export function layoutFor(language, options = {}) {
         column: "spine",
         paint: "green",
         shape: "block",
-        bleed: language.regions?.paragraph
-          ? { top: insets.spineTop, bottom: bands.paragraph.height }
-          : { top: insets.spineTop },
+        bleed: spineBleed,
       },
       ...regionSlots,
       { name: "divider", draw: "fill", stage: "ground", row: "divider", paint: "green", shape: "block" },
 
       // --- The four bars flanking the title --------------------------------
-      flank("upper", "left"),
-      flank("upper", "right"),
-      flank("lower", "left"),
-      flank("lower", "right"),
+      ...flanks,
 
       // --- The mark square, drawn only where the footer asset is absent ----
-      { name: "mark-square", draw: "fill", stage: "mark", row: "footer", paint: "navy", shape: "block", box: { ...markSquare } },
+      { name: "mark-square", draw: "fill", stage: "mark", row: "footer", paint: "navy", shape: "block", box: markBox },
 
       // --- The two places an asset is placed rather than shapes drawn ------
       {
@@ -306,8 +345,9 @@ export function layoutFor(language, options = {}) {
         paint: "heading",
         ground: "white",
         baseline: runs.title.baseline,
-        measure: rules.measure,
+        measure: headingMeasure,
         align: "centre",
+        ...(headingCentre === undefined ? {} : { centre: headingCentre }),
         holds: "heading",
       },
       {
@@ -321,8 +361,9 @@ export function layoutFor(language, options = {}) {
         paint: "heading",
         ground: "white",
         baseline: runs.subtitle.baseline,
-        measure: rules.measure,
+        measure: headingMeasure,
         align: "centre",
+        ...(headingCentre === undefined ? {} : { centre: headingCentre }),
         holds: "heading",
       },
       {
@@ -347,8 +388,8 @@ export function layoutFor(language, options = {}) {
         paint: "navy",
         ground: "white",
         baseline: runs.followLine.baseline,
-        left: followLeft,
-        measure: toRightMargin(followLeft),
+        left: followStart,
+        measure: followMeasure,
         align: "left",
       },
     ],
@@ -383,11 +424,13 @@ function shapeSlots(language) {
   if (regions.list) {
     const pad = regions.list.pad * step;
     const foot = bands.divider.y - pad;
+    // Level with the panel, or a pad under the masthead for a full-height list.
+    const top = regions.list.full ? bands.heading.y + pad : bands.code.y;
     const box = {
       x: divisions.spine.x + pad,
-      y: bands.code.y,
+      y: top,
       width: divisions.spine.width - pad * 2,
-      height: foot - bands.code.y,
+      height: foot - top,
     };
     slots.push(
       { name: "info-list-ground", draw: "fill", stage: "ground", paint: "white", shape: "block", box },
@@ -424,6 +467,41 @@ function shapeSlots(language) {
         ground: "white",
         align: "left",
         box: { x: box.x + pad, y: box.y + pad / 2, width: box.width - pad * 2, height: box.height - pad },
+      }
+    );
+  }
+  // The opening paragraph and the footnotes are set on the paper in the
+  // panel's column, starting where the lead-in starts and stopping a pad short
+  // of the panel's far edge, each in a band `drawnShape` took off the code
+  // band. Their ground is the band itself, painted as paper.
+  for (const [region, slot] of [["opening", "opening-paragraph"], ["footnotes", "footnotes"]]) {
+    if (!regions[region]) continue;
+    const pad = regions[region].pad * step;
+    const band = bands[region];
+    const left = divisions.panel.x + language.insets.leadInFromSpine;
+    slots.push(
+      {
+        name: `${slot}-ground`,
+        draw: "fill",
+        stage: "ground",
+        paint: "white",
+        shape: "block",
+        box: { x: divisions.panel.x, y: band.y, width: divisions.panel.width, height: band.height },
+      },
+      {
+        name: slot,
+        draw: "text",
+        stage: "run",
+        size: "leadIn",
+        paint: "heading",
+        ground: "white",
+        align: "left",
+        box: {
+          x: left,
+          y: band.y + pad / 2,
+          width: divisions.panel.x + divisions.panel.width - pad - left,
+          height: band.height - pad,
+        },
       }
     );
   }
@@ -614,6 +692,7 @@ export const LAYOUT_SCHEMA = {
           left: { type: "number", optional: true },
           measure: { type: "number", optional: true, min: 0 },
           align: { type: "string", optional: true, oneOf: ["left", "centre"] },
+          centre: { type: "number", optional: true },
           reserve: { type: "string", optional: true, notEmpty: true },
           gap: { type: "number", optional: true, min: 0 },
         },

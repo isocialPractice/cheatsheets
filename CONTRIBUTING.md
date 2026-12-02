@@ -159,14 +159,15 @@ between at its own width and the lead-in following it - and nothing else moves.
 A `layout` option is the caller's statement of the whole grid, so it is drawn
 as given whatever side the document names.
 
-Either shape may also carry the two text regions a composition in a **shape**
-draws beside the code: `infoList`, a short list of phrases, at most eight, set
-in a column on the rail's side, and `infoParagraph`, a run of prose set under
-the panel. The composition says where the regions are and the document says
+Either shape may also carry the text regions a composition in a **shape** draws
+beside the code: `infoList`, a short list of phrases, at most eight, set in a
+column on the rail's side; `infoParagraph`, a run of prose set under the panel;
+`openingParagraph`, a run of prose set under the lead-in; and `footnotes`, at
+most four numbered notes set under the panel at the display floor. The composition says where the regions are and the document says
 what goes in them, so the two are held against each other: a region the
 document leaves out collapses and the panel takes its room, and a field the
 composition has no region for is refused with the composition's name in the
-message. The shapes, and the reference compositions `shape-a` and `shape-b`
+message. The four shapes, and the reference compositions `shape-a` to `shape-d`
 they are measured in, are under **Composition shapes** in `DESIGN_LANGUAGE.md`.
 No set in the catalog is drawn in one yet, so a catalog sheet carries neither
 field.
@@ -546,6 +547,14 @@ palette still clears `assertReadable` before it is recorded, and its measured
 ratios go into the set's own record section under **Set compositions** in
 `DESIGN_LANGUAGE.md`, which says how the guide's rules map onto a sheet.
 
+**A new category's sets draw from the composition shapes.** The first set of a
+new language category draws from the four shapes under **Composition shapes** in
+`DESIGN_LANGUAGE.md`, adding design and data elements as it needs them, and
+names its shape in its composition record with `shaped`. Each later set in that
+category applies the element changes: the rail's side, the list's side, the
+masthead's order and the mark's side. A later set is the first set with those
+turned, rather than a design started again.
+
 **A new set's sheets alternate their rail.** In the order the catalog lists
 them, the set's first sheet leaves `rail` out and draws on the recorded left,
 the second carries `"rail": "right"`, the third leaves it out again, and so on.
@@ -802,7 +811,10 @@ way so far.
 5. **Write the cheatsheets**, per the section above: `meta.json` at every
    level, then one `sheet.json` and one payload each. A category's first batch
    is a set, so it also needs a composition of its own, per **A new set names
-   the composition it is drawn in** above.
+   the composition it is drawn in** above. That first set draws from the four
+   composition shapes, and each set the category adds after it applies the
+   element changes - the rail's side, the list's side, the masthead's order and
+   the mark's side - as that section says.
 
 6. **Regenerate and gate the catalog**, then run the suite.
 
@@ -931,7 +943,7 @@ documents the composition shapes are held by.
 | `fixtures/site/` | Six pages, half tutorial and half tool documentation, carrying every marking and every page shape the tooling reads. It reads clean: the tool has nothing to report about it |
 | `fixtures/site-taken/` | A second root where everything is already the site owner's - a `cheatsheets/` folder the output ladder resolves past, and a hand written menu a run refuses |
 | `fixtures/expected/` | Every file a run creates or changes in either root, committed at the path it lands at |
-| `fixtures/shapes/` | Four sheet documents, one per composition shape on each side of the rail, which `tools/test-sheet-shapes.mjs` and `tools/test-sheet-shapes-browser.mjs` compose. Named for the shape and the side rather than `sheet.json`, so the catalog walk never reads them |
+| `fixtures/shapes/` | Eight sheet documents, one per composition shape on each side of the rail, which `tools/test-sheet-shapes.mjs` and `tools/test-sheet-shapes-browser.mjs` compose. Named for the shape and the side rather than `sheet.json`, so the catalog walk never reads them |
 
 Each root has a README of its own:
 [site](fixtures/site/README.md),

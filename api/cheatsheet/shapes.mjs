@@ -23,10 +23,14 @@
 // | --- | --- | --- |
 // | `A` | `list` | An info list column beside the code panel, on the rail's side, padded by the rail |
 // | `B` | `list`, `paragraph` | A, with an additional paragraph under the panel, padded by the rail too |
+// | `C` | `list`, `opening`, `footnotes` | An opening paragraph under the lead-in, footnotes under the panel, and the list as a column the full height under the masthead |
+// | `D` | none | The masthead lockup with its mark first, and the footer's mark square on the rail's side |
 //
-// Both regions are placed against the divisions rather than at coordinates, so
+// Every region is placed against the divisions rather than at coordinates, so
 // the rail's side decides theirs: `railed` in `layout.mjs` reflects the columns
-// and every region placed against them comes along.
+// and every region placed against them comes along. Shape D carries no data at
+// all: what it changes is the order of the masthead's two halves and the side
+// of the footer's mark, and both are the record's to say.
 
 import { SHEET_LANGUAGE } from "./language.mjs";
 
@@ -38,16 +42,29 @@ import { SHEET_LANGUAGE } from "./language.mjs";
 export const SHAPE_REGIONS = {
   list: { field: "infoList", slot: "info-list", what: "info list" },
   paragraph: { field: "infoParagraph", slot: "info-paragraph", what: "additional paragraph" },
+  opening: { field: "openingParagraph", slot: "opening-paragraph", what: "opening paragraph" },
+  footnotes: { field: "footnotes", slot: "footnotes", what: "footnotes" },
 };
 
 /**
  * Every shape on record, by the name a composition record carries.
  *
- * @type {Record<string, { name: string, regions: string[], title: string }>}
+ * `list` on a shape overrides the list's geometry, which is how C's column runs
+ * the full height; `lockup` and `mark` are D's, and say the order of the
+ * masthead's two halves and which side the footer's mark square takes.
+ *
+ * @type {Record<string, { name: string, regions: string[], title: string, list?: object, lockup?: 'mark-first', mark?: 'rail' }>}
  */
 export const SHAPES = {
   A: { name: "A", regions: ["list"], title: "An info list beside the panel" },
   B: { name: "B", regions: ["list", "paragraph"], title: "An info list, and a paragraph under the panel" },
+  C: {
+    name: "C",
+    regions: ["list", "opening", "footnotes"],
+    title: "An opening paragraph, footnotes, and a full-height info list",
+    list: { full: true },
+  },
+  D: { name: "D", regions: [], title: "The mark first in the masthead, and on the rail's side in the footer", lockup: "mark-first", mark: "rail" },
 };
 
 /**
@@ -70,6 +87,15 @@ export const SHAPES = {
 export const SHAPE_GEOMETRY = {
   list: { steps: 17, pad: 1 },
   paragraph: { steps: 10, pad: 1 },
+  // The opening paragraph's band is taken off the top of the code band, under
+  // the lead-in, and set on the paper itself rather than in a box: it reads on
+  // from the lead-in above it. Eight steps holds three lines at a cap above
+  // the footnotes' floor, which keeps the opening the louder of the two.
+  opening: { steps: 8, pad: 1 },
+  // The footnotes' band is taken off the foot of the code band, under the
+  // panel, on the paper too, and set at the display floor. Six steps holds two
+  // notes of a line each.
+  footnotes: { steps: 6, pad: 1 },
 };
 
 /**
@@ -95,9 +121,23 @@ export function shaped(language, name) {
     ...language,
     shape: {
       name: shape.name,
-      ...Object.fromEntries(shape.regions.map((region) => [region, { ...SHAPE_GEOMETRY[region] }])),
+      ...Object.fromEntries(
+        shape.regions.map((region) => [region, { ...SHAPE_GEOMETRY[region], ...(shape[region] ?? {}) }])
+      ),
+      ...(shape.lockup ? { lockup: shape.lockup } : {}),
+      ...(shape.mark ? { mark: shape.mark } : {}),
     },
   };
+}
+
+/**
+ * Names joined the way a sentence lists them: `A`, `A or B`, `A, B or C`.
+ *
+ * @param {string[]} names
+ * @returns {string}
+ */
+function listed(names) {
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names.at(-1)}` : names.join("");
 }
 
 /** The languages already drawn for one set of filled regions, keyed per language. */
@@ -155,7 +195,7 @@ export function drawnShape(language, doc, composition) {
       `cheatsheet: the document carries ${named}, and the ${JSON.stringify(composition)} composition ` +
         `draws no ${what}` +
         (shape ? `: it is in shape ${shape.name}.` : ": it is in no shape.") +
-        ` A composition in shape ${offers.join(" or ")} has the region, or the document can leave the field out.`
+        ` A composition in shape ${listed(offers)} has the region, or the document can leave the field out.`
     );
   }
   if (!shape) return language;
@@ -169,7 +209,7 @@ export function drawnShape(language, doc, composition) {
   let nextDivisions = divisions;
   let nextBands = bands;
   let nextRuns = runs;
-  /** @type {Record<string, { pad: number, steps: number }>} */
+  /** @type {Record<string, { pad: number, steps: number, full?: boolean }>} */
   const regions = {};
   if (filled.list && shape.list) {
     const width = (shape.list.steps + shape.list.pad * 2) * step;
@@ -189,15 +229,34 @@ export function drawnShape(language, doc, composition) {
     nextRuns = { ...runs, leadIn: { ...runs.leadIn, left: runs.leadIn.left + gives } };
     regions.list = { ...shape.list };
   }
-  if (filled.paragraph && shape.paragraph) {
-    const height = shape.paragraph.steps * step;
+  // A band off the top of the code band, under the lead-in, and the panel
+  // starts below it. Read off the bands as the steps before left them, so two
+  // bands taken off one code band each take their own share of it.
+  const offTop = (region) => {
+    const height = shape[region].steps * step;
+    const code = nextBands.code;
     nextBands = {
-      ...bands,
-      code: { ...bands.code, height: bands.code.height - height, steps: bands.code.steps - shape.paragraph.steps },
-      paragraph: { y: bands.code.y + bands.code.height - height, height, steps: shape.paragraph.steps },
+      ...nextBands,
+      code: { ...code, y: code.y + height, height: code.height - height, steps: code.steps - shape[region].steps },
+      [region]: { y: code.y, height, steps: shape[region].steps },
     };
-    regions.paragraph = { ...shape.paragraph };
-  }
+    regions[region] = { ...shape[region] };
+  };
+  // A band off the foot of the code band, under the panel, and the panel ends
+  // above it.
+  const offFoot = (region) => {
+    const height = shape[region].steps * step;
+    const code = nextBands.code;
+    nextBands = {
+      ...nextBands,
+      code: { ...code, height: code.height - height, steps: code.steps - shape[region].steps },
+      [region]: { y: code.y + code.height - height, height, steps: shape[region].steps },
+    };
+    regions[region] = { ...shape[region] };
+  };
+  if (filled.opening && shape.opening) offTop("opening");
+  if (filled.paragraph && shape.paragraph) offFoot("paragraph");
+  if (filled.footnotes && shape.footnotes) offFoot("footnotes");
   const drawn = { ...language, divisions: nextDivisions, bands: nextBands, runs: nextRuns, regions };
   if (!DRAWN.has(language)) DRAWN.set(language, new Map());
   DRAWN.get(language).set(key, drawn);

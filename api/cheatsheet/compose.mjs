@@ -758,12 +758,15 @@ export function composeSheet(doc, options = {}) {
   const wordmarkWidth = drawnWidth(wordmark, { fontSize: mastheadSize, face });
   const lockupLeft =
     (language.canvas - (wordmarkWidth + markSlot.gap + markSlot.box.width)) / 2;
+  // Shape D sets the mark first and the wordmark after it, the lockup's two
+  // halves in the other order about the same centre.
+  const markFirst = language.shape?.lockup === "mark-first";
   if (markPlaced) {
     const placed = placeBrand(
       composition,
       {
         ...markSlot.box,
-        x: lockupLeft + wordmarkWidth + markSlot.gap,
+        x: markFirst ? lockupLeft : lockupLeft + wordmarkWidth + markSlot.gap,
       },
       brand.logo,
       { name: markSlot.name, alt: brand.logo.alt ?? wordmark }
@@ -782,7 +785,9 @@ export function composeSheet(doc, options = {}) {
       // lone wordmark is centred by the arithmetic here rather than by the
       // renderer, which no longer has a face to centre it with.
       x: lockedUp
-        ? lockupLeft
+        ? markFirst
+          ? lockupLeft + markSlot.box.width + markSlot.gap
+          : lockupLeft
         : centredAt(wordmark, language.canvas / 2, mastheadSize, face),
       y: mastheadSlot.baseline,
       text: wordmark,
@@ -810,7 +815,7 @@ export function composeSheet(doc, options = {}) {
   drawText(
     {
       name: titleSlot.name,
-      x: centredAt(doc.title, language.canvas / 2, titleSize, face),
+      x: centredAt(doc.title, titleSlot.centre ?? language.canvas / 2, titleSize, face),
       y: titleSlot.baseline,
       text: doc.title,
       align: "left",
@@ -833,7 +838,7 @@ export function composeSheet(doc, options = {}) {
     drawText(
       {
         name: subtitleSlot.name,
-        x: centredAt(doc.subtitle, language.canvas / 2, subtitleSize, face),
+        x: centredAt(doc.subtitle, subtitleSlot.centre ?? language.canvas / 2, subtitleSize, face),
         y: subtitleSlot.baseline,
         text: doc.subtitle,
         align: "left",
@@ -878,16 +883,29 @@ export function composeSheet(doc, options = {}) {
   // A region's last line hangs a descender below its baseline, and the region
   // has to hold that too, so a fitted block never runs into the edge below it.
   const descentOf = (size) => (size * face.descender) / face.unitsPerEm;
-  const listSlot = doc.infoList === undefined ? undefined : runSlot("info-list");
-  if (listSlot) {
-    const items = doc.infoList;
-    const box = listSlot.box;
-    const indent = (cap) => cap * (LIST_MARK.side + LIST_MARK.gap);
-    // Each item wraps to at most two lines, and every item is set at one cap:
-    // the largest at which all of them do, and the list fits the box's height.
+  /**
+   * Sets a list of short items in a region: the info list's phrases, or the
+   * footnotes. Every item wraps to at most {@link LIST_ITEM_LINES} lines, and all
+   * of them are set at one cap - the largest at which every item does and the
+   * list fits the box, never under the display floor.
+   *
+   * @param {string} slotName
+   * @param {string[]} items
+   * @param {string} label What a note calls the region.
+   * @param {'square' | 'number'} marker A square before each item, or its number.
+   * @param {number} [startCap] The cap the fitting starts from, where it is not the slot's role.
+   */
+  const setList = (slotName, items, label, marker, startCap) => {
+    const slot = runSlot(slotName);
+    const box = slot.box;
+    const numbers = items.map((_, index) => `${index + 1}`);
+    const indent = (cap, size) =>
+      marker === "square"
+        ? cap * (LIST_MARK.side + LIST_MARK.gap)
+        : Math.max(...numbers.map((number) => measureRun(number, { fontSize: size, face }))) + cap * LIST_MARK.gap;
     const setAt = (cap) => {
       const size = sizeForCap(cap, face);
-      const measure = box.width - indent(cap);
+      const measure = box.width - indent(cap, size);
       const set = items.map((item) => wrapped(item, size, measure, face));
       const lines = set.reduce((sum, one) => sum + one.lines.length, 0);
       const height =
@@ -896,97 +914,133 @@ export function composeSheet(doc, options = {}) {
         set.every((one) => one.lines.length <= LIST_ITEM_LINES && one.widest <= measure) && height <= box.height;
       return { size, set, fits };
     };
-    let cap = Math.round(listSlot.size.cap);
+    let cap = Math.round(startCap ?? slot.size.cap);
     while (cap > floors.displayCap && !setAt(cap).fits) cap -= 1;
     const setting = setAt(cap);
-    if (cap < listSlot.size.cap) {
+    if (cap < Math.round(startCap ?? slot.size.cap)) {
       notes.push(
-        `The info list was stepped down from a ${listSlot.size.cap} px cap to ${cap} px to fit the ` +
+        `The ${label} was stepped down from a ${Math.round(startCap ?? slot.size.cap)} px cap to ${cap} px to fit the ` +
           `${Math.round(box.width)} by ${Math.round(box.height)} px its region leaves.`
       );
     }
     if (!setting.fits) {
       runsFit = false;
       notes.push(
-        `The info list still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px region ` +
+        `The ${label} still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px region ` +
           `at the ${floors.displayCap} px cap floor, and is not stepped below it.`
       );
     }
     let baseline = box.y + cap;
     setting.set.forEach((item, index) => {
-      const mark = cap * LIST_MARK.side;
-      composition.rect({
-        name: `info-list-mark-${index}`,
-        x: box.x,
-        y: baseline - cap / 2 - mark / 2,
-        width: mark,
-        height: mark,
-        fill: listSlot.fill,
-      });
+      if (marker === "square") {
+        const side = cap * LIST_MARK.side;
+        composition.rect({
+          name: `${slotName}-mark-${index}`,
+          x: box.x,
+          y: baseline - cap / 2 - side / 2,
+          width: side,
+          height: side,
+          fill: slot.fill,
+        });
+      } else {
+        drawText(
+          {
+            name: `${slotName}-mark-${index}`,
+            x: box.x,
+            y: baseline,
+            text: numbers[index],
+            align: "left",
+            fontFamily,
+            fontSize: setting.size,
+            fontWeight: slot.size.weight,
+            fill: slot.fill,
+          },
+          slot.on
+        );
+      }
       item.lines.forEach((line, row) => {
         drawText(
           {
-            name: `info-list-${index}-${row}`,
-            x: box.x + indent(cap),
+            name: `${slotName}-${index}-${row}`,
+            x: box.x + indent(cap, setting.size),
             y: baseline,
             text: line,
             align: "left",
             fontFamily,
             fontSize: setting.size,
-            fontWeight: listSlot.size.weight,
-            fill: listSlot.fill,
+            fontWeight: slot.size.weight,
+            fill: slot.fill,
           },
-          listSlot.on
+          slot.on
         );
         baseline += setting.size * REGION_LEADING;
       });
       baseline += setting.size * LIST_ITEM_GAP;
     });
-  }
-  const paragraphSlot = doc.infoParagraph === undefined ? undefined : runSlot("info-paragraph");
-  if (paragraphSlot) {
-    const box = paragraphSlot.box;
+  };
+
+  /**
+   * Sets a run of prose in a region, wrapped at spaces and fitted to one cap,
+   * centred down the box so a short one sits in its band rather than hanging
+   * from its top edge.
+   *
+   * @param {string} slotName
+   * @param {string} text
+   * @param {string} label What a note calls the region.
+   */
+  const setProse = (slotName, text, label) => {
+    const slot = runSlot(slotName);
+    const box = slot.box;
     const setAt = (cap) => {
       const size = sizeForCap(cap, face);
-      const { lines, widest } = wrapped(doc.infoParagraph, size, box.width, face);
+      const { lines, widest } = wrapped(text, size, box.width, face);
       const height = cap + (lines.length - 1) * size * REGION_LEADING + descentOf(size);
       return { size, lines, fits: widest <= box.width && height <= box.height, height };
     };
-    let cap = Math.round(paragraphSlot.size.cap);
+    let cap = Math.round(slot.size.cap);
     while (cap > floors.displayCap && !setAt(cap).fits) cap -= 1;
     const setting = setAt(cap);
-    if (cap < paragraphSlot.size.cap) {
+    if (cap < slot.size.cap) {
       notes.push(
-        `The info paragraph was stepped down from a ${paragraphSlot.size.cap} px cap to ${cap} px to fit the ` +
+        `The ${label} was stepped down from a ${slot.size.cap} px cap to ${cap} px to fit the ` +
           `${Math.round(box.width)} by ${Math.round(box.height)} px its region leaves.`
       );
     }
     if (!setting.fits) {
       runsFit = false;
       notes.push(
-        `The info paragraph still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px ` +
+        `The ${label} still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px ` +
           `region at the ${floors.displayCap} px cap floor, and is not stepped below it.`
       );
     }
-    // Centred down the box, so a short paragraph sits in the band rather than
-    // hanging from its top edge.
     const top = box.y + Math.max(0, (box.height - setting.height) / 2);
     setting.lines.forEach((line, index) => {
       drawText(
         {
-          name: `info-paragraph-${index}`,
+          name: `${slotName}-${index}`,
           x: box.x,
           y: top + cap + index * setting.size * REGION_LEADING,
           text: line,
           align: "left",
           fontFamily,
           fontSize: setting.size,
-          fontWeight: paragraphSlot.size.weight,
-          fill: paragraphSlot.fill,
+          fontWeight: slot.size.weight,
+          fill: slot.fill,
         },
-        paragraphSlot.on
+        slot.on
       );
     });
+  };
+
+  if (doc.openingParagraph !== undefined) setProse("opening-paragraph", doc.openingParagraph, "opening paragraph");
+  if (doc.infoList !== undefined) setList("info-list", doc.infoList, "info list", "square");
+  if (doc.infoParagraph !== undefined) setProse("info-paragraph", doc.infoParagraph, "info paragraph");
+  // Footnotes are the least of what a sheet says, so they are set at the
+  // display floor itself - the smallest a display run may be - rather than
+  // fitted down from the lead-in's role, which would set a short note larger
+  // than the paragraph that opens the sheet.
+  if (doc.footnotes !== undefined) {
+    setList("footnotes", doc.footnotes, "list of footnotes", "number", floors.displayCap);
   }
 
   // --- The code panel, which is where the seed does its work ---------------
@@ -1296,7 +1350,15 @@ export function composeSheet(doc, options = {}) {
   // 2.80:1, recorded under **The one place the sheets break the site's own
   // rule** - so the strip carries that break in with it, unmeasured and
   // unrepainted. It is the artwork, exactly as drawn.
-  const footerAsset = doc.followLine === undefined ? brand.footer : null;
+  // The strip carries its mark square at its left end, baked into the raster,
+  // so a sheet whose mark is on the right cannot be given it: shape D on a
+  // right-hand sheet draws its footer, the square at the right trim and the
+  // follow line reflected beside it.
+  const markOnRight = language.shape?.mark === "rail" && language.rail === "right";
+  if (markOnRight && brand.footer && doc.followLine === undefined) {
+    notes.push("The footer strip carries its mark on the left, and this sheet's mark is on the right, so the footer is drawn.");
+  }
+  const footerAsset = doc.followLine === undefined && !markOnRight ? brand.footer : null;
   if (footerAsset) {
     const footerSlot = slotNamed(layout, "footer-lockup");
     const placed = placeBrand(composition, boxOf(layout, footerSlot), footerAsset, {

@@ -1368,6 +1368,12 @@ alternate, the eleven `javaScriptArrays` sheets included, which puts 19 of the
 `javascript-dom`. The seventeen `html-css` sheets name no side and keep the
 left.
 
+**A new category draws from the composition shapes.** Its first set draws from
+the four shapes recorded under **Composition shapes** below, adding design and
+data elements as it needs them, and each later set in that category applies the
+element changes: the rail's side, the list's side, the masthead's order and the
+mark's side.
+
 **A sheet names its own side**, as `rail`, in its own document, rather than
 taking one from its place in the set. A side worked out from a position would
 flip every sheet after one added to the middle of a set, so a sheet already
@@ -2432,17 +2438,19 @@ the scale names and no display run stepped down anywhere in the set.
 
 A composition record may name a **shape**: the text regions it draws beside
 the code panel, as `shape`. A document carries the data those regions draw, as
-`infoList` and `infoParagraph`, the way the record has a code band and the
-document has code. Two shapes are recorded, both measured in the recorded
-composition, which is the reference each is composed in under the ids
-`shape-a` and `shape-b`. No set is drawn in a shape yet, so
-`SET_COMPOSITIONS` holds neither, and the four documents under
-`fixtures/shapes/` are what each is held by.
+`infoList`, `infoParagraph`, `openingParagraph` and `footnotes`, the way the
+record has a code band and the document has code. Four shapes are recorded, all
+measured in the recorded composition, which is the reference each is composed in
+under the ids `shape-a` to `shape-d`. No set is drawn in a shape yet, so
+`SET_COMPOSITIONS` holds none of them, and the eight documents under
+`fixtures/shapes/`, each shape on each side, are what each is held by.
 
 | Shape | Regions | What it draws |
 | --- | --- | --- |
 | A | info list | A list column on the rail's side, padded a step on every side by the rail's colour |
 | B | info list, additional paragraph | A, and a paragraph band under the panel, padded by the rail's colour too |
+| C | info list, opening paragraph, footnotes | An opening paragraph under the lead-in, footnotes under the panel, and the list as a column the full height under the masthead |
+| D | none | The masthead lockup with its mark first, and the footer's mark square on the rail's side |
 
 **The list.** Its box is 17 steps, 816 px, and the rail pads it by one step, so
 the rail's column is 19 steps, 912 px, where the recorded column is 5, and the
@@ -2475,6 +2483,49 @@ divisions, so a right-hand sheet reflects them with the columns: the list
 column at the right trim, and the paragraph's paper meeting the rail's column
 on the right. A pair of fixtures differs only in `rail`, and the right-hand
 sheet of each is the left-hand one reflected, box for box.
+
+**Shape C runs the list the full height.** The column is the same 19 steps, but
+it starts at the foot of the masthead, row 528, and runs to the divider, 2688 px,
+with the list's paper a step in from it on every side: 816 by 2592 px from row
+576. The title band then shares the canvas with the column, so it gives up the
+column's side: the two bars there are not drawn, because the column frames the
+band on that side, and the title and the subtitle are set between the column and
+the far bars, a gutter clear of each - a 2064 px measure centred at 2040 on a
+left-hand sheet, where the recorded band's is 2544 centred on the canvas.
+
+The opening paragraph takes an 8 step band, 384 px, off the top of the code band
+and the footnotes a 6 step band, 288 px, off its foot, so the panel runs from
+row 1584 for 1344 px. Both are set on the paper in the panel's column, starting
+where the lead-in starts and stopping a step short of the panel's far edge, in
+the heading ink. **The footnotes are set at the display floor itself**, the 48
+px cap no display run may go under, rather than fitted down from the lead-in:
+they are the least of what a sheet says, and fitted like the rest they set a
+short note larger than the paragraph that opens the sheet. Each carries its
+number. The fixtures set the title at a 141 px cap and the subtitle at 90, the
+opening paragraph as three lines at 62, the list as eight lines at 60, the code
+at 50 and the two footnotes at 48, which is the order a reader is meant to take
+them in.
+
+**Shape D changes two things and draws no new region.** The masthead's lockup
+sets the mark first and the wordmark after it, about the same centre: with the
+mark placed, the fixtures start the lockup at 495 px either way round, the mark
+there and the wordmark at 1252, where the recorded lockup has the wordmark at
+495 and the mark at 2653. And the footer's mark square takes the rail's side.
+On a left-hand sheet that is where the recorded footer has it, and the brand
+strip is placed as it always is; on a right-hand sheet the square sits at the
+right trim, 3312 to 3600, and the follow line is reflected beside it from 288.
+**The strip is not placed there**, because its mark is baked into the raster's
+left end and a reflected raster would reverse its words, so a right-hand shape D
+sheet draws its footer, and the composition says so in its notes.
+
+**The rule, for a new language category.** The first set of a new language
+category draws from these four shapes, adding design and data elements as it
+needs them. Each later set in that category applies the element changes: the
+rail's side, the list's side, the masthead's order and the mark's side. A later
+set is then the category's first set with those four turned, rather than a
+design that starts again, which is what keeps a category reading as one while
+each of its sets reads as its own. The sets on record today predate the shapes,
+and none of them is a new category's first set.
 
 ### Where this record is held
 

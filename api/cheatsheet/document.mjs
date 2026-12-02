@@ -165,6 +165,8 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {'left' | 'right'} [rail] The side its rail is drawn on; absent is the recorded left.
  * @property {string[]} [infoList] The items a shape's info list draws.
  * @property {string} [infoParagraph] The prose a shape's paragraph draws.
+ * @property {string} [openingParagraph] The prose a shape's opening paragraph draws, under the lead-in.
+ * @property {string[]} [footnotes] The notes a shape's footnotes draw, under the panel.
  * @property {string} [wordmark]
  * @property {string} [leadIn]
  * @property {string} [followLine]
@@ -184,6 +186,8 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {'left' | 'right'} [rail]
  * @property {string[]} [infoList]
  * @property {string} [infoParagraph]
+ * @property {string} [openingParagraph]
+ * @property {string[]} [footnotes]
  * @property {string} [wordmark]
  * @property {string} [leadIn]
  * @property {string} [followLine]
@@ -202,6 +206,20 @@ export const RAIL_SIDES = ["left", "right"];
 
 /** The most items an info list may carry: a list beside a listing is a short one. */
 export const INFO_LIST_MOST = 8;
+
+/** The most notes a sheet's footnotes may carry: they are notes, not a second listing. */
+export const FOOTNOTES_MOST = 4;
+
+/**
+ * Whether a list of footnotes is short enough to be one.
+ *
+ * @param {any} value
+ * @returns {string | undefined}
+ */
+function fewNotes(value) {
+  if (!Array.isArray(value) || value.length <= FOOTNOTES_MOST) return undefined;
+  return `carries ${value.length} notes, and footnotes carry at most ${FOOTNOTES_MOST}`;
+}
 
 /**
  * Whether an info list is short enough to be one.
@@ -303,6 +321,17 @@ function sharedFields() {
       check: shortList,
     },
     infoParagraph: { type: "string", optional: true, notEmpty: true },
+    // Shape C's two, held against the composition the same way. **`openingParagraph`**
+    // is a run of prose set under the lead-in, before the code; **`footnotes`** is a
+    // short list of notes set under the panel, each with its number.
+    openingParagraph: { type: "string", optional: true, notEmpty: true },
+    footnotes: {
+      type: "array",
+      optional: true,
+      notEmpty: true,
+      values: { type: "string", notEmpty: true },
+      check: fewNotes,
+    },
     /** What the catalog shows beside the sheet, resolved by `tools/build-manifest.mjs`. */
     payload: { type: "string", optional: true, nullable: true },
     wordmark: { type: "string", optional: true },

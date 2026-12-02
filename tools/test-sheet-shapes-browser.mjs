@@ -1,4 +1,4 @@
-// The four shape fixtures under `fixtures/shapes/`, drawn in a real engine.
+// The eight shape fixtures under `fixtures/shapes/`, drawn in a real engine.
 //
 // `tools/test-sheet-shapes.mjs` places every region and holds every line to its
 // paper by the advance table, in Node. What only an engine can say is where the
@@ -6,8 +6,11 @@
 // fixture through the page's own module, writes the SVG into the page as the
 // page writes a sheet, and reads every run back with `getBBox`:
 //
-// - every line of the info list and the info paragraph inside the paper it is
-//   set on, ascenders and descenders included;
+// - every line of every region - the info list, the info paragraph, the
+//   opening paragraph and the footnotes - inside the paper it is set on,
+//   ascenders and descenders included;
+// - shape D's lockup with the mark first and its footer's mark on the rail's
+//   side, drawn with the brand assets the page draws with;
 // - no two lines of a region sharing a row of ink;
 // - every line of code inside the panel, clear of the rail on whichever side
 //   the fixture names;
@@ -130,8 +133,10 @@ after(async () => {
  */
 const DRAW = async (file) => {
   const api = await import("/api/cheatsheet/index.mjs");
+  const { fetchSheetBrand } = await import("/api/cheatsheet/brand.mjs");
+  const brand = await fetchSheetBrand();
   const doc = await (await fetch(`/fixtures/shapes/${file}`)).json();
-  const { composition, variation } = api.composeSheet(doc, { seed: doc.seed });
+  const { composition, variation } = api.composeSheet(doc, { seed: doc.seed, brand });
   const holder = document.createElement("div");
   holder.style.cssText = "position: absolute; left: 0; top: 0; width: 900px";
   holder.innerHTML = composition.toSVG();
@@ -150,14 +155,24 @@ const DRAW = async (file) => {
         const box = el.getBBox();
         return { name: el.getAttribute("data-name"), x: box.x, y: box.y, right: box.x + box.width, bottom: box.y + box.height };
       });
+  const at = (name) => svg.querySelector(`[data-name="${name}"]`)?.getBoundingClientRect();
+  const svgBox = svg.getBoundingClientRect();
+  const toSheet = (box) => (box ? (box.left - svgBox.left) * (3600 / svgBox.width) : null);
   const read = {
+    composition: doc.composition,
     rail: doc.rail ?? "left",
     spine: rect("spine"),
     panel: rect("code-panel"),
-    listPaper: rect("info-list-ground"),
-    paragraphPaper: rect("info-paragraph-ground"),
-    list: ink("info-list-"),
-    paragraph: ink("info-paragraph-"),
+    regions: {
+      "info list": { paper: rect("info-list-ground"), lines: ink("info-list-"), filled: doc.infoList !== undefined },
+      "info paragraph": { paper: rect("info-paragraph-ground"), lines: ink("info-paragraph-"), filled: doc.infoParagraph !== undefined },
+      "opening paragraph": { paper: rect("opening-paragraph-ground"), lines: ink("opening-paragraph-"), filled: doc.openingParagraph !== undefined },
+      footnotes: { paper: rect("footnotes-ground"), lines: ink("footnotes-"), filled: doc.footnotes !== undefined },
+    },
+    markSquare: rect("mark-square"),
+    strip: Boolean(svg.querySelector('[data-name="footer-lockup"]')),
+    mastheadMarkX: toSheet(at("masthead-mark")),
+    wordmarkX: toSheet(at("wordmark")),
     code: ink("code-"),
     notes: variation.notes,
     runsFit: variation.runsFit,
@@ -172,7 +187,7 @@ test("every shape fixture draws clean in a real engine", { skip }, async () => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(site.base);
-  assert.equal(FIXTURES.length, 4, "the four fixtures");
+  assert.equal(FIXTURES.length, 8, "the eight fixtures");
   for (const file of FIXTURES) {
     const m = await page.evaluate(DRAW, file);
     assert.ok(m.runsFit, `${file}: ${m.notes.join(" ")}`);
@@ -189,14 +204,26 @@ test("every shape fixture draws clean in a real engine", { skip }, async () => {
         assert.ok(rows[i].bottom <= rows[i + 1].y + SLACK, `${file}: two lines of the ${what} share a row of ink`);
       }
     };
-    assert.ok(m.listPaper && m.list.length > 0, `${file}: the info list is drawn`);
-    for (const line of m.list) inside(line, m.listPaper, "list's paper");
-    // Each item's lines share an index prefix; lines of different rows never touch.
-    apart(m.list, "info list");
-    if (m.paragraphPaper) {
-      assert.ok(m.paragraph.length > 0, `${file}: the paragraph is drawn`);
-      for (const line of m.paragraph) inside(line, m.paragraphPaper, "paragraph's paper");
-      apart(m.paragraph, "info paragraph");
+    for (const [what, region] of Object.entries(m.regions)) {
+      if (!region.filled) {
+        assert.equal(region.lines.length, 0, `${file}: the ${what} is not drawn when it is not filled`);
+        continue;
+      }
+      assert.ok(region.paper && region.lines.length > 0, `${file}: the ${what} is drawn`);
+      for (const line of region.lines) inside(line, region.paper, `${what}'s paper`);
+      apart(region.lines.filter((line) => !/-mark-/.test(line.name)), what);
+    }
+    // Shape D: the mark leads the lockup, and the footer's mark takes the rail's side.
+    if (m.composition === "shape-d") {
+      assert.ok(m.mastheadMarkX < m.wordmarkX, `${file}: the masthead's mark comes first`);
+      if (m.rail === "right") {
+        assert.equal(m.strip, false, `${file}: a right-hand mark draws its footer rather than the strip`);
+        assert.equal(m.markSquare.x + m.markSquare.width, 3600, `${file}: the mark square sits at the right trim`);
+      } else {
+        assert.equal(m.strip, true, `${file}: a left-hand mark places the strip`);
+      }
+    } else {
+      assert.ok(m.mastheadMarkX > m.wordmarkX, `${file}: the masthead's wordmark comes first`);
     }
     // The code keeps to the panel and clear of the rail, on the fixture's side.
     for (const line of m.code) inside(line, m.panel, "panel");

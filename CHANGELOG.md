@@ -39,6 +39,69 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.19.0]
+
+Composition shapes C and D land beside A and B, along with the rule for how a
+new language category draws from all four. A minor version, because the
+published surface gained what a caller writes against: `openingParagraph` and
+`footnotes` in both document shapes, the reference compositions `shape-c` and
+`shape-d`, and a `centre` a layout's centred slot may name. As before, no
+catalog sheet changes and `SET_COMPOSITIONS` gains no entry.
+
+**Shape C runs the list the full height.** Its column starts at the foot of the
+masthead and runs to the divider, so the title band gives it a side. The two
+bars on that side are not drawn, because the column frames the band there, and
+the title and the subtitle centre between the column and the far bars: a 2064
+px measure, where the recorded band's is 2544.
+
+**Shape D draws no new region.** It sets the masthead's mark before the
+wordmark, and the footer's mark square takes the rail's side. On the left the
+strip is placed as it always is. On the right the sheet draws its footer,
+because the strip's mark is baked into its left end and a reflected raster
+would reverse its words.
+
+### Added
+
+- **Shape C.**
+  - **Its bands:** an opening paragraph in an 8 step band off the top of the
+    code band, under the lead-in, and numbered footnotes in a 6 step band off
+    its foot. Both are set on the paper in the panel's column.
+  - **The footnotes sit at the display floor**, the 48 px cap no display run
+    goes under. Fitted down from the lead-in like the rest, a short note set
+    larger than the paragraph that opens the sheet.
+  - **The fixtures** set the title at 141, the subtitle at 90, the opening at
+    62, the list at 60, the code at 50 and the footnotes at 48, which is the
+    order a reader is meant to take them in.
+- **Shape D**, with the lockup about the same centre either way round. The
+  fixtures start it at 495 px, the mark there and the wordmark at 1252.
+- **`openingParagraph` and `footnotes`** in `api/cheatsheet/document.mjs`. An
+  opening is a non-empty run of prose, and footnotes are one to four non-empty
+  notes. A footnote carries its number, set in the same ink.
+- **The rule.** The first set of a new language category draws from the four
+  shapes, adding design and data elements as it needs them, and each later set
+  in that category applies the element changes: the rail's side, the list's
+  side, the masthead's order and the mark's side. It is recorded under **Set
+  compositions** and **Composition shapes** in `DESIGN_LANGUAGE.md`, in two
+  sections of `CONTRIBUTING.md`, under **Conventions for every item in this
+  section** in `TODO.md`, and on `docs/adding-to-the-catalog.html`.
+- **Four fixtures**, `shape-c` and `shape-d` on each side, which brings
+  `fixtures/shapes/` to eight. Four cases in `tools/test-sheet-shapes.mjs` cover
+  C's fields and refusal, C's column and title band on both sides and its
+  collapse, C's two bands, and D's lockup, footer and refusal.
+  `tools/test-sheet-shapes-browser.mjs` now draws all eight with the page's
+  brand assets and reads every region, D's lockup order and D's footer back.
+
+### Changed
+
+- **Lists and prose share one setter each.** The info list and the footnotes
+  are set by one routine, and the info paragraph and the opening by another,
+  so the four regions fit their caps and report their notes the same way.
+- **A refusal lists the shapes that would draw a region** as a sentence lists
+  them: "A, B or C".
+- **The records.** **Composition shapes** in `DESIGN_LANGUAGE.md` records C and
+  D with every figure. `CONTRIBUTING.md` and `docs/cheatsheet.html` document
+  the two new fields.
+
 ## [1.0.0-alpha.1.18.0]
 
 A composition can now be drawn in a **shape**: text regions beside the code

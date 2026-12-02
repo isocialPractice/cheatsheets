@@ -1,0 +1,23 @@
+{
+  "title": "Map, Filter and Reduce",
+  "subtitle": "Three calls that leave the array alone",
+  "kind": "none",
+  "language": "javascript",
+  "seed": "map-filter-reduce",
+  "composition": "shape-d",
+  "rail": "right",
+  "code": [
+    { "text": "// map returns a new array, one result per item", "role": "comment" },
+    { "text": "const prices = [4, 8, 15];", "role": "identifier" },
+    { "text": "const doubled = prices.map((price) => price * 2);", "role": "identifier" },
+    { "text": "console.log(doubled); // [8, 16, 30]" },
+    { "text": "" },
+    { "text": "// filter keeps the items the callback accepts", "role": "comment" },
+    { "text": "const large = prices.filter((price) => price > 5);", "role": "identifier" },
+    { "text": "console.log(large); // [8, 15]" },
+    { "text": "" },
+    { "text": "// reduce folds the items into one value", "role": "comment" },
+    { "text": "const total = prices.reduce((sum, price) => sum + price, 0);", "role": "identifier" },
+    { "text": "console.log(total); // 27" }
+  ]
+}

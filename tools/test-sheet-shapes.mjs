@@ -31,8 +31,9 @@ import {
   SHEET_LANGUAGE,
   SHEET_LAYOUT,
 } from "../api/cheatsheet/index.mjs";
-import { INFO_LIST_MOST } from "../api/cheatsheet/document.mjs";
+import { FOOTNOTES_MOST, INFO_LIST_MOST } from "../api/cheatsheet/document.mjs";
 import { SHAPE_GEOMETRY } from "../api/cheatsheet/shapes.mjs";
+import { readBrandAssets } from "./build-manifest.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const shapes = join(root, "fixtures", "shapes");
@@ -53,8 +54,8 @@ const LIST = ["Returns a new array", "Leaves the original"];
 const PARAGRAPH = "A short paragraph about the sample, set under the panel in the shape's own band.";
 
 /** Every element a document composes to, by name. */
-function drawn(doc) {
-  const result = composeSheet(doc, { seed: doc.seed });
+function drawn(doc, options = {}) {
+  const result = composeSheet(doc, { seed: doc.seed, ...options });
   const elements = result.composition.toDocument().elements;
   const named = (name) => elements.find((element) => element.name === name);
   return { result, elements, named };
@@ -99,7 +100,7 @@ test("an info list is a short list of phrases, and an info paragraph is prose", 
 test("a document carrying data its composition has no region for is refused, naming the composition", () => {
   assert.throws(
     () => composeSheet({ ...SAMPLE, composition: "javascript-dom", infoList: LIST }),
-    /the document carries `infoList`, and the "javascript-dom" composition draws no info list: it is in no shape\. A composition in shape A or B has the region/
+    /the document carries `infoList`, and the "javascript-dom" composition draws no info list: it is in no shape\. A composition in shape A, B or C has the region/
   );
   assert.throws(
     () => composeSheet({ ...SAMPLE, infoList: LIST }),
@@ -250,8 +251,11 @@ test("every line of a region sits inside the paper it is set on, at one cap", ()
     }
     assert.ok(result.variation.runsFit, `${file}: ${result.variation.notes.join(" ")}`);
     assert.ok(result.variation.contrastHolds, `${file}: a pairing is under its floor`);
-    const pairings = result.variation.contrast.filter((pairing) => /^info-/.test(pairing.name));
-    assert.ok(pairings.length > 0, `${file}: no region's pairing was measured`);
+    const filled = Object.values(SHAPE_REGIONS).some(({ field }) => doc[field] !== undefined);
+    const pairings = result.variation.contrast.filter((pairing) =>
+      Object.values(SHAPE_REGIONS).some(({ slot }) => pairing.name.startsWith(`${slot}-`))
+    );
+    assert.equal(pairings.length > 0, filled, `${file}: a region's pairings are measured exactly where one is drawn`);
     for (const pairing of pairings) assert.ok(pairing.ratio >= 4.5, `${file}: ${pairing.name} at ${pairing.ratio}`);
   }
 });
@@ -259,7 +263,10 @@ test("every line of a region sits inside the paper it is set on, at one cap", ()
 // ## The fixtures
 
 test("the four fixtures are each shape on each side, a pair per shape on one seed", () => {
-  assert.deepEqual(Object.keys(FIXTURES).sort(), ["shape-a.left.json", "shape-a.right.json", "shape-b.left.json", "shape-b.right.json"]);
+  assert.deepEqual(
+    Object.keys(FIXTURES).sort(),
+    ["a", "b", "c", "d"].flatMap((shape) => [`shape-${shape}.left.json`, `shape-${shape}.right.json`])
+  );
   for (const [file, doc] of Object.entries(FIXTURES)) {
     const [shape, side] = file.replace(/\.json$/, "").split(".");
     assert.equal(doc.composition, shape, `${file} names its shape`);
@@ -271,7 +278,7 @@ test("the four fixtures are each shape on each side, a pair per shape on one see
   }
   // A pair shares everything but its side, so the right is the left reflected
   // and a difference between them is the mirror's, not the seed's.
-  for (const shape of ["shape-a", "shape-b"]) {
+  for (const shape of ["shape-a", "shape-b", "shape-c", "shape-d"]) {
     const { rail, ...left } = FIXTURES[`${shape}.left.json`];
     const { rail: right, ...rest } = FIXTURES[`${shape}.right.json`];
     assert.equal(rail, undefined);
@@ -292,4 +299,115 @@ test("the shape fixtures are not swept into the suite, are not catalog folders, 
     const bytes = readFileSync(join(shapes, name)).length;
     assert.ok(bytes < 6 * 1024, `fixtures/shapes/${name} is ${bytes} bytes, longer than a fixture needs`);
   }
+});
+
+// ## Shape C: an opening, footnotes, and the list the full height
+
+const C = { ...SAMPLE, composition: "shape-c", infoList: LIST, openingParagraph: PARAGRAPH, footnotes: ["One note.", "A second note."] };
+
+test("shape C's two fields are prose and a short list of notes", () => {
+  assert.doesNotThrow(() => readDocument(C));
+  const refused = [
+    [{ openingParagraph: "" }, /document\.openingParagraph: must not be empty/],
+    [{ footnotes: [] }, /document\.footnotes: must hold at least one element/],
+    [{ footnotes: ["One", ""] }, /document\.footnotes\[1\]: must not be empty/],
+    [
+      { footnotes: Array.from({ length: FOOTNOTES_MOST + 1 }, (_, i) => `Note ${i}`) },
+      new RegExp(`document\\.footnotes: carries ${FOOTNOTES_MOST + 1} notes, and footnotes carry at most ${FOOTNOTES_MOST}`),
+    ],
+  ];
+  for (const [fields, message] of refused) assert.throws(() => readDocument({ ...SAMPLE, ...fields }), message);
+  assert.throws(
+    () => composeSheet({ ...SAMPLE, composition: "shape-b", footnotes: ["One note."] }),
+    /the document carries `footnotes`, and the "shape-b" composition draws no footnotes: it is in shape B\. A composition in shape C has the region/
+  );
+});
+
+test("shape C's list is a column from the foot of the masthead to the divider, and the title band shares the canvas", () => {
+  const { named, elements } = drawn(C);
+  const { bands, divisions } = SHEET_LANGUAGE;
+  const pad = SHAPE_GEOMETRY.list.pad * step;
+  const spine = named("spine");
+  assert.equal(spine.y, bands.heading.y, "the column starts at the masthead's foot");
+  assert.equal(spine.y + spine.height, bands.divider.y, "and runs to the divider");
+  const paper = named("info-list-ground");
+  assert.equal(paper.y, bands.heading.y + pad);
+  assert.equal(paper.y + paper.height, bands.divider.y - pad);
+  // The column frames the band on its side, so only the far bars are drawn.
+  const bars = elements.filter((element) => /^rule-/.test(element.name)).map((element) => element.name);
+  assert.deepEqual(bars, ["rule-upper-right", "rule-lower-right"]);
+  // The title and the subtitle are centred between the column and the far bars.
+  const { rules } = SHEET_LANGUAGE;
+  const from = spine.x + spine.width + rules.gutter;
+  const to = canvas - rules.width - rules.gutter;
+  const title = named("title");
+  const width = measureRun(title.text, { fontSize: title.fontSize, face: SHEET_FACE });
+  assert.ok(Math.abs(title.x + width / 2 - (from + to) / 2) < 2, "the title is centred on the span beside the column");
+  assert.ok(title.x >= from && title.x + width <= to, "and inside it");
+  // On the right, the near bars are the right-hand pair, and the span is reflected.
+  const right = drawn({ ...C, rail: "right" });
+  const rightBars = right.elements.filter((element) => /^rule-/.test(element.name)).map((element) => element.name);
+  assert.deepEqual(rightBars, ["rule-upper-left", "rule-lower-left"]);
+  assert.equal(right.named("spine").x + right.named("spine").width, canvas);
+  // A shape C document with no list keeps the band whole, all four bars.
+  const { infoList, ...noList } = C;
+  const collapsed = drawn(noList);
+  assert.equal(collapsed.elements.filter((element) => /^rule-/.test(element.name)).length, 4);
+  assert.equal(collapsed.named("spine").width, divisions.spine.width);
+});
+
+test("shape C's opening comes off the top of the code band and its footnotes off the foot", () => {
+  const { named } = drawn(C);
+  const { bands } = SHEET_LANGUAGE;
+  const opening = SHAPE_GEOMETRY.opening.steps * step;
+  const footnotes = SHAPE_GEOMETRY.footnotes.steps * step;
+  const panel = named("code-panel");
+  assert.equal(panel.y, bands.code.y + opening, "the panel starts under the opening's band");
+  assert.equal(panel.y + panel.height, bands.code.y + bands.code.height - footnotes, "and ends above the footnotes'");
+  const openingGround = named("opening-paragraph-ground");
+  assert.deepEqual([openingGround.y, openingGround.height], [bands.code.y, opening]);
+  const notesGround = named("footnotes-ground");
+  assert.deepEqual([notesGround.y, notesGround.height], [bands.code.y + bands.code.height - footnotes, footnotes]);
+  // Both begin where the lead-in begins, in the panel's column.
+  const leadIn = named("lead-in");
+  for (const name of ["opening-paragraph-0", "footnotes-mark-0"]) {
+    assert.equal(named(name).x, leadIn.x, `${name} starts where the lead-in does`);
+  }
+});
+
+// ## Shape D: the masthead's order, and the mark on the rail's side
+
+const assets = await readBrandAssets(root);
+
+test("shape D sets the mark before the wordmark, and puts the footer's mark square on the rail's side", () => {
+  const D = { ...SAMPLE, composition: "shape-d" };
+  // The lockup, where the mark is placed: mark first, the wordmark after it.
+  const left = drawn(D, { brand: assets });
+  const mark = left.named("masthead-mark");
+  const wordmark = left.named("wordmark");
+  assert.ok(mark && wordmark, "the lockup is drawn");
+  // The mark is a group placed by its translate, so that is where it starts.
+  assert.ok(mark.translate.x < wordmark.x, "the mark comes before the wordmark");
+  const recorded = drawn(SAMPLE, { brand: assets });
+  assert.ok(
+    recorded.named("wordmark").x < recorded.named("masthead-mark").translate.x,
+    "where the recorded lockup has the wordmark first"
+  );
+  // The lockup is the same width about the same centre either way round, so it
+  // starts where the recorded one does.
+  const start = (one) => Math.min(one.named("wordmark").x, one.named("masthead-mark").translate.x);
+  assert.equal(Math.round(start(left)), Math.round(start(recorded)), "the lockup starts where the recorded one does");
+  // On the left, the mark is where the recorded footer has it, so the strip is placed.
+  assert.ok(left.named("footer-lockup"), "the left-hand sheet places the strip");
+  // On the right, the strip's baked-in mark would be on the wrong side, so the footer is drawn.
+  const right = drawn({ ...D, rail: "right" }, { brand: assets });
+  assert.equal(right.named("footer-lockup"), undefined, "the right-hand sheet places no strip");
+  const square = right.named("mark-square");
+  assert.equal(square.x + square.width, canvas, "the mark square sits at the right trim");
+  const follow = right.named("follow-line");
+  const followWidth = measureRun(follow.text, { fontSize: follow.fontSize, face: SHEET_FACE });
+  assert.ok(follow.x + followWidth <= square.x, "the follow line ends before the square");
+  assert.ok(right.result.variation.notes.some((note) => /footer strip carries its mark on the left/.test(note)));
+  // A shape D document carrying any region's data is refused: D has none.
+  assert.throws(() => composeSheet({ ...D, infoList: LIST }), /"shape-d" composition draws no info list: it is in shape D/);
 });
