@@ -1092,13 +1092,34 @@ more), and the second wave still eight, 868,438 bytes and 295,357 gzipped; a
 reader who draws a sheet ends up with twelve files, 1,002,480 bytes and 347,057
 gzipped, 1.6% more than `1.1.0`. The growth is what `1.2.0` adds to the same
 entries: the expanded Markdown Flow in `markdown` and `main`, and a placed
-SVG's text runs kept as text in `graphic-design`. No sheet sets prose through
-the flow yet, and every catalog sheet and shape fixture draws byte for byte
-what it drew at `1.1.0`.
+SVG's text runs kept as text in `graphic-design`. Every catalog sheet and
+shape fixture drawn before it draws byte for byte what it drew at `1.1.0`.
+
+The plan the item below wrote was carried out from 2026.12.01 to 2026.12.02
+as the `cheatsheets-markdown-flow` round of the `agents-align` room, with this
+workspace as the master and the `napkin-sketch` workspace answering how a
+region takes Markdown. Its answer was to draw a region's Markdown whole and
+place it as a vector, and the three fixes that needed - a placed SVG's styled
+text kept as text, and Markdown Flow taking a caller's measure, inks and code
+face - went into `1.2.0` before the owner released it. Here it landed in three
+local versions:
+
+- `1.0.0-alpha.1.19.1`: the pin above, vendored from the registry and checked
+  against its integrity.
+- `1.0.0-alpha.1.20.0`: `api/cheatsheet/markdown.mjs`, which sets a
+  composition shape's text regions as Markdown Flow, fitted and measured in the
+  sheet's face with a bold table of its own, inked from the theme, and held by
+  six fixtures under `fixtures/shapes/`.
+- `1.0.0-alpha.1.21.0`: the `markdown` category, **Writing Markdown**, whose
+  four sheets are the first set drawn in a shape: `markdown-writing`, shape C
+  with its regions set as Markdown.
+
+None of the three was pushed or tagged here; the scheduled run releases the
+newest local version, as it always does.
 
 **Intent**: closed. What reopens it is another release to pin, which is a
-re-vendor and a re-measure rather than a section. The one item below pins
-nothing: it writes the plan for using that release, and moves no version.
+re-vendor and a re-measure rather than a section. The one item below wrote the
+plan for using `1.2.0`, and the paragraphs above say what the plan landed.
 
 - [x] `napkin-sketch-markdown-plan`: Plan a set of cheatsheets drawn with napkin-sketch's expanded Markdown flow
   - **Issue**: The `napkin-sketch` workspace has expanded its Markdown flow, in `src/core/type/markdown-flow.ts` and the files beside it, and that work is not yet released. This repository draws through the copy vendored at `1.1.0` under `api/napkin-sketch/`, pinned in `VENDOR.json` and checked by `VENDOR-CHECK.mjs`, and it uses the `markdown` entry only for token colouring in `api/cheatsheet/accents.mjs`. No sheet sets prose through the flow, so nothing in the catalog shows how much more text the package can carry, and there is no plan for the work that would.
