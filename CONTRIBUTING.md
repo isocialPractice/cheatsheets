@@ -1012,6 +1012,10 @@ blob URL renders, and it is the same document.
 test holds the shared tokens equal across the two and every colour in either
 against a table in `DESIGN_LANGUAGE.md`. A new ground is measured against the
 inks it carries and written into **The documentation site** there first.
+`--accent` is the one shared name the documentation draws in values of its own,
+because its green belongs to `--brand-green` and the headings; the token table
+under **The documentation site** holds both values, and the test reads the
+stylesheet against that table.
 
 **The colour itself is chosen with the `html-css-style-color-guide` skill**,
 for `index.html` and `docs/docs.css` alike, the way `graphic-designer` is named

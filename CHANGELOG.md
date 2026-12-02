@@ -39,6 +39,63 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.16.5]
+
+The documentation site draws its headings and its menu's group labels in the
+brand green, its links in an accent of their own, and its menu's head as a
+block. A patch rather than a minor, because nothing was added to the published
+surface. The API, the catalog and the app page are untouched, and the thirteen
+pages under `docs/` carry exactly the markup they carried. What changed is
+`docs/docs.css`, the record it reads from, and one table on the cheatsheet
+page.
+
+**The green moved from the links to the headings.** On the dark theme the
+documentation drew its links, its menu entries and its focus ring in the
+mark's green, and its headings in the body ink, so a heading was found by size
+alone. It now gives the green to the headings and the group labels, as a token
+of its own. The links take a pale accent that sits 30.0 from that green by
+CIEDE2000, so the two never compete.
+
+### Added
+
+- **`--brand-green`** in `docs/docs.css`, drawn by `h1` to `h6` and
+  `nav.menu p.menu-group`: `#4CAF50` on dark at 7.08:1, and `#2E7534` on light
+  at 5.33:1. The light value is the mark's green darkened, because `#4CAF50`
+  reaches only 2.62:1 on the off white page.
+- **The menu's head as a block.** `p.menu-title` is drawn inverted, in the page
+  ground on a block of the body ink at 18.53:1, with a brand green rail a step
+  wide down its left edge and `--radius` at its corners. It reads as the sheets'
+  title band at the size of a menu, in the fixed column and in the block below
+  the breakpoint alike. No markup changed, so the thirteen pages' menus are
+  still byte for byte the same.
+- **Nine pairs in `tools/test-docs-site.mjs`**, each held in both themes: a
+  heading, a group label and the brand green on the code surface; the menu's
+  title on its block, the block's edge and its rail. Two new cases go with them:
+  one reads the documentation site's own token values against its record
+  table, and one holds every heading level and the group labels to the token.
+
+### Changed
+
+- **`--accent` on the documentation site** is `#DCE4DE` on dark at 15.17:1 and
+  `#2D3A31` on light at 11.23:1, the same hue and saturation at the mirrored
+  lightness. It is the one shared token name the documentation draws in values
+  of its own. The app page keeps the green it frames its sheets in, so
+  `tools/test-docs-site.mjs` no longer holds `--accent` equal across the two
+  stylesheets, and reads it against the record instead.
+- **The Palette table on the cheatsheet page** lists the documentation's link
+  and heading colours beside the app page's.
+- **The documentation site** in `DESIGN_LANGUAGE.md` records both tokens, every
+  pairing they imply on both grounds in both themes, the reason the two halves
+  of the site differ in one token, and the menu's head. `CONTRIBUTING.md` says
+  which shared token the documentation draws in values of its own.
+
+### Fixed
+
+- **The menu's measured heights.** The record put the menu below the breakpoint
+  at 500px and its entries stacked at 820px. Measured at 390x844 they are 527px
+  with the new head, and 873px stacked. The heights before the head was added
+  were 511px and 857px, so the first figure was stale before this change.
+
 ## [1.0.0-alpha.1.16.4]
 
 The **General JavaScript Overview**, **JS Dates**, **JS Elements** and **JS

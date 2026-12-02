@@ -350,6 +350,19 @@ const PAIRS = [
   { what: "a listing", fg: "--text", bg: "--code", floor: 4.5 },
   { what: "a link inside a code span", fg: "--accent", bg: "--code", floor: 4.5 },
   { what: "a listing's border", fg: "--border", bg: "--code", floor: 3 },
+  // The brand green, which draws every heading and the menu's group labels,
+  // held on both grounds so a heading that ever lands on a listing's surface
+  // is already measured.
+  { what: "a heading", fg: "--brand-green", bg: "--page", floor: 4.5 },
+  { what: "a menu group label", fg: "--brand-green", bg: "--page", floor: 4.5 },
+  { what: "the brand green on the code surface", fg: "--brand-green", bg: "--code", floor: 4.5 },
+  // The menu's head: its title is drawn in the page ground on a block of the
+  // body ink, and the block's edge is the same two against the page.
+  { what: "the menu's title on its block", fg: "--page", bg: "--text", floor: 4.5 },
+  { what: "the edge of the menu title's block", fg: "--text", bg: "--page", floor: 3 },
+  // The block's rail is a brand green fill against the page, and the page is
+  // what a reader sees its edge against.
+  { what: "the rail on the menu title's block", fg: "--brand-green", bg: "--page", floor: 3 },
 ];
 
 for (const [theme, tokens] of Object.entries({ light: LIGHT, dark: DARK })) {
@@ -399,12 +412,15 @@ test("the tokens the site shares with the app page carry the app page's values",
     light: pageLight,
     dark: { ...pageLight, ...tokensFrom(darkRoot(style)) },
   };
+  // `--accent` is the one shared name the site draws in values of its own: a
+  // page of prose gives its green to the headings, so its links take a pale
+  // accent, while the app page keeps the green the sheets it frames are drawn
+  // in. The case below holds the site's values to the record instead.
   const shared = [
     "--page",
     "--text",
     "--text-secondary",
     "--border",
-    "--accent",
     "--font",
     "--space-1",
     "--space-2",
@@ -422,6 +438,36 @@ test("the tokens the site shares with the app page carry the app page's values",
           `app page, in the ${theme} theme`
       );
     }
+  }
+});
+
+test("the tokens the site draws in values of its own are the values its record states", () => {
+  // Read off the token table under **The documentation site**, so a value
+  // moved in the stylesheet and not in the record, or the other way round,
+  // fails here rather than leaving the two to disagree.
+  const record = read("DESIGN_LANGUAGE.md");
+  const opens = record.indexOf("\n## The documentation site\n");
+  assert.notEqual(opens, -1, "DESIGN_LANGUAGE.md has no The documentation site section");
+  const section = record.slice(opens, record.indexOf("\n## ", opens + 1));
+  for (const name of ["--accent", "--brand-green", "--code"]) {
+    const row = new RegExp("^\\| `" + name + "` \\| `(#[0-9A-F]{6})` \\| `(#[0-9A-F]{6})` \\|", "m").exec(section);
+    assert.ok(row, `the documentation site's token table has no row for ${name}`);
+    assert.equal(LIGHT[name]?.toUpperCase(), row[1], `${name} on light`);
+    assert.equal(DARK[name]?.toUpperCase(), row[2], `${name} on dark`);
+  }
+});
+
+test("every heading level and the menu's group labels draw in the brand green", () => {
+  // Read off the stylesheet's rules rather than a page, because the pages use
+  // three heading levels and the rule is written for all six.
+  const rules = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
+    selectors: selector.split(",").map((one) => one.trim()),
+    body,
+  }));
+  const drawnIn = (selector) =>
+    rules.some((rule) => rule.selectors.includes(selector) && /(^|[;\s])color:\s*var\(--brand-green\)/.test(rule.body));
+  for (const selector of ["h1", "h2", "h3", "h4", "h5", "h6", "nav.menu p.menu-group"]) {
+    assert.ok(drawnIn(selector), `${selector} is not drawn in --brand-green`);
   }
 });
 

@@ -215,14 +215,17 @@ rounded interface would read as belonging to something else.
 The documentation moved out of `README.md` into `docs/` on 2026.11.08, and its
 stylesheet is this record applied rather than a second reading of it:
 `docs/docs.css` opens on the same token block `index.html` carries, token for
-token. Three tokens are its own, because a page of prose and listings needs
-what a page wrapped around a graphic did not.
+token but one. Five tokens are its own: three because a page of prose and
+listings needs what a page wrapped around a graphic did not, and two because a
+page of prose gives the brand's green to its headings rather than to its links.
 
 | Token | Light | Dark | Why it is here |
 | --- | --- | --- | --- |
 | The `h2` step | 1.5rem / 1.25 | - | The app page has a title and a panel heading and nothing between them. A page split into sections needs the level between |
 | `--font-mono` | `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` | - | The app page loads no monospace face because its examples are read off the artwork. The documentation's examples are text on the page |
 | `--code` | `#EEEEF1` | `#0A0C44` | A listing needs a ground of its own, and it has to carry body ink and a link at full strength rather than be a panel text is lightened for |
+| `--brand-green` | `#2E7534` | `#4CAF50` | The brand's green as a role of its own: every heading, `h1` to `h6`, the menu's group labels and the rail on the menu's title. `#4CAF50` is 0.30 from the mark's `#4CAE50` by CIEDE2000, and like it clears no floor on light, at 2.62:1, so the darkened `#2E7534` takes it there |
+| `--accent` | `#2D3A31` | `#DCE4DE` | The one shared token the documentation site draws in values of its own: links, the menu's entries, the page a reader is on, the focus ring and the two anchors. With the green given to the headings, a link is an ink with the green's cast rather than a second green - `#DCE4DE` on dark, and on light the same hue and saturation at the mirrored lightness |
 
 A listing is set at 0.9375rem / 1.55 rather than at the body size, because a
 monospace face runs wider than the body face at the same size and the listings
@@ -230,27 +233,53 @@ are the one thing on the page that must not wrap: the examples carry
 indentation that means something, so a soft wrap reads as a line of the
 program. `pre` scrolls instead.
 
-Every pairing the two new grounds imply, measured the way the rest of this
-record was:
+Every pairing the two new grounds and the two tokens of its own imply, on both
+grounds in both themes, measured the way the rest of this record was:
 
 | Pairing | Ratio | Passes |
 | --- | --- | --- |
 | `#020433` on `#EEEEF1` | 16.98:1 | AA normal |
 | `#414566` on `#EEEEF1` | 8.00:1 | AA normal |
-| `#2E7534` on `#EEEEF1` | 4.89:1 | AA normal |
 | `#6F6F8C` on `#EEEEF1` | 4.19:1 | AA non-text |
 | `#F8F8F9` on `#0A0C44` | 17.22:1 | AA normal |
 | `#9EBEA7` on `#0A0C44` | 9.03:1 | AA normal |
-| `#4CAE50` on `#0A0C44` | 6.51:1 | AA normal |
 | `#6F6F8C` on `#0A0C44` | 3.77:1 | AA non-text |
+| `#2E7534` on `#F8F8F9`, the brand green on light | 5.33:1 | AA normal |
+| `#2E7534` on `#EEEEF1` | 4.89:1 | AA normal |
+| `#4CAF50` on `#020433`, the brand green on dark | 7.08:1 | AA normal |
+| `#4CAF50` on `#0A0C44` | 6.58:1 | AA normal |
+| `#2D3A31` on `#F8F8F9`, the accent on light | 11.23:1 | AA normal |
+| `#2D3A31` on `#EEEEF1` | 10.30:1 | AA normal |
+| `#DCE4DE` on `#020433`, the accent on dark | 15.17:1 | AA normal |
+| `#DCE4DE` on `#0A0C44` | 14.10:1 | AA normal |
+| `#F8F8F9` and `#020433`, the menu's title on its block | 18.53:1 | AA normal |
 
-**The one substitution holds on the code surface too.** The mark's green
-reaches 2.42:1 on `#EEEEF1` - worse than the 2.65:1 it reaches on the page
-ground, because the surface is darker - so the darkened `#2E7534` carries the
-link inside a listing as well as outside one. `#6F6F8C` keeps its single value
-across all four grounds: it clears the 3:1 a boundary has to clear on every one
-of them and the 4.5:1 text floor on none of the dark two, which is the same
-division of labour it already has.
+**The one substitution holds here too.** The mark's green reaches 2.65:1 on the
+page ground and 2.42:1 on `#EEEEF1`, and `#4CAF50` reaches 2.62:1, so on light
+the darkened `#2E7534` carries the brand green wherever it is drawn, and the
+figure green carries nothing. `#6F6F8C` keeps its single value across all four
+grounds: it clears the 3:1 a boundary has to clear on every one of them and the
+4.5:1 text floor on none of the dark two, which is the same division of labour
+it already has.
+
+**Why the two halves of the site differ in one token.** The app page frames
+sheets drawn in the mark's green, so its accent stays that green: `#2E7534` on
+light and `#4CAE50` on dark, under **Palette and roles**. A documentation page
+is prose and headings, and its green is the heading's, so its links take an
+accent that does not compete with them - `#DCE4DE` on dark is 30.0 from
+`#4CAF50` by CIEDE2000, and 7.4 from the `#F8F8F9` body ink, which leaves the
+underline to say it is a link. Every other shared token is held equal across
+the two stylesheets.
+
+**The menu's head is a block of its own.** `p.menu-title` is drawn inverted, in
+`--page` on a block of `--text`, with a `--brand-green` rail a step wide down
+its left edge and `--radius` at its corners, so the column opens on the one
+filled shape in it - the sheets' own title band, a ground carrying a rail,
+drawn at the size of a menu. `a.menu-home`, the way back to the app page, sits
+above it as the one link the head carries. Both are styled rather than
+restructured, so the markup the thirteen pages repeat byte for byte does not
+change, and the head draws the same way in the fixed column and in the block
+below the breakpoint.
 
 **The menu is fixed where there is room for one and static where there is
 not.** Above 900px it is a 280px column - 35 whole 8px steps - pinned to the
@@ -263,10 +292,11 @@ to make room for: 900 is where a 280px column and a reading measure stop
 competing for the same screen.
 
 **The entries wrap below the breakpoint rather than stacking.** Thirteen of
-them in a column is 820px measured at 390x844, which is most of a phone screen
+them stacked, each on a line of its own with the column's padding, make the menu
+873px measured at 390x844 on 2026.12.01, which is most of a phone screen
 standing between a reader and the page they opened - so below 900px each
-group's list is a wrapped inline row and the whole menu is 500px, with the
-page's own title on screen beneath it. The grouping survives the change,
+group's list is a wrapped inline row and the whole menu is 527px, its head
+included, with the page's own title on screen beneath it. The grouping survives the change,
 because the group labels are what make thirteen links readable at either width.
 
 **Nothing on the site is drawn by a script.** The menu wanted one only in order
@@ -277,7 +307,7 @@ JavaScript off is a cost nothing here is paying for.
 **The page a reader is on is marked rather than merely coloured**, carrying
 `aria-current="page"` and, with it, a 2px left border in the column and weight
 with an underline in the wrapped row. Either way there is a signal that
-survives a reader who cannot tell the two greens apart.
+survives a reader who cannot tell the accent from the ink.
 
 **A colour on the site is chosen with the colour guide, then measured.** Both
 halves of the published site, the `<style>` block in `index.html` and
@@ -306,7 +336,11 @@ rules:
 The guide's 60-30-10 names a hot accent, and the same guide holds hot colours
 for alerts. The site's accent stays the mark's green, because the palette is
 sampled from `mark.png` and a design specification is the case the guide sets
-its own preferences aside for. No token moved for the reading.
+its own preferences aside for. No token moved for the reading. The two tokens
+the documentation site added after it, `--brand-green` and its own `--accent`, were
+read against the same rules: a green heading and a near-white or near-black link
+with a green cast are text the guide allows on the ground each is drawn on, and
+neither is hot.
 
 ## The sheets
 
