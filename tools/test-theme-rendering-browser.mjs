@@ -578,13 +578,16 @@ test("every vertical gap down the page is a multiple of the 8px step", { skip },
       // read as one gap spanning two paragraphs - 74px, which the step does
       // not divide, with every declaration on the page still on it.
       ruleToDocumentationLink: gap("hr", "p.docs"),
-      documentationLinkToGuidance: gap("p.docs", "#consoleIntro"),
-      guidanceToRow: gap("#consoleIntro", "div.row"),
+      documentationLinkToRow: gap("p.docs", "div.row"),
       rowToFootnote: gap("div.row", "#showFootNote"),
-      headingToList: gap("div.tools h3", "div.tools ol"),
-      listToLabel: gap("div.tools ol", 'label[for="category"]'),
+      // The panel opens on the controls and closes on the steps, and the
+      // console guidance sits under it, since 2026.12.01: the controls are as
+      // high as the page allows, so the example list has room to open below.
       labelToDropdown: gap('label[for="category"]', "#category"),
       dropdownToNextLabel: gap("#category", 'label[for="example"]'),
+      dropdownToHeading: gap("#example", "div.tools h3"),
+      headingToList: gap("div.tools h3", "div.tools ol"),
+      panelToGuidance: gap("div.tools", "#consoleIntro"),
       breaks: document.querySelectorAll("body br").length,
     };
   });

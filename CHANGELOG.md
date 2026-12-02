@@ -39,6 +39,54 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.16.6]
+
+The app page's example list opens below its control rather than upward over
+the heading and the instructions. A patch rather than a minor, because nothing
+was added to the published surface: the catalog, the API and the two controls
+are what they were, both placeholders and the `disabled` on the first
+included. What moved is the order of three things in the first column.
+
+**The list could not be styled, so the page made room for it.** A native
+select's list is drawn by the browser. The engine opens it below the control
+when it fits there, or when there is more room below than above, and upward
+otherwise. Chromium and Firefox draw twenty rows before it scrolls. Measured as
+a listbox of the control's own options, that is 422px in Chromium, 458px in
+Firefox and 377px in WebKit. With the steps above the controls, the example
+control sat 392px down a 1280x900 viewport. Once a `run` sheet was chosen, the
+console guidance appeared above the row and pushed it further, leaving 366px
+below it against 498px above. So the second time a reader opened it, the list
+went up.
+
+### Changed
+
+- **The controls lead the instructions panel.** The two labelled controls come
+  first and the Instructions heading and its steps follow them, and the
+  console guidance sits under the panel rather than above the row. The example
+  control's top moves from 355px to 254px at 1280x900, and choosing a sheet no
+  longer moves it. At every 900px tall viewport, at 375x812 and at 390x844, the
+  room below it is larger than the whole list in all three engines. At 390x664
+  the room below is larger than the room above, so the list opens downward and
+  scrolls in the space it has.
+- **The record states the room.** **Layout** in `DESIGN_LANGUAGE.md` gives
+  the list heights and the room at each viewport, and the gaps
+  `tools/test-theme-rendering-browser.mjs` holds to the 8px step are named in
+  the new order.
+
+### Added
+
+- **`the example list has room to open below its control`** in
+  `tools/test-page-structure-browser.mjs` reads every viewport that suite
+  drives, in both layouts, before and after a sheet is chosen. It holds the
+  room below the control against the room above it everywhere, and against the
+  list's own height wherever the viewport is tall enough for the whole list.
+
+### Fixed
+
+- **Two figures in Layout.** The record put the sheet's cap at 600px and the
+  page at 1024px. `index.html` has capped them at 900px and 1324px since the
+  sheet's cap was raised.
+
 ## [1.0.0-alpha.1.16.5]
 
 The documentation site draws its headings and its menu's group labels in the

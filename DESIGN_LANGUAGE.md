@@ -194,21 +194,38 @@ rounded interface would read as belonging to something else.
 - Two columns on wide screens: the controls beside the cheatsheet image, as
   a flex row wrapping at a `space-4` gap.
 - One column below 768px, controls first, image beneath at full width.
-- The image is capped at 600px wide on desktop, which is the width the page
-  has always displayed it at, and scales down with its column below that. It
-  carries the same 1px border as the instructions panel: a sheet's masthead is
-  the mark's navy and its body is near white, so without a frame the top band
-  merges into the dark ground and the sides merge into the light one.
-- The page is centred at the 1024px maximum content width, with a `space-2`
+- **The example control has room to open its list downward.** A native
+  select's list is drawn by the browser and no rule reaches it, so the page
+  gives it room instead. The two controls open the instructions panel and the
+  steps follow them, and the console guidance sits under the panel rather than
+  above the row, so nothing a selection reveals moves the controls down. The
+  engines open a list below its control when it fits there, or when there is
+  more room below than above. Chromium and Firefox draw at most twenty rows,
+  which for the JavaScript category is 422px in Chromium, 458px in Firefox
+  and 377px in WebKit, measured on 2026.12.01 as a listbox of the control's own
+  options in its own face. With a category chosen, the room below the example
+  control is 609px in Chromium, 611px in Firefox and 591px in WebKit at every
+  900px tall viewport, 529, 531 and 511 at 375x812, and 561, 563 and 543 at
+  390x844, so the whole list fits under it. At 390x664 it is 381, 383 and
+  363px against 246, 245 and 255px above, so the list opens downward and
+  scrolls in the room it has: no arrangement that keeps the heading and the
+  documentation link above the controls leaves 458px there. Choosing a sheet
+  moves neither control.
+- The image is capped at 900px wide on desktop and scales down with its column
+  below that. It carries the same 1px border as the instructions panel: a
+  sheet's masthead is the set's ground and its body is near white, so without
+  a frame the top band merges into the dark theme's ground and the sides merge
+  into the light one.
+- The page is centred at the 1324px maximum content width, with a `space-2`
   gutter so nothing meets the edge of a phone screen. That width is the row's
   own measure and not a round number: 360 for the panel, a `space-4` gap and
-  600 for the sheet is 992, and the two gutters make 1024, which is 128 whole
-  8px steps. It was 1200px until 2026.09.14, and the difference showed: the
-  sheet's column takes whatever width is left while the sheet inside it stays
-  capped at 600px and left aligned, so from 1025px up the frame stopped as
-  much as 176px short of the column it sits in and the composition read off
-  centre. Capping the page at its content puts the two edges back together at
-  every width without moving anything else.
+  900 for the sheet is 1292, and the two gutters make 1324, the one length on
+  the page that is not a whole number of 8px steps. It was 1200px until
+  2026.09.14, and the difference showed: the sheet's column takes whatever
+  width is left while the sheet inside it stays capped and left aligned, so
+  past the row's measure the frame stopped short of the column it sits in and
+  the composition read off centre. Capping the page at its content puts the
+  two edges back together at every width without moving anything else.
 
 ## The documentation site
 

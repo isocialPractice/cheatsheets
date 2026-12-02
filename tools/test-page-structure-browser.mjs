@@ -494,6 +494,102 @@ test("the tools panel scrolls with the page rather than staying pinned", { skip 
   );
 });
 
+// ## The example list's room
+//
+// A select's list is drawn by the browser and no rule in the stylesheet reaches
+// it, so where it opens is the page's layout: the engine opens it below the
+// control when it fits there, or when there is more room below than above, and
+// upward over the heading and the instructions otherwise. Chromium and Firefox
+// draw at most twenty rows before the list scrolls.
+//
+// A headless engine draws no list at all, so its height is read off the thing
+// the engine does draw: a listbox of the control's own visible options at the
+// rows the list would show, in the control's own face, set beside the control
+// so every rule that reaches it reaches the listbox too. Measured that way on
+// 2026.12.01 it is 422px in Chromium, 458px in Firefox and 377px in WebKit for
+// the twenty rows the JavaScript category gives it.
+
+/** The rows a list draws before it scrolls, in Chromium and Firefox alike. */
+const LIST_ROWS = 20;
+
+/**
+ * The viewports the rest of this file drives, and whether each is tall enough
+ * for the whole list under the control. 390x664 is not: with the heading and
+ * the documentation link above the controls, no arrangement leaves the list's
+ * height below them, so there it holds the rule that opens a list downward
+ * rather than the room for all of it.
+ */
+const ROOM_VIEWPORTS = [
+  { width: 1280, height: 900, whole: true },
+  { width: 1324, height: 900, whole: true },
+  { width: 1600, height: 900, whole: true },
+  { width: 1920, height: 900, whole: true },
+  { width: 375, height: 812, whole: true },
+  { width: 390, height: 844, whole: true },
+  { width: 390, height: 664, whole: false },
+];
+
+function readRoom(rows) {
+  const control = document.getElementById("example");
+  const box = control.getBoundingClientRect();
+  const shown = [...control.querySelectorAll(":scope > option, :scope > optgroup")].reduce(
+    (count, node) =>
+      node.tagName === "OPTGROUP"
+        ? getComputedStyle(node).display === "none"
+          ? count
+          : count + 1 + node.querySelectorAll("option").length
+        : count + 1,
+    0
+  );
+  const probe = control.cloneNode(true);
+  probe.removeAttribute("id");
+  probe.removeAttribute("name");
+  probe.size = Math.min(rows, shown);
+  probe.style.cssText = `position: absolute; visibility: hidden; width: ${box.width}px`;
+  control.after(probe);
+  const list = probe.getBoundingClientRect().height;
+  probe.remove();
+  return {
+    shown,
+    list: Math.round(list),
+    above: Math.round(box.top),
+    below: Math.round(innerHeight - box.bottom),
+    twoColumns: getComputedStyle(document.querySelector("div.row")).flexDirection === "row",
+  };
+}
+
+test("the example list has room to open below its control", { skip }, async () => {
+  const misses = [];
+  let layouts = new Set();
+  for (const viewport of ROOM_VIEWPORTS) {
+    const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height } });
+    await page.goto(site.base);
+    await page.waitForSelector('html[data-catalog="ready"]');
+    await page.selectOption("#category", "javascript");
+    await page.waitForSelector("#selectExample", { state: "visible" });
+    const chosen = { before: await page.evaluate(readRoom, LIST_ROWS) };
+    // A reader comes back to the control to choose another, and a `run` sheet
+    // reveals the console guidance as it lands: nothing it reveals may push
+    // the control down.
+    await page.selectOption("#example", { label: "Sorting Arrays" });
+    await page.waitForSelector("#curCheatSheet > svg");
+    chosen.after = await page.evaluate(readRoom, LIST_ROWS);
+    await page.close();
+    for (const [state, room] of Object.entries(chosen)) {
+      const at = `${viewport.width}x${viewport.height}, ${state} a sheet is chosen`;
+      layouts.add(room.twoColumns);
+      assert.ok(room.shown > LIST_ROWS, `${at}: the control shows ${room.shown} rows, so the list never reaches its cap`);
+      if (room.below < room.above) misses.push(`${at}: ${room.below}px below and ${room.above}px above, so the list opens upward`);
+      if (viewport.whole && room.below < room.list) {
+        misses.push(`${at}: ${room.below}px below the control for a ${room.list}px list`);
+      }
+    }
+    assert.equal(chosen.after.above, chosen.before.above, `${viewport.width}x${viewport.height}: choosing a sheet moved the control`);
+  }
+  assert.deepEqual(misses, []);
+  assert.deepEqual([...layouts].sort(), [false, true], "the viewports read both the two column and the single column layout");
+});
+
 test("the footnote is rendered, not merely styled, on the first selection", { skip }, async () => {
   // The stub DOM reads the style property back and cannot tell a rendered
   // block from a string assignment. This reads the computed value off a page
