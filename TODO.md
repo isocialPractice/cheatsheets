@@ -1089,10 +1089,11 @@ common set of 36 grammars is the bulk of that second wave.
 re-vendor and a re-measure rather than a section. The one item below pins
 nothing: it writes the plan for using that release, and moves no version.
 
-- [ ] `napkin-sketch-markdown-plan`: Plan a set of cheatsheets drawn with napkin-sketch's expanded Markdown flow
+- [x] `napkin-sketch-markdown-plan`: Plan a set of cheatsheets drawn with napkin-sketch's expanded Markdown flow
   - **Issue**: The `napkin-sketch` workspace has expanded its Markdown flow, in `src/core/type/markdown-flow.ts` and the files beside it, and that work is not yet released. This repository draws through the copy vendored at `1.1.0` under `api/napkin-sketch/`, pinned in `VENDOR.json` and checked by `VENDOR-CHECK.mjs`, and it uses the `markdown` entry only for token colouring in `api/cheatsheet/accents.mjs`. No sheet sets prose through the flow, so nothing in the catalog shows how much more text the package can carry, and there is no plan for the work that would.
   - **Goal**: Write the plan `.claude/prompts/implement-napkin-sketch-expanded-markdown-feature.prompt.md`, and implement none of it. The work it plans is a group of new cheatsheets that use the expanded Markdown flow through the vendored API, organized as a set of their own so the demo reads as one, drawn in one of the composition shapes from `new-design-compositions` whose text regions (the opening paragraph, the info list, the additional paragraph and the footnotes) are where flowed Markdown draws naturally. The plan is carried out with the `agents-align` skill: this workspace is the master agent, and an agent in the `napkin-sketch` workspace handles any change that repository needs. If `napkin-sketch` changes, this repository stays on its vendored version until the plan's own step re-vendors. It is worked after every other inbox item, once the composition shapes it draws in exist, and it moves no version.
   - **Done when**: The plan file exists in the `agents-align` shape, names both workspaces and their roles, states the vendored version it starts from and the step that re-vendors, and names the composition shape the new set is drawn in; and no file outside `.claude/prompts/` and `TODO.md` changes for it.
+  - From: version.control = null
 
 ## Implement Cheatsheet API
 
