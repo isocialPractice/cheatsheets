@@ -151,6 +151,14 @@ cheatsheet: there is one problem with the sheet document.
   document.sections[0].entries[1].term: must not be empty
 ```
 
+Either shape may carry `rail`, the side the sheet's rail is drawn on:
+`"right"`, or `"left"`, which is what leaving it out means. Any other value is
+refused by name. A right-hand sheet draws its composition's three columns
+reflected - the rail down the right trim, the margin at the left, the panel
+between at its own width and the lead-in following it - and nothing else moves.
+A `layout` option is the caller's statement of the whole grid, so it is drawn
+as given whatever side the document names.
+
 The models are in `api/cheatsheet/`: `document.mjs`, `theme.mjs`,
 `layout.mjs`, and `schema.mjs` behind all three.
 
@@ -448,7 +456,8 @@ that floor works out at 1200 px on this canvas.
 2. Write the payload - the example, as a reader would meet it.
 3. Write `sheet.json`: the `title`, a `subtitle`, the `kind`, the `language`
    the example is written in, a `seed`, the `composition` its set is drawn in,
-   and the `code` lines.
+   `"rail": "right"` when it is its set's turn for the right, and the `code`
+   lines.
 4. Regenerate the catalog and gate it:
 
    ```bash
@@ -523,6 +532,14 @@ published site's tokens and every set already drawn. No floor moves for it. The
 palette still clears `assertReadable` before it is recorded, and its measured
 ratios go into the set's own record section under **Set compositions** in
 `DESIGN_LANGUAGE.md`, which says how the guide's rules map onto a sheet.
+
+**A new set's sheets alternate their rail.** In the order the catalog lists
+them, the set's first sheet leaves `rail` out and draws on the recorded left,
+the second carries `"rail": "right"`, the third leaves it out again, and so on.
+The side is written into each sheet's own document rather than worked out from
+its position, so a sheet added to a set later takes the next turn and never
+flips one already published. `tools/test-set-compositions.mjs` reads every
+JavaScript set in catalog order and fails a sheet whose side is not its turn.
 
 | | |
 | --- | --- |

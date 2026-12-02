@@ -421,6 +421,19 @@ The spine is flush to the left edge and the panel begins where it ends, so below
 the heading band the composition has no left margin at all. The right margin is
 the only one.
 
+**A sheet may draw the same three divisions reflected.** The eleven measured
+here are all left-handed, and every figure in this section is theirs. A
+document naming `"rail": "right"` draws the three divisions mirrored across the
+canvas: the spine flush to the right edge, the column measured as the right
+margin at the left edge, and the panel between them at its own width, so below
+the heading band that sheet's one margin is on the left. The lead-in moves with
+the panel and keeps its offset from the panel's near edge, which is the
+tokenised `step-3` where a layout derives it. Nothing else moves:
+the six regions in the first table, the two flanking rules, the footer's mark
+square and its follow line are where they are on a left-hand sheet. A document
+naming no side, or naming `"left"`, is the left-hand sheet measured above.
+**Set compositions** says which sheets take the right.
+
 The columns above are the boundaries between the three fills. The panel's own
 measured bounding box lands on 231 or 232 depending on which side of the
 boundary the antialiased edge falls on that sheet, so it reads 3098 or 3099 px
@@ -1341,6 +1354,28 @@ A sheet names its composition in its own document, as `composition`, and
 `api/cheatsheet/compositions.mjs` is what the name resolves to. **A sheet naming
 none is the recorded composition**, which is what the twenty-eight documents
 written before compositions existed carry.
+
+**Inside a set, the rail alternates sheet by sheet.** The first sheet of a set,
+in the order the catalog lists it, draws its rail on the recorded left, the
+second on the right, the third on the left, and so on, so a set laid out on a
+profile grid varies within itself as well as against the sets beside it. Each
+composition therefore has two sides, its record and that record with the three
+divisions reflected, as **Composition regions** describes, and every other
+figure of the composition is the same on both. All five JavaScript sets
+alternate, the eleven `javaScriptArrays` sheets included, which puts 19 of the
+42 on the right: 5 of the arrays set, 4 of `javascript-general`, 3 of
+`javascript-elements`, 4 of `javascript-statements` and 3 of
+`javascript-dom`. The seventeen `html-css` sheets name no side and keep the
+left.
+
+**A sheet names its own side**, as `rail`, in its own document, rather than
+taking one from its place in the set. A side worked out from a position would
+flip every sheet after one added to the middle of a set, so a sheet already
+published would change what it draws because a neighbour arrived; named in the
+document, a sheet draws what it drew until its own document changes.
+`tools/test-set-compositions.mjs` reads every JavaScript set in catalog order
+and fails a sheet whose side is not its turn, and a sheet outside those sets
+that names one.
 
 ### The compositions, in the order the sets were drawn
 

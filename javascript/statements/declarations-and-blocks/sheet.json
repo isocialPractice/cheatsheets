@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "declarations-and-blocks",
   "composition": "javascript-statements",
+  "rail": "right",
   "code": [
     { "text": "// let and const are block scoped, so the block is where the name lives", "role": "comment" },
     { "text": "let where = \"the function\";", "role": "identifier" },

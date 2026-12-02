@@ -4,6 +4,7 @@
   "kind": "run",
   "language": "javascript",
   "seed": "sorting-arrays",
+  "rail": "right",
   "code": [
     { "text": "var A = [\"Banana\", \"Orange\", \"Apple\", \"Mango\"];", "role": "identifier" },
     { "text": "console.log(A.sort()); // (4) ['Apple', 'Banana', 'Mango', 'Orange']" },

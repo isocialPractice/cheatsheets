@@ -109,7 +109,7 @@ import { createComposition, placeBrand } from "../napkin-sketch/graphic-design/i
 
 import { accentRoles } from "./accents.mjs";
 import { footerLinkAreas, FOOTER_LINKS, PRACTICING_HREF } from "./brand.mjs";
-import { compositionOf } from "./compositions.mjs";
+import { compositionOf, sideOf } from "./compositions.mjs";
 import { checkPaints, checkPairings, readableInk } from "./contrast.mjs";
 import { isFormalDocument, readDocument } from "./document.mjs";
 import {
@@ -408,7 +408,12 @@ export function composeSheet(doc, options = {}) {
   // shared objects included.
   const set = compositionOf(doc);
   const base = set === undefined ? SHEET_THEME : set.theme;
-  const record = set === undefined ? SHEET_LANGUAGE : set.language;
+  // The side the document's rail is drawn on, which is the document's own to
+  // name for the reason the composition is: it has to reach the page as readily
+  // as a command line. `undefined` is the recorded side, and on it everything
+  // below is the objects it always was.
+  const side = sideOf(set, doc.rail);
+  const record = side !== undefined ? side.language : set === undefined ? SHEET_LANGUAGE : set.language;
   // A theme arrives whole or partial and is laid over the set's theme either
   // way, so a caller moves one colour without restating the palette. The
   // validation happens after the merge rather than instead of it: omission is
@@ -431,9 +436,11 @@ export function composeSheet(doc, options = {}) {
         // case allocates nothing and two compositions of one set share one
         // object.
         language === record
-        ? set === undefined
-          ? SHEET_LAYOUT
-          : set.layout
+        ? side !== undefined
+          ? side.layout
+          : set === undefined
+            ? SHEET_LAYOUT
+            : set.layout
         : layoutFor(language)
       : readLayout(options.layout);
 

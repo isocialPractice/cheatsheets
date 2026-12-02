@@ -78,7 +78,7 @@
 // that means what it sounds like.
 import { FLOORS, INSETS, MARK_SQUARE, SHEET_LANGUAGE, STEP } from "./language.mjs";
 import { SHEET_THEME, themeFrom } from "./theme.mjs";
-import { SHEET_LAYOUT, layoutFor } from "./layout.mjs";
+import { SHEET_LAYOUT, layoutFor, railed } from "./layout.mjs";
 import { SHEET_FACE, TYPE_ROLES } from "./faces.mjs";
 import { FOOTER_LINKS } from "./brand.mjs";
 
@@ -93,7 +93,32 @@ import { FOOTER_LINKS } from "./brand.mjs";
  * @property {typeof SHEET_LANGUAGE} language The record both halves derive from.
  * @property {import('./theme.mjs').SheetTheme} theme
  * @property {import('./layout.mjs').SheetLayout} layout
+ * @property {RailSide} right The same composition with its rail on the right.
  */
+
+/**
+ * One side of a composition's rail: the record mirrored, and the layout it
+ * derives. The theme is the same on both sides, so it is not repeated here.
+ *
+ * @typedef {object} RailSide
+ * @property {typeof SHEET_LANGUAGE} language
+ * @property {import('./layout.mjs').SheetLayout} layout
+ */
+
+/**
+ * A record's right-hand side, derived once.
+ *
+ * @param {typeof SHEET_LANGUAGE} language
+ * @param {string} name The left-hand layout's name, which the right-hand one extends.
+ * @returns {RailSide}
+ */
+function rightOf(language, name) {
+  const mirrored = railed(language, "right");
+  return { language: mirrored, layout: layoutFor(mirrored, { name: `${name}-rail-right` }) };
+}
+
+/** The recorded composition with its rail on the right, which the two recorded sets share. */
+const RECORDED_RIGHT = rightOf(SHEET_LANGUAGE, SHEET_LAYOUT.name);
 
 /**
  * The anchor every type figure of the third composition is a multiple of.
@@ -1492,6 +1517,7 @@ function derived({ scale, ...entry }) {
     ...entry,
     theme: themeFrom(entry.language, { name: entry.id, ...(scale ? { scale } : {}) }),
     layout: layoutFor(entry.language, { name: entry.id }),
+    right: rightOf(entry.language, entry.id),
   };
 }
 
@@ -1509,6 +1535,7 @@ export const SET_COMPOSITIONS = {
     language: SHEET_LANGUAGE,
     theme: SHEET_THEME,
     layout: SHEET_LAYOUT,
+    right: RECORDED_RIGHT,
   },
   "html-css": {
     id: "html-css",
@@ -1518,6 +1545,7 @@ export const SET_COMPOSITIONS = {
     language: SHEET_LANGUAGE,
     theme: SHEET_THEME,
     layout: SHEET_LAYOUT,
+    right: RECORDED_RIGHT,
   },
   "javascript-general": derived({
     id: "javascript-general",
@@ -1591,4 +1619,28 @@ export function compositionOf(doc) {
   const named = doc.composition;
   if (named === undefined || named === null) return undefined;
   return compositionNamed(String(named));
+}
+
+/**
+ * The record and the layout a document's rail side draws it in, or
+ * `undefined` on the recorded side.
+ *
+ * **Each sheet names its own side**, as `rail` in its own document, rather
+ * than taking one from its place in the set. A side worked out from a sheet's
+ * position would flip every sheet after one added to the middle of a set, and
+ * a sheet already published would change what it draws because a neighbour
+ * arrived. Named in the document, a sheet draws what it drew until its own
+ * document changes.
+ *
+ * A document naming no composition is the recorded composition, on either
+ * side, which is how a sheet of the arrays set takes the right while the
+ * `html-css` sheets, which name no side, keep the left.
+ *
+ * @param {SetComposition | undefined} set What {@link compositionOf} resolved.
+ * @param {string | undefined} rail The document's `rail`.
+ * @returns {RailSide | undefined}
+ */
+export function sideOf(set, rail) {
+  if (rail === undefined || rail === "left") return undefined;
+  return set === undefined ? RECORDED_RIGHT : set.right;
 }

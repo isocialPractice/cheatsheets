@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "reading-and-writing",
   "composition": "javascript-statements",
+  "rail": "right",
   "code": [
     { "text": "const page = { title: \"Home\", \"data-id\": 7, nested: { depth: 1 } };", "role": "identifier" },
     { "text": "" },

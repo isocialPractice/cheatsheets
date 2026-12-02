@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "random-and-ranges",
   "composition": "javascript-elements",
+  "rail": "right",
   "code": [
     { "text": "// Math.random is 0 inclusive to 1 exclusive, and takes no seed", "role": "comment" },
     { "text": "const roll = Math.random();", "role": "identifier" },

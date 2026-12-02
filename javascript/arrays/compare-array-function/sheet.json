@@ -4,6 +4,7 @@
   "kind": "run",
   "language": "javascript",
   "seed": "compare-array-function",
+  "rail": "right",
   "code": [
     { "text": "// NOTE - The spread syntax (...ONE) keeps original array intact.", "role": "comment" },
     { "text": "var ONE = [3, 1, 4, 1, 5];", "role": "identifier" },

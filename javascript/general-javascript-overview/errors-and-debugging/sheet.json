@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "errors-and-debugging",
   "composition": "javascript-general",
+  "rail": "right",
   "code": [
     { "text": "// A throw abandons the function and looks for a catch", "role": "comment" },
     { "text": "function parse(text) {", "role": "keyword" },

@@ -4,6 +4,7 @@
   "kind": "run",
   "language": "javascript",
   "seed": "concating-arrays",
+  "rail": "right",
   "code": [
     { "text": "var A = [\"square\", \"triangle\"]; var B = []; B = B.concat([0, 1]);", "role": "identifier" },
     { "text": "var c = A.concat(B); console.log(c); // ['square', 'triangle', 0, 1]", "role": "identifier" },

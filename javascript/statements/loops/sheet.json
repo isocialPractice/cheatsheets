@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "loops",
   "composition": "javascript-statements",
+  "rail": "right",
   "code": [
     { "text": "// The five loop statements, each over the same three values", "role": "comment" },
     { "text": "const row = [\"a\", \"b\", \"c\"];", "role": "identifier" },

@@ -162,6 +162,7 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {string} [language] A highlight.js language id or alias, `auto`, or `none`.
  * @property {string | number} [seed] Selects the variation. Identical seeds compose identically.
  * @property {string} [composition] The set composition the sheet is drawn in, by id; absent is the recorded one.
+ * @property {'left' | 'right'} [rail] The side its rail is drawn on; absent is the recorded left.
  * @property {string} [wordmark]
  * @property {string} [leadIn]
  * @property {string} [followLine]
@@ -178,11 +179,22 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {string} [language]
  * @property {string | number} [seed]
  * @property {string} [composition]
+ * @property {'left' | 'right'} [rail]
  * @property {string} [wordmark]
  * @property {string} [leadIn]
  * @property {string} [followLine]
  * @property {string | CodeLine[]} code
  */
+
+/**
+ * The sides a document may draw its rail on, the recorded one first.
+ *
+ * A closed list, and this file is its authority because the field is the
+ * document's: a side is something a sheet says about itself, and `layout.mjs`
+ * reads the list from here to mirror the grid for the second one. There is no
+ * later refusal that could name the alternatives better than the schema's.
+ */
+export const RAIL_SIDES = ["left", "right"];
 
 /**
  * Whether a value is something `variation.mjs` can seed from.
@@ -245,6 +257,18 @@ function sharedFields() {
     // documents written before set compositions existed carry, so the field is
     // optional in the plain sense rather than defaulted.
     composition: { type: "string", optional: true, notEmpty: true },
+    // The side the sheet's rail is drawn on. Unlike `composition`, the list is
+    // held here, in {@link RAIL_SIDES}: no other file keeps one, so there is no
+    // later refusal that could name the alternatives better than this one does.
+    //
+    // **Absent is the recorded left**, which is what every sheet drawn before
+    // the rail could move carries, so the field is optional in the plain sense.
+    rail: {
+      type: "string",
+      optional: true,
+      oneOf: RAIL_SIDES,
+      message: `must be one of ${RAIL_SIDES.map((side) => JSON.stringify(side)).join(", ")}, or absent for the recorded left`,
+    },
     /** What the catalog shows beside the sheet, resolved by `tools/build-manifest.mjs`. */
     payload: { type: "string", optional: true, nullable: true },
     wordmark: { type: "string", optional: true },

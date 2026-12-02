@@ -68,6 +68,7 @@
 
 import { assertValid } from "./schema.mjs";
 import { SHEET_LANGUAGE } from "./language.mjs";
+import { RAIL_SIDES } from "./document.mjs";
 
 /** The stages a sheet is painted in, in order. */
 export const STAGES = ["ground", "rule", "mark", "run"];
@@ -175,11 +176,22 @@ export function layoutFor(language, options = {}) {
   const slots = language.brandSlots ?? SHEET_LANGUAGE.brandSlots;
 
   // The two measures a run is fitted to that are not a region's own width.
-  // Both are the canvas less what sits either side of the run, and both are
-  // computed here rather than in the composition so a replaced layout can
-  // state them instead of having them derived around it.
-  const leadInLeft = divisions.spine.x + divisions.spine.width + insets.leadInFromSpine;
+  // Both are computed here rather than in the composition so a replaced layout
+  // can state them instead of having them derived around it.
+  //
+  // **The lead-in is placed against the panel, not against the spine.** On a
+  // sheet with its rail on the left the panel starts where the spine ends, so
+  // the two readings are the same figure; on a sheet with its rail on the right
+  // the panel starts where the right margin ends, at the left trim's side, and
+  // the lead-in follows the panel there and stops at its far edge, which is the
+  // spine. `insets.leadInFromSpine` keeps its name: it is the inset from the
+  // edge the rail leaves, which on the recorded side is the spine's.
+  const leadInLeft = divisions.panel.x + insets.leadInFromSpine;
+  const leadInMeasure = divisions.panel.x + divisions.panel.width - leadInLeft;
   const followLeft = markSquare.x + markSquare.width + insets.followLineFromMark;
+  // The follow line is the footer's, and the footer does not move with the
+  // rail, so it is fitted to the canvas less the right margin's width on
+  // either side.
   const toRightMargin = (left) => canvas - left - divisions.rightMargin.width;
 
   /** One of the four bars flanking the title, which sit on no column. */
@@ -314,7 +326,7 @@ export function layoutFor(language, options = {}) {
         ground: "white",
         baseline: runs.leadIn.baseline,
         left: leadInLeft,
-        measure: toRightMargin(leadInLeft),
+        measure: leadInMeasure,
         align: "left",
       },
       {
@@ -340,6 +352,67 @@ export function layoutFor(language, options = {}) {
  * @type {SheetLayout}
  */
 export const SHEET_LAYOUT = layoutFor(SHEET_LANGUAGE);
+
+/** The languages already mirrored, so a set's two sides are two objects and no more. */
+const MIRRORED = new WeakMap();
+
+/**
+ * A design language with its rail on the side a document names.
+ *
+ * **The mirror is of the columns and of nothing else.** Every division is
+ * reflected across the canvas, so the spine runs down the right trim, the
+ * column the record calls the right margin sits at the left trim and the
+ * panel stays between the two at its own width. The bands, the masthead, the
+ * title band and its four flanking bars, the divider and the footer with its
+ * mark square are where they are on either side, because none of them is
+ * placed against the spine.
+ *
+ * Two things placed against the spine move with it, and both follow from the
+ * mirrored columns rather than being restated. The lead-in is placed against
+ * the panel by {@link layoutFor}, so it comes along; and the record's own
+ * `runs.leadIn.left` keeps its offset from the panel's near edge, which for
+ * the recorded composition is 137 px - its measured 377 less the spine's 240 -
+ * rather than the tokenised 144, so the mirrored record says what a mirrored
+ * artwork would.
+ *
+ * The recorded side returns the language it was given, so a sheet that names
+ * no side, or names the left, composes through exactly the objects it always
+ * has.
+ *
+ * @param {typeof SHEET_LANGUAGE} language
+ * @param {'left' | 'right'} [side]
+ * @returns {typeof SHEET_LANGUAGE}
+ */
+export function railed(language, side) {
+  if (side === undefined || side === "left") return language;
+  if (side !== "right") {
+    throw new Error(
+      `cheatsheet: a rail is drawn on one of ${RAIL_SIDES.map((one) => JSON.stringify(one)).join(", ")}, ` +
+        `and ${JSON.stringify(side)} is neither.`
+    );
+  }
+  const known = MIRRORED.get(language);
+  if (known) return known;
+  const { canvas, divisions, runs } = language;
+  const flipped = Object.fromEntries(
+    Object.entries(divisions).map(([name, division]) => [
+      name,
+      { ...division, x: canvas - division.x - division.width },
+    ])
+  );
+  const nearEdge = divisions.spine.x + divisions.spine.width;
+  const mirrored = {
+    ...language,
+    rail: "right",
+    divisions: flipped,
+    runs: {
+      ...runs,
+      leadIn: { ...runs.leadIn, left: flipped.panel.x + (runs.leadIn.left - nearEdge) },
+    },
+  };
+  MIRRORED.set(language, mirrored);
+  return mirrored;
+}
 
 /**
  * Whether a slot's `holds` names a kind of content, or a set of them.

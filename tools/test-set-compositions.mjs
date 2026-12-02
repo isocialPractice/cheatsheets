@@ -805,3 +805,40 @@ test("every sheet added since the mechanism landed names a composition", () => {
     );
   }
 });
+
+// ## The rail's side
+
+test("every JavaScript set alternates its rail in catalog order, and no other sheet names a side", () => {
+  // The alternation is written into each sheet's own document rather than
+  // worked out from its place in the set, so a sheet added to a set later never
+  // flips one already published. What holds the pattern is this case, reading
+  // the documents in the order the catalog lists them: the first sheet of a set
+  // on the recorded left, the second on the right, and so on.
+  const sets = new Map();
+  const elsewhere = [];
+  for (const sheet of manifest.categories.flatMap((category) => category.cheatsheets)) {
+    const [category, group] = sheet.path.split("/");
+    const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
+    if (category !== "javascript") {
+      if (Object.hasOwn(doc, "rail")) elsewhere.push(sheet.path);
+      continue;
+    }
+    const set = sheet.composition ?? `javascript-${group}`;
+    (sets.get(set) ?? sets.set(set, []).get(set)).push({ path: sheet.path, rail: doc.rail });
+  }
+  assert.deepEqual(elsewhere, [], "a sheet outside the JavaScript sets names a rail side, and only those sets alternate");
+  assert.deepEqual([...sets.keys()], ["javascript-arrays", ...SET_COMPOSITION_IDS.filter((id) => id.startsWith("javascript-") && id !== "javascript-arrays")]);
+  const wrong = [];
+  let right = 0;
+  for (const [set, sheets] of sets) {
+    sheets.forEach(({ path, rail }, index) => {
+      // The left is the recorded side and is written by leaving the field out,
+      // which is what every sheet drawn before the rail could move carries.
+      const wanted = index % 2 === 1 ? "right" : undefined;
+      if (rail !== wanted) wrong.push(`${set} sheet ${index + 1}, ${path}: rail is ${JSON.stringify(rail)}, and ${JSON.stringify(wanted)} is its turn`);
+      if (rail === "right") right += 1;
+    });
+  }
+  assert.deepEqual(wrong, []);
+  assert.equal(right, 19, "19 of the 42 JavaScript sheets draw their rail on the right");
+});

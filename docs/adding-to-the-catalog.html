@@ -66,6 +66,13 @@ a composition is, and the ones the repository holds, are under
 <a href="drawing-a-sheet.html">Drawing a sheet</a> and in
 <a href="https://github.com/isocialPractice/cheatsheets/blob/main/DESIGN_LANGUAGE.md">DESIGN_LANGUAGE.md</a>.</p>
 
+<p><strong>A set's sheets alternate their rail.</strong> In the order the
+catalog lists them, the first sheet leaves <code>rail</code> out and draws on
+the left, the second carries <code>"rail": "right"</code>, and so on. The side is
+the sheet's own, in its own <code>sheet.json</code>, so a sheet added to a set
+takes the next turn, and <code>tools/test-set-compositions.mjs</code> fails one
+whose side is not its turn.</p>
+
 <p><strong>Two checks hold a set, because a correct record is not a correct
 sheet.</strong> The one above reads the record against
 <code>DESIGN_LANGUAGE.md</code>;

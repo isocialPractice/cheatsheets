@@ -82,7 +82,10 @@ function setsOfTheCatalog() {
     for (const sheet of category.cheatsheets) {
       if (sheet.composition === undefined || sheet.composition === null) continue;
       const held = sets.get(sheet.composition) ?? [];
-      held.push({ category: category.id, slug: sheet.id, title: sheet.title });
+      // The side the sheet's own document names for its rail, read off the
+      // document because the manifest does not carry it: absent is the left.
+      const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
+      held.push({ category: category.id, slug: sheet.id, title: sheet.title, rail: doc.rail ?? "left" });
       sets.set(sheet.composition, held);
     }
   }
@@ -562,20 +565,30 @@ for (const set of SETS) {
       await choose(page, sheet.category, sheet.slug);
       const m = await page.evaluate(MEASURE);
       const leftmost = Math.min(...m.codes.map((c) => c.x));
-      const fromRail = leftmost - m.spine.right;
+      // Measured from the edge the panel starts at: the rail's on a left-hand
+      // sheet and the margin's on a right-hand one, where the rail is past the
+      // panel's far edge instead.
+      const fromRail = sheet.rail === "right" ? m.spine.x - m.panel.right : leftmost - m.spine.right;
       const fromPanel = leftmost - m.panel.x;
       // A blank row draws no `text`, so the rows the page drew are the inked
       // ones and the length is the document's.
       const doc = JSON.parse(readFileSync(join(root, ...sheet.slug.split("/"), "sheet.json"), "utf8"));
       const span = Math.max(...m.codes.map((c) => c.index)) + 1;
-      rows.push({ slug: sheet.slug, rows: doc.code.length, inked: m.codes.length, leftmost, fromRail, fromPanel });
+      rows.push({ slug: sheet.slug, rail: sheet.rail, rows: doc.code.length, inked: m.codes.length, leftmost, fromRail, fromPanel });
 
       assert.equal(m.spine.width, divisions.spine.width, `${sheet.slug}: the rail's width`);
       assert.equal(span, doc.code.length, `${sheet.slug}: the page drew rows 0..${span - 1} of ${doc.code.length}`);
-      assert.ok(
-        fromRail > 0,
-        `${sheet.slug}: the listing starts at ${leftmost}, on or left of the rail's edge ${m.spine.right}`
-      );
+      if (sheet.rail === "right") {
+        assert.ok(
+          fromRail >= -SLACK,
+          `${sheet.slug}: the panel runs to ${m.panel.right}, into the rail at ${m.spine.x}`
+        );
+      } else {
+        assert.ok(
+          fromRail > 0,
+          `${sheet.slug}: the listing starts at ${leftmost}, on or left of the rail's edge ${m.spine.right}`
+        );
+      }
       assert.ok(
         fromPanel >= panelFreedom.leftInset.min - SLACK && fromPanel <= panelFreedom.leftInset.max + SLACK,
         `${sheet.slug}: the leftmost line's inset is ${fromPanel}, outside the set's ` +
@@ -583,10 +596,11 @@ for (const set of SETS) {
       );
     }
     const lengths = new Set(rows.map((r) => r.rows));
+    const leftHand = rows.filter((r) => r.rail !== "right");
     console.log(
-      `  ${set.id}: ${rows.length} sheets of ${[...lengths].join(", ")} rows, leftmost ink ` +
-        `${Math.min(...rows.map((r) => r.fromRail))} to ${Math.max(...rows.map((r) => r.fromRail))} px clear of a ` +
-        `${divisions.spine.width} px rail`
+      `  ${set.id}: ${rows.length} sheets of ${[...lengths].join(", ")} rows, leftmost ink on the ` +
+        `${leftHand.length} left-hand sheets ${Math.min(...leftHand.map((r) => r.fromRail))} to ` +
+        `${Math.max(...leftHand.map((r) => r.fromRail))} px clear of a ${divisions.spine.width} px rail`
     );
     assert.deepEqual(errors, []);
     await context.close();

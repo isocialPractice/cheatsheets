@@ -57,7 +57,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { compositionNamed } from "../api/cheatsheet/compositions.mjs";
 import { FOOTER_LINKS } from "../api/cheatsheet/brand.mjs";
 import { SHEET_FACE } from "../api/cheatsheet/faces.mjs";
-import { STEP } from "../api/cheatsheet/language.mjs";
+import { SHEET_LANGUAGE, STEP } from "../api/cheatsheet/language.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -164,7 +164,10 @@ function setsOfTheCatalog() {
     for (const sheet of category.cheatsheets) {
       if (sheet.composition === undefined || sheet.composition === null) continue;
       const held = sets.get(sheet.composition) ?? [];
-      held.push({ category: category.id, slug: sheet.id, title: sheet.title });
+      // The side the sheet's own document names for its rail, read off the
+      // document because the manifest does not carry it: absent is the left.
+      const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
+      held.push({ category: category.id, slug: sheet.id, title: sheet.title, rail: doc.rail ?? "left" });
       sets.set(sheet.composition, held);
     }
   }
@@ -491,12 +494,16 @@ for (const set of SETS) {
 
       // The two edges the footer is read against, and both are flush by
       // construction: the divider runs the width of the canvas and the rail
-      // starts at the trim.
+      // runs down the trim on whichever side the sheet names.
       assert.ok(m.divider, `${sheet.slug}: the divider above the footer is drawn`);
       assert.equal(m.divider.x, 0, `${sheet.slug}: the divider runs from the left trim`);
       assert.equal(m.divider.right, canvas, `${sheet.slug}: the divider runs to the right trim`);
       assert.ok(m.spine, `${sheet.slug}: the rail is drawn`);
-      assert.equal(m.spine.x, 0, `${sheet.slug}: the rail starts at the left trim`);
+      if (sheet.rail === "right") {
+        assert.equal(m.spine.right, canvas, `${sheet.slug}: the rail ends at the right trim`);
+      } else {
+        assert.equal(m.spine.x, 0, `${sheet.slug}: the rail starts at the left trim`);
+      }
 
       // A sheet whose brand assets did not resolve draws the mark square and the
       // follow line instead, and there is then no strip to measure.
@@ -638,14 +645,130 @@ for (const set of SETS) {
         last.y <= m.panel.bottom + SLACK,
         `${sheet.slug}: the last code line's baseline is ${last.y}, past the panel's foot at ${m.panel.bottom}`
       );
-      assert.ok(
-        m.codes[0].x >= m.spine.right,
-        `${sheet.slug}: the code clears the rail (${m.codes[0].x} against its right edge ${m.spine.right})`
-      );
+      if (sheet.rail === "right") {
+        // The rail is past the panel's far edge, so what keeps the code clear
+        // of it is the panel stopping where the rail begins.
+        assert.ok(
+          m.panel.right <= m.spine.x + SLACK,
+          `${sheet.slug}: the panel runs to ${m.panel.right}, into the rail at ${m.spine.x}`
+        );
+      } else {
+        assert.ok(
+          m.codes[0].x >= m.spine.right,
+          `${sheet.slug}: the code clears the rail (${m.codes[0].x} against its right edge ${m.spine.right})`
+        );
+      }
     }
     await context.close();
   });
 }
+
+// ## The rail's two sides
+//
+// Every JavaScript set alternates its rail sheet by sheet, the arrays set
+// included, and a right-hand sheet is its set's left-hand layout mirrored: the
+// rail down the right trim, the panel reflected across the canvas at its own
+// width, the lead-in following the panel, and everything else where it was.
+// Read against the set's first sheet, which is on the recorded left.
+
+/** Every JavaScript set in catalog order, the arrays set included, with each sheet's side. */
+function railSetsOfTheCatalog() {
+  const manifest = JSON.parse(readFileSync(join(root, "cheatsheets.json"), "utf8"));
+  const sets = new Map();
+  for (const category of manifest.categories) {
+    for (const sheet of category.cheatsheets) {
+      const [top, group] = sheet.path.split("/");
+      if (top !== "javascript") continue;
+      const id = sheet.composition ?? `javascript-${group}`;
+      const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
+      const held = sets.get(id) ?? [];
+      held.push({ category: category.id, slug: sheet.id, rail: doc.rail ?? "left" });
+      sets.set(id, held);
+    }
+  }
+  return [...sets.entries()].map(([id, sheets]) => ({ id, sheets }));
+}
+
+/** The boxes a mirror is read off: every structural slot, and the lead-in's start. */
+const MIRROR_MEASURE = () => {
+  const svg = document.querySelector("#curCheatSheet svg");
+  if (!svg) return { missing: true };
+  const boxOf = (name) => {
+    const el = svg.querySelector(`[data-name="${name}"]`);
+    if (!el) return null;
+    const read = (attribute) => Number(el.getAttribute(attribute) ?? 0);
+    const x = read("x");
+    const width = read("width");
+    return { x, y: read("y"), width, height: read("height"), right: x + width };
+  };
+  const leadIn = svg.querySelector('[data-name="lead-in"] tspan');
+  const codes = [...svg.querySelectorAll("text[data-name]")]
+    .filter((el) => /^code-\d+(?:-\d+)?$/.test(el.getAttribute("data-name")))
+    .map((el) => Number(el.querySelector("tspan")?.getAttribute("x")));
+  return {
+    unmoved: Object.fromEntries(
+      [
+        "masthead",
+        "divider",
+        "rule-upper-left",
+        "rule-upper-right",
+        "rule-lower-left",
+        "rule-lower-right",
+        "footer-lockup",
+        "mark-square",
+        "masthead-mark",
+      ].map((name) => [name, boxOf(name)])
+    ),
+    panel: boxOf("code-panel"),
+    spine: boxOf("spine"),
+    leadInX: Number(leadIn?.getAttribute("x")),
+    codeLeft: Math.min(...codes),
+  };
+};
+
+test("every right-hand sheet is its set's left-hand layout mirrored", { skip }, async () => {
+  const { canvas } = SHEET_LANGUAGE;
+  const { context, page, errors } = await openPage();
+  const sets = railSetsOfTheCatalog();
+  assert.equal(sets.length, 5, "the five JavaScript sets");
+  let mirrored = 0;
+  for (const set of sets) {
+    const [first, ...rest] = set.sheets;
+    assert.equal(first.rail, "left", `${set.id}: the set opens on the recorded left`);
+    await choose(page, first.category, first.slug);
+    const left = await page.evaluate(MIRROR_MEASURE);
+    assert.ok(!left.missing && left.panel && left.spine, `${first.slug}: an svg with a panel and a rail landed`);
+    for (const sheet of rest.filter((one) => one.rail === "right")) {
+      await choose(page, sheet.category, sheet.slug);
+      const m = await page.evaluate(MIRROR_MEASURE);
+      const at = sheet.slug;
+      assert.ok(!m.missing && m.panel && m.spine, `${at}: an svg with a panel and a rail landed`);
+      // The rail down the right trim, at its own width and rows.
+      assert.equal(m.spine.right, canvas, `${at}: the rail ends at the right trim`);
+      assert.equal(m.spine.width, left.spine.width, `${at}: the rail's width`);
+      assert.equal(m.spine.y, left.spine.y, `${at}: the rail's top`);
+      assert.equal(m.spine.height, left.spine.height, `${at}: the rail's height`);
+      // The panel reflected across the canvas, at its own width and rows.
+      assert.equal(m.panel.x, canvas - left.panel.right, `${at}: the panel is the left-hand one reflected`);
+      assert.equal(m.panel.width, left.panel.width, `${at}: the panel's width`);
+      assert.equal(m.panel.y, left.panel.y, `${at}: the panel's top`);
+      assert.equal(m.panel.height, left.panel.height, `${at}: the panel's height`);
+      assert.ok(m.panel.right <= m.spine.x + SLACK, `${at}: the panel stops where the rail begins`);
+      // The lead-in follows the panel, at the inset it keeps on the left.
+      assert.equal(m.leadInX - m.panel.x, left.leadInX - left.panel.x, `${at}: the lead-in's inset from the panel`);
+      // The listing stays inside the panel, clear of the rail.
+      assert.ok(m.codeLeft > m.panel.x, `${at}: the listing starts inside the panel, at ${m.codeLeft}`);
+      // And nothing else moved.
+      for (const [name, box] of Object.entries(left.unmoved)) {
+        assert.deepEqual(m.unmoved[name], box, `${at}: the ${name} is where it is on the left-hand sheet`);
+      }
+      mirrored += 1;
+    }
+  }
+  assert.equal(mirrored, 19, "every right-hand sheet was read");
+  assert.deepEqual(errors, []);
+  await context.close();
+});
 
 test("the catalog holds a set composition for these cases to read", { skip: false }, () => {
   // The one thing above that a skipped engine hides: a catalog that names no

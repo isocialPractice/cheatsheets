@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "reading-a-date",
   "composition": "javascript-general",
+  "rail": "right",
   "code": [
     { "text": "// Every getter has a UTC twin, and the twin is the portable one", "role": "comment" },
     { "text": "const stamp = new Date(Date.UTC(2026, 10, 21, 9, 30, 15));", "role": "identifier" },

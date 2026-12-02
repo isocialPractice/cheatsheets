@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "text-and-templates",
   "composition": "javascript-dom",
+  "rail": "right",
   "code": [
     { "text": "// textContent sets text, so markup in the value stays there to read", "role": "comment" },
     { "text": "const out = document.querySelector(\"#out\");", "role": "identifier" },

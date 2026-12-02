@@ -39,6 +39,76 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.17.0]
+
+A sheet document may name the side its rail is drawn on. Every JavaScript set
+now alternates its rail sheet by sheet, so a set laid out on a profile grid
+varies within itself as well as against the sets beside it. A minor version,
+because the published surface gained something a caller can write against:
+`rail`, a new optional field of both document shapes, which `composeSheet`
+draws and the schema validates. Every sheet that names no side draws exactly
+what it drew, down to the element, and the seventeen `html-css` sheets name
+none.
+
+**Only the columns move.** A right-hand sheet draws its composition's three
+divisions reflected across the canvas: the rail down the right trim, the column
+the record calls the right margin at the left trim, and the panel between them
+at its own width. The lead-in is placed against the panel rather than against
+the spine, so it comes along. The masthead, the title band and its four bars,
+the divider, the footer's mark square and the follow line stay where they are,
+which is what keeps a right-hand sheet the same set as the left-hand one
+beside it.
+
+### Added
+
+- **`rail` in the document model**, `"left"` or `"right"`, in the compact shape
+  and the formal one. Leaving it out is the recorded left, and any other value
+  is refused by name. `RAIL_SIDES` in `api/cheatsheet/document.mjs` is the list,
+  so the document model still imports nothing but its validator.
+- **`railed(language, side)` in `api/cheatsheet/layout.mjs`**, which mirrors a
+  design language's columns once and returns the language itself for the left.
+  Each set composition carries its right-hand side, the mirrored record and
+  the layout it derives, as `right`, and `sideOf` in
+  `api/cheatsheet/compositions.mjs` resolves a document's side. A theme laid
+  over a right-hand sheet repaints it without moving the rail back, and a
+  `layout` option is still drawn exactly as given.
+- **`"rail": "right"` on 19 of the 42 JavaScript sheets**, every second sheet
+  of each set in catalog order: 5 of the arrays set, 4 of `javascript-general`,
+  3 of `javascript-elements`, 4 of `javascript-statements` and 3 of
+  `javascript-dom`.
+- **Six cases.**
+  - `tools/test-set-compositions.mjs` reads every JavaScript set in catalog
+    order, fails a sheet whose side is not its turn, and fails any other sheet
+    that names a side.
+  - `tools/test-sheet-models.mjs` holds the field in both shapes. It also
+    holds that the left is the record's own objects, that the mirror moves the
+    columns and nothing else, and that a right-hand document draws its rail on
+    the right through the page's own path.
+  - `tools/test-set-composition-browser.mjs` draws all 19 right-hand sheets in
+    a real engine, arrays included. Each is checked against its set's first,
+    left-hand sheet: the rail at the right trim, the panel reflected at its own
+    width, the lead-in at the same inset from the panel, and every unmoved slot
+    on the same box.
+
+### Changed
+
+- **The lead-in is placed against the panel.** `layoutFor` derives it from the
+  panel's near edge and fits it to the panel's width. On every composition the
+  columns tile and the panel starts where the spine ends, so every left-hand
+  sheet's lead-in is at the same `x` and measure as before.
+- **The browser suites read each sheet's side.**
+  `tools/test-set-composition-browser.mjs` and
+  `tools/test-set-composition-bands-browser.mjs` hold a right-hand rail to the
+  right trim and its panel to stopping where the rail begins. Every left-hand
+  assertion is as it was.
+- **The records state both sides.** **Composition regions** in
+  `DESIGN_LANGUAGE.md` says a sheet may draw the measured divisions reflected,
+  and what does and does not move with them. **Set compositions** says a set's
+  sheets alternate, which ones take the right, and why each sheet names its
+  own side. `CONTRIBUTING.md` documents the field with the two document shapes
+  and in the steps for adding a sheet, and says a new set's sheets alternate.
+  `docs/cheatsheet.html` and `docs/adding-to-the-catalog.html` say the same.
+
 ## [1.0.0-alpha.1.16.6]
 
 The app page's example list opens below its control rather than upward over

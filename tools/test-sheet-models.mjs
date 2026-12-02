@@ -37,6 +37,7 @@ import {
   CODE_ROLES,
   DOCUMENT_SCHEMA,
   COMPACT_SCHEMA,
+  RAIL_SIDES,
 } from "../api/cheatsheet/document.mjs";
 import { SHEET_CONDENSATION, SHEET_FACE, TYPE_ROLES } from "../api/cheatsheet/faces.mjs";
 import {
@@ -46,6 +47,7 @@ import {
   layoutFor,
   paintOf,
   placeSlots,
+  railed,
   readLayout,
   rowSlot,
   rowsFor,
@@ -233,6 +235,91 @@ test("nothing in the document model reaches the drawing, which is what it is for
   for (const drawn of ["composition.", ".rect(", ".text(", ".line(", "role: \"comment\""]) {
     assert.ok(!source.includes(drawn), `the document model draws: it holds ${JSON.stringify(drawn)}`);
   }
+});
+
+// ## The rail's side
+
+test("a document may name its rail's side, and only one of the two", () => {
+  assert.deepEqual(RAIL_SIDES, ["left", "right"]);
+  for (const doc of [COMPACT, FORMAL]) {
+    for (const rail of RAIL_SIDES) assert.doesNotThrow(() => readDocument({ ...doc, rail }), `${rail} is a side`);
+    for (const rail of ["top", "", "Right", 1]) {
+      assert.throws(
+        () => readDocument({ ...doc, rail }),
+        /document\.rail: must be one of "left", "right", or absent for the recorded left/,
+        `${JSON.stringify(rail)} is refused by name`
+      );
+    }
+  }
+});
+
+test("the recorded side is the language and the layout a sheet has always had", () => {
+  // The left is not a second derivation of the record: it is the record, so a
+  // sheet naming no side, or naming the left, composes through the same objects.
+  assert.equal(railed(SHEET_LANGUAGE), SHEET_LANGUAGE);
+  assert.equal(railed(SHEET_LANGUAGE, "left"), SHEET_LANGUAGE);
+  assert.throws(() => railed(SHEET_LANGUAGE, "top"), /a rail is drawn on one of "left", "right", and "top" is neither/);
+  for (const rail of [undefined, "left"]) {
+    const doc = rail === undefined ? COMPACT : { ...COMPACT, rail };
+    const drawn = composeSheet(doc, { seed: 1 }).composition.toDocument().elements;
+    const plain = composeSheet(COMPACT, { seed: 1 }).composition.toDocument().elements;
+    assert.deepEqual(drawn, plain, `a document naming ${rail ?? "no side"} draws what it always drew`);
+  }
+});
+
+test("the right-hand side mirrors the columns and nothing else", () => {
+  const right = railed(SHEET_LANGUAGE, "right");
+  assert.equal(railed(SHEET_LANGUAGE, "right"), right, "a record's right-hand side is derived once");
+  const { canvas, divisions } = SHEET_LANGUAGE;
+  for (const [name, division] of Object.entries(divisions)) {
+    assert.equal(right.divisions[name].width, division.width, `${name} keeps its width`);
+    assert.equal(right.divisions[name].x, canvas - division.x - division.width, `${name} is reflected`);
+  }
+  assert.equal(right.divisions.spine.x + right.divisions.spine.width, canvas, "the spine runs down the right trim");
+  assert.equal(right.divisions.rightMargin.x, 0, "the column called the right margin sits at the left trim");
+  assert.equal(right.divisions.panel.x, right.divisions.rightMargin.width, "the panel starts where the margin ends");
+  // Everything not placed against the spine is the record's own object.
+  for (const key of ["bands", "rules", "markSquare", "brandSlots", "insets", "colors", "syntax", "panelFreedom"]) {
+    assert.equal(right[key], SHEET_LANGUAGE[key], `the ${key} do not move with the rail`);
+  }
+  // The record's lead-in keeps the offset from the panel the artwork measured.
+  const nearEdge = divisions.spine.x + divisions.spine.width;
+  assert.equal(
+    right.runs.leadIn.left - right.divisions.panel.x,
+    SHEET_LANGUAGE.runs.leadIn.left - nearEdge,
+    "the lead-in's measured offset from the panel"
+  );
+
+  // And the layout it derives: the lead-in follows the panel, and every slot
+  // not placed against a column is exactly where the left-hand layout has it.
+  const left = SHEET_LAYOUT;
+  const mirrored = layoutFor(right);
+  const slot = (layout, name) => layout.slots.find((one) => one.name === name);
+  const leadIn = slot(mirrored, "lead-in");
+  assert.equal(leadIn.left, right.divisions.panel.x + SHEET_LANGUAGE.insets.leadInFromSpine);
+  assert.equal(leadIn.measure, slot(left, "lead-in").measure, "the lead-in's measure is the panel's on either side");
+  assert.equal(leadIn.left + leadIn.measure, right.divisions.panel.x + right.divisions.panel.width, "it stops at the rail");
+  for (const one of left.slots) {
+    if (one.column !== undefined || one.name === "lead-in") continue;
+    assert.deepEqual(slot(mirrored, one.name), one, `${one.name} does not move with the rail`);
+  }
+});
+
+test("a document naming the right draws its rail on the right, through the page's own path", () => {
+  const right = composeSheet({ ...COMPACT, rail: "right" }, { seed: 1 }).composition.toDocument().elements;
+  const left = composeSheet(COMPACT, { seed: 1 }).composition.toDocument().elements;
+  const byName = (elements, name) => elements.find((element) => element.name === name);
+  const { canvas } = SHEET_LANGUAGE;
+  const spine = byName(right, "spine");
+  const panel = byName(right, "code-panel");
+  assert.equal(spine.x + spine.width, canvas, "the spine ends at the right trim");
+  assert.equal(panel.x, canvas - (byName(left, "code-panel").x + byName(left, "code-panel").width));
+  assert.equal(byName(right, "divider").x, byName(left, "divider").x, "the divider does not move");
+  // A theme laid over the document still draws its side, because the side is
+  // the record's and a theme only repaints it.
+  const themed = composeSheet({ ...COMPACT, rail: "right" }, { seed: 1, theme: { colors: { green: "#2E7534" } } });
+  const themedSpine = byName(themed.composition.toDocument().elements, "spine");
+  assert.equal(themedSpine.x, spine.x, "a theme does not move the rail back");
 });
 
 // ## The theme model

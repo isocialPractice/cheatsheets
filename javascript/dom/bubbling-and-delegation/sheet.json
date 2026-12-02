@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "bubbling-and-delegation",
   "composition": "javascript-dom",
+  "rail": "right",
   "code": [
     { "text": "// An event rises from the target through every ancestor above it", "role": "comment" },
     { "text": "const list = document.querySelector(\"#rows\");", "role": "identifier" },

@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "strings-and-templates",
   "composition": "javascript-general",
+  "rail": "right",
   "code": [
     { "text": "// A template reads better than a chain of plus signs", "role": "comment" },
     { "text": "const name = \"Jane Doe\";", "role": "identifier" },

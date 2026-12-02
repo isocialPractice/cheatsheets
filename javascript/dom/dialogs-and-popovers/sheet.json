@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "dialogs-and-popovers",
   "composition": "javascript-dom",
+  "rail": "right",
   "code": [
     { "text": "// showModal puts the dialog in the top layer and blocks the page", "role": "comment" },
     { "text": "const ask = document.querySelector(\"#ask\");", "role": "identifier" },

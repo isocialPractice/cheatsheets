@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "copying-and-merging",
   "composition": "javascript-statements",
+  "rail": "right",
   "code": [
     { "text": "const base = { id: 1, tags: [\"a\"], meta: { seen: false } };", "role": "identifier" },
     { "text": "" },

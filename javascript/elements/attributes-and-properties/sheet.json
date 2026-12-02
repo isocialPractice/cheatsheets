@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "attributes-and-properties",
   "composition": "javascript-elements",
+  "rail": "right",
   "code": [
     { "text": "// An attribute is the markup; a property is the live value", "role": "comment" },
     { "text": "const box = document.querySelector(\"#terms\");", "role": "identifier" },

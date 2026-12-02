@@ -281,6 +281,14 @@ than wherever a caller remembered to pass one, and a <code>theme</code> or
 one. Naming none is the recorded composition, which is what every sheet written
 before compositions existed carries.</p>
 
+<p>A document may name its <strong>rail</strong>: <code>"right"</code> draws
+the composition's three columns reflected, with the rail down the right trim,
+the margin at the left and the panel between them, and <code>"left"</code> is
+what leaving it out means. The masthead, the title band and the footer do not
+move. Inside a set the rail alternates sheet by sheet, written into each
+sheet's own document so a sheet added later never flips one already
+published.</p>
+
 <h2>Rendering</h2>
 
 <pre><code>const render = await renderSheet(doc, { format: "webp", route: "browser" });

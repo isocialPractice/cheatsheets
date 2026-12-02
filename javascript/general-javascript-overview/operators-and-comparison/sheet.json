@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "operators-and-comparison",
   "composition": "javascript-general",
+  "rail": "right",
   "code": [
     { "text": "// Strict equality compares the type as well as the value", "role": "comment" },
     { "text": "console.log(1 === 1); // true", "role": "identifier" },

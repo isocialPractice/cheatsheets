@@ -4,6 +4,7 @@
   "kind": "run",
   "language": "javascript",
   "seed": "changing-elements",
+  "rail": "right",
   "code": [
     { "text": "var arrayToChange = [1, 2, 3, 4];", "role": "identifier" },
     { "text": "arrayToChange[2] = .44; // 1,2,.44,4" },

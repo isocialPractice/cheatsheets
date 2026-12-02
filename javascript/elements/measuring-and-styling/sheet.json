@@ -5,6 +5,7 @@
   "language": "javascript",
   "seed": "measuring-and-styling",
   "composition": "javascript-elements",
+  "rail": "right",
   "code": [
     { "text": "// A rect is in viewport coordinates, and fractional", "role": "comment" },
     { "text": "const panel = document.querySelector(\"#panel\");", "role": "identifier" },
