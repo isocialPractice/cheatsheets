@@ -528,7 +528,7 @@ test("and the walk crosses into the vendored surface, which is where it used to 
 
 test("the accent reader is loaded on demand, and a browser can take that too", () => {
   // The two entries `accents.mjs` imports dynamically. They are outside the
-  // static graph on purpose - 328.0 KB and 269.1 KB gzipped against 49.5 KB for
+  // static graph on purpose - 333.5 KB and 271.5 KB gzipped against 50.6 KB for
   // the composition entry - but the page does load them, with the first
   // `sheet.json` rather than in front of it, so the same two claims have to
   // hold of them: no builtin, and nothing to install.

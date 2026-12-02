@@ -39,6 +39,31 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.19.1]
+
+The drawing surface is vendored at napkin-sketch `1.2.0`, the release with the
+expanded Markdown Flow. A patch rather than a minor, because nothing this
+repository publishes changed: every catalog sheet and every shape fixture draws
+byte for byte what it drew at `1.1.0`, the coloured code panels included, and
+no sheet sets prose through the flow yet.
+
+### Changed
+
+- **`api/napkin-sketch/` is `1.2.0`,** written by `napkin-sketch vendor` from
+  the registry's tarball, the same four parts as before. `VENDOR.json` records
+  the package as its source and carries the registry's SHA-512, and
+  `VENDOR-CHECK.mjs` finds its 21 files matching. Eight chunks were replaced
+  by eight under new names; the notices it carries are the same four.
+- **What a page loads, re-measured.** The first paint is still four files,
+  134,042 bytes and 51,700 gzipped (2.1% more). A reader who draws a sheet
+  ends up with twelve files, 1,002,480 bytes and 347,057 gzipped (1.6% more).
+  `napkin-sketch vendor --list` gives `markdown` 333.5 KB gzipped,
+  `graphic-design` 50.6 KB and `main` 271.5 KB.
+- **The records follow the pin:** the version in `README.md`,
+  `docs/drawing-surface.html` and `tools/test-vendored-surface.mjs`, the
+  weights under **Depend on the `napkin-sketch` Package** in `TODO.md`, and
+  the figures four code comments quote.
+
 ## [1.0.0-alpha.1.19.0]
 
 Composition shapes C and D land beside A and B, along with the rule for how a

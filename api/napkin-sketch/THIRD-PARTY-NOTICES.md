@@ -1,6 +1,6 @@
 # Third-party notices
 
-These files are @isocialpractice/napkin-sketch 1.1.0, MIT-licensed (see LICENSE), copied here by `napkin-sketch vendor`. They bundle the code and the data below, each under its own license, which is reproduced here as that license asks.
+These files are @isocialpractice/napkin-sketch 1.2.0, MIT-licensed (see LICENSE), copied here by `napkin-sketch vendor`. They bundle the code and the data below, each under its own license, which is reproduced here as that license asks.
 
 ### marked 18.0.14
 

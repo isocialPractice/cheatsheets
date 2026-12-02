@@ -1051,7 +1051,8 @@ items; the record of how it is used now is the section below.
 This section is finished. Between 2026.10.13 and 2026.10.14 the hand port of
 the graphic design API was replaced by the published package it was a copy of,
 and on 2026.10.20 the pin moved to `1.1.0` and the vendoring mechanism became
-the package's own. `@isocialpractice/napkin-sketch@1.1.0` is written into
+the package's own. On 2026.12.01 it moved to `1.2.0`, the release with the
+expanded Markdown Flow. `@isocialpractice/napkin-sketch@1.2.0` is written into
 `api/napkin-sketch/` by `napkin-sketch vendor`, verified against the registry's
 own SHA-512, recorded in `VENDOR.json` and checked by the `VENDOR-CHECK.mjs`
 beside it; every importer draws through it. Nothing is installed:
@@ -1084,6 +1085,16 @@ and 290,824 gzipped. A reader who draws a sheet therefore ends up with twelve
 files, 987,582 bytes and 341,446 gzipped - 25% more than `1.0.0` in total, on a
 critical path a fifth the size. Reading code is what costs it: highlight.js's
 common set of 36 grammars is the bulk of that second wave.
+
+`1.2.0` keeps the same shape, file for file. Re-measured on 2026.12.01, the
+first paint is still four files, now 134,042 bytes and 51,700 gzipped (2.1%
+more), and the second wave still eight, 868,438 bytes and 295,357 gzipped; a
+reader who draws a sheet ends up with twelve files, 1,002,480 bytes and 347,057
+gzipped, 1.6% more than `1.1.0`. The growth is what `1.2.0` adds to the same
+entries: the expanded Markdown Flow in `markdown` and `main`, and a placed
+SVG's text runs kept as text in `graphic-design`. No sheet sets prose through
+the flow yet, and every catalog sheet and shape fixture draws byte for byte
+what it drew at `1.1.0`.
 
 **Intent**: closed. What reopens it is another release to pin, which is a
 re-vendor and a re-measure rather than a section. The one item below pins

@@ -17,14 +17,14 @@
 // ## Two entries, loaded on demand
 //
 // The accent reader is the heaviest thing this repository can load: measured on
-// 2026.10.20 with `napkin-sketch vendor --list`, the `markdown` part is 328.0 KB
-// gzipped against 49.5 KB for the composition entry the page draws through, and
-// `accentRuns` itself is exported from the whole API, which is 269.1 KB. So
-// neither is imported at the top of this file. {@link prepareAccents} imports
-// both dynamically, once, and a caller that never asks for accents never pays
-// for them - the page's first module graph stays at the composition entry, and
-// the reader arrives alongside the first `sheet.json` rather than in front of
-// it.
+// 2026.12.01 with `napkin-sketch vendor --list`, at `1.2.0`, the `markdown` part
+// is 333.5 KB gzipped against 50.6 KB for the composition entry the page draws
+// through, and `accentRuns` itself is exported from the whole API, which is
+// 271.5 KB. So neither is imported at the top of this file. {@link
+// prepareAccents} imports both dynamically, once, and a caller that never asks
+// for accents never pays for them - the page's first module graph stays at the
+// composition entry, and the reader arrives alongside the first `sheet.json`
+// rather than in front of it.
 //
 // That is also why {@link composeSheet} stays synchronous. Preparing is the
 // asynchronous half and it happens once per process; drawing reads whatever is

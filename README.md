@@ -246,7 +246,7 @@ language was measured off, and what a composed sheet is aimed at reproducing.
 
 It was not written here. `api/napkin-sketch/` is a vendored copy of the
 published [`@isocialpractice/napkin-sketch`](https://www.npmjs.com/package/@isocialpractice/napkin-sketch)
-build, pinned at `1.1.0`. The copy is written by the package's own command, and
+build, pinned at `1.2.0`. The copy is written by the package's own command, and
 nothing in the folder is ever edited - a newer version is vendored into it
 instead:
 

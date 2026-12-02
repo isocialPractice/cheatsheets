@@ -38,7 +38,7 @@ const VENDOR_DIR = "api/napkin-sketch";
 
 /** The package the copy is of, and the version this repository is pinned to. */
 const PACKAGE = "@isocialpractice/napkin-sketch";
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 /**
  * The parts vendored, and what each is for.
@@ -119,9 +119,9 @@ test("every entry loads from the folder with nothing installed", async () => {
 });
 
 test("and the composition entry is the small one, which is what it was asked for", async () => {
-  // Measured with `napkin-sketch vendor --list` on 2026.10.20: six files and
-  // 49.5 KB gzipped for `graphic-design` against eleven and 269.1 KB for
-  // `main`. The figure is not asserted - it is a build detail - but the shape
+  // Measured with `napkin-sketch vendor --list` on 2026.12.01, at `1.2.0`: six
+  // files and 50.6 KB gzipped for `graphic-design` against eleven and 271.5 KB
+  // for `main`. The figure is not asserted - it is a build detail - but the shape
   // is: the composition entry has to export less than the whole API, or the
   // subpath bought nothing.
   const design = await import(`../${VENDOR_DIR}/${record.entries["graphic-design"]}`);

@@ -1,7 +1,7 @@
 // What the page does while the accent reader is still arriving.
 //
 // The reader is the heaviest thing this repository can load - the `markdown`
-// part of the vendored surface, 328 KB gzipped against 50 KB for the
+// part of the vendored surface, 334 KB gzipped against 51 KB for the
 // composition entry the page draws through - so when it arrives relative to
 // everything else is a design decision rather than an accident. Three things
 // are held here, and each of them was wrong at least once:
