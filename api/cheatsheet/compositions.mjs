@@ -81,7 +81,7 @@ import { SHEET_THEME, themeFrom } from "./theme.mjs";
 import { SHEET_LAYOUT, layoutFor, railed } from "./layout.mjs";
 import { SHEET_FACE, TYPE_ROLES } from "./faces.mjs";
 import { FOOTER_LINKS } from "./brand.mjs";
-import { drawnShape, RECORDED_IN, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
+import { drawnShape, RECORDED_IN, RECORDED_IN_MARKDOWN, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
 
 /**
  * A design every sheet of one batch is drawn in.
@@ -1604,28 +1604,59 @@ export const SET_COMPOSITIONS = {
 export const SHAPE_COMPOSITIONS = Object.fromEntries(
   Object.keys(SHAPES).map((name) => {
     const id = `shape-${name.toLowerCase()}`;
-    const language = RECORDED_IN[name];
-    // Every region the shape has, filled, so the layout shows the whole shape.
-    const filled = Object.fromEntries(SHAPES[name].regions.map((region) => [SHAPE_REGIONS[region].field, ""]));
-    const full = drawnShape(language, filled, id);
-    return [
-      id,
-      {
-        id,
-        title: `The recorded composition in shape ${name}`,
-        set: `The reference fixtures in shape ${name}`,
-        drawn: "2026.12.01",
-        language,
-        theme: SHEET_THEME,
-        layout: layoutFor(full, { name: id }),
-        right: rightOf(full, id),
-      },
-    ];
+    return [id, referenceIn(name, RECORDED_IN[name], id, `The recorded composition in shape ${name}`)];
   })
 );
 
 /** The ids of the reference shapes, in the order the shapes are lettered. */
 export const SHAPE_COMPOSITION_IDS = Object.keys(SHAPE_COMPOSITIONS);
+
+/**
+ * The recorded composition in each shape with text regions, its regions set
+ * as Markdown Flow (`markdown.mjs`). References, like {@link
+ * SHAPE_COMPOSITIONS}: the fixtures `fixtures/shapes/shape-*-markdown.*.json`
+ * name them, and what they hold is how a shape's regions take Markdown, in the
+ * recorded palette and type. Shape D has no text region, so it has none.
+ *
+ * @type {Record<string, SetComposition>}
+ */
+export const MARKDOWN_SHAPE_COMPOSITIONS = Object.fromEntries(
+  Object.keys(RECORDED_IN_MARKDOWN).map((name) => {
+    const id = `shape-${name.toLowerCase()}-markdown`;
+    return [
+      id,
+      referenceIn(name, RECORDED_IN_MARKDOWN[name], id, `The recorded composition in shape ${name}, set as Markdown`),
+    ];
+  })
+);
+
+/** The ids of the Markdown references, in the order the shapes are lettered. */
+export const MARKDOWN_SHAPE_COMPOSITION_IDS = Object.keys(MARKDOWN_SHAPE_COMPOSITIONS);
+
+/**
+ * A reference composition: a shaped record with every region filled, so its
+ * layout shows the whole shape.
+ *
+ * @param {string} name The shape's letter.
+ * @param {typeof SHEET_LANGUAGE} language The record in that shape.
+ * @param {string} id
+ * @param {string} title
+ * @returns {SetComposition}
+ */
+function referenceIn(name, language, id, title) {
+  const filled = Object.fromEntries(SHAPES[name].regions.map((region) => [SHAPE_REGIONS[region].field, ""]));
+  const full = drawnShape(language, filled, id);
+  return {
+    id,
+    title,
+    set: `The reference fixtures in shape ${name}`,
+    drawn: "2026.12.01",
+    language,
+    theme: SHEET_THEME,
+    layout: layoutFor(full, { name: id }),
+    right: rightOf(full, id),
+  };
+}
 
 /**
  * The ids a document may name, in the order the sets were drawn.
@@ -1645,11 +1676,14 @@ export function compositionNamed(id) {
     ? SET_COMPOSITIONS[id]
     : Object.hasOwn(SHAPE_COMPOSITIONS, id)
       ? SHAPE_COMPOSITIONS[id]
-      : undefined;
+      : Object.hasOwn(MARKDOWN_SHAPE_COMPOSITIONS, id)
+        ? MARKDOWN_SHAPE_COMPOSITIONS[id]
+        : undefined;
   if (found) return found;
   throw new Error(
     `cheatsheet: ${JSON.stringify(id)} is not a set composition this repository records. ` +
-      `It has ${SET_COMPOSITION_IDS.join(", ")}, and the reference shapes ${SHAPE_COMPOSITION_IDS.join(", ")}.`
+      `It has ${SET_COMPOSITION_IDS.join(", ")}, and the reference shapes ${SHAPE_COMPOSITION_IDS.join(", ")}` +
+      ` and ${MARKDOWN_SHAPE_COMPOSITION_IDS.join(", ")}.`
   );
 }
 

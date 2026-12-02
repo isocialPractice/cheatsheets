@@ -301,6 +301,14 @@ refused with the composition's name. The reference compositions
 sets the masthead's mark first and the footer's mark on the rail's side, and no
 set in the catalog is drawn in one yet.</p>
 
+<p>A composition in a shape may set its regions as <strong>Markdown</strong>,
+drawn by napkin-sketch's Markdown Flow: every region's text is then Markdown,
+and <code>infoList</code> may also be one Markdown text, with headings, a list,
+a code block or a table in it, rather than items. The references
+<code>shape-a-markdown</code> to <code>shape-c-markdown</code> draw them. A
+Markdown region is drawn once <code>prepareAccents()</code> has loaded Markdown
+Flow, the same call that loads token colouring.</p>
+
 <h2>Rendering</h2>
 
 <pre><code>const render = await renderSheet(doc, { format: "webp", route: "browser" });

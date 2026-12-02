@@ -172,6 +172,18 @@ they are measured in, are under **Composition shapes** in `DESIGN_LANGUAGE.md`.
 No set in the catalog is drawn in one yet, so a catalog sheet carries neither
 field.
 
+A composition in a shape may also set its regions as **Markdown**, which its
+record says through the shape (`shaped(record, name, { markdown: true })`):
+every region's text is then Markdown and is drawn by napkin-sketch's Markdown
+Flow, so `**strong**`, `*emphasis*`, `` `code` `` and the rest are drawn rather
+than shown. There `infoList` may also be one Markdown text instead of items,
+with headings, a list, a code block or a table in it; a composition whose
+regions are plain refuses a string `infoList` by name. The references are
+`shape-a-markdown` to `shape-c-markdown`, and **Markdown regions** in
+`DESIGN_LANGUAGE.md` records how they are fitted and inked. A Markdown region is
+drawn once `prepareAccents()` has loaded Markdown Flow, so call it first, as
+the command line and the page do.
+
 The models are in `api/cheatsheet/`: `document.mjs`, `theme.mjs`,
 `layout.mjs`, and `schema.mjs` behind all three. The shapes are in
 `shapes.mjs`.

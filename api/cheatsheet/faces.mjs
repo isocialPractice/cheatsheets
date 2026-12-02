@@ -362,6 +362,223 @@ const STACK_KERNS = {
 };
 
 /**
+ * Advance width per character at the bold weight, in units per em, read from
+ * the resolved stack the way {@link STACK_ADVANCES} is.
+ *
+ * **Measured for Markdown Flow, which is the one thing here set bold.** Its
+ * headings and its strong runs are weight 700, and it places every styled run
+ * of a line at the width the run before it measured, so a strong run measured
+ * at the regular advances leaves a gap after it as wide as the difference. On
+ * this stack that is 5% to 9% of a heading's width, up to 19% for a run of
+ * narrow letters, and 34% for a lone `"`.
+ *
+ * Regenerate with `node tools/measure-font-widths.mjs --emit`.
+ *
+ * @type {Record<string, number>}
+ */
+const STACK_BOLD_ADVANCES = {
+  " ": 278,
+  "!": 333,
+  "\"": 474,
+  "#": 556,
+  "$": 556,
+  "%": 889,
+  "&": 722,
+  "'": 238,
+  "(": 333,
+  ")": 333,
+  "*": 389,
+  "+": 584,
+  ",": 278,
+  "-": 333,
+  ".": 278,
+  "/": 278,
+  "0": 556,
+  "1": 556,
+  "2": 556,
+  "3": 556,
+  "4": 556,
+  "5": 556,
+  "6": 556,
+  "7": 556,
+  "8": 556,
+  "9": 556,
+  ":": 333,
+  ";": 333,
+  "<": 584,
+  "=": 584,
+  ">": 584,
+  "?": 611,
+  "@": 975,
+  "A": 722,
+  "B": 722,
+  "C": 722,
+  "D": 722,
+  "E": 667,
+  "F": 611,
+  "G": 778,
+  "H": 722,
+  "I": 278,
+  "J": 556,
+  "K": 722,
+  "L": 611,
+  "M": 833,
+  "N": 722,
+  "O": 778,
+  "P": 667,
+  "Q": 778,
+  "R": 722,
+  "S": 667,
+  "T": 611,
+  "U": 722,
+  "V": 667,
+  "W": 944,
+  "X": 667,
+  "Y": 667,
+  "Z": 611,
+  "[": 333,
+  "\\": 278,
+  "]": 333,
+  "^": 584,
+  "_": 556,
+  "`": 333,
+  "a": 556,
+  "b": 611,
+  "c": 556,
+  "d": 611,
+  "e": 556,
+  "f": 333,
+  "g": 611,
+  "h": 611,
+  "i": 278,
+  "j": 278,
+  "k": 556,
+  "l": 278,
+  "m": 889,
+  "n": 611,
+  "o": 611,
+  "p": 611,
+  "q": 611,
+  "r": 389,
+  "s": 556,
+  "t": 333,
+  "u": 611,
+  "v": 556,
+  "w": 778,
+  "x": 556,
+  "y": 556,
+  "z": 500,
+  "{": 389,
+  "|": 280,
+  "}": 389,
+  "~": 584,
+};
+
+/**
+ * The pairs the bold weight kerns, measured in SVG text layout the way
+ * {@link STACK_KERNS} is. Every one is negative, as the regular pairs are.
+ *
+ * Regenerate with `node tools/measure-font-widths.mjs --emit`.
+ *
+ * @type {Record<string, number>}
+ */
+const STACK_BOLD_KERNS = {
+  " A": -37,
+  " Y": -18,
+  "11": -55,
+  "A ": -37,
+  "AT": -74,
+  "AV": -74,
+  "AW": -55,
+  "AY": -92,
+  "Av": -37,
+  "Aw": -18,
+  "Ay": -37,
+  "F,": -111,
+  "F.": -111,
+  "FA": -55,
+  "L ": -18,
+  "LT": -74,
+  "LV": -74,
+  "LW": -55,
+  "LY": -92,
+  "Ly": -37,
+  "P ": -18,
+  "P,": -129,
+  "P.": -129,
+  "PA": -74,
+  "RV": -18,
+  "RW": -18,
+  "RY": -37,
+  "T,": -111,
+  "T-": -55,
+  "T.": -111,
+  "T:": -111,
+  "T;": -111,
+  "TA": -74,
+  "TO": -18,
+  "Ta": -74,
+  "Tc": -74,
+  "Te": -74,
+  "Ti": -18,
+  "To": -74,
+  "Tr": -55,
+  "Ts": -74,
+  "Tu": -74,
+  "Tw": -74,
+  "Ty": -74,
+  "V,": -92,
+  "V-": -55,
+  "V.": -92,
+  "V:": -55,
+  "V;": -55,
+  "VA": -74,
+  "Va": -55,
+  "Ve": -55,
+  "Vi": -18,
+  "Vo": -74,
+  "Vr": -55,
+  "Vu": -37,
+  "Vy": -37,
+  "W,": -55,
+  "W-": -20,
+  "W.": -55,
+  "W:": -18,
+  "W;": -18,
+  "WA": -55,
+  "Wa": -37,
+  "We": -18,
+  "Wi": -9,
+  "Wo": -18,
+  "Wr": -18,
+  "Wu": -18,
+  "Wy": -18,
+  "Y ": -18,
+  "Y,": -111,
+  "Y-": -55,
+  "Y.": -111,
+  "Y:": -74,
+  "Y;": -74,
+  "YA": -92,
+  "Ya": -55,
+  "Ye": -55,
+  "Yi": -37,
+  "Yo": -74,
+  "Yp": -55,
+  "Yq": -74,
+  "Yu": -55,
+  "Yv": -55,
+  "r,": -55,
+  "r.": -55,
+  "v,": -74,
+  "v.": -74,
+  "w,": -37,
+  "w.": -37,
+  "y,": -74,
+  "y.": -74,
+};
+
+/**
  * A face: a width table and the vertical metrics that go with it.
  *
  * **Declared here rather than imported, and that is the point.** The drawing
@@ -416,6 +633,22 @@ export const SHEET_FACE = {
  * @type {Face}
  */
 export const CODE_FACE = { ...SHEET_FACE, name: "sheet-code" };
+
+/**
+ * The sheet face at the bold weight: the same metrics, its own advances and
+ * pairs. A Markdown region measures its headings and strong runs in it
+ * (`api/cheatsheet/markdown.mjs`); nothing else on a sheet is set bold.
+ * Italic needs no face of its own: on this stack every italic advance equals
+ * the upright one, measured in the same canvas.
+ *
+ * @type {Face}
+ */
+export const SHEET_BOLD_FACE = {
+  ...SHEET_FACE,
+  name: "sheet-bold",
+  advances: STACK_BOLD_ADVANCES,
+  kerns: STACK_BOLD_KERNS,
+};
 
 /**
  * A type role: one of the four sizes the sheets are set in.

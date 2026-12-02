@@ -163,7 +163,7 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {string | number} [seed] Selects the variation. Identical seeds compose identically.
  * @property {string} [composition] The set composition the sheet is drawn in, by id; absent is the recorded one.
  * @property {'left' | 'right'} [rail] The side its rail is drawn on; absent is the recorded left.
- * @property {string[]} [infoList] The items a shape's info list draws.
+ * @property {string[] | string} [infoList] The items a shape's info list draws, or one Markdown text where its regions take Markdown.
  * @property {string} [infoParagraph] The prose a shape's paragraph draws.
  * @property {string} [openingParagraph] The prose a shape's opening paragraph draws, under the lead-in.
  * @property {string[]} [footnotes] The notes a shape's footnotes draw, under the panel.
@@ -184,7 +184,7 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {string | number} [seed]
  * @property {string} [composition]
  * @property {'left' | 'right'} [rail]
- * @property {string[]} [infoList]
+ * @property {string[] | string} [infoList]
  * @property {string} [infoParagraph]
  * @property {string} [openingParagraph]
  * @property {string[]} [footnotes]
@@ -230,6 +230,30 @@ function fewNotes(value) {
 function shortList(value) {
   if (!Array.isArray(value) || value.length <= INFO_LIST_MOST) return undefined;
   return `carries ${value.length} items, and an info list carries at most ${INFO_LIST_MOST}`;
+}
+
+/**
+ * Whether an info list is items or one Markdown text.
+ *
+ * A list of items is what every shape draws. One string is a whole Markdown
+ * text - headings, lists, code - which only a composition whose regions take
+ * Markdown can set, and `composeSheet` refuses it anywhere else by that
+ * composition's name.
+ *
+ * @param {any} value
+ * @returns {string | undefined}
+ */
+function infoListOf(value) {
+  if (typeof value === "string") {
+    return value.trim() === "" ? "is an empty Markdown text" : undefined;
+  }
+  if (!Array.isArray(value)) {
+    return "must be a list of items, or one Markdown text for a composition whose regions take Markdown";
+  }
+  if (value.length === 0) return "is an empty list";
+  const at = value.findIndex((item) => typeof item !== "string" || item === "");
+  if (at >= 0) return `has an item at [${at}] that is not a non-empty string`;
+  return shortList(value);
 }
 
 /**
@@ -313,13 +337,10 @@ function sharedFields() {
     //
     // **`infoList`** is a short list of items, each a phrase, set one to a line
     // beside the panel. **`infoParagraph`** is a run of prose, set under it.
-    infoList: {
-      type: "array",
-      optional: true,
-      notEmpty: true,
-      values: { type: "string", notEmpty: true },
-      check: shortList,
-    },
+    // In a composition whose regions take Markdown, every region's text is
+    // Markdown, and the info list may also be one Markdown text rather than
+    // items: `infoListOf` says which.
+    infoList: { type: "any", optional: true, check: infoListOf },
     infoParagraph: { type: "string", optional: true, notEmpty: true },
     // Shape C's two, held against the composition the same way. **`openingParagraph`**
     // is a run of prose set under the lead-in, before the code; **`footnotes`** is a

@@ -112,6 +112,7 @@ import { footerLinkAreas, FOOTER_LINKS, PRACTICING_HREF } from "./brand.mjs";
 import { compositionOf, sideOf } from "./compositions.mjs";
 import { checkPaints, checkPairings, readableInk } from "./contrast.mjs";
 import { isFormalDocument, readDocument } from "./document.mjs";
+import { markdownInks, markdownPairings, markdownSource, setMarkdown } from "./markdown.mjs";
 import {
   boxOf,
   layoutFor,
@@ -374,6 +375,8 @@ function widestLine(lines, cap, face) {
  * @property {import('./contrast.mjs').MeasuredPairing[]} contrast Every ink and ground pairing, measured.
  * @property {string[]} notes Anything the composition had to give way on.
  * @property {import('./variation.mjs').Choice[]} choices
+ * @property {{ ready: boolean, regions: Record<string, { placed: boolean, cap?: number, height?: number, fits?: boolean }> }} [markdown]
+ *   Only where the composition sets its regions as Markdown: whether Markdown Flow was loaded, and what each region was set at.
  */
 
 /**
@@ -539,6 +542,20 @@ export function composeSheet(doc, options = {}) {
           `has no ${JSON.stringify(slot)} slot to draw it in.`
       );
     }
+  }
+
+  // Whether the composition sets its shape's text regions as Markdown Flow,
+  // which is its record's choice (`shaped` in `shapes.mjs`). One Markdown
+  // text for the info list is something only such a composition can draw, so
+  // anywhere else it is refused by the composition's name rather than set as
+  // a single item with its marks showing.
+  const markdownRegions = language.shape?.markdown === true;
+  if (typeof doc.infoList === "string" && !markdownRegions) {
+    throw new Error(
+      `cheatsheet: the document's \`infoList\` is one Markdown text, and the ` +
+        `${JSON.stringify(set === undefined ? "recorded" : set.id)} composition sets its regions as plain ` +
+        `text. Give the list as items, or name a composition whose regions take Markdown.`
+    );
   }
 
   // Refused up front rather than noted after the fact. `assertReadable`
@@ -884,6 +901,86 @@ export function composeSheet(doc, options = {}) {
   // has to hold that too, so a fitted block never runs into the edge below it.
   const descentOf = (size) => (size * face.descender) / face.unitsPerEm;
   /**
+   * What each Markdown region was set at, for the report; carried only by a
+   * composition whose regions take Markdown, so every other report is what
+   * it was.
+   *
+   * @type {{ ready: boolean, regions: Record<string, { placed: boolean, cap?: number, height?: number, fits?: boolean }> }}
+   */
+  const markdownReport = { ready: true, regions: {} };
+  /**
+   * Sets a region's text as Markdown Flow, drawn whole and placed as a vector
+   * (`markdown.mjs`): fitted down from the region's role to the display floor
+   * like a plain region, and not placed when it is still over at the floor,
+   * because a placed drawing is not clipped. A region waits, undrawn and
+   * noted, until `prepareAccents` has loaded Markdown Flow; the page redraws
+   * when it lands, as it does for token colours.
+   *
+   * @param {string} slotName
+   * @param {string} source The region's Markdown.
+   * @param {string} label What a note calls the region.
+   * @param {number | undefined} startCap The cap the fitting starts from, where it is not the slot's role.
+   * @param {boolean} centre Centred down the box, as prose is, or set from its top, as a list is.
+   * @param {string[]} [items] The items `source` was made of, for a list given as items.
+   */
+  const setMarkdownRegion = (slotName, source, label, startCap, centre, items) => {
+    const slot = runSlot(slotName);
+    const box = slot.box;
+    const start = Math.round(startCap ?? slot.size.cap);
+    const inks = markdownInks(theme, slot.fill, slot.on);
+    const setting = setMarkdown({
+      source,
+      width: box.width,
+      height: box.height,
+      startCap: start,
+      floor: floors.displayCap,
+      fontFamily,
+      inks,
+      items,
+      face,
+    });
+    if (setting === null) {
+      markdownReport.ready = false;
+      markdownReport.regions[slotName] = { placed: false };
+      notes.push(
+        `The ${label} is Markdown and waits for Markdown Flow, which prepareAccents loads, so it is not drawn yet.`
+      );
+      return;
+    }
+    for (const diagnostic of setting.diagnostics) {
+      notes.push(`The ${label}'s Markdown: ${diagnostic.code}, ${diagnostic.message}`);
+    }
+    if (setting.cap < start) {
+      notes.push(
+        `The ${label} was stepped down from a ${start} px cap to ${setting.cap} px to fit the ` +
+          `${Math.round(box.width)} by ${Math.round(box.height)} px its region leaves.`
+      );
+    }
+    markdownReport.regions[slotName] = {
+      placed: setting.fits,
+      cap: setting.cap,
+      height: setting.height,
+      fits: setting.fits,
+    };
+    if (!setting.fits) {
+      runsFit = false;
+      notes.push(
+        `The ${label} still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px region ` +
+          `at the ${floors.displayCap} px cap floor, set ${setting.height} px tall, and is not placed.`
+      );
+      return;
+    }
+    const top = centre ? box.y + Math.max(0, (box.height - setting.height) / 2) : box.y;
+    const placed = placeBrand(
+      composition,
+      { x: box.x, y: top, width: box.width, height: setting.height },
+      { kind: "vector", svg: setting.svg, alt: label },
+      { name: slotName, alt: label }
+    );
+    for (const note of placed.notes) notes.push(`The ${label}: ${note}`);
+    pairings.push(...markdownPairings(slotName, inks, slot.on));
+  };
+  /**
    * Sets a list of short items in a region: the info list's phrases, or the
    * footnotes. Every item wraps to at most {@link LIST_ITEM_LINES} lines, and all
    * of them are set at one cap - the largest at which every item does and the
@@ -896,6 +993,17 @@ export function composeSheet(doc, options = {}) {
    * @param {number} [startCap] The cap the fitting starts from, where it is not the slot's role.
    */
   const setList = (slotName, items, label, marker, startCap) => {
+    if (markdownRegions) {
+      setMarkdownRegion(
+        slotName,
+        markdownSource(items, marker),
+        label,
+        startCap,
+        false,
+        Array.isArray(items) ? items : undefined
+      );
+      return;
+    }
     const slot = runSlot(slotName);
     const box = slot.box;
     const numbers = items.map((_, index) => `${index + 1}`);
@@ -989,6 +1097,10 @@ export function composeSheet(doc, options = {}) {
    * @param {string} label What a note calls the region.
    */
   const setProse = (slotName, text, label) => {
+    if (markdownRegions) {
+      setMarkdownRegion(slotName, text, label, undefined, true);
+      return;
+    }
     const slot = runSlot(slotName);
     const box = slot.box;
     const setAt = (cap) => {
@@ -1487,6 +1599,7 @@ export function composeSheet(doc, options = {}) {
       contrast,
       notes,
       choices: variation.choices,
+      ...(markdownRegions ? { markdown: markdownReport } : {}),
     },
   };
 }

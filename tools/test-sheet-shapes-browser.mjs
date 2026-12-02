@@ -16,6 +16,13 @@
 //   the fixture names;
 // - and no page error while doing it.
 //
+// The six fixtures whose regions take Markdown are drawn the same way, with
+// Markdown Flow loaded as the page loads it, and each placed region read back:
+// every run's glyphs inside the page it was measured for and the paper it sits
+// on, every shape it draws inside the paper, and two runs of one line meeting
+// where the sheet's face put the second - their pair's kerning apart where
+// both share a weight and a slant, and nothing apart anywhere else.
+//
 // Skipped with the reason where Playwright is absent, as every browser file in
 // this repository is, so the suite still passes on a bare clone.
 //
@@ -29,10 +36,16 @@ import { createRequire } from "node:module";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { kerning, SHEET_BOLD_FACE, SHEET_FACE } from "../api/cheatsheet/index.mjs";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const FIXTURES = readdirSync(join(root, "fixtures", "shapes"))
+const ALL = readdirSync(join(root, "fixtures", "shapes"))
   .filter((name) => name.endsWith(".json"))
   .sort();
+/** The eight plain fixtures, whose regions are runs. */
+const FIXTURES = ALL.filter((name) => !name.includes("-markdown."));
+/** The six whose regions are Markdown Flow, placed as drawings. */
+const MARKDOWN_FIXTURES = ALL.filter((name) => name.includes("-markdown."));
 
 /** A pixel of slack, for a box an engine rounded on its way out. */
 const SLACK = 1;
@@ -187,7 +200,7 @@ test("every shape fixture draws clean in a real engine", { skip }, async () => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
   await page.goto(site.base);
-  assert.equal(FIXTURES.length, 8, "the eight fixtures");
+  assert.equal(FIXTURES.length, 8, "the eight plain fixtures");
   for (const file of FIXTURES) {
     const m = await page.evaluate(DRAW, file);
     assert.ok(m.runsFit, `${file}: ${m.notes.join(" ")}`);
@@ -233,6 +246,157 @@ test("every shape fixture draws clean in a real engine", { skip }, async () => {
       assert.ok(m.panel.x >= m.spine.x + m.spine.width - SLACK, `${file}: the panel starts inside the rail`);
     }
   }
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+/**
+ * Composes a Markdown fixture through the page's own module, with Markdown
+ * Flow loaded the way the page loads it, and reads each placed region back:
+ * its page, its paper, every run of text and every shape it draws, in sheet
+ * pixels.
+ */
+const DRAW_MARKDOWN = async (file) => {
+  const api = await import("/api/cheatsheet/index.mjs");
+  const { fetchSheetBrand } = await import("/api/cheatsheet/brand.mjs");
+  const [brand, prepared] = await Promise.all([fetchSheetBrand(), api.prepareAccents()]);
+  const doc = await (await fetch(`/fixtures/shapes/${file}`)).json();
+  const { composition, variation } = api.composeSheet(doc, { seed: doc.seed, brand });
+  const holder = document.createElement("div");
+  holder.style.cssText = "position: absolute; left: 0; top: 0; width: 1800px";
+  holder.innerHTML = composition.toSVG();
+  document.body.append(holder);
+  const svg = holder.querySelector("svg");
+  const svgBox = svg.getBoundingClientRect();
+  const k = 3600 / svgBox.width;
+  const sheet = (r) => ({
+    x: (r.left - svgBox.left) * k,
+    y: (r.top - svgBox.top) * k,
+    right: (r.right - svgBox.left) * k,
+    bottom: (r.bottom - svgBox.top) * k,
+  });
+  const rect = (name) => {
+    const el = svg.querySelector(`rect[data-name="${name}"]`);
+    if (!el) return null;
+    const read = (a) => Number(el.getAttribute(a));
+    return { x: read("x"), y: read("y"), right: read("x") + read("width"), bottom: read("y") + read("height") };
+  };
+  const regions = {};
+  for (const [slot, field] of [
+    ["info-list", "infoList"],
+    ["info-paragraph", "infoParagraph"],
+    ["opening-paragraph", "openingParagraph"],
+    ["footnotes", "footnotes"],
+  ]) {
+    const group = svg.querySelector(`g[data-name="${slot}"]`);
+    const page = group ? sheet(group.querySelector("rect").getBoundingClientRect()) : null;
+    regions[slot] = {
+      filled: doc[field] !== undefined,
+      paper: rect(`${slot}-ground`),
+      page,
+      runs: group
+        ? [...group.querySelectorAll("tspan")]
+            .filter((t) => t.textContent.length > 0)
+            .map((t) => {
+              // The run's advance, a space a line broke at included, for the
+              // seams; and where its first and last visible glyphs fall, read
+              // in the page's own units, for the edges.
+              const text = t.textContent;
+              const first = text.length - text.trimStart().length;
+              const last = text.trimEnd().length - 1;
+              const ink =
+                last >= first
+                  ? { inkX: page.x + t.getExtentOfChar(first).x, inkRight: page.x + t.getExtentOfChar(last).x + t.getExtentOfChar(last).width }
+                  : null;
+              return {
+                text,
+                baseline: Number(t.getAttribute("y")),
+                size: Number(getComputedStyle(t).fontSize.replace("px", "")),
+                weight: getComputedStyle(t).fontWeight,
+                slant: getComputedStyle(t).fontStyle,
+                // Where the run was placed and how far the engine advanced it,
+                // in the page's own units: an italic glyph's box leans past its
+                // advance, so a box is the wrong ruler for a seam.
+                start: Number(t.getAttribute("x")),
+                advance: t.getComputedTextLength(),
+                ...sheet(t.getBoundingClientRect()),
+                ...ink,
+              };
+            })
+        : [],
+      shapes: group ? [...group.querySelectorAll("path")].map((p) => sheet(p.getBoundingClientRect())) : [],
+    };
+  }
+  holder.remove();
+  return { prepared, regions, notes: variation.notes, runsFit: variation.runsFit, contrastHolds: variation.contrastHolds };
+};
+
+test("every Markdown fixture draws clean in a real engine, its runs where the sheet's face measured them", { skip }, async (t) => {
+  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
+  await page.goto(site.base);
+  assert.equal(MARKDOWN_FIXTURES.length, 6, "the six Markdown fixtures");
+  let worstSeam = 0;
+  for (const file of MARKDOWN_FIXTURES) {
+    const m = await page.evaluate(DRAW_MARKDOWN, file);
+    assert.ok(m.prepared.ready, `${file}: ${m.prepared.reason}`);
+    assert.ok(m.runsFit, `${file}: ${m.notes.join(" ")}`);
+    assert.ok(m.contrastHolds, `${file}: a pairing is under its floor`);
+    for (const [slot, region] of Object.entries(m.regions)) {
+      if (!region.filled) {
+        assert.equal(region.page, null, `${file}: ${slot} is not drawn when it is not filled`);
+        continue;
+      }
+      assert.ok(region.page && region.runs.length > 0, `${file}: ${slot} is drawn as text`);
+      const { paper } = region;
+      for (const run of region.runs) {
+        const what = `${file}: ${slot} run ${JSON.stringify(run.text)}`;
+        // Across: its glyphs inside the page it was measured for, which is the
+        // region's own width. A run of spaces alone has none.
+        if (run.inkX !== undefined) {
+          assert.ok(run.inkX >= region.page.x - SLACK, `${what} starts left of its page`);
+          assert.ok(run.inkRight <= region.page.right + SLACK, `${what} ends at ${run.inkRight}, past its page at ${region.page.right}`);
+        }
+        // Down: inside the paper, the font's whole line box included.
+        assert.ok(run.y >= paper.y - SLACK && run.bottom <= paper.bottom + SLACK, `${what} leaves its paper`);
+      }
+      for (const shape of region.shapes) {
+        assert.ok(
+          shape.x >= paper.x - SLACK && shape.right <= paper.right + SLACK && shape.y >= paper.y - SLACK && shape.bottom <= paper.bottom + SLACK,
+          `${file}: a shape ${slot} draws leaves its paper`
+        );
+      }
+      // Two runs of one line meet where the measure put the second: the engine
+      // drew the first exactly as wide as the sheet's face, bold included,
+      // measured it. Markdown Flow kerns the pair across a boundary where both
+      // runs share a weight and a slant, as the font would within one run, so
+      // the second starts that pair's kerning in from the first's advance; and
+      // nothing anywhere else. A seam beyond that is a run measured wrong.
+      const lines = new Map();
+      for (const run of region.runs) lines.set(run.baseline, [...(lines.get(run.baseline) ?? []), run]);
+      for (const runs of lines.values()) {
+        runs.sort((a, b) => a.start - b.start);
+        for (let i = 0; i + 1 < runs.length; i += 1) {
+          const [a, b] = [runs[i], runs[i + 1]];
+          const seam = b.start - (a.start + a.advance);
+          // A marker or a table cell is set apart on purpose; a seam is under a space's width.
+          if (Math.abs(seam) > a.size * 0.3) continue;
+          const sameFont = a.weight === b.weight && a.slant === b.slant;
+          const face = Number(a.weight) >= 600 ? SHEET_BOLD_FACE : SHEET_FACE;
+          const expected = sameFont ? kerning(a.text.at(-1) + b.text[0], a.size, face) : 0;
+          worstSeam = Math.max(worstSeam, Math.abs(seam - expected));
+          assert.ok(
+            Math.abs(seam - expected) <= 2,
+            `${file}: ${slot} opens a ${seam.toFixed(2)} px seam between ${JSON.stringify(a.text)} and ` +
+              `${JSON.stringify(b.text)}, where their pair kerns by ${expected.toFixed(2)}`
+          );
+        }
+      }
+    }
+  }
+  t.diagnostic(`the worst seam is ${worstSeam.toFixed(2)} px off its pair's kerning`);
+  assert.ok(worstSeam <= 2);
   assert.deepEqual(errors, []);
   await page.close();
 });

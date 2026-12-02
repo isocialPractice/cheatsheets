@@ -2527,6 +2527,73 @@ design that starts again, which is what keeps a category reading as one while
 each of its sets reads as its own. The sets on record today predate the shapes,
 and none of them is a new category's first set.
 
+#### Markdown regions
+
+**A shape's regions may be set as Markdown.** A composition record says so
+through its shape, `shaped(record, name, { markdown: true })`, and every text
+region the shape has is then set as napkin-sketch's Markdown Flow: headings,
+emphasis, lists, inline code, code blocks and tables, drawn whole by
+`drawMarkdown` at the region's width and placed in the region as a vector, the
+way the masthead mark is placed. The words stay text. It is the composition's
+choice, recorded the way the shape is, so a composition that does not make it
+draws its regions exactly as before: every catalog sheet and the eight plain
+fixtures compose byte for byte as they did. Shape D has no text region, so it
+has none to set as Markdown. The references are `shape-a-markdown` to
+`shape-c-markdown`, held by the six fixtures `fixtures/shapes/shape-*-markdown.*.json`.
+In such a composition the info list may also be one Markdown text rather than
+items, and a composition whose regions are plain refuses that by name.
+
+**Fitted like a plain region.** The page is given the region's width and no
+height, so Markdown Flow sets the page's height to the text, and the size steps
+down from the lead-in's role until that height fits the region, never under the
+48 px display floor. Footnotes start at the floor, as plain footnotes do. A list
+given as items keeps the plain list's rule, at most two lines an item, held by
+setting each item on its own page against an item of exactly two lines; without
+it the fit fills the column by setting short items large, three lines each and
+as loud as the subtitle. A region still over at the floor is reported and not
+placed, since a placed drawing is not clipped. The fixtures set shape A's items
+at a 58 px cap, B's paragraph at 61, and C's opening at 64, its list at 52 and
+its footnotes at 48, the order a reader takes them in, as in the plain fixtures.
+C's list is one Markdown text: two headings, a list, a code block and a table.
+Markdown Flow's own line spacing is 1.25 of the size, against 1.45 for a plain
+region, and it sets no extra gap between items.
+
+**Measured in the sheet's face.** Markdown Flow breaks lines with the measure it
+is handed and places each styled run of a line at the width of the run before
+it, so the measure is the sheet's own: the committed advances and pairs, and,
+for the bold weight its headings and strong runs are set in, a bold table read
+the same way in Chromium, `SHEET_BOLD_FACE`, 95 advances and 93 pairs. Bold sets
+a heading 5% to 9% wider than regular on this stack, and a run of narrow letters
+up to 19%, so a strong run measured at the regular advances would leave that gap
+after it. Italic advances equal the
+upright ones. A line's ascent is its em box above the baseline, 0.781 of the
+size, so the first line's round letters do not rise past the page's top. Drawn
+in Chromium, two runs of one line meet within 0.14 px of where the face put the
+second, across the six fixtures.
+
+**The inks are the theme's**, so a palette moves Markdown the way it moves
+everything else:
+
+| Markdown ink | Theme role | Recorded value | Measured |
+| --- | --- | --- | --- |
+| Text, headings, quotes | `heading` | `#414143` | 10.18:1 on `#FFFFFF` |
+| Inline code, list markers, links | `greenOnWhite` | `#2E7534` | 5.66:1 on `#FFFFFF` |
+| The rule under headings 1 and 2 | `green` | `#4DAE51` | a rule, not text |
+| A code block's panel | `navy` | `#000132` | the code panel's ground |
+| A code block's characters | `syntax`, by accent role | the six roles | 10.61:1 to 19.99:1 on `#000132` |
+
+**A Markdown list keeps the round marker.** Markdown Flow draws a list's markers
+as `•` runs in the inline code ink, and napkin-sketch `1.2.0` has no option for
+a square. So a Markdown list is marked with green rounds, which also sets it
+apart from a plain list, and a plain list keeps its square. The same ink is why
+inline code is the green on the paper rather than the panel's white on a chip:
+the markers are drawn in it and have to read on the paper.
+
+**A region waits for Markdown Flow.** It comes from the same entry as the accent
+reader, which `prepareAccents` loads. A Markdown region composed before it lands
+is not drawn, and the composition notes it; the page redraws the sheet when it
+lands, as it does for token colours.
+
 ### Where this record is held
 
 `tools/test-set-compositions.mjs` reads this section and

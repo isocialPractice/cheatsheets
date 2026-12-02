@@ -117,6 +117,16 @@ const FAMILIES = [
 ];
 
 /**
+ * The stack again, at the bold weight Markdown Flow sets its headings and its
+ * strong runs in. Measured beside the families rather than among them, so the
+ * report's tables, which compare families, still compare families.
+ */
+const BOLD = { name: "stack bold", css: STACK, weight: 700 };
+
+/** Everything measured: the families, then the bold stack. */
+const MEASURED = [...FAMILIES, BOLD];
+
+/**
  * The one run of artwork whose text is known, from **Where the text sits** in
  * `DESIGN_LANGUAGE.md`. Its width and its cap height are what a candidate face
  * is checked against.
@@ -131,7 +141,7 @@ async function measure(page) {
       const ctx = canvas.getContext("2d");
       const out = {};
       for (const family of families) {
-        ctx.font = `${unitsPerEm}px ${family.css}`;
+        ctx.font = `${family.weight ?? 400} ${unitsPerEm}px ${family.css}`;
         const resolved = ctx.font;
         const advances = {};
         for (const char of charset) advances[char] = ctx.measureText(char).width;
@@ -146,7 +156,7 @@ async function measure(page) {
       }
       return out;
     },
-    { charset: CHARSET, unitsPerEm: UNITS_PER_EM, families: FAMILIES, leadIn: LEAD_IN }
+    { charset: CHARSET, unitsPerEm: UNITS_PER_EM, families: MEASURED, leadIn: LEAD_IN }
   );
 }
 
@@ -168,12 +178,12 @@ async function measurePairs(page) {
     ({ charset, unitsPerEm, families }) => {
       const chars = Array.from(charset);
       const host = document.getElementById("pairs");
-      const widths = (strings, family) => {
+      const widths = (strings, family, weight = 400) => {
         const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         const body = strings
           .map(
             (s, i) =>
-              `<text font-family='${family}' font-size="${unitsPerEm}" xml:space="preserve">` +
+              `<text font-family='${family}' font-size="${unitsPerEm}" font-weight="${weight}" xml:space="preserve">` +
               `<tspan x="0" y="${i + 1}">${esc(s)}</tspan></text>`
           )
           .join("");
@@ -186,14 +196,14 @@ async function measurePairs(page) {
       };
       const out = {};
       for (const family of families) {
-        const singles = widths(chars, family.css);
+        const singles = widths(chars, family.css, family.weight);
         const advances = {};
         chars.forEach((c, i) => {
           advances[c] = singles[i];
         });
         const pairs = {};
         for (const a of chars) {
-          const read = widths(chars.map((b) => a + b), family.css);
+          const read = widths(chars.map((b) => a + b), family.css, family.weight);
           chars.forEach((b, i) => {
             // Half a unit of the em, which is below the precision a font file
             // carries, so anything surviving it is a real pair and not a
@@ -206,7 +216,7 @@ async function measurePairs(page) {
       }
       return out;
     },
-    { charset: CHARSET, unitsPerEm: UNITS_PER_EM, families: FAMILIES }
+    { charset: CHARSET, unitsPerEm: UNITS_PER_EM, families: MEASURED }
   );
 }
 
@@ -332,6 +342,12 @@ function emit(read, kerned) {
     .join("\n");
   const size = (LEAD_IN.cap / base.cap) * UNITS_PER_EM;
   const stackWidth = (base.summed / UNITS_PER_EM) * size;
+  const pairsOf = (name) =>
+    Object.keys(kerned[name].pairs)
+      .sort()
+      .map((pair) => `  ${JSON.stringify(pair)}: ${unit(kerned[name].pairs[pair])},`)
+      .join("\n");
+  const bold = read[BOLD.name];
   return [
     `// Measured with tools/measure-font-widths.mjs against ${base.resolved}.`,
     `export const STACK_UNITS_PER_EM = ${UNITS_PER_EM};`,
@@ -345,10 +361,18 @@ function emit(read, kerned) {
     ``,
     `// Measured in SVG text layout, not through a canvas.`,
     `const STACK_KERNS = {`,
-    Object.keys(kerned.stack.pairs)
-      .sort()
-      .map((pair) => `  ${JSON.stringify(pair)}: ${unit(kerned.stack.pairs[pair])},`)
+    pairsOf("stack"),
+    `};`,
+    ``,
+    `// The bold weight, against ${bold.resolved}.`,
+    `const STACK_BOLD_ADVANCES = {`,
+    Array.from(CHARSET)
+      .map((char) => `  ${JSON.stringify(char)}: ${unit(bold.advances[char])},`)
       .join("\n"),
+    `};`,
+    ``,
+    `const STACK_BOLD_KERNS = {`,
+    pairsOf(BOLD.name),
     `};`,
   ].join("\n");
 }

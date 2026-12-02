@@ -39,6 +39,60 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.20.0]
+
+A composition shape's text regions can be set as Markdown, drawn by
+napkin-sketch's Markdown Flow. A minor version, because the published surface
+gained what a caller writes against: `shaped(record, name, { markdown: true })`,
+the reference compositions `shape-a-markdown` to `shape-c-markdown`, an
+`infoList` that may be one Markdown text, and a `markdown` field in the report
+of a composition that sets Markdown. No catalog sheet changes: every one, and
+the eight plain shape fixtures, compose byte for byte as before, and
+`SET_COMPOSITIONS` gains no entry.
+
+**Drawn whole and placed.** The drawing surface has no Markdown text element,
+so a region's Markdown is drawn by `drawMarkdown` at the region's width and
+placed in the region as a vector, the way the masthead mark is. The words stay
+text, one run per styled stretch.
+
+### Added
+
+- **Markdown regions,** in `api/cheatsheet/markdown.mjs`.
+  - **Fitted like a plain region:** the size steps down from the lead-in's role
+    until the page Markdown Flow sets fits the region, never under the display
+    floor; footnotes start at the floor. A list given as items keeps the plain
+    list's rule of two lines an item. A region still over at the floor is
+    reported and not placed, since a placed drawing is not clipped.
+  - **Measured in the sheet's face,** bold on a bold table of its own, so a
+    strong run leaves no gap after it. Drawn in Chromium, two runs of one line
+    meet within 0.14 px of where the face put the second.
+  - **Inked from the theme:** text and headings in `heading`, inline code, list
+    markers and links in `greenOnWhite`, the heading rule in `green`, a code
+    block on `navy` in the six syntax roles. Each pairing is measured into the
+    report's contrast.
+  - **Waits for its reader:** Markdown Flow comes from the entry
+    `prepareAccents` loads, and a region composed before it lands is noted and
+    not drawn. The page already redraws when it lands.
+- **`SHEET_BOLD_FACE`**, the stack's bold advances and pairs, read by
+  `tools/measure-font-widths.mjs`, which now measures the bold weight beside
+  the families and emits both tables.
+- **Six fixtures,** `fixtures/shapes/shape-*-markdown.*.json`: shapes A to C on
+  each side, shape C's list one Markdown text with headings, a list, a code
+  block and a table.
+- **`tools/test-sheet-markdown.mjs`**, for the record's choice, the fitting,
+  the item rule, the overflow, the inks under two palettes, text kept as text,
+  the measure, the wait, and the plain regions unchanged. The shapes browser
+  file draws the six in Chromium and holds every run to its page and paper and
+  every seam to its pair's kerning.
+
+### Changed
+
+- **`infoList` may be one Markdown text** where the composition's regions take
+  Markdown. Its refusals are reworded, since the field is now items or a text.
+- **The record:** **Markdown regions** under **Composition shapes** in
+  `DESIGN_LANGUAGE.md`, the document fields in `CONTRIBUTING.md` and
+  `docs/cheatsheet.html`, and the fixtures' `README.md`.
+
 ## [1.0.0-alpha.1.19.1]
 
 The drawing surface is vendored at napkin-sketch `1.2.0`, the release with the

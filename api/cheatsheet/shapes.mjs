@@ -31,6 +31,10 @@
 // and every region placed against them comes along. Shape D carries no data at
 // all: what it changes is the order of the masthead's two halves and the side
 // of the footer's mark, and both are the record's to say.
+//
+// A record may also set its shape's regions as Markdown, `shaped(record, name,
+// { markdown: true })`, which `markdown.mjs` draws with napkin-sketch's
+// Markdown Flow. The regions and their geometry are the same either way.
 
 import { SHEET_LANGUAGE } from "./language.mjs";
 
@@ -105,16 +109,33 @@ export const SHAPE_GEOMETRY = {
  * the geometry it is drawn to, and {@link drawnShape} is what turns that into
  * columns and bands once a document says which regions it fills.
  *
+ * **`markdown: true` sets every text region the shape has as Markdown Flow**
+ * (`markdown.mjs`), recorded on the shape as `markdown`. It is the
+ * composition's choice, the way the shape is, so a composition that does not
+ * make it draws its regions exactly as before. Shape D has no text region, so
+ * it has nothing to set as Markdown and is refused one.
+ *
  * @param {typeof SHEET_LANGUAGE} language
  * @param {string} name
+ * @param {{ markdown?: boolean }} [options]
  * @returns {typeof SHEET_LANGUAGE}
  */
-export function shaped(language, name) {
+export function shaped(language, name, options = {}) {
   const shape = Object.hasOwn(SHAPES, name) ? SHAPES[name] : undefined;
   if (!shape) {
     throw new Error(
       `cheatsheet: ${JSON.stringify(name)} is not a composition shape. The shapes are ` +
         `${Object.keys(SHAPES).join(", ")}.`
+    );
+  }
+  const markdown = options.markdown === true;
+  if (markdown && shape.regions.length === 0) {
+    throw new Error(
+      `cheatsheet: shape ${shape.name} draws no text region, so it has none to set as Markdown. ` +
+        `The shapes with text regions are ${Object.values(SHAPES)
+          .filter((one) => one.regions.length > 0)
+          .map((one) => one.name)
+          .join(", ")}.`
     );
   }
   return {
@@ -126,6 +147,7 @@ export function shaped(language, name) {
       ),
       ...(shape.lockup ? { lockup: shape.lockup } : {}),
       ...(shape.mark ? { mark: shape.mark } : {}),
+      ...(markdown ? { markdown: true } : {}),
     },
   };
 }
@@ -266,4 +288,11 @@ export function drawnShape(language, doc, composition) {
 /** The recorded composition in each shape, which the reference compositions are drawn in. */
 export const RECORDED_IN = Object.fromEntries(
   Object.keys(SHAPES).map((name) => [name, shaped(SHEET_LANGUAGE, name)])
+);
+
+/** The recorded composition in each shape with text regions, set as Markdown. */
+export const RECORDED_IN_MARKDOWN = Object.fromEntries(
+  Object.keys(SHAPES)
+    .filter((name) => SHAPES[name].regions.length > 0)
+    .map((name) => [name, shaped(SHEET_LANGUAGE, name, { markdown: true })])
 );

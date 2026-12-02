@@ -160,12 +160,22 @@ export function prepareAccents() {
     loading = (async () => {
       // The reader first: importing it is what calls `setAccentHighlighter`,
       // and the API below reads with whatever is installed when it is called.
-      await import(MARKDOWN_ENTRY);
+      const markdown = await import(MARKDOWN_ENTRY);
       const api = await import(API_ENTRY);
       if (typeof api.accentRuns !== "function" || !api.ACCENT_SCOPES) {
         throw new Error("the vendored API exports no accentRuns or ACCENT_SCOPES");
       }
-      installed = { accentRuns: api.accentRuns, scopes: api.ACCENT_SCOPES };
+      installed = {
+        accentRuns: api.accentRuns,
+        scopes: api.ACCENT_SCOPES,
+        // Markdown Flow, from the same entry, which a composition whose
+        // regions take Markdown sets them with. An entry from before `1.2.0`
+        // exports neither, and those regions then wait, as `markdown.mjs` says.
+        flow:
+          typeof markdown.drawMarkdown === "function" && typeof markdown.markdownScript === "function"
+            ? { drawMarkdown: markdown.drawMarkdown, markdownScript: markdown.markdownScript }
+            : null,
+      };
       return { ready: true, reason: null };
     })().catch((error) => {
       loading = null;
@@ -178,6 +188,16 @@ export function prepareAccents() {
 /** Whether a code line can be coloured token by token in this process. */
 export function accentsReady() {
   return installed !== null;
+}
+
+/**
+ * Markdown Flow's two functions, once {@link prepareAccents} has loaded the
+ * entry they are exported from, or null.
+ *
+ * @returns {{ drawMarkdown: Function, markdownScript: Function } | null}
+ */
+export function markdownFlow() {
+  return installed?.flow ?? null;
 }
 
 /**

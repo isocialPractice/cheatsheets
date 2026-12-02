@@ -61,10 +61,15 @@ function drawn(doc, options = {}) {
   return { result, elements, named };
 }
 
-/** The four reference fixtures, by file name. */
+/**
+ * The eight reference fixtures, by file name: the plain ones. The six whose
+ * regions take Markdown, `shape-*-markdown.*.json`, are
+ * `tools/test-sheet-markdown.mjs`'s, since their regions are placed drawings
+ * rather than runs.
+ */
 const FIXTURES = Object.fromEntries(
   readdirSync(shapes)
-    .filter((name) => name.endsWith(".json"))
+    .filter((name) => name.endsWith(".json") && !name.includes("-markdown."))
     .map((name) => [name, JSON.parse(readFileSync(join(shapes, name), "utf8"))])
 );
 
@@ -79,10 +84,11 @@ test("a document may carry an info list and an info paragraph, in both shapes", 
 
 test("an info list is a short list of phrases, and an info paragraph is prose", () => {
   const refused = [
-    [{ infoList: [] }, /document\.infoList: must hold at least one element/],
-    [{ infoList: ["One", ""] }, /document\.infoList\[1\]: must not be empty/],
-    [{ infoList: [1] }, /document\.infoList\[0\]: must be a string/],
-    [{ infoList: "One" }, /document\.infoList: must be an array/],
+    [{ infoList: [] }, /document\.infoList: is an empty list/],
+    [{ infoList: ["One", ""] }, /document\.infoList: has an item at \[1\] that is not a non-empty string/],
+    [{ infoList: [1] }, /document\.infoList: has an item at \[0\] that is not a non-empty string/],
+    [{ infoList: " " }, /document\.infoList: is an empty Markdown text/],
+    [{ infoList: 3 }, /document\.infoList: must be a list of items, or one Markdown text/],
     [
       { infoList: Array.from({ length: INFO_LIST_MOST + 1 }, (_, i) => `Item ${i}`) },
       new RegExp(`document\\.infoList: carries ${INFO_LIST_MOST + 1} items, and an info list carries at most ${INFO_LIST_MOST}`),
@@ -93,6 +99,14 @@ test("an info list is a short list of phrases, and an info paragraph is prose", 
   for (const [fields, message] of refused) {
     assert.throws(() => readDocument({ ...SAMPLE, ...fields }), message, JSON.stringify(fields));
   }
+  // One string is a whole Markdown text: the document model takes it, and a
+  // composition whose regions are plain refuses it by name rather than
+  // setting it as one item with its marks showing.
+  assert.doesNotThrow(() => readDocument({ ...SAMPLE, infoList: "One" }));
+  assert.throws(
+    () => composeSheet({ ...SAMPLE, composition: "shape-a", infoList: "One" }),
+    /the document's `infoList` is one Markdown text, and the "shape-a" composition sets its regions as plain text/
+  );
 });
 
 // ## The composition names the shape, and refuses what it cannot draw

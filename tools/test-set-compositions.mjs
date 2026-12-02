@@ -53,6 +53,7 @@ import {
   SET_COMPOSITIONS,
   SET_COMPOSITION_IDS,
   SHAPE_COMPOSITION_IDS,
+  MARKDOWN_SHAPE_COMPOSITION_IDS,
   SHEET_LANGUAGE,
   SHEET_LAYOUT,
   SHEET_THEME,
@@ -280,7 +281,8 @@ test("an id nothing records is refused with the whole list in the message", () =
     () => compositionNamed("javascript-general-v2"),
     new RegExp(
       `is not a set composition this repository records\\. ` +
-        `It has ${SET_COMPOSITION_IDS.join(", ")}, and the reference shapes ${SHAPE_COMPOSITION_IDS.join(", ")}\\.`
+        `It has ${SET_COMPOSITION_IDS.join(", ")}, and the reference shapes ${SHAPE_COMPOSITION_IDS.join(", ")}` +
+        ` and ${MARKDOWN_SHAPE_COMPOSITION_IDS.join(", ")}\\.`
     )
   );
 });

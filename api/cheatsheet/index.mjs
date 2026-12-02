@@ -116,12 +116,26 @@ export {
   SET_COMPOSITIONS,
   SHAPE_COMPOSITION_IDS,
   SHAPE_COMPOSITIONS,
+  MARKDOWN_SHAPE_COMPOSITION_IDS,
+  MARKDOWN_SHAPE_COMPOSITIONS,
 } from "./compositions.mjs";
 
 // The composition shapes: the text regions a composition may draw beside the
 // code panel, and the reference compositions the fixtures under
-// `fixtures/shapes/` are drawn in. `shaped` is how a set's record takes a shape.
+// `fixtures/shapes/` are drawn in. `shaped` is how a set's record takes a shape,
+// and `shaped(record, name, { markdown: true })` sets its regions as Markdown.
 export { shaped, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
+
+// Markdown regions: a shape's text regions set as napkin-sketch's Markdown
+// Flow, measured in the sheet's face and inked from the theme.
+export {
+  markdownInks,
+  markdownReady,
+  markdownSource,
+  setMarkdown,
+  MARKDOWN_ITEM_LINES,
+  SHEET_MEASURE,
+} from "./markdown.mjs";
 
 export {
   cheatsheetSection,
@@ -223,6 +237,7 @@ export {
   accentRoles,
   accentsReady,
   forgetAccents,
+  markdownFlow,
   prepareAccents,
   roleForScope,
   ACCENT_ROLE_ROLES,
@@ -261,6 +276,7 @@ export {
   roleStyle,
   sizeForCap,
   CODE_FACE,
+  SHEET_BOLD_FACE,
   SHEET_CONDENSATION,
   SHEET_FACE,
   SHEET_FONT_FAMILY,
