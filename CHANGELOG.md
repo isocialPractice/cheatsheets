@@ -39,6 +39,47 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.16.3]
+
+The **JS Statements** and **JS DOM** sets are drawn in new palettes, chosen with
+the `html-css-style-color-guide` skill alongside `graphic-designer`, the method
+`1.0.0-alpha.1.16.2` recorded. All four composed palettes were chosen together,
+against the published site's tokens and against each other; these are the
+first two applied, and the other two follow. A patch rather than a minor,
+because nothing was added to the published surface: `SET_COMPOSITIONS` still
+holds six entries, every sheet still names the composition it named, and only
+the colour each composition draws in moved.
+
+**Why these two first.** Read against the guide, `javascript-dom` broke three
+of its rules: a ground at a pink hue, a bright pink accent, and an identifier
+ink that read pink. `javascript-statements` broke two: a fully saturated violet accent,
+and a number ink that read yellow. The sixth composition's four coloured inks
+also sat at one lightness, within a tenth of a ratio of one another, so hue
+alone told them apart.
+
+### Changed
+
+- **`javascript-statements` is coral on graphite**, retitled from violet on
+  graphite. The accent `#F28A6E` is a coral at 13 degrees, short of full
+  saturation, on a graphite ground `#1B1F29` with a blue cast at 223 degrees.
+  Its substitution on paper is `#A3361F` at 6.76:1, and its display ink is
+  `#282C36` at 13.96:1. The panel is built across the accent: a salmon
+  identifier, an aqua keyword, a lime string and a lavender number, spread over
+  9.64 to 12.24:1. Its closest pair of the six inks is 20.0 apart by CIEDE2000.
+- **`javascript-dom` is azure on midnight**, retitled from rose on mulberry.
+  The accent `#66B3EB` sits at 205 degrees on a midnight ground `#0A1A33`. That
+  ground is within 7.9 by CIEDE2000 of the `#000133` the masthead logo and the
+  footer's mark square are baked on, so both read on a ground close to their
+  own. Its substitution on paper is `#1F5F9A` at 6.64:1, and its display ink is
+  `#1F2A3E` at 14.39:1. The panel's coloured inks now spread over 8.77 to
+  12.48:1, where they sat at 10.94 to 11.04:1: a sky identifier, an apricot
+  keyword, a mint string and a salmon number. Its closest pair is 19.2 apart.
+- **Both records move with their code.** Each set's section under **Set
+  compositions** in `DESIGN_LANGUAGE.md` carries the new palette, every
+  measured ratio, the new title and the accent word wherever the record says
+  what the accent draws. `tools/test-set-compositions.mjs` reads the two
+  against each other.
+
 ## [1.0.0-alpha.1.16.2]
 
 The published site and a new set now choose colour by a recorded method rather

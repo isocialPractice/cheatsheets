@@ -981,40 +981,43 @@ const FIFTH_LANGUAGE = {
   // composes, and the ratios it reports are in `DESIGN_LANGUAGE.md` under the
   // record of this composition.
   //
-  // The accent is a violet, and it is the one hue the three sets before it leave
-  // open: it is where the recorded green's complement lands on the wheel, so
-  // this set is not a fourth temperature beside warm, warm-neutral and cool but
-  // the far side of the first. The ground is a graphite carrying that violet's
-  // own cast, and the display ink on paper takes the same cast.
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`. The accent is a coral, the hot turn after the fourth's
+  // cyan: the guide gives the accent to a complementary hot colour and keeps
+  // the purple-to-pink arc off every ground and bright purples and pinks out of
+  // an accent, so the composed sets take the hot and the cool side in turn. It
+  // sits at 13 degrees, short of full saturation. The ground is a graphite with
+  // a blue cast at 223 degrees, and the display ink on paper takes that cast.
   colors: {
-    navy: "#1E1B26",
+    navy: "#1B1F29",
     white: "#FFFFFF",
-    green: "#B98CFF",
-    heading: "#2B2733",
+    green: "#F28A6E",
+    heading: "#282C36",
     // The substitution, live here as it is in all three palettes before it: the
-    // accent reaches 2.54:1 on the paper, under both floors, so on white it
-    // carries fills and nothing a reader has to read. This is the same violet
-    // darkened until it clears the text floor, at 6.70:1.
-    greenOnWhite: "#6B3FC4",
+    // accent reaches 2.43:1 on the paper, under both floors, so on white it
+    // carries fills and nothing a reader has to read. This is the same coral
+    // darkened until it clears the text floor, at 6.76:1.
+    greenOnWhite: "#A3361F",
   },
   // The six inks of the code panel, each measured on the ground above. The set
   // is built across the accent rather than outward from it: an identifier is the
-  // accent's own light tint, a keyword is the mint directly opposite that
-  // violet, and the string and the number are the warm pair that falls between
-  // the two on the way round. The plain ink and the comment are then one hue at
-  // two distances - the ground's own violet lightened to near-paper, and
-  // lightened to the middle - which is what keeps a panel of this set reading as
-  // one surface rather than as six colours.
+  // accent's own light tint, a salmon; a keyword is the aqua opposite that
+  // coral; and the string and the number are a lime and a lavender, since the
+  // guide puts no ink in a yellow or a pink. The four spread over 9.64 to
+  // 12.24:1, so lightness tells them apart as well as hue. The plain ink and the
+  // comment are then one hue at two distances - the ground's own cast lightened
+  // to near-paper, and lightened to the middle - which is what keeps a panel of
+  // this set reading as one surface rather than as six colours.
   //
-  // Plain is not `#FFFFFF`, for the reason neither of the two sets before it is
-  // either: a long listing set in pure white on a dark ground haloes.
+  // Plain is not `#FFFFFF`, for the reason no composed set's is: a long listing
+  // set in pure white on a dark ground haloes.
   syntax: {
-    plain: "#F4F0FA",
-    comment: "#A096AF",
-    identifier: "#D8BBFF",
-    keyword: "#9BE8C8",
-    string: "#FFC08A",
-    number: "#FFE98A",
+    plain: "#F1F3F8",
+    comment: "#8E95A4",
+    identifier: "#FFB4A0",
+    keyword: "#86DDE3",
+    string: "#C4EA9C",
+    number: "#D9C2FF",
   },
   // The bands: the masthead takes the heading band's step, and the code field,
   // the divider and the footer are the artwork's own.
@@ -1026,7 +1029,7 @@ const FIFTH_LANGUAGE = {
     footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
   },
   // The columns: a rail a step narrower than the artwork's, and the panel takes
-  // the step. The rail is the one violet column of the sheet and still runs the
+  // the step. The rail is the one coral column of the sheet and still runs the
   // height of the panel.
   divisions: FIFTH_COLUMNS,
   rules: {
@@ -1330,49 +1333,47 @@ const SIXTH_LANGUAGE = {
   // composes, and the ratios it reports are in `DESIGN_LANGUAGE.md` under the
   // record of this composition.
   //
-  // The accent is a rose, and the four accents on record are what chose it. They
-  // sit at 34, 122, 176 and 263 degrees of hue, which cuts the wheel into arcs
-  // of 88, 54, 87 and 131 degrees - so the widest gap the repository has left is
-  // the one from the violet round to the amber, and this rose at 345 degrees is
-  // inside it, 82 degrees past the violet and 49 short of the amber. The ground
-  // is a mulberry carrying that rose's own cast, and the display ink on paper
-  // takes the same cast.
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`. The accent is an azure, the cool turn after the fifth's
+  // coral: the guide keeps purple, magenta, pink and every hot colour off a
+  // ground and bright pinks out of an accent, so this set is a blue on a blue -
+  // a midnight ground at 217 degrees and the accent at 205, short of full
+  // saturation. That is the published site's dark theme moved a step, and the
+  // ground sits close to the `#000133` the masthead logo and the footer's mark
+  // square are baked on. The display ink on paper takes the ground's cast.
   colors: {
-    navy: "#241319",
+    navy: "#0A1A33",
     white: "#FFFFFF",
-    green: "#FF8FAB",
-    heading: "#30212A",
+    green: "#66B3EB",
+    heading: "#1F2A3E",
     // The substitution, live here as it is in all four palettes before it: the
-    // accent reaches 2.15:1 on the paper, under both floors, so on white it
-    // carries fills and nothing a reader has to read. This is the same rose
-    // darkened until it clears the text floor, at 6.73:1.
-    greenOnWhite: "#B01E46",
+    // accent reaches 2.28:1 on the paper, under both floors, so on white it
+    // carries fills and nothing a reader has to read. This is the same azure
+    // darkened until it clears the text floor, at 6.64:1.
+    greenOnWhite: "#1F5F9A",
   },
   // The six inks of the code panel, each measured on the ground above. **The
-  // four coloured roles are a square on the wheel at one lightness**, which is
-  // the decision this panel is built on: the accent at 345 degrees, and the
-  // three hues 90 degrees apart from it at 75, 165 and 255, each tuned until it
-  // reaches the same ratio on the ground. They come out at 10.94 to 11.04:1 - a
-  // span of a tenth - where the third's four coloured inks spread over 10.47 to
-  // 13.61, the fourth's over 9.06 to 12.33 and the fifth's over 10.06 to 13.93.
+  // four coloured roles spread over lightness as well as hue.** This
+  // composition's first palette set them as a square on the wheel at one
+  // lightness, so hue alone told them apart, and the two greens among them were
+  // each other's nearest neighbour as the page drew them. These are built across
+  // the accent, as the fifth's are: an identifier is the accent's own light tint,
+  // a keyword is the apricot opposite that azure, and the string and the number
+  // are a mint and a salmon, since the guide puts no ink in a yellow or a pink.
+  // They spread over 8.77 to 12.48:1.
   //
-  // So hue alone tells these four apart and lightness tells nothing, which is
-  // what makes the panel read as one flat surface. That is the right reading for
-  // this set and would be the wrong one for the sets before it: a sheet a reader
-  // studies wants the emphasis a spread buys, and a sheet a reader opens a demo
-  // from wants to be scanned and left.
-  //
-  // The plain ink and the comment sit outside the square, as the two roles that
+  // The plain ink and the comment sit outside the four, as the two roles that
   // are not syntax: both are the ground's own hue, one lightened to near-paper
-  // and one to the middle. Plain is not `#FFFFFF`, for the reason no composed
-  // set's is - a long listing set in pure white on a dark ground haloes.
+  // and one to the middle, so the panel still reads as one surface. Plain is not
+  // `#FFFFFF`, for the reason no composed set's is - a long listing set in pure
+  // white on a dark ground haloes.
   syntax: {
-    plain: "#F9F0F3",
-    comment: "#A29096",
-    identifier: "#FDB9CA",
-    keyword: "#85DCC6",
-    string: "#D1C4FA",
-    number: "#BFD47F",
+    plain: "#EEF4FB",
+    comment: "#8A929F",
+    identifier: "#8ACBFF",
+    keyword: "#FFCF8F",
+    string: "#A2EAC2",
+    number: "#FF9F8E",
   },
   // The bands: the masthead gives three steps to the code field, and the heading
   // band, the divider and the footer are the artwork's own.
@@ -1384,7 +1385,7 @@ const SIXTH_LANGUAGE = {
     footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
   },
   // The columns: a rail a step wider than the artwork's, and the panel gives the
-  // step. The rail is the one rose column of the sheet and still runs the height
+  // step. The rail is the one azure column of the sheet and still runs the height
   // of the panel. {@link SIXTH_COLUMNS} says why six, and why it is not the mark
   // square's width.
   divisions: SIXTH_COLUMNS,
@@ -1531,7 +1532,7 @@ export const SET_COMPOSITIONS = {
   }),
   "javascript-statements": derived({
     id: "javascript-statements",
-    title: "Violet on graphite, the title second",
+    title: "Coral on graphite, the title second",
     set: "The nine JS Statements and JS Objects sheets",
     drawn: "2026.11.27",
     language: FIFTH_LANGUAGE,
@@ -1539,7 +1540,7 @@ export const SET_COMPOSITIONS = {
   }),
   "javascript-dom": derived({
     id: "javascript-dom",
-    title: "Rose on mulberry, the wordmark last",
+    title: "Azure on midnight, the wordmark last",
     set: "The six JS DOM sheets",
     drawn: "2026.11.29",
     language: SIXTH_LANGUAGE,
