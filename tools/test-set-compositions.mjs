@@ -575,7 +575,7 @@ for (const id of COMPOSED) {
  * role is called `green` because the colour measured off the artwork is one,
  * so the token and the word are the same string for that composition and for
  * no other. A set composition keeps the role name and changes the colour,
- * which is why its word comes from its title instead - `Amber on indigo,
+ * which is why its word comes from its title instead - `Amber on navy,
  * titled` says `amber`, and the heading of its record section says it again.
  *
  * @returns {{ word: string, body: string, what: string }[]}

@@ -1297,7 +1297,7 @@ written before compositions existed carry.
 | --- | --- | --- | --- |
 | `javascript-arrays` | The eleven `javaScriptArrays` sheets | 2026.09.16 | The recorded composition |
 | `html-css` | The seventeen `html-css` sheets | 2026.10.19 | The recorded composition |
-| `javascript-general` | The nine **General JavaScript Overview** and **JS Dates** sheets | 2026.11.21 | Amber on indigo, titled |
+| `javascript-general` | The nine **General JavaScript Overview** and **JS Dates** sheets | 2026.11.21 | Amber on navy, titled |
 | `javascript-elements` | The seven **JS Elements** and **JS Math** sheets | 2026.11.24 | Cyan on slate, receding masthead |
 | `javascript-statements` | The nine **JS Statements** and **JS Objects** sheets | 2026.11.27 | Coral on graphite, the title second |
 | `javascript-dom` | The six **JS DOM** sheets | 2026.11.29 | Azure on midnight, the wordmark last |
@@ -1333,53 +1333,64 @@ may do to any sheet, so a set that lowered one would be a set permitted to be
 unreadable, which is not a design decision. A composition that wants a roomier
 panel states a roomier panel freedom instead.
 
-### javascript-general: amber on indigo, titled
+### javascript-general: amber on navy, titled
 
 #### The palette, and the ratio each pairing is drawn at
 
 This is the one half of a composition that is **chosen** rather than derived,
 because a colour is: there is no figure to measure a hue off when the set has no
-artwork. What is not chosen is whether it may be used. `assertReadable` measures
-every pairing of ink and ground this palette and this layout imply against the
-4.5:1 text floor before a sheet composes, and these are the ratios it reports.
+artwork. It is chosen with the `html-css-style-color-guide` skill alongside
+`graphic-designer`, against the published site's tokens and the sets drawn
+beside it, as **Set compositions** above says a set's colour is. What is not
+chosen is whether it may be used. `assertReadable` measures every pairing of
+ink and ground this palette and this layout imply against the 4.5:1 text floor
+before a sheet composes, and these are the ratios it reports.
 
 | Role | Colour | On | Reaches |
 | --- | --- | --- | --- |
-| `navy`, the ground and the ink on paper | `#1A1033` | `#FFFFFF` | 18.01:1 |
-| `white`, the paper | `#FFFFFF` | `#1A1033` | 18.01:1 |
-| `green`, the accent | `#F2A33C` | `#FFFFFF` | 2.08:1 |
-| `greenOnWhite`, the substitution | `#8A4B06` | `#FFFFFF` | 6.80:1 |
-| `heading`, display type on paper | `#2E2740` | `#FFFFFF` | 14.19:1 |
+| `navy`, the ground and the ink on paper | `#18193E` | `#FFFFFF` | 16.83:1 |
+| `white`, the paper | `#FFFFFF` | `#18193E` | 16.83:1 |
+| `green`, the accent | `#E9AC4C` | `#FFFFFF` | 2.01:1 |
+| `greenOnWhite`, the substitution | `#8A5210` | `#FFFFFF` | 6.37:1 |
+| `heading`, display type on paper | `#27283F` | `#FFFFFF` | 14.37:1 |
 
 The accent moves from green to amber, and the rest of the palette follows from
 that: it is the furthest a warm accent gets from the recorded green while
-staying an accent, the ground is an indigo rather than the recorded near-black
-navy so the amber sits on a ground of its own temperature, and the display ink
-takes the ground's violet cast for the same reason.
+staying an accent, and the colour guide's 60-30-10 gives the accent to exactly
+that, a complementary hot colour on a cool ground. `#E9AC4C` sits at 37 degrees
+and short of full saturation, because the guide holds a highly saturated hot
+colour back. The ground is a navy at 238 degrees, within 5.9 of the brand
+rasters' `#000133` and within 5.3 of the site's `#020433` by CIEDE2000, so
+the masthead logo and the footer's mark square, both baked on that navy, sit on
+a ground close to their own; and the display ink on paper takes the ground's
+cast.
 
 **The substitution is live here for exactly the reason it is live in the
-recorded palette.** The accent reaches 2.08:1 on the paper, under the 4.5:1 text
+recorded palette.** The accent reaches 2.01:1 on the paper, under the 4.5:1 text
 floor and under the 3:1 boundary floor, so on white it carries fills and nothing
-a reader has to read; `#8A4B06` is the same amber darkened until it clears the
+a reader has to read; `#8A5210` is the same amber darkened until it clears the
 text floor, and `readableInk` swaps it in for any run of the accent set on
 paper. The recorded palette's green is at 2.65:1 and its substitution at 5.33:1,
 so this is the same decision taken twice rather than a new one.
 
-The six inks of the code panel, each measured on the `#1A1033` ground:
+The six inks of the code panel, each measured on the `#18193E` ground:
 
 | Role | Colour | Reaches |
 | --- | --- | --- |
-| `plain` | `#F5F1FF` | 16.22:1 |
-| `comment` | `#9B93B8` | 6.23:1 |
-| `identifier` | `#FFD08A` | 12.56:1 |
-| `keyword` | `#A8D8FF` | 11.95:1 |
-| `string` | `#FFAFC7` | 10.47:1 |
-| `number` | `#B7EFA0` | 13.61:1 |
+| `plain` | `#F2F3FB` | 15.22:1 |
+| `comment` | `#8F90A3` | 5.36:1 |
+| `identifier` | `#FFD196` | 11.87:1 |
+| `keyword` | `#8FD3FF` | 10.36:1 |
+| `string` | `#97E3C0` | 11.27:1 |
+| `number` | `#C9B3FF` | 9.12:1 |
 
 The set is a tint of the accent and a tint of its complement either side of a
 near-white plain: an identifier is the accent's own light tint, a keyword the
-azure opposite it, and the three remaining roles sit between them. **The plain
-ink is a warm off-white rather than the recorded pure white**, and that is the
+azure opposite it, and the string and the number are a mint and a lavender,
+from what the colour guide leaves once it puts no ink in a yellow or a pink. The
+four spread over 9.12 to 11.87:1, and the closest pair of all six is comment
+against number at a CIEDE2000 distance of 19.2. **The plain ink is an off-white
+with the ground's cast rather than the recorded pure white**, and that is the
 one colour here chosen for a reason that is not hue: a long listing set in
 `#FFFFFF` on a dark ground haloes, and this composition's panel carries more
 lines than the recorded one does.
@@ -1543,8 +1554,11 @@ took its fifteenth step and the code field its forty-third: line spacing 72.2 to
 #### The palette, and the ratio each pairing is drawn at
 
 Chosen rather than derived, as the third composition's is and for the same
-reason: there is no figure to measure a hue off when a set has no artwork. What
-is not chosen is whether it may be used. `assertReadable` measures every pairing
+reason: there is no figure to measure a hue off when a set has no artwork. It is
+chosen with the `html-css-style-color-guide` skill alongside
+`graphic-designer`, against the published site's tokens and the sets drawn
+beside it, as **Set compositions** above says a set's colour is. What is not
+chosen is whether it may be used. `assertReadable` measures every pairing
 of ink and ground this palette and this layout imply against the 4.5:1 text
 floor before a sheet composes, and these are the ratios it reports.
 
@@ -1561,14 +1575,16 @@ than three hues.** The recorded accent is the warm-neutral middle of the wheel
 and the third's amber is its warm end, so the cool end is what is left and it is
 the furthest this set's tiles get from either on a profile grid. The ground is a
 slate of the same temperature, so the cyan sits on a ground of its own, and the
-display ink on paper takes that slate's cast.
+display ink on paper takes that slate's cast. Read against the colour guide, the
+ground, the accent, the substitution and the display ink all hold: a cool slate
+ground, a cool accent short of full saturation and under both floors on paper.
 
 **The substitution is live here for the reason it is live in both palettes
 before it.** The accent reaches 1.85:1 on the paper, under the 4.5:1 text floor
 and under the 3:1 boundary floor, so on white it carries fills and nothing a
 reader has to read; `#0A6B64` is the same cyan darkened until it clears the text
 floor, and `readableInk` swaps it in for any run of the accent set on paper. The
-recorded palette's green is at 2.65:1 and the third's amber at 2.08:1, so this is
+recorded palette's green is at 2.65:1 and the third's amber at 2.01:1, so this is
 the same decision taken a third time rather than a new one.
 
 The six inks of the code panel, each measured on the `#0B2026` ground:
@@ -1579,15 +1595,19 @@ The six inks of the code panel, each measured on the `#0B2026` ground:
 | `comment` | `#8FA3A9` | 6.39:1 |
 | `identifier` | `#8AE8DE` | 11.75:1 |
 | `keyword` | `#FFC48A` | 10.82:1 |
-| `string` | `#F7A8BF` | 9.06:1 |
+| `string` | `#BDB8FF` | 9.18:1 |
 | `number` | `#C9E88A` | 12.33:1 |
 
 The set is built outward from the accent rather than across it: an identifier is
-the accent's own light tint, a keyword and a string are the two warm complements
-either side of it, and a comment is the ground's own hue lightened until it
-clears the text floor. **The plain ink is a cool off-white**, for the reason the
-third's is a warm one - a long listing set in `#FFFFFF` on a dark ground haloes,
-and the panels of this set are long listings at 24 rows each.
+the accent's own light tint, a keyword is the warm complement of it, the string
+and the number are a periwinkle and a lime, and a comment is the ground's own hue
+lightened until it clears the text floor. The string is the one ink the colour
+guide moved, from a pink to the periwinkle, since the guide puts no text in a
+pink; the four coloured inks spread over 9.18 to 12.33:1, and the closest pairs
+of all six are comment against string and plain against identifier, both at a
+CIEDE2000 distance of 19.5. **The plain ink is a cool off-white**, for the reason
+no composed set's is pure white - a long listing set in `#FFFFFF` on a dark
+ground haloes, and the panels of this set are long listings at 24 rows each.
 
 #### The type scale, and what recedes in it
 
@@ -1773,7 +1793,7 @@ accent reaches 2.43:1 on the paper, under the 4.5:1 text floor and under the 3:1
 boundary floor, so on white it carries fills and nothing a reader has to read;
 `#A3361F` is the same coral darkened until it clears the text floor, and
 `readableInk` swaps it in for any run of the accent set on paper. The recorded
-palette's green is at 2.65:1, the third's amber at 2.08:1 and the fourth's cyan
+palette's green is at 2.65:1, the third's amber at 2.01:1 and the fourth's cyan
 at 1.85:1, so this is the same decision taken a fourth time rather than a new
 one.
 
@@ -2046,7 +2066,7 @@ accent reaches 2.28:1 on the paper, under the 4.5:1 text floor and under the 3:1
 boundary floor, so on white it carries fills and nothing a reader has to read;
 `#1F5F9A` is the same azure darkened until it clears the text floor, and
 `readableInk` swaps it in for any run of the accent set on paper. The recorded
-palette's green is at 2.65:1, the third's amber at 2.08:1, the fourth's cyan at
+palette's green is at 2.65:1, the third's amber at 2.01:1, the fourth's cyan at
 1.85:1 and the fifth's coral at 2.43:1, so this is the same decision taken a
 fifth time rather than a new one.
 

@@ -375,41 +375,45 @@ const THIRD_LANGUAGE = {
   // the ratios it reports are in `DESIGN_LANGUAGE.md` under the record of this
   // composition.
   //
-  // The accent moves from green to amber, which is the decision the rest
-  // follows from: it is the furthest a warm accent gets from the recorded green
-  // while staying an accent, and it puts this set's tiles beside the first two
-  // sets' on the profile grid as a different batch at a glance. The ground is
-  // then an indigo rather than the recorded near-black navy, so the amber sits
-  // on a ground of its own temperature, and the display ink on paper takes the
-  // ground's violet cast for the same reason.
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`. The accent moves from green to amber, which is the
+  // decision the rest follows from: it is the furthest a warm accent gets from
+  // the recorded green while staying an accent, the guide's 60-30-10 gives the
+  // accent to a complementary hot colour on a cool ground, and it puts this
+  // set's tiles beside the first two sets' on the profile grid as a different
+  // batch at a glance. It sits at 37 degrees, short of full saturation. The
+  // ground is a navy at 238 degrees, close to the `#000133` the masthead logo
+  // and the footer's mark square are baked on, and the display ink on paper
+  // takes the ground's cast.
   colors: {
-    navy: "#1A1033",
+    navy: "#18193E",
     white: "#FFFFFF",
-    green: "#F2A33C",
-    heading: "#2E2740",
+    green: "#E9AC4C",
+    heading: "#27283F",
     // The substitution, and it is here for exactly the reason it is in the
-    // recorded palette: the accent reaches 2.08:1 on the paper, under both
+    // recorded palette: the accent reaches 2.01:1 on the paper, under both
     // floors, so on white it carries fills and nothing a reader has to read.
     // This is the same amber darkened until it clears the text floor, at
-    // 6.80:1, and `readableInk` swaps it in for any run of the accent set on
+    // 6.37:1, and `readableInk` swaps it in for any run of the accent set on
     // paper.
-    greenOnWhite: "#8A4B06",
+    greenOnWhite: "#8A5210",
   },
   // The six inks of the code panel, each measured on the ground above. The set
   // is a tint of the accent and a tint of its complement either side of a
   // near-white plain: an identifier is the accent's own light tint, a keyword
-  // the azure opposite it, and the three remaining roles sit between them. The
-  // plain ink is a warm off-white rather than the recorded pure white, which is
-  // the one thing in this palette chosen for a reason that is not hue: a long
-  // listing set in `#FFFFFF` on a dark ground haloes, and the panel of this set
-  // carries more lines than the recorded panel does.
+  // the azure opposite it, and the string and the number are a mint and a
+  // lavender, since the guide puts no ink in a yellow or a pink. The plain ink
+  // is an off-white with the ground's cast rather than the recorded pure white,
+  // which is the one thing in this palette chosen for a reason that is not hue:
+  // a long listing set in `#FFFFFF` on a dark ground haloes, and the panel of
+  // this set carries more lines than the recorded panel does.
   syntax: {
-    plain: "#F5F1FF",
-    comment: "#9B93B8",
-    identifier: "#FFD08A",
-    keyword: "#A8D8FF",
-    string: "#FFAFC7",
-    number: "#B7EFA0",
+    plain: "#F2F3FB",
+    comment: "#8F90A3",
+    identifier: "#FFD196",
+    keyword: "#8FD3FF",
+    string: "#97E3C0",
+    number: "#C9B3FF",
   },
   // The bands, re-proportioned per the table above: the masthead gives up two
   // steps, one to the heading band - which a 196 px title needs to hold its
@@ -682,18 +686,19 @@ const FOURTH_LANGUAGE = {
   },
   // The six inks of the code panel, each measured on the ground above. The set
   // is built outward from the accent rather than across it: an identifier is
-  // the accent's own light tint, a keyword and a string are the two warm
-  // complements either side of it, and the comment is the ground's own hue
-  // lightened until it clears the text floor. The plain ink is a cool off-white
-  // for the reason the third's is a warm one - a long listing set in `#FFFFFF`
-  // on a dark ground haloes, and the panels of this set are the longest of the
-  // three.
+  // the accent's own light tint, a keyword is the warm complement of it, the
+  // string and the number are a periwinkle and a lime, and the comment is the
+  // ground's own hue lightened until it clears the text floor. The string is
+  // the one ink the colour guide moved, from a pink, since the guide puts no
+  // text in a pink. The plain ink is a cool off-white for the reason no
+  // composed set's is pure white - a long listing set in `#FFFFFF` on a dark
+  // ground haloes, and the panels of this set are listings of 24 rows.
   syntax: {
     plain: "#EAF4F6",
     comment: "#8FA3A9",
     identifier: "#8AE8DE",
     keyword: "#FFC48A",
-    string: "#F7A8BF",
+    string: "#BDB8FF",
     number: "#C9E88A",
   },
   // The bands: the masthead is the artwork's, the heading band gives its step
@@ -1516,7 +1521,7 @@ export const SET_COMPOSITIONS = {
   },
   "javascript-general": derived({
     id: "javascript-general",
-    title: "Amber on indigo, titled",
+    title: "Amber on navy, titled",
     set: "The nine General JavaScript Overview and JS Dates sheets",
     drawn: "2026.11.21",
     language: THIRD_LANGUAGE,

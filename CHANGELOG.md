@@ -39,6 +39,41 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.16.4]
+
+The **General JavaScript Overview**, **JS Dates**, **JS Elements** and **JS
+Math** sheets are drawn in their new palettes, which completes the four chosen
+together in `1.0.0-alpha.1.16.3`. A patch rather than a minor, because nothing
+was added to the published surface: `SET_COMPOSITIONS` still holds six entries,
+every sheet still names the composition it named, and only the colour two
+compositions draw in moved.
+
+**The four now read as one repository.** Rendered side by side with an arrays
+sheet in the recorded composition, they share dark cool grounds between 193
+and 238 degrees on white paper. Their accents alternate hot and cool in the
+order the sets were drawn: amber, cyan, coral and azure. Each panel is built
+across its accent, and no ink is a yellow or a pink. The masthead logo's navy
+panel now reads as part of the ground on `javascript-general` and
+`javascript-dom`, whose grounds sit 5.9 and 7.9 from `#000133` by CIEDE2000.
+
+### Changed
+
+- **`javascript-general` is amber on navy**, retitled from amber on indigo.
+  The ground moves from an indigo at 257 degrees to `#18193E`, a navy at 238
+  that sits 5.9 from the brand rasters' navy by CIEDE2000. The accent becomes
+  `#E9AC4C`, a slightly less saturated amber at 2.01:1 on paper, with its
+  substitution `#8A5210` at 6.37:1 and its display ink `#27283F` at 14.37:1.
+  The panel's pink string becomes a mint, and its number becomes a lavender.
+  The four coloured inks spread over 9.12 to 11.87:1, with the closest pair 19.2
+  apart by CIEDE2000.
+- **`javascript-elements` keeps its ground, its accent and five of its inks.**
+  Read against the colour guide, the one thing it broke was a pink string ink.
+  That ink becomes `#BDB8FF`, a periwinkle at 9.18:1.
+- **The cross-references move with the figures.** The `javascript-statements`
+  and `javascript-dom` records name the third's amber at 2.01:1 now, as the
+  `javascript-elements` record does. The `elements` code comment states its
+  panels' row count rather than a ranking.
+
 ## [1.0.0-alpha.1.16.3]
 
 The **JS Statements** and **JS DOM** sets are drawn in new palettes, chosen with
