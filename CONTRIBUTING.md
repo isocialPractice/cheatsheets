@@ -159,8 +159,21 @@ between at its own width and the lead-in following it - and nothing else moves.
 A `layout` option is the caller's statement of the whole grid, so it is drawn
 as given whatever side the document names.
 
+Either shape may also carry the two text regions a composition in a **shape**
+draws beside the code: `infoList`, a short list of phrases, at most eight, set
+in a column on the rail's side, and `infoParagraph`, a run of prose set under
+the panel. The composition says where the regions are and the document says
+what goes in them, so the two are held against each other: a region the
+document leaves out collapses and the panel takes its room, and a field the
+composition has no region for is refused with the composition's name in the
+message. The shapes, and the reference compositions `shape-a` and `shape-b`
+they are measured in, are under **Composition shapes** in `DESIGN_LANGUAGE.md`.
+No set in the catalog is drawn in one yet, so a catalog sheet carries neither
+field.
+
 The models are in `api/cheatsheet/`: `document.mjs`, `theme.mjs`,
-`layout.mjs`, and `schema.mjs` behind all three.
+`layout.mjs`, and `schema.mjs` behind all three. The shapes are in
+`shapes.mjs`.
 
 ### What `composeSheet` takes, and what it will not
 
@@ -910,17 +923,20 @@ workflow that drops tracked files reads as a fault to whoever meets it next.
 ## What is in `fixtures/`
 
 Two small placeholder sites, committed, existing only so the cheatsheet tooling
-has something to run against, and the output a run writes against them.
+has something to run against, the output a run writes against them, and the
+documents the composition shapes are held by.
 
 | Folder | What it is |
 | --- | --- |
 | `fixtures/site/` | Six pages, half tutorial and half tool documentation, carrying every marking and every page shape the tooling reads. It reads clean: the tool has nothing to report about it |
 | `fixtures/site-taken/` | A second root where everything is already the site owner's - a `cheatsheets/` folder the output ladder resolves past, and a hand written menu a run refuses |
 | `fixtures/expected/` | Every file a run creates or changes in either root, committed at the path it lands at |
+| `fixtures/shapes/` | Four sheet documents, one per composition shape on each side of the rail, which `tools/test-sheet-shapes.mjs` and `tools/test-sheet-shapes-browser.mjs` compose. Named for the shape and the side rather than `sheet.json`, so the catalog walk never reads them |
 
 Each root has a README of its own:
 [site](fixtures/site/README.md),
-[site-taken](fixtures/site-taken/README.md).
+[site-taken](fixtures/site-taken/README.md), and the shape documents have
+[one too](fixtures/shapes/README.md).
 
 Four things about them are rules rather than details.
 
@@ -962,7 +978,7 @@ rewrites `fixtures/expected/` from a real run and passes - the same variable,
 and the same rule about never setting it to make a red suite green, as
 `tools/test-render-fixture.mjs` one layer down.
 
-All three folders ship with the site, like everything else outside the one
+All four folders ship with the site, like everything else outside the one
 exception above. That is deliberate and costs 145 KB, 124 KB of it the expected
 output: a marked up site a reader can view is the clearest statement of what the
 markings are for, and the generated pages beside it are the clearest statement

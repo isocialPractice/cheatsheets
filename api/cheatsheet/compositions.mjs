@@ -81,6 +81,7 @@ import { SHEET_THEME, themeFrom } from "./theme.mjs";
 import { SHEET_LAYOUT, layoutFor, railed } from "./layout.mjs";
 import { SHEET_FACE, TYPE_ROLES } from "./faces.mjs";
 import { FOOTER_LINKS } from "./brand.mjs";
+import { drawnShape, RECORDED_IN, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
 
 /**
  * A design every sheet of one batch is drawn in.
@@ -1582,6 +1583,51 @@ export const SET_COMPOSITIONS = {
 };
 
 /**
+ * The recorded composition in each shape, which no set is drawn in.
+ *
+ * **These are references, not sets.** A shape is drawn for the first set of a
+ * new category, and until one is, the shapes have to be composable somewhere
+ * so that a test can hold what each draws: the fixtures under
+ * `fixtures/shapes/` name these by id. They are in the recorded palette and
+ * the recorded type, so what they show is the shape and nothing else, and
+ * they are kept apart from {@link SET_COMPOSITIONS} so that every check that
+ * reads the sets - one design per set, a record section per set, every catalog
+ * sheet naming a set - reads exactly the sets. A catalog sheet naming one is
+ * refused by `tools/test-set-compositions.mjs`, which holds every catalog
+ * sheet to a set.
+ *
+ * Its `layout` is the shape with every region filled. A document that leaves
+ * a region empty composes the collapsed layout `composeSheet` derives.
+ *
+ * @type {Record<string, SetComposition>}
+ */
+export const SHAPE_COMPOSITIONS = Object.fromEntries(
+  Object.keys(SHAPES).map((name) => {
+    const id = `shape-${name.toLowerCase()}`;
+    const language = RECORDED_IN[name];
+    // Every region the shape has, filled, so the layout shows the whole shape.
+    const filled = Object.fromEntries(SHAPES[name].regions.map((region) => [SHAPE_REGIONS[region].field, ""]));
+    const full = drawnShape(language, filled, id);
+    return [
+      id,
+      {
+        id,
+        title: `The recorded composition in shape ${name}`,
+        set: `The reference fixtures in shape ${name}`,
+        drawn: "2026.12.01",
+        language,
+        theme: SHEET_THEME,
+        layout: layoutFor(full, { name: id }),
+        right: rightOf(full, id),
+      },
+    ];
+  })
+);
+
+/** The ids of the reference shapes, in the order the shapes are lettered. */
+export const SHAPE_COMPOSITION_IDS = Object.keys(SHAPE_COMPOSITIONS);
+
+/**
  * The ids a document may name, in the order the sets were drawn.
  *
  * @type {string[]}
@@ -1595,11 +1641,15 @@ export const SET_COMPOSITION_IDS = Object.keys(SET_COMPOSITIONS);
  * @returns {SetComposition}
  */
 export function compositionNamed(id) {
-  const found = Object.hasOwn(SET_COMPOSITIONS, id) ? SET_COMPOSITIONS[id] : undefined;
+  const found = Object.hasOwn(SET_COMPOSITIONS, id)
+    ? SET_COMPOSITIONS[id]
+    : Object.hasOwn(SHAPE_COMPOSITIONS, id)
+      ? SHAPE_COMPOSITIONS[id]
+      : undefined;
   if (found) return found;
   throw new Error(
     `cheatsheet: ${JSON.stringify(id)} is not a set composition this repository records. ` +
-      `It has ${SET_COMPOSITION_IDS.join(", ")}.`
+      `It has ${SET_COMPOSITION_IDS.join(", ")}, and the reference shapes ${SHAPE_COMPOSITION_IDS.join(", ")}.`
   );
 }
 

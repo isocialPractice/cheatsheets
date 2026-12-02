@@ -117,6 +117,7 @@ import {
   layoutFor,
   paintOf,
   placeSlots,
+  railed,
   readLayout,
   rowSlot,
   rowsFor,
@@ -133,6 +134,7 @@ import {
   sizeForCap,
 } from "./faces.mjs";
 import { SHEET_LANGUAGE } from "./language.mjs";
+import { drawnShape, SHAPE_REGIONS } from "./shapes.mjs";
 import { Variation } from "./variation.mjs";
 
 /**
@@ -254,6 +256,78 @@ function capThatFits(text, cap, maxWidth, face, floor) {
   while (fitted > floor && width(fitted) > maxWidth) fitted -= 1;
   return { cap: fitted, fits: width(fitted) <= maxWidth };
 }
+
+/** The layouts a shaped record has derived, by name, so two sheets of one shape share one. */
+const SHAPE_LAYOUTS = new WeakMap();
+
+/**
+ * The layout a record in a shape derives, named for the composition and the
+ * side its rail is on.
+ *
+ * @param {typeof SHEET_LANGUAGE} record
+ * @param {import('./compositions.mjs').SetComposition | undefined} set
+ * @returns {import('./layout.mjs').SheetLayout}
+ */
+function shapeLayout(record, set) {
+  const name = `${set === undefined ? "sheet" : set.id}${record.rail === "right" ? "-rail-right" : ""}`;
+  // Keyed by the name as well as the record, so two compositions that ever
+  // share one shaped record each get a layout carrying their own name.
+  const named = SHAPE_LAYOUTS.get(record) ?? new Map();
+  SHAPE_LAYOUTS.set(record, named);
+  const known = named.get(name);
+  if (known) return known;
+  const layout = layoutFor(record, { name });
+  named.set(name, layout);
+  return layout;
+}
+
+/**
+ * A run of prose broken into lines that fit a measure, at one size.
+ *
+ * Breaks at spaces only, the way a paragraph is set, and never inside a word:
+ * a word wider than the measure on its own is a line of its own, and the
+ * caller sees that through the width it reports rather than through a word cut
+ * in half.
+ *
+ * @param {string} text
+ * @param {number} fontSize
+ * @param {number} measure
+ * @param {import('./faces.mjs').Face} face
+ * @returns {{ lines: string[], widest: number }}
+ */
+function wrapped(text, fontSize, measure, face) {
+  const width = (run) => measureRun(run, { fontSize, face });
+  const lines = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = line === "" ? word : `${line} ${word}`;
+    if (line !== "" && width(next) > measure) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = next;
+    }
+  }
+  if (line !== "") lines.push(line);
+  return { lines, widest: Math.max(0, ...lines.map(width)) };
+}
+
+/**
+ * The line spacing of a shape's text, as a share of the size it is set at.
+ *
+ * Looser than a code listing's, because these are lines of prose read one
+ * after another rather than rows scanned down a column.
+ */
+const REGION_LEADING = 1.45;
+
+/** The square before an info list item, as a share of the item's cap, and the gap after it. */
+const LIST_MARK = { side: 0.5, gap: 1 };
+
+/** The most lines one info list item may wrap to: an item is a phrase, not a paragraph. */
+const LIST_ITEM_LINES = 2;
+
+/** The extra space between two items, as a share of the size they are set at. */
+const LIST_ITEM_GAP = 0.5;
 
 /**
  * The widest of a set of lines, measured at a given cap height.
@@ -412,8 +486,16 @@ export function composeSheet(doc, options = {}) {
   // name for the reason the composition is: it has to reach the page as readily
   // as a command line. `undefined` is the recorded side, and on it everything
   // below is the objects it always was.
-  const side = sideOf(set, doc.rail);
-  const record = side !== undefined ? side.language : set === undefined ? SHEET_LANGUAGE : set.language;
+  const leftRecord = set === undefined ? SHEET_LANGUAGE : set.language;
+  // The composition's shape against the regions the document fills, which is
+  // where a document carrying data its composition has no region for is
+  // refused, naming the composition, and where a region the document leaves
+  // empty collapses. A composition in no shape whose document fills nothing is
+  // handed back as it was, which is every sheet in the catalog.
+  const shapedRecord = drawnShape(leftRecord, doc, set === undefined ? "recorded" : set.id);
+  const inShape = shapedRecord !== leftRecord;
+  const side = inShape ? undefined : sideOf(set, doc.rail);
+  const record = inShape ? railed(shapedRecord, doc.rail) : side !== undefined ? side.language : leftRecord;
   // A theme arrives whole or partial and is laid over the set's theme either
   // way, so a caller moves one colour without restating the palette. The
   // validation happens after the merge rather than instead of it: omission is
@@ -436,13 +518,28 @@ export function composeSheet(doc, options = {}) {
         // case allocates nothing and two compositions of one set share one
         // object.
         language === record
-        ? side !== undefined
-          ? side.layout
-          : set === undefined
-            ? SHEET_LAYOUT
-            : set.layout
+        ? inShape
+          ? shapeLayout(record, set)
+          : side !== undefined
+            ? side.layout
+            : set === undefined
+              ? SHEET_LAYOUT
+              : set.layout
         : layoutFor(language)
       : readLayout(options.layout);
+
+  // A layout handed over whole is the caller's statement of the grid, so the
+  // composition's shape has no say in it - and a document carrying a region's
+  // data is then refused by that layout's name rather than drawn without it.
+  for (const { field, slot } of Object.values(SHAPE_REGIONS)) {
+    if (doc[field] === undefined) continue;
+    if (!layout.slots.some((one) => one.name === slot)) {
+      throw new Error(
+        `cheatsheet: the document carries \`${field}\`, and the ${JSON.stringify(layout.name)} layout ` +
+          `has no ${JSON.stringify(slot)} slot to draw it in.`
+      );
+    }
+  }
 
   // Refused up front rather than noted after the fact. `assertReadable`
   // measures every pairing of ink and ground this theme and this layout imply,
@@ -772,6 +869,125 @@ export function composeSheet(doc, options = {}) {
     },
     leadInSlot.on
   );
+
+  // --- The text regions a shape adds ---------------------------------------
+  // Both are set in the lead-in's role and stepped down to fit their box, never
+  // below the display floor, the way every display run is fitted. One cap for
+  // every line of a region, so a list reads as one list and a paragraph as one
+  // paragraph rather than a run of lines each fitted on its own.
+  // A region's last line hangs a descender below its baseline, and the region
+  // has to hold that too, so a fitted block never runs into the edge below it.
+  const descentOf = (size) => (size * face.descender) / face.unitsPerEm;
+  const listSlot = doc.infoList === undefined ? undefined : runSlot("info-list");
+  if (listSlot) {
+    const items = doc.infoList;
+    const box = listSlot.box;
+    const indent = (cap) => cap * (LIST_MARK.side + LIST_MARK.gap);
+    // Each item wraps to at most two lines, and every item is set at one cap:
+    // the largest at which all of them do, and the list fits the box's height.
+    const setAt = (cap) => {
+      const size = sizeForCap(cap, face);
+      const measure = box.width - indent(cap);
+      const set = items.map((item) => wrapped(item, size, measure, face));
+      const lines = set.reduce((sum, one) => sum + one.lines.length, 0);
+      const height =
+        cap + (lines - 1) * size * REGION_LEADING + (items.length - 1) * size * LIST_ITEM_GAP + descentOf(size);
+      const fits =
+        set.every((one) => one.lines.length <= LIST_ITEM_LINES && one.widest <= measure) && height <= box.height;
+      return { size, set, fits };
+    };
+    let cap = Math.round(listSlot.size.cap);
+    while (cap > floors.displayCap && !setAt(cap).fits) cap -= 1;
+    const setting = setAt(cap);
+    if (cap < listSlot.size.cap) {
+      notes.push(
+        `The info list was stepped down from a ${listSlot.size.cap} px cap to ${cap} px to fit the ` +
+          `${Math.round(box.width)} by ${Math.round(box.height)} px its region leaves.`
+      );
+    }
+    if (!setting.fits) {
+      runsFit = false;
+      notes.push(
+        `The info list still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px region ` +
+          `at the ${floors.displayCap} px cap floor, and is not stepped below it.`
+      );
+    }
+    let baseline = box.y + cap;
+    setting.set.forEach((item, index) => {
+      const mark = cap * LIST_MARK.side;
+      composition.rect({
+        name: `info-list-mark-${index}`,
+        x: box.x,
+        y: baseline - cap / 2 - mark / 2,
+        width: mark,
+        height: mark,
+        fill: listSlot.fill,
+      });
+      item.lines.forEach((line, row) => {
+        drawText(
+          {
+            name: `info-list-${index}-${row}`,
+            x: box.x + indent(cap),
+            y: baseline,
+            text: line,
+            align: "left",
+            fontFamily,
+            fontSize: setting.size,
+            fontWeight: listSlot.size.weight,
+            fill: listSlot.fill,
+          },
+          listSlot.on
+        );
+        baseline += setting.size * REGION_LEADING;
+      });
+      baseline += setting.size * LIST_ITEM_GAP;
+    });
+  }
+  const paragraphSlot = doc.infoParagraph === undefined ? undefined : runSlot("info-paragraph");
+  if (paragraphSlot) {
+    const box = paragraphSlot.box;
+    const setAt = (cap) => {
+      const size = sizeForCap(cap, face);
+      const { lines, widest } = wrapped(doc.infoParagraph, size, box.width, face);
+      const height = cap + (lines.length - 1) * size * REGION_LEADING + descentOf(size);
+      return { size, lines, fits: widest <= box.width && height <= box.height, height };
+    };
+    let cap = Math.round(paragraphSlot.size.cap);
+    while (cap > floors.displayCap && !setAt(cap).fits) cap -= 1;
+    const setting = setAt(cap);
+    if (cap < paragraphSlot.size.cap) {
+      notes.push(
+        `The info paragraph was stepped down from a ${paragraphSlot.size.cap} px cap to ${cap} px to fit the ` +
+          `${Math.round(box.width)} by ${Math.round(box.height)} px its region leaves.`
+      );
+    }
+    if (!setting.fits) {
+      runsFit = false;
+      notes.push(
+        `The info paragraph still overflows its ${Math.round(box.width)} by ${Math.round(box.height)} px ` +
+          `region at the ${floors.displayCap} px cap floor, and is not stepped below it.`
+      );
+    }
+    // Centred down the box, so a short paragraph sits in the band rather than
+    // hanging from its top edge.
+    const top = box.y + Math.max(0, (box.height - setting.height) / 2);
+    setting.lines.forEach((line, index) => {
+      drawText(
+        {
+          name: `info-paragraph-${index}`,
+          x: box.x,
+          y: top + cap + index * setting.size * REGION_LEADING,
+          text: line,
+          align: "left",
+          fontFamily,
+          fontSize: setting.size,
+          fontWeight: paragraphSlot.size.weight,
+          fill: paragraphSlot.fill,
+        },
+        paragraphSlot.on
+      );
+    });
+  }
 
   // --- The code panel, which is where the seed does its work ---------------
   // The panel is a frame around free content, so its three free figures are

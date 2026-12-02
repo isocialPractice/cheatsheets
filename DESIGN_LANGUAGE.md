@@ -2428,6 +2428,54 @@ to 84.03 px of spacing - a span of 5.48 px against the half step the set-wide
 check allows - and 0.859 to 0.919 of fill, with every title at the 182 px cap
 the scale names and no display run stepped down anywhere in the set.
 
+### Composition shapes
+
+A composition record may name a **shape**: the text regions it draws beside
+the code panel, as `shape`. A document carries the data those regions draw, as
+`infoList` and `infoParagraph`, the way the record has a code band and the
+document has code. Two shapes are recorded, both measured in the recorded
+composition, which is the reference each is composed in under the ids
+`shape-a` and `shape-b`. No set is drawn in a shape yet, so
+`SET_COMPOSITIONS` holds neither, and the four documents under
+`fixtures/shapes/` are what each is held by.
+
+| Shape | Regions | What it draws |
+| --- | --- | --- |
+| A | info list | A list column on the rail's side, padded a step on every side by the rail's colour |
+| B | info list, additional paragraph | A, and a paragraph band under the panel, padded by the rail's colour too |
+
+**The list.** Its box is 17 steps, 816 px, and the rail pads it by one step, so
+the rail's column is 19 steps, 912 px, where the recorded column is 5, and the
+panel gives up the 14 steps: 2400 px against the recorded 3072. The box starts
+level with the panel at row 1200 and stops a step above the divider, 1968 px
+tall, and the rail's own bleed above the panel shows above it. Items are set
+in the heading ink on the paper, a square marker in the same ink before each,
+at the lead-in's role stepped down to fit: one cap for every item, the largest
+at which every item takes at most two lines and the list fits the box, and
+never under the display floor. The fixtures set their four items as eight lines
+at a 60 px cap, `#414143` on `#FFFFFF` at 10.18:1.
+
+**The paragraph.** Its band is 10 steps, 480 px, taken off the foot of the code
+band, so the panel ends 480 px higher and the rail's column runs on past it to
+the divider. The band is the rail's colour; the paper inside it meets the rail's
+column on the side toward the rail and keeps a step's pad on the other three,
+2352 by 384 px, and its text sits a step in from the paper's sides and half a
+step in from its top and bottom. The fixtures set the paragraph as three lines at
+a 62 px cap, in the same ink on the same paper.
+
+**A region a document leaves empty collapses, and the panel takes the room.** A
+shape A document with no `infoList` composes the recorded grid exactly, and a
+shape B document with a paragraph and no list draws the band under a panel at
+the recorded width. **A document carrying data its composition has no region
+for is refused**, with a message naming the composition and the shapes that
+would draw it, rather than composed without the data.
+
+**The rail's side decides the regions'.** Both regions are placed against the
+divisions, so a right-hand sheet reflects them with the columns: the list
+column at the right trim, and the paragraph's paper meeting the rail's column
+on the right. A pair of fixtures differs only in `rail`, and the right-hand
+sheet of each is the left-hand one reflected, box for box.
+
 ### Where this record is held
 
 `tools/test-set-compositions.mjs` reads this section and

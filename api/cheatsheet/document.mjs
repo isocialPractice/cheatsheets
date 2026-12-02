@@ -163,6 +163,8 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {string | number} [seed] Selects the variation. Identical seeds compose identically.
  * @property {string} [composition] The set composition the sheet is drawn in, by id; absent is the recorded one.
  * @property {'left' | 'right'} [rail] The side its rail is drawn on; absent is the recorded left.
+ * @property {string[]} [infoList] The items a shape's info list draws.
+ * @property {string} [infoParagraph] The prose a shape's paragraph draws.
  * @property {string} [wordmark]
  * @property {string} [leadIn]
  * @property {string} [followLine]
@@ -180,6 +182,8 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * @property {string | number} [seed]
  * @property {string} [composition]
  * @property {'left' | 'right'} [rail]
+ * @property {string[]} [infoList]
+ * @property {string} [infoParagraph]
  * @property {string} [wordmark]
  * @property {string} [leadIn]
  * @property {string} [followLine]
@@ -195,6 +199,20 @@ export const CODE_ROLES = ["plain", "comment", "identifier", "keyword", "string"
  * later refusal that could name the alternatives better than the schema's.
  */
 export const RAIL_SIDES = ["left", "right"];
+
+/** The most items an info list may carry: a list beside a listing is a short one. */
+export const INFO_LIST_MOST = 8;
+
+/**
+ * Whether an info list is short enough to be one.
+ *
+ * @param {any} value
+ * @returns {string | undefined}
+ */
+function shortList(value) {
+  if (!Array.isArray(value) || value.length <= INFO_LIST_MOST) return undefined;
+  return `carries ${value.length} items, and an info list carries at most ${INFO_LIST_MOST}`;
+}
 
 /**
  * Whether a value is something `variation.mjs` can seed from.
@@ -269,6 +287,22 @@ function sharedFields() {
       oneOf: RAIL_SIDES,
       message: `must be one of ${RAIL_SIDES.map((side) => JSON.stringify(side)).join(", ")}, or absent for the recorded left`,
     },
+    // The two text regions a composition in a shape may draw beside the code,
+    // named for the slots they fill the way `leadIn` fills `lead-in`. Both are
+    // optional, and both are held against the composition rather than here:
+    // `drawnShape` in `shapes.mjs` collapses a region a document leaves out
+    // and refuses one its composition has no region for, naming it.
+    //
+    // **`infoList`** is a short list of items, each a phrase, set one to a line
+    // beside the panel. **`infoParagraph`** is a run of prose, set under it.
+    infoList: {
+      type: "array",
+      optional: true,
+      notEmpty: true,
+      values: { type: "string", notEmpty: true },
+      check: shortList,
+    },
+    infoParagraph: { type: "string", optional: true, notEmpty: true },
     /** What the catalog shows beside the sheet, resolved by `tools/build-manifest.mjs`. */
     payload: { type: "string", optional: true, nullable: true },
     wordmark: { type: "string", optional: true },

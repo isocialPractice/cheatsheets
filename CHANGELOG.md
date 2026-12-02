@@ -39,6 +39,75 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.18.0]
+
+A composition can now be drawn in a **shape**: text regions beside the code
+panel, which a document fills. Two shapes land here, A and B, with the two
+document fields their regions draw. A minor version, because the published
+surface gained what a caller writes against: `infoList` and `infoParagraph` in
+both document shapes, the reference compositions `shape-a` and `shape-b`, and
+`shaped`, `SHAPES` and `SHAPE_REGIONS` in the barrel. No catalog sheet changes,
+and `SET_COMPOSITIONS` gains no entry: no set is drawn in a shape until one is,
+and every sheet in no shape draws exactly what it drew.
+
+**The composition names the shape, and the document carries the data.** That is
+the division the panel already makes, a code band in the record and code in the
+document, so the two are held against each other before anything is drawn:
+
+- **Absent data collapses.** A region whose data a document leaves out is not
+  drawn, and the panel takes its room back.
+- **Data with nowhere to go is refused.** A document carrying data its
+  composition has no region for is refused, with a message naming the
+  composition and the shapes that would draw it.
+
+Dropping the data would compose a sheet that looks finished and says less than
+its document does.
+
+### Added
+
+- **Shape A, an info list on the rail's side.**
+  - **The column:** the list's paper is 17 steps wide and the rail's colour
+    pads it a step on every side, so the rail's column is 19 steps and the
+    panel gives up the 14 it took.
+  - **The items:** they are set in the heading ink at the lead-in's role,
+    stepped down to one cap at which every item takes at most two lines and the
+    list fits. A square marker sits before each.
+- **Shape B, A and a paragraph under the panel.** The paragraph band is 10
+  steps taken off the code band's foot, in the rail's colour. The paper inside
+  it meets the rail's column on the rail's side and keeps a step's pad on the
+  others. The prose wraps at spaces and is fitted the same way.
+- **Both regions follow the rail.** They are placed against the divisions, so a
+  right-hand sheet reflects them with the columns: the mirror
+  `1.0.0-alpha.1.17.0` added carries them with no code of their own.
+- **`infoList` and `infoParagraph`** in `api/cheatsheet/document.mjs`. A list is
+  one to eight non-empty phrases, and a paragraph is a non-empty string.
+  `api/cheatsheet/shapes.mjs` holds the shapes, their geometry and
+  `drawnShape`, which resolves a record against what a document fills.
+- **Four fixtures under `fixtures/shapes/`**, one per shape per side, a pair
+  differing only in `rail`, with a README. They set their four list items as
+  eight lines at a 60 px cap and their paragraph as three lines at a 62 px cap,
+  `#414143` on `#FFFFFF` at 10.18:1.
+- **`tools/test-sheet-shapes.mjs`**, twelve cases:
+  - the two fields and their refusals;
+  - the refusal by composition and by layout, and the reference shapes;
+  - each region's geometry, the collapse, and the mirror;
+  - every line of every region inside its paper, at one cap, over its floor;
+  - the fixtures as a set.
+
+  **`tools/test-sheet-shapes-browser.mjs`** draws the four fixtures in a real
+  engine and reads every line back with `getBBox`.
+
+### Changed
+
+- **`compositionNamed` resolves the reference shapes** after the sets, and its
+  refusal lists both. A catalog sheet naming a shape is still refused, because
+  `tools/test-set-compositions.mjs` holds every catalog sheet to a set.
+- **The records.** **Composition shapes** in `DESIGN_LANGUAGE.md` records both
+  shapes, every figure their regions are drawn to, the collapse, the refusal
+  and the mirror. `CONTRIBUTING.md` documents the two fields with the document
+  shapes and lists `fixtures/shapes/` with the other fixtures.
+  `docs/cheatsheet.html` says the same.
+
 ## [1.0.0-alpha.1.17.0]
 
 A sheet document may name the side its rail is drawn on. Every JavaScript set

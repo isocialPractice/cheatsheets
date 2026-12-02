@@ -194,6 +194,12 @@ export function layoutFor(language, options = {}) {
   // either side.
   const toRightMargin = (left) => canvas - left - divisions.rightMargin.width;
 
+  // The text regions a shape adds, placed against the columns so the rail's
+  // side decides theirs. `regions` is only on a language `drawnShape` in
+  // `shapes.mjs` resolved for a document, so every composition in no shape
+  // derives exactly the slots it always has.
+  const regionSlots = shapeSlots(language);
+
   /** One of the four bars flanking the title, which sit on no column. */
   const flank = (key, side) => ({
     name: `rule-${key}-${side}`,
@@ -250,8 +256,11 @@ export function layoutFor(language, options = {}) {
         column: "spine",
         paint: "green",
         shape: "block",
-        bleed: { top: insets.spineTop },
+        bleed: language.regions?.paragraph
+          ? { top: insets.spineTop, bottom: bands.paragraph.height }
+          : { top: insets.spineTop },
       },
+      ...regionSlots,
       { name: "divider", draw: "fill", stage: "ground", row: "divider", paint: "green", shape: "block" },
 
       // --- The four bars flanking the title --------------------------------
@@ -344,6 +353,81 @@ export function layoutFor(language, options = {}) {
       },
     ],
   };
+}
+
+/**
+ * The slots a shape's filled regions add, in the order they are painted.
+ *
+ * Each region is a box of paper inside the rail's colour, and a text slot over
+ * it: the ground first, so the run's contrast is measured against the paper it
+ * is set on, and the text slot carrying the box its lines are set in.
+ *
+ * - **The list** sits inside the spine column, which `drawnShape` widened to
+ *   hold it, a pad in from every side but the top, where it starts level with
+ *   the panel. The spine's own bleed above it is the rail showing there.
+ * - **The paragraph** sits in the band `drawnShape` took off the code band's
+ *   foot, under the panel. The rail's colour fills the band, and the paper box
+ *   inside meets the spine column on the side toward the rail and keeps a pad
+ *   on every other side.
+ *
+ * @param {typeof SHEET_LANGUAGE} language
+ * @returns {LayoutSlot[]}
+ */
+function shapeSlots(language) {
+  const regions = language.regions;
+  if (!regions) return [];
+  const { divisions, bands, step } = language;
+  const railRight = language.rail === "right";
+  /** @type {LayoutSlot[]} */
+  const slots = [];
+  if (regions.list) {
+    const pad = regions.list.pad * step;
+    const foot = bands.divider.y - pad;
+    const box = {
+      x: divisions.spine.x + pad,
+      y: bands.code.y,
+      width: divisions.spine.width - pad * 2,
+      height: foot - bands.code.y,
+    };
+    slots.push(
+      { name: "info-list-ground", draw: "fill", stage: "ground", paint: "white", shape: "block", box },
+      {
+        name: "info-list",
+        draw: "text",
+        stage: "run",
+        size: "leadIn",
+        paint: "heading",
+        ground: "white",
+        align: "left",
+        box: { x: box.x + pad, y: box.y + pad, width: box.width - pad * 2, height: box.height - pad * 2 },
+      }
+    );
+  }
+  if (regions.paragraph) {
+    const pad = regions.paragraph.pad * step;
+    const band = bands.paragraph;
+    const box = {
+      x: railRight ? divisions.panel.x + pad : divisions.panel.x,
+      y: band.y + pad,
+      width: divisions.panel.width - pad,
+      height: band.height - pad * 2,
+    };
+    slots.push(
+      { name: "paragraph-rail", draw: "fill", stage: "ground", row: "paragraph", column: "panel", paint: "green", shape: "block" },
+      { name: "info-paragraph-ground", draw: "fill", stage: "ground", paint: "white", shape: "block", box },
+      {
+        name: "info-paragraph",
+        draw: "text",
+        stage: "run",
+        size: "leadIn",
+        paint: "heading",
+        ground: "white",
+        align: "left",
+        box: { x: box.x + pad, y: box.y + pad / 2, width: box.width - pad * 2, height: box.height - pad },
+      }
+    );
+  }
+  return slots;
 }
 
 /**

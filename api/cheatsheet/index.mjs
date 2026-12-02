@@ -114,7 +114,14 @@ export {
   compositionOf,
   SET_COMPOSITION_IDS,
   SET_COMPOSITIONS,
+  SHAPE_COMPOSITION_IDS,
+  SHAPE_COMPOSITIONS,
 } from "./compositions.mjs";
+
+// The composition shapes: the text regions a composition may draw beside the
+// code panel, and the reference compositions the fixtures under
+// `fixtures/shapes/` are drawn in. `shaped` is how a set's record takes a shape.
+export { shaped, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
 
 export {
   cheatsheetSection,
