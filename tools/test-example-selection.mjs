@@ -163,6 +163,9 @@ test("the examples are offered in the order they are taught", () => {
       "URL and Query Strings",
       "Clipboard and Dialogs",
     ],
+    // The third category, 2026.12.02, and its first set: from a heading to
+    // the settings above a file's first line.
+    markdown: ["Headings and Emphasis", "Lists and Tables", "Code and Links", "Front Matter"],
   };
   assert.deepEqual(
     manifest.categories.map((category) => category.id),

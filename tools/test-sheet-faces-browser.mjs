@@ -42,13 +42,37 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { measureText } from "../api/napkin-sketch/api/index.js";
 import {
   composeSheet,
+  compositionOf,
   drawnWidth,
   kerning,
   measureRun,
+  prepareAccents,
   CODE_FACE,
   SHEET_FACE,
   sizeForCap,
 } from "../api/cheatsheet/index.mjs";
+
+// A set whose regions take Markdown is composed with the reader loaded, as the
+// page composes it.
+await prepareAccents();
+
+/**
+ * The axis a sheet's title and subtitle are centred on: the canvas's, or, on a
+ * sheet whose list runs the full height in shape C, the span between the list's
+ * column and the far bars, where that shape sets them.
+ *
+ * @param {object} doc
+ * @param {Array<{ name?: string, x?: number, width?: number }>} elements
+ */
+function axisOf(doc, elements) {
+  const set = compositionOf(doc);
+  if (!(set?.language.shape?.list?.full === true && doc.infoList !== undefined)) return CANVAS / 2;
+  const spine = elements.find((element) => element.name === "spine");
+  const { rules } = set.language;
+  return doc.rail === "right"
+    ? (rules.width + rules.gutter + spine.x - rules.gutter) / 2
+    : (spine.x + spine.width + rules.gutter + CANVAS - rules.width - rules.gutter) / 2;
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -326,6 +350,7 @@ async function centresOf(path, page) {
   const { composition } = composeSheet(doc, { seed: doc.seed });
   await page.setContent(`<!doctype html><style>html,body{margin:0}</style>${composition.toSVG()}`);
   const drawn = await page.evaluate(READ_CENTRES, { names: ["title", "subtitle"] });
+  const axis = axisOf(doc, composition.elements);
   const out = [];
   for (const [name, read] of Object.entries(drawn)) {
     const element = composition.elements.find((el) => el.type === "text" && el.name === name);
@@ -334,8 +359,8 @@ async function centresOf(path, page) {
       name,
       text: read.text,
       kern: element ? kerning(element.text, element.fontSize, SHEET_FACE) : 0,
-      advanceOff: read.advance - CANVAS / 2,
-      inkOff: read.ink - CANVAS / 2,
+      advanceOff: read.advance - axis,
+      inkOff: read.ink - axis,
     });
   }
   return out;

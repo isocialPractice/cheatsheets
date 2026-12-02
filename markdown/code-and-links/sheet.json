@@ -1,0 +1,29 @@
+{
+  "title": "Code and Links",
+  "subtitle": "Backticks, fences and brackets",
+  "kind": "read",
+  "language": "markdown",
+  "seed": "code-and-links",
+  "composition": "markdown-writing",
+  "payload": "code-and-links.md",
+  "openingParagraph": "Backticks set code inside a line, and three of them on a line of their own fence a block, with its language named after the first fence. Brackets hold a link's text and parentheses its address.",
+  "infoList": "### Code\n\n- one backtick each side: `inline`\n- three on their own line fence a block\n- name the language after the fence\n\n```js\nalert(\"Hi\");\n```\n\n### Links\n\n- `[text](address)` links the text\n- `<address>` links the address itself\n- a `!` in front makes it an image\n- `[text][name]` takes the address from a line below",
+  "footnotes": ["An address can also be a path, such as `docs/guide.md`.","An image's text in brackets is what a screen reader says."],
+  "code": [
+    { "text": "Wrap code in a line with `backticks`." },
+    { "text": "" },
+    { "text": "```js", "role": "number" },
+    { "text": "const total = 2 + 3;", "role": "number" },
+    { "text": "console.log(total);", "role": "number" },
+    { "text": "```", "role": "number" },
+    { "text": "" },
+    { "text": "~~~", "role": "number" },
+    { "text": "Tildes fence a block too.", "role": "number" },
+    { "text": "~~~", "role": "number" },
+    { "text": "" },
+    { "text": "[A link](https://example.com)", "role": "string" },
+    { "text": "[A reference][docs]", "role": "string" },
+    { "text": "![An image](picture.png)", "role": "string" },
+    { "text": "[docs]: https://example.com/docs", "role": "string" }
+  ]
+}

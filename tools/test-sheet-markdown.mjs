@@ -346,7 +346,8 @@ test("plain regions draw what they drew: runs, no placed drawing, and no Markdow
       );
     }
   }
-  for (const set of Object.values(SET_COMPOSITIONS)) {
-    assert.equal(set.language.shape?.markdown, undefined, `${set.id} sets no Markdown`);
-  }
+  // One set sets its regions as Markdown, the `markdown` category's first, and
+  // no set before it does.
+  const markdownSets = Object.values(SET_COMPOSITIONS).filter((set) => set.language.shape?.markdown === true);
+  assert.deepEqual(markdownSets.map((set) => set.id), ["markdown-writing"]);
 });

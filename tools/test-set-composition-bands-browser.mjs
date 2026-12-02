@@ -54,6 +54,7 @@ import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compositionNamed } from "../api/cheatsheet/compositions.mjs";
 import { composeSheet } from "../api/cheatsheet/compose.mjs";
+import { prepareAccents } from "../api/cheatsheet/accents.mjs";
 import { SHEET_FACE } from "../api/cheatsheet/faces.mjs";
 import { STEP } from "../api/cheatsheet/language.mjs";
 
@@ -398,9 +399,27 @@ function deltaE(a, b) {
 
 // ---------------------------------------------------------------------------
 
+// A set whose regions take Markdown draws them once Markdown Flow is loaded,
+// as the page loads it, so the Node cases below compose the way it does.
+await prepareAccents();
+
 for (const set of SETS) {
   const record = compositionNamed(set.id);
   const { bands, canvas, rules, divisions, brandSlots, panelFreedom, runs } = record.language;
+  /**
+   * A set drawn in shape C runs its list the height of the sheet beside the
+   * title, so the column frames the title band on the rail's side: the near
+   * pair of hairlines is not drawn, the title is set between the column and
+   * the far pair, and the rail is the list's column. Every other set draws
+   * both pairs on a rail of its record's width.
+   */
+  const shape = record.language.shape;
+  const fullList = shape?.list?.full === true;
+  const railWidth = shape?.list ? (shape.list.steps + shape.list.pad * 2) * STEP : divisions.spine.width;
+  /** Notes that are a Markdown region's own fit rather than a run giving way. */
+  const regionFit = (note) =>
+    shape?.markdown === true &&
+    /^The (opening paragraph|info list|info paragraph|list of footnotes) was stepped down from a \d+ px cap to \d+ px to fit the \d+ by \d+ px its region leaves\.$/.test(note);
 
   test(`${set.id}: the masthead lockup is drawn inside its band, on the top the record gives it`, { skip }, async () => {
     const { context, page, errors } = await openPage();
@@ -478,8 +497,25 @@ for (const set of SETS) {
     for (const sheet of set.sheets) {
       await choose(page, sheet.category, sheet.slug);
       const m = await page.evaluate(MEASURE);
-      for (const name of ["ruleUpperLeft", "ruleUpperRight", "ruleLowerLeft", "ruleLowerRight"]) {
-        assert.ok(m[name], `${sheet.slug}: drew no ${name}`);
+      const far = sheet.rail === "right" ? "Left" : "Right";
+      const near = sheet.rail === "right" ? "Right" : "Left";
+      for (const side of fullList ? [far] : ["Left", "Right"]) {
+        for (const name of [`ruleUpper${side}`, `ruleLower${side}`]) assert.ok(m[name], `${sheet.slug}: drew no ${name}`);
+      }
+      if (fullList) {
+        // The column frames the band on the rail's side, so that pair is not drawn.
+        assert.equal(m[`ruleUpper${near}`], null, `${sheet.slug}: drew the near upper hairline beside the column`);
+        assert.equal(m[`ruleLower${near}`], null, `${sheet.slug}: drew the near lower hairline beside the column`);
+        const upper = m[`ruleUpper${far}`];
+        const lower = m[`ruleLower${far}`];
+        assert.equal(upper.height, rules.upper.height, `${sheet.slug}: the upper hairline's weight`);
+        assert.equal(lower.height, rules.lower.height, `${sheet.slug}: the lower hairline's weight`);
+        assert.equal(upper.y, rules.upper.y, `${sheet.slug}: the upper hairline's height on the sheet`);
+        assert.equal(lower.y, rules.lower.y, `${sheet.slug}: the lower hairline's height on the sheet`);
+        assert.equal(upper.width, rules.width, `${sheet.slug}: the hairline's length`);
+        assert.equal(far === "Left" ? upper.x : upper.right, far === "Left" ? 0 : canvas, `${sheet.slug}: the far hairline is off the trim`);
+        seen.add(`upper ${upper.y}+${upper.height}, lower ${lower.y}+${lower.height}, ${upper.width} long, far side only`);
+        continue;
       }
       const upper = m.ruleUpperLeft;
       const lower = m.ruleLowerLeft;
@@ -516,8 +552,11 @@ for (const set of SETS) {
       const m = await page.evaluate(MEASURE);
       const ink = await page.evaluate(INK_OF, { run: "title", base: ["background"], ...band });
       assert.ok(ink.pixels > 0, `${sheet.slug}: the title drew no ink`);
-      const gapLeft = ink.inkLeft - m.ruleUpperLeft.right;
-      const gapRight = m.ruleUpperRight.x - ink.inkRight;
+      // In shape C the column is the title's near edge, and the far hairline its far one.
+      const leftEdge = fullList && sheet.rail !== "right" ? m.spine.right : m.ruleUpperLeft.right;
+      const rightEdge = fullList && sheet.rail === "right" ? m.spine.x : m.ruleUpperRight.x;
+      const gapLeft = ink.inkLeft - leftEdge;
+      const gapRight = rightEdge - ink.inkRight;
       rows.push({ slug: sheet.slug, title: m.title.text, ink, gapLeft, gapRight });
 
       // The bars are the title's measure, so reaching one is the failure.
@@ -576,7 +615,7 @@ for (const set of SETS) {
       const span = Math.max(...m.codes.map((c) => c.index)) + 1;
       rows.push({ slug: sheet.slug, rail: sheet.rail, rows: doc.code.length, inked: m.codes.length, leftmost, fromRail, fromPanel });
 
-      assert.equal(m.spine.width, divisions.spine.width, `${sheet.slug}: the rail's width`);
+      assert.equal(m.spine.width, railWidth, `${sheet.slug}: the rail's width`);
       assert.equal(span, doc.code.length, `${sheet.slug}: the page drew rows 0..${span - 1} of ${doc.code.length}`);
       if (sheet.rail === "right") {
         assert.ok(
@@ -600,7 +639,7 @@ for (const set of SETS) {
     console.log(
       `  ${set.id}: ${rows.length} sheets of ${[...lengths].join(", ")} rows, leftmost ink on the ` +
         `${leftHand.length} left-hand sheets ${Math.min(...leftHand.map((r) => r.fromRail))} to ` +
-        `${Math.max(...leftHand.map((r) => r.fromRail))} px clear of a ${divisions.spine.width} px rail`
+        `${Math.max(...leftHand.map((r) => r.fromRail))} px clear of a ${railWidth} px rail`
     );
     assert.deepEqual(errors, []);
     await context.close();
@@ -620,7 +659,11 @@ for (const set of SETS) {
       const mark = byName.get("mark-square");
       assert.ok(follow, `${sheet.slug}: composed no follow line`);
       assert.ok(mark, `${sheet.slug}: composed no mark square`);
-      assert.deepEqual(variation.notes, [], `${sheet.slug}: composed with a note, so a run was stepped down`);
+      assert.deepEqual(
+        variation.notes.filter((note) => !regionFit(note)),
+        [],
+        `${sheet.slug}: composed with a note, so a run was stepped down`
+      );
 
       const gap = follow.x - (mark.x + mark.width);
       const cap = follow.fontSize * CAP_SHARE_OF_SIZE;

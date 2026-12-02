@@ -169,8 +169,9 @@ document leaves out collapses and the panel takes its room, and a field the
 composition has no region for is refused with the composition's name in the
 message. The four shapes, and the reference compositions `shape-a` to `shape-d`
 they are measured in, are under **Composition shapes** in `DESIGN_LANGUAGE.md`.
-No set in the catalog is drawn in one yet, so a catalog sheet carries neither
-field.
+One set in the catalog is drawn in one, `markdown-writing`, in shape C, so its
+four sheets carry `openingParagraph`, `infoList` and `footnotes`; every sheet
+of every other set carries none of the four fields.
 
 A composition in a shape may also set its regions as **Markdown**, which its
 record says through the shape (`shaped(record, name, { markdown: true })`):
@@ -573,7 +574,8 @@ the second carries `"rail": "right"`, the third leaves it out again, and so on.
 The side is written into each sheet's own document rather than worked out from
 its position, so a sheet added to a set later takes the next turn and never
 flips one already published. `tools/test-set-compositions.mjs` reads every
-JavaScript set in catalog order and fails a sheet whose side is not its turn.
+set but `html-css` in catalog order and fails a sheet whose side is not its
+turn.
 
 | | |
 | --- | --- |
@@ -601,7 +603,8 @@ has a consequence a contributor meets:
   looking mis-set. A sheet written for a set should therefore be written to the
   line count that fills the set's panel - 20 to 26 lines for
   `javascript-general`, 19 to 24 for `javascript-elements`, 19 to 26 for
-  `javascript-statements` and 20 to 28 for `javascript-dom` - rather than to
+  `javascript-statements`, 20 to 28 for `javascript-dom` and 13 to 17 for
+  `markdown-writing`, whose panel shape C shortens - rather than to
   whatever length the example came out at. **Each set has its own window and
   the window is its top padding's doing**: the two bounds are where the fill
   floor stops being reachable and where the spacing floor is crossed, so a
@@ -780,8 +783,9 @@ the count** rather than hardcoding either number.
 
 A category is a folder at the repository root, and the work that is easy to
 lose is the design language rather than the cheatsheets. These are the steps in
-the order they were taken for `html-css`, which is the only category added this
-way so far.
+the order they were taken for `html-css`, the first category added this way;
+`markdown` followed them on 2026.12.02, its first set drawn in shape C with
+Markdown regions.
 
 1. **Write `<category>/meta.json`** with the display `title` and the `order`
    the category is offered in.

@@ -1,0 +1,30 @@
+{
+  "title": "Lists and Tables",
+  "subtitle": "Bullets, numbers and pipes",
+  "kind": "read",
+  "language": "markdown",
+  "seed": "lists-and-tables",
+  "composition": "markdown-writing",
+  "rail": "right",
+  "payload": "lists-and-tables.md",
+  "openingParagraph": "A line that starts with `-`, `*` or `+` is a bullet, and one that starts with a number and a dot is a step. Pipes set a table, one row to a line.",
+  "infoList": "### Lists\n\n- indent two spaces to nest\n- any number counts, so `1.` on every line still counts up\n- `[ ]` and `[x]` mark tasks\n\n### Tables\n\n- a row of dashes under the first row makes it the header\n- a colon in that row sets the alignment\n\n| Mark | Aligns |\n| --- | --- |\n| `:--` | left |\n| `:-:` | centre |\n| `--:` | right |",
+  "footnotes": ["A list needs a blank line before it when it follows a paragraph.","Cells need not line up in the source: the pipes are what count."],
+  "code": [
+    { "text": "- An item", "role": "identifier" },
+    { "text": "- Another item", "role": "identifier" },
+    { "text": "  - A nested item", "role": "identifier" },
+    { "text": "" },
+    { "text": "1. First", "role": "identifier" },
+    { "text": "2. Second", "role": "identifier" },
+    { "text": "3. Third", "role": "identifier" },
+    { "text": "" },
+    { "text": "- [x] A task that is done", "role": "identifier" },
+    { "text": "- [ ] A task still open", "role": "identifier" },
+    { "text": "" },
+    { "text": "| Fruit | Count |" },
+    { "text": "| --- | ---: |", "role": "number" },
+    { "text": "| Apples | 3 |" },
+    { "text": "| Pears | 12 |" }
+  ]
+}

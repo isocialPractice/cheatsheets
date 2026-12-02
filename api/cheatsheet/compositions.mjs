@@ -81,7 +81,7 @@ import { SHEET_THEME, themeFrom } from "./theme.mjs";
 import { SHEET_LAYOUT, layoutFor, railed } from "./layout.mjs";
 import { SHEET_FACE, TYPE_ROLES } from "./faces.mjs";
 import { FOOTER_LINKS } from "./brand.mjs";
-import { drawnShape, RECORDED_IN, RECORDED_IN_MARKDOWN, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
+import { drawnShape, shaped, RECORDED_IN, RECORDED_IN_MARKDOWN, SHAPE_REGIONS, SHAPES } from "./shapes.mjs";
 
 /**
  * A design every sheet of one batch is drawn in.
@@ -1508,6 +1508,139 @@ const SIXTH_LANGUAGE = {
 };
 
 /**
+ * The factor each role of the seventh composition's scale takes the anchor at.
+ *
+ * **The narrowest head of any composition, and the regions are why.** The
+ * seventh is the first set drawn in a shape, shape C with its regions set as
+ * Markdown, so an opening paragraph, a full-height column and footnotes carry
+ * text beside the panel that no set before it had room for. The head names the
+ * subject and gives the rest of the sheet to that text: the title leads at a
+ * quarter above the anchor, and the two brand runs, the wordmark and the follow
+ * line, share one cap an eighth above it. The scale spans 112 to 140, where the
+ * fourth's, the narrowest before it, spans 112 to 168.
+ *
+ * The title's cap is also what shape C's title band holds. The title and the
+ * subtitle are set between the list's column and the far bars, and at 140 the
+ * longest title of the set, "Headings and Emphasis", fits the 2208 px that
+ * leaves with nothing stepped down.
+ */
+const SEVENTH_FACTORS = { leadIn: 1, masthead: 1.125, followLine: 1.125, title: 1.25 };
+
+/**
+ * The seventh composition's type scale: the anchor at the four factors above,
+ * derived exactly as the other four composed scales are.
+ */
+const SEVENTH_SCALE = Object.fromEntries(
+  Object.entries(SEVENTH_FACTORS).map(([role, factor]) => {
+    const cap = ANCHOR_CAP * factor;
+    return [
+      role,
+      {
+        cap,
+        stem: Math.round(cap * TYPE_ROLES[role].stemShare),
+        stemShare: TYPE_ROLES[role].stemShare,
+        fontWeight: TYPE_ROLES[role].fontWeight,
+      },
+    ];
+  })
+);
+
+/**
+ * The bars flanking the seventh composition's title: the recorded pair, six
+ * steps long where the recorded bars are nine.
+ *
+ * Shape C draws only the far pair, since the list's column frames the band on
+ * the rail's side, and the title is set between that column and the far bars.
+ * Six steps is what gives that span room for a title at the scale's cap: the
+ * measure there is 2208 px, where the recorded bars leave 2064 and the longest
+ * title of the set measures 2110 at 140 px of cap.
+ */
+const SEVENTH_BAR = { width: STEP * 6, gutter: SHEET_LANGUAGE.rules.gutter };
+
+/**
+ * The seventh composition's design language record, drawn in shape C with its
+ * regions set as Markdown.
+ *
+ * **The grid is the recorded one, and the shape is the layout.** Shape C was
+ * measured in the recorded composition, so this record keeps every band and
+ * column and lets the shape do the moving: the list's column runs the height
+ * under the masthead, the opening comes off the top of the code band and the
+ * footnotes off its foot. What it changes is the palette, the scale, the bars'
+ * length, the two display runs the scale moves, and the panel's freedom.
+ */
+const SEVENTH_LANGUAGE = {
+  ...SHEET_LANGUAGE,
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`, as every composed set's is, and measured by
+  // `assertReadable` before a sheet composes; the ratios are in
+  // `DESIGN_LANGUAGE.md` under this composition's record. The first green
+  // ground: a pine at 19.1 from the nearest ground drawn, the slate of the
+  // fourth. The accent is a citron, the hot complement the guide puts in an
+  // accent, at 1.54:1 on the paper, so on white it carries fills and the olive
+  // below carries anything a reader reads.
+  colors: {
+    navy: "#0F2B18",
+    white: "#FFFFFF",
+    green: "#E2D25C",
+    heading: "#1F2D26",
+    greenOnWhite: "#6B6114",
+  },
+  // The panel's six inks, on the pine. Plain and comment are the ground's own
+  // hue lightened, so the panel reads as one surface; the four coloured roles
+  // are a sky, an apricot, a lime and a lavender, spread over hue and over
+  // lightness, the closest pair of the six at 28.7 by CIE76.
+  syntax: {
+    plain: "#EEF5F0",
+    comment: "#8FA398",
+    identifier: "#9AD3F5",
+    keyword: "#F2C38B",
+    string: "#B9E58C",
+    number: "#C9B8FF",
+  },
+  rules: {
+    ...SHEET_LANGUAGE.rules,
+    width: SEVENTH_BAR.width,
+    gutter: SEVENTH_BAR.gutter,
+    measure: SHEET_LANGUAGE.canvas - 2 * (SEVENTH_BAR.width + SEVENTH_BAR.gutter),
+  },
+  // The title keeps the recorded baseline and takes the scale's cap, and the
+  // wordmark keeps the lockup's recorded top, as every composed set that moved
+  // its masthead cap does. The follow line keeps the recorded baseline.
+  runs: {
+    ...SHEET_LANGUAGE.runs,
+    wordmark: {
+      ...SHEET_LANGUAGE.runs.wordmark,
+      inkTop: SHEET_LANGUAGE.brandSlots.logo.top,
+      cap: SEVENTH_SCALE.masthead.cap,
+      baseline: SHEET_LANGUAGE.brandSlots.logo.top + SEVENTH_SCALE.masthead.cap,
+    },
+    title: {
+      ...SHEET_LANGUAGE.runs.title,
+      inkTop: SHEET_LANGUAGE.runs.title.baseline - SEVENTH_SCALE.title.cap,
+      cap: SEVENTH_SCALE.title.cap,
+    },
+    followLine: {
+      ...SHEET_LANGUAGE.runs.followLine,
+      inkTop: SHEET_LANGUAGE.runs.followLine.baseline - SEVENTH_SCALE.followLine.cap,
+      cap: SEVENTH_SCALE.followLine.cap,
+      // Placed from the mark square and its inset, as every composed set's is.
+      left: MARK_SQUARE.width + INSETS.followLineFromMark,
+    },
+  },
+  // Narrowed to whole half steps inside the recorded ranges. The panel in
+  // shape C is 28 steps tall under the opening and over the footnotes, so the
+  // listing is a short one set near the top of it; the left inset is two steps
+  // to two and a half, since the list's column already stands between the
+  // listing and the trim.
+  panelFreedom: {
+    topPadding: { min: STEP, max: STEP * 1.5 },
+    leftInset: { min: STEP * 2, max: STEP * 2.5 },
+    lineSpacing: { min: STEP * 1.5, max: STEP * 2 },
+  },
+  floors: { ...FLOORS },
+};
+
+/**
  * A composition entry whose theme and layout are derived from its record.
  *
  * @param {{ id: string, title: string, set: string, drawn: string, language: typeof SHEET_LANGUAGE, scale?: Record<string, { cap: number, stem: number, fontWeight: number }> }} entry
@@ -1579,6 +1712,16 @@ export const SET_COMPOSITIONS = {
     drawn: "2026.11.29",
     language: SIXTH_LANGUAGE,
     scale: SIXTH_SCALE,
+  }),
+  // The first set drawn in a shape: the `markdown` category's first set, in
+  // shape C with its regions set as Markdown, per the rule for a new category.
+  "markdown-writing": derived({
+    id: "markdown-writing",
+    title: "Citron on pine, set in Markdown",
+    set: "The four Writing Markdown sheets",
+    drawn: "2026.12.02",
+    language: shaped(SEVENTH_LANGUAGE, "C", { markdown: true }),
+    scale: SEVENTH_SCALE,
   }),
 };
 

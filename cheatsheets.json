@@ -815,6 +815,61 @@
           "order": 5
         }
       ]
+    },
+    {
+      "id": "markdown",
+      "title": "Writing Markdown",
+      "order": 3,
+      "cheatsheets": [
+        {
+          "id": "markdown/headings-and-emphasis",
+          "path": "markdown/headings-and-emphasis",
+          "title": "Headings and Emphasis",
+          "kind": "read",
+          "payload": "markdown/headings-and-emphasis/headings-and-emphasis.md",
+          "width": 3600,
+          "height": 3600,
+          "seed": "headings-and-emphasis",
+          "composition": "markdown-writing",
+          "order": 1
+        },
+        {
+          "id": "markdown/lists-and-tables",
+          "path": "markdown/lists-and-tables",
+          "title": "Lists and Tables",
+          "kind": "read",
+          "payload": "markdown/lists-and-tables/lists-and-tables.md",
+          "width": 3600,
+          "height": 3600,
+          "seed": "lists-and-tables",
+          "composition": "markdown-writing",
+          "order": 2
+        },
+        {
+          "id": "markdown/code-and-links",
+          "path": "markdown/code-and-links",
+          "title": "Code and Links",
+          "kind": "read",
+          "payload": "markdown/code-and-links/code-and-links.md",
+          "width": 3600,
+          "height": 3600,
+          "seed": "code-and-links",
+          "composition": "markdown-writing",
+          "order": 3
+        },
+        {
+          "id": "markdown/front-matter",
+          "path": "markdown/front-matter",
+          "title": "Front Matter",
+          "kind": "read",
+          "payload": "markdown/front-matter/front-matter.md",
+          "width": 3600,
+          "height": 3600,
+          "seed": "front-matter",
+          "composition": "markdown-writing",
+          "order": 4
+        }
+      ]
     }
   ]
 }

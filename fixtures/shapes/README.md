@@ -2,8 +2,9 @@
 
 Fourteen sheet documents. Eight are one for each composition shape on each
 side of the rail, composed by the reference compositions `shape-a` to `shape-d` in
-`api/cheatsheet/compositions.mjs`. No set in the catalog is drawn in a shape
-yet, so these are what the shapes are held by:
+`api/cheatsheet/compositions.mjs`. One set in the catalog is drawn in a shape,
+`markdown-writing` in shape C, so for the other three these are all that holds
+them:
 `tools/test-sheet-shapes.mjs` places every region and holds every line to its
 paper, and `tools/test-sheet-shapes-browser.mjs` draws all eight in a real
 engine.

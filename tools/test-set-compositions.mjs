@@ -45,6 +45,7 @@ import {
   contrastRatio,
   readLayout,
   readTheme,
+  prepareAccents,
   readableInk,
   BANDS,
   DIVISIONS,
@@ -65,6 +66,12 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const record = readFileSync(join(root, "DESIGN_LANGUAGE.md"), "utf8");
+
+// A set whose regions take Markdown draws them once Markdown Flow is loaded,
+// as the page and the command line load it, so the sets are composed here the
+// way a reader sees them.
+const { ready: markdownLoaded, reason: markdownReason } = await prepareAccents();
+assert.ok(markdownLoaded, markdownReason ?? "the accent reader did not load");
 const manifest = JSON.parse(readFileSync(join(root, "cheatsheets.json"), "utf8"));
 
 /**
@@ -101,6 +108,7 @@ const SET_SIZE = {
   "javascript-elements": 7,
   "javascript-statements": 9,
   "javascript-dom": 6,
+  "markdown-writing": 4,
 };
 
 /**
@@ -148,7 +156,37 @@ const TREATMENT = {
     );
     assert.ok(scale.masthead.cap > scale.leadIn.cap, "the wordmark is still a display run and not body type");
   },
+  "markdown-writing": (scale) => {
+    assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the scale");
+    assert.equal(scale.masthead.cap, scale.followLine.cap, "and the two brand runs share one cap");
+    assert.ok(scale.masthead.cap > scale.leadIn.cap, "which is still a display run and not body type");
+    for (const other of COMPOSED.filter((id) => id !== "markdown-writing")) {
+      const top = Math.max(...Object.values(compositionNamed(other).theme.scale).map((role) => role.cap));
+      assert.ok(scale.title.cap < top, `the head is narrower than ${other}'s, which reaches ${top}`);
+    }
+  },
 };
+
+/**
+ * Whether a note is a Markdown region's own fit rather than a run giving way.
+ *
+ * A set drawn in a shape fits each region down from the lead-in's role, as
+ * **Composition shapes** and **Markdown regions** in `DESIGN_LANGUAGE.md`
+ * record, and says so in a note; that is the fitting working, not a display
+ * run stepped down. Only those notes are read past, and only for a set whose
+ * regions take Markdown: a region still over at the floor is a different note
+ * and fails, and `tools/test-sheet-markdown.mjs` holds every region's fit.
+ *
+ * @param {string} id
+ * @param {string} note
+ * @returns {boolean}
+ */
+function regionFit(id, note) {
+  if (compositionNamed(id).language.shape?.markdown !== true) return false;
+  return /^The (opening paragraph|info list|info paragraph|list of footnotes) was stepped down from a \d+ px cap to \d+ px to fit the \d+ by \d+ px its region leaves\.$/.test(
+    note
+  );
+}
 
 /**
  * The body of a section, by its heading, to the next heading of the same depth
@@ -341,10 +379,20 @@ for (const id of COMPOSED) {
     assert.equal(entry.theme.name, id);
     assert.equal(entry.layout.name, id);
     // And the composition's own geometry, which the layout is what carries.
-    // Every composed set moves the grid - the third narrows its rail by two
-    // steps and the fourth widens its by two - so this is the layout having
-    // reached the drawing rather than a figure one of them happens to hold.
-    assert.notDeepEqual(entry.layout.grid, SHEET_LAYOUT.grid);
+    // Every composed set drawn before the shapes moves the grid - the third
+    // narrows its rail by two steps and the fourth widens its by two - so this
+    // is the layout having reached the drawing rather than a figure one of them
+    // happens to hold.
+    if (entry.language.shape === undefined) {
+      assert.notDeepEqual(entry.layout.grid, SHEET_LAYOUT.grid);
+      return;
+    }
+    // A set drawn in a shape keeps the recorded grid and the shape moves it per
+    // sheet, so what reaches the drawing is the shape: a list widens the rail's
+    // column to the list's box and its padding.
+    const listed = composeSheet({ ...ONE_LINE, composition: id, infoList: ["One item"] }, { seed: 1 });
+    const spine = listed.composition.toDocument().elements.find((element) => element.name === "spine");
+    assert.ok(spine.width > SHEET_LANGUAGE.divisions.spine.width, `${id}'s shape widens the rail's column`);
   });
 
   test(`a theme option lays over ${id}, not over the recorded theme`, () => {
@@ -769,7 +817,9 @@ for (const id of COMPOSED) {
       const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
       assert.equal(doc.composition, id, `${sheet.path} document`);
       const { variation } = composeSheet(doc, { seed: doc.seed });
-      if (variation.notes.length > 0) noted.push(`${sheet.path}: ${variation.notes.join(" ")}`);
+      const gaveWay = variation.notes.filter((note) => !regionFit(id, note));
+      if (gaveWay.length > 0) noted.push(`${sheet.path}: ${gaveWay.join(" ")}`);
+      assert.ok(variation.runsFit, `${sheet.path}: every run and region fits above its floor`);
       spacings.push(variation.lineSpacing);
       fills.push(variation.panelFill);
     }
@@ -811,26 +861,33 @@ test("every sheet added since the mechanism landed names a composition", () => {
 
 // ## The rail's side
 
-test("every JavaScript set alternates its rail in catalog order, and no other sheet names a side", () => {
+test("every JavaScript set and every set since alternates its rail in catalog order, and no other sheet names a side", () => {
   // The alternation is written into each sheet's own document rather than
   // worked out from its place in the set, so a sheet added to a set later never
   // flips one already published. What holds the pattern is this case, reading
   // the documents in the order the catalog lists them: the first sheet of a set
-  // on the recorded left, the second on the right, and so on.
+  // on the recorded left, the second on the right, and so on. The `html-css`
+  // set is the one set that keeps the left throughout: it was drawn before the
+  // rail could move and is not a JavaScript set. Every other set alternates,
+  // the `markdown` category's first among them.
   const sets = new Map();
   const elsewhere = [];
   for (const sheet of manifest.categories.flatMap((category) => category.cheatsheets)) {
     const [category, group] = sheet.path.split("/");
     const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
-    if (category !== "javascript") {
+    if (category === "html-css") {
       if (Object.hasOwn(doc, "rail")) elsewhere.push(sheet.path);
       continue;
     }
     const set = sheet.composition ?? `javascript-${group}`;
     (sets.get(set) ?? sets.set(set, []).get(set)).push({ path: sheet.path, rail: doc.rail });
   }
-  assert.deepEqual(elsewhere, [], "a sheet outside the JavaScript sets names a rail side, and only those sets alternate");
-  assert.deepEqual([...sets.keys()], ["javascript-arrays", ...SET_COMPOSITION_IDS.filter((id) => id.startsWith("javascript-") && id !== "javascript-arrays")]);
+  assert.deepEqual(elsewhere, [], "an html-css sheet names a rail side, and that set keeps the left");
+  assert.deepEqual(
+    [...sets.keys()].sort(),
+    SET_COMPOSITION_IDS.filter((id) => id !== "html-css").sort(),
+    "every set but html-css is read for its turns"
+  );
   const wrong = [];
   let right = 0;
   for (const [set, sheets] of sets) {
@@ -843,5 +900,5 @@ test("every JavaScript set alternates its rail in catalog order, and no other sh
     });
   }
   assert.deepEqual(wrong, []);
-  assert.equal(right, 19, "19 of the 42 JavaScript sheets draw their rail on the right");
+  assert.equal(right, 21, "19 of the 42 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
 });

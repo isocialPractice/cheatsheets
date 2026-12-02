@@ -39,6 +39,55 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.21.0]
+
+A third category, `markdown`, titled **Writing Markdown**, and its first set:
+four sheets drawn in the `markdown-writing` composition, the first set drawn in
+a composition shape. A minor version, because the catalog and the published
+surface gained what a reader and a caller meet: a category, four sheets and a
+seventh composition. Every sheet drawn before it composes byte for byte as
+before.
+
+**The set shows what a region can carry.** Each sheet is drawn in shape C with
+its regions set as Markdown, so the opening paragraph, the column the full
+height under the masthead and the footnotes are Markdown texts drawn by
+napkin-sketch's Markdown Flow, beside the same marks as source in the code
+panel: headings and emphasis, lists and tables, code and links, front matter.
+
+### Added
+
+- **The `markdown` category,** `markdown/meta.json`, with its design language
+  `DESIGN_LANGUAGE-markdown.md`, measured from the composed asset as the
+  `html-css` one is, and what the category adds: its sets drawn in a shape
+  with Markdown regions, a `.md` payload that is the example, how highlight.js
+  reads Markdown into the six roles, and the per-line roles a line falls back
+  to.
+- **Four sheets,** `headings-and-emphasis`, `lists-and-tables`,
+  `code-and-links` and `front-matter`, each 15 rows, `kind: read`, the rail
+  alternating from the left.
+- **The `markdown-writing` composition, citron on pine, set in Markdown,** in
+  shape C with Markdown regions: the first green ground, a citron accent with
+  an olive substitution on paper at 6.28:1, a head of 112 to 140, the narrowest
+  of any set, title bars six steps long so a title of the set fits shape C's
+  band at the scale's cap, and a panel window of 13 to 17 rows. Recorded under
+  **Set compositions** in `DESIGN_LANGUAGE.md`.
+- **`tools/markdown-line-roles.mjs`** and **`tools/test-sheet-markdown-roles.mjs`**:
+  the per-line rule, and every sheet of the category held to it, with the
+  record's table read against the rule.
+
+### Changed
+
+- **The set checks read a set drawn in a shape.** A Markdown region's own fit
+  is not a run giving way, so `tools/test-set-compositions.mjs` and the bands
+  browser file read past exactly those notes for such a set and still fail on
+  every other. The bands file reads shape C's title band as it is drawn: the
+  far pair of hairlines only, and the title between the column and the far bar.
+  The set check composes with the reader loaded, as the page does.
+- **The rail check reads every set but `html-css`,** so the new set is held to
+  its turns: 21 sheets draw their rail on the right, 2 of them this set's.
+- **The record:** **Composition shapes** says one set is drawn in a shape, and
+  `CONTRIBUTING.md` carries the set's window and the category's arrival.
+
 ## [1.0.0-alpha.1.20.0]
 
 A composition shape's text regions can be set as Markdown, drawn by

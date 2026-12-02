@@ -131,15 +131,21 @@ test("a document carrying data its composition has no region for is refused, nam
   );
 });
 
-test("the reference shapes are compositions a document may name, and no set is drawn in one", () => {
+test("the reference shapes are compositions a document may name, and one set is drawn in a shape", () => {
   assert.deepEqual(SHAPE_COMPOSITION_IDS, Object.keys(SHAPES).map((name) => `shape-${name.toLowerCase()}`));
   for (const id of SHAPE_COMPOSITION_IDS) {
     assert.equal(compositionNamed(id), SHAPE_COMPOSITIONS[id]);
     assert.ok(!Object.hasOwn(SET_COMPOSITIONS, id), `${id} is a reference, not a set`);
     assert.equal(SHAPE_COMPOSITIONS[id].language.shape.name, id.slice("shape-".length).toUpperCase());
   }
+  // The `markdown` category's first set is drawn in shape C, per the rule for a
+  // new category; every set before it predates the shapes.
   for (const set of Object.values(SET_COMPOSITIONS)) {
-    assert.equal(set.language.shape, undefined, `${set.id} is drawn in no shape until a set is`);
+    if (set.id === "markdown-writing") {
+      assert.equal(set.language.shape.name, "C", "the markdown category's first set is drawn in shape C");
+      continue;
+    }
+    assert.equal(set.language.shape, undefined, `${set.id} is drawn in no shape`);
   }
 });
 

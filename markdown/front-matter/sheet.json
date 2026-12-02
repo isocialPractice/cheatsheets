@@ -1,0 +1,30 @@
+{
+  "title": "Front Matter",
+  "subtitle": "Settings above the first line",
+  "kind": "read",
+  "language": "markdown",
+  "seed": "front-matter",
+  "composition": "markdown-writing",
+  "rail": "right",
+  "payload": "front-matter.md",
+  "openingParagraph": "A block of `key: value` lines between two `---` rules at the very top of a file is front matter. Tools read it as settings, and the page starts below it.",
+  "infoList": "### Front matter\n\n- it opens the file, on line one\n- a `---` rule above and below it\n- one `key: value` to a line\n- a list in `[ ]`, and quotes around text holding a `:`\n\n### What reads it\n\n- a site builder takes the `title`\n- `draft: true` keeps a page back\n- napkin-sketch reads `page`, `size` and `font`\n\n### Comments\n\n`<!-- like this -->` is left out of the drawing.",
+  "footnotes": ["Most tools read front matter as YAML: indent with spaces.","A file with no front matter starts at its first line of text."],
+  "code": [
+    { "text": "---", "role": "number" },
+    { "text": "title: Weekly Notes" },
+    { "text": "author: Jane Doe" },
+    { "text": "date: 2026-12-02" },
+    { "text": "tags: [notes, demo]" },
+    { "text": "draft: false" },
+    { "text": "---", "role": "number" },
+    { "text": "" },
+    { "text": "# Weekly Notes", "role": "number" },
+    { "text": "" },
+    { "text": "The lines between the `---`" },
+    { "text": "rules are settings, not text:" },
+    { "text": "a tool reads them, and the" },
+    { "text": "page itself starts here." },
+    { "text": "<!-- A comment is not drawn. -->", "role": "comment" }
+  ]
+}

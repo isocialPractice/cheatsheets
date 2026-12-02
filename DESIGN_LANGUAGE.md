@@ -1365,8 +1365,9 @@ figure of the composition is the same on both. All five JavaScript sets
 alternate, the eleven `javaScriptArrays` sheets included, which puts 19 of the
 42 on the right: 5 of the arrays set, 4 of `javascript-general`, 3 of
 `javascript-elements`, 4 of `javascript-statements` and 3 of
-`javascript-dom`. The seventeen `html-css` sheets name no side and keep the
-left.
+`javascript-dom`. The four `markdown-writing` sheets alternate too, so 2 of
+them are on the right. The seventeen `html-css` sheets name no side and keep
+the left.
 
 **A new category draws from the composition shapes.** Its first set draws from
 the four shapes recorded under **Composition shapes** below, adding design and
@@ -1379,8 +1380,8 @@ taking one from its place in the set. A side worked out from a position would
 flip every sheet after one added to the middle of a set, so a sheet already
 published would change what it draws because a neighbour arrived; named in the
 document, a sheet draws what it drew until its own document changes.
-`tools/test-set-compositions.mjs` reads every JavaScript set in catalog order
-and fails a sheet whose side is not its turn, and a sheet outside those sets
+`tools/test-set-compositions.mjs` reads every set but `html-css` in catalog
+order and fails a sheet whose side is not its turn, and an `html-css` sheet
 that names one.
 
 ### The compositions, in the order the sets were drawn
@@ -1393,6 +1394,7 @@ that names one.
 | `javascript-elements` | The seven **JS Elements** and **JS Math** sheets | 2026.11.24 | Cyan on slate, receding masthead |
 | `javascript-statements` | The nine **JS Statements** and **JS Objects** sheets | 2026.11.27 | Coral on graphite, the title second |
 | `javascript-dom` | The six **JS DOM** sheets | 2026.11.29 | Azure on midnight, the wordmark last |
+| `markdown-writing` | The four **Writing Markdown** sheets | 2026.12.02 | Citron on pine, set in Markdown |
 
 **The heading counts nothing on purpose.** It read *The three* until 2026.11.24,
 when a fourth set made it wrong - and the heading is what
@@ -2434,6 +2436,154 @@ to 84.03 px of spacing - a span of 5.48 px against the half step the set-wide
 check allows - and 0.859 to 0.919 of fill, with every title at the 182 px cap
 the scale names and no display run stepped down anywhere in the set.
 
+### markdown-writing: citron on pine, set in markdown
+
+The first set drawn in a shape, and the first set of a new category: the four
+**Writing Markdown** sheets of the `markdown` category, drawn in shape C with
+its regions set as Markdown, per the rule for a new category's first set under
+**Composition shapes** below. Every sheet carries an opening paragraph, a
+column the full height under the masthead and two footnotes, and each of them
+is a Markdown text drawn by napkin-sketch's Markdown Flow, so the regions show
+what the code panel's source draws as.
+
+#### The palette, and the ratio each pairing is drawn at
+
+Chosen with the `html-css-style-color-guide` skill alongside
+`graphic-designer`, against the published site's tokens and the six sets
+already drawn, and measured by `assertReadable` before a sheet composes.
+
+| Role | Colour | On | Reaches |
+| --- | --- | --- | --- |
+| `navy`, the ground and the ink on paper | `#0F2B18` | `#FFFFFF` | 15.23:1 |
+| `white`, the paper | `#FFFFFF` | `#0F2B18` | 15.23:1 |
+| `green`, the accent | `#E2D25C` | `#FFFFFF` | 1.54:1 |
+| `greenOnWhite`, the substitution | `#6B6114` | `#FFFFFF` | 6.28:1 |
+| `heading`, display type on paper | `#1F2D26` | `#FFFFFF` | 14.37:1 |
+
+**The first green ground, with a citron accent on it.** The guide keeps every
+hot colour, pink and purple off a ground and puts the hot complement in the
+accent, so this set is a pine ground at 19.1 by CIE76 from the nearest ground
+drawn, the fourth's slate, and a citron accent at 23.6 from the nearest accent,
+the third's amber. The citron rail is the one bright column of each sheet: in
+shape C it frames the list's white paper the full height, and the citron
+divider and the far bars carry it across. The display ink on paper takes the
+ground's cast.
+
+**The substitution is live here as in every palette before it.** The citron
+reaches 1.54:1 on the paper, the lowest any accent has reached, under both
+floors, so on white it carries fills and nothing a reader reads; `#6B6114` is
+the same citron darkened to an olive until it clears the text floor at
+6.28:1, and it is also the ink a Markdown region draws its inline code, its
+list markers and its links in.
+
+The six inks of the code panel, each measured on the `#0F2B18` ground:
+
+| Role | Colour | Reaches |
+| --- | --- | --- |
+| `plain` | `#EEF5F0` | 13.74:1 |
+| `comment` | `#8FA398` | 5.70:1 |
+| `identifier` | `#9AD3F5` | 9.43:1 |
+| `keyword` | `#F2C38B` | 9.39:1 |
+| `string` | `#B9E58C` | 10.62:1 |
+| `number` | `#C9B8FF` | 8.54:1 |
+
+`plain` and `comment` are the ground's own hue, lightened to near paper and to
+the middle, so the panel reads as one surface. The four coloured roles are a
+sky, an apricot, a lime and a lavender, spread over hue and over lightness; the
+closest pair of the six is plain against identifier at 28.7 by CIE76. The four
+sheets draw all six, as every set's sheets have to: highlight.js sets a
+heading, a fence and the code inside it in `number`, a list's marker in
+`identifier`, a quote in `comment`, a link's text and address in `string`, an
+inline HTML tag in `keyword`, and prose in `plain`.
+
+#### The type scale, and what the regions take from it
+
+| Role | Factor | Cap | Recorded cap | Stem share | Stem | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| `leadIn` | 1 | 112 | 112 | 0.125 | 14 | 400 |
+| `masthead` | 1.125 | 126 | 220 | 0.086 | 11 | 300 |
+| `followLine` | 1.125 | 126 | 154 | 0.123 | 15 | 400 |
+| `title` | 1.25 | 140 | 141 | 0.128 | 18 | 400 |
+
+**The narrowest head of any composition, which is the treatment.** The title
+leads at a quarter above the anchor, and the two brand runs, the wordmark and
+the follow line, share one cap an eighth above it, so the scale spans 112 to
+140, where the fourth's, the narrowest before it, spans 112 to 168. The regions
+are why: a sheet of this set says most of what it says in its opening, its
+column and its footnotes, set from the lead-in's role down, so the head names
+the subject and leaves the rest of the sheet to that text.
+
+The title's cap is also what shape C's band holds. The title and the subtitle
+are set between the list's column and the far bars, and at 140 the longest
+title of the set, `Headings and Emphasis`, measures 2110.32 px in the 2208 px
+that leaves, and the longest subtitle 2138.44 at 112: every title and subtitle
+is drawn at the cap the scale names.
+
+#### The grid, and the steps it conserves
+
+| Moved | Recorded | Here | Where the steps went |
+| --- | --- | --- | --- |
+| Masthead band | 11 steps | 11 | unmoved |
+| Heading band | 14 steps | 14 | unmoved |
+| Code band | 42 steps | 42 | unmoved |
+| Divider band | 1 step | 1 | unmoved |
+| Footer band | 7 steps | 7 | unmoved |
+| Spine column | 5 steps | 5 | unmoved |
+| Panel column | 64 steps | 64 | unmoved |
+| Right margin | 6 steps | 6 | unmoved |
+
+**The grid is the recorded one, and the shape is the layout.** Shape C was
+measured in the recorded composition, so this record keeps every band and
+column and the shape moves them per sheet: the citron rail widens to the list's
+19 step column and runs from the masthead's foot to the divider, the opening
+takes 8 steps off the top of the code band and the footnotes 6 off its foot,
+and the panel is what is left, 50 steps wide and 28 tall. No set before this
+one is drawn in a shape, so the layout is this set's own without a step of the
+grid moving.
+
+The bars flanking the title are the recorded pair, six steps long where the
+recorded bars are nine. Shape C draws only the far pair, since the column
+frames the band on the rail's side, and six steps is what gives the span
+between the column and the far bars room for a title at the scale's cap: 2208
+px, where the recorded bars leave 2064.
+
+#### The panel's freedom, narrowed
+
+| What varies | Recorded range | Here | In steps |
+| --- | --- | --- | --- |
+| The code panel's top padding | 37 to 152 px | 48 to 72 | 1 to 1.5 |
+| The leftmost code line's inset | 85 to 414 px | 96 to 120 | 2 to 2.5 |
+| The code line spacing | 56 to 116 px | 72 to 96 | 1.5 to 2 |
+
+**The window is the shortest of any set, because the panel is.** Measured by
+composing a probe document at every length from nine rows to twenty-two and
+reading `variation.notes`, the window is 13 to 17 rows: at twelve the 85% fill
+floor stops being reachable, and at eighteen the lines fall to 70.08 px, under
+the 72 px spacing floor. A panel 28 steps tall under the opening and over the
+footnotes holds a short listing, and the column beside it carries the rest.
+
+The set is written in the middle of its window: every one of the four is 15
+rows, against the sixth's 24. Measured on 2026.12.02, the four compose at
+78.72 to 84.23 px of spacing, a span of 5.51 px against the half step the
+set-wide check allows, and 0.856 to 0.916 of fill, with every title at 140,
+every subtitle at 112, and no display run stepped down.
+
+#### The regions, set as Markdown
+
+| Sheet | Rail | Opening | Column | Code | Footnotes |
+| --- | --- | --- | --- | --- | --- |
+| `headings-and-emphasis` | left | 64 | 50 | 52 | 48 |
+| `lists-and-tables` | right | 64 | 60 | 50 | 48 |
+| `code-and-links` | left | 57 | 56 | 49 | 48 |
+| `front-matter` | right | 64 | 57 | 48 | 48 |
+
+Caps in px. Every region is fitted from the lead-in's 112 down, as **Markdown
+regions** below records, and the regions' own step-downs are the only notes the
+four compose with. The column holds headings, lists, inline code and, on two
+sheets, a code block and a table; the footnotes hold one line each at the
+floor. The column on `headings-and-emphasis` sets at 50, two under its code,
+because it draws a heading of each of three levels as its example.
+
 ### Composition shapes
 
 A composition record may name a **shape**: the text regions it draws beside
@@ -2441,9 +2591,10 @@ the code panel, as `shape`. A document carries the data those regions draw, as
 `infoList`, `infoParagraph`, `openingParagraph` and `footnotes`, the way the
 record has a code band and the document has code. Four shapes are recorded, all
 measured in the recorded composition, which is the reference each is composed in
-under the ids `shape-a` to `shape-d`. No set is drawn in a shape yet, so
-`SET_COMPOSITIONS` holds none of them, and the eight documents under
-`fixtures/shapes/`, each shape on each side, are what each is held by.
+under the ids `shape-a` to `shape-d`. The eight documents under
+`fixtures/shapes/`, each shape on each side, are what each is held by. One set
+is drawn in a shape: `markdown-writing`, in shape C with its regions set as
+Markdown, the first set of the `markdown` category.
 
 | Shape | Regions | What it draws |
 | --- | --- | --- |
@@ -2524,8 +2675,10 @@ needs them. Each later set in that category applies the element changes: the
 rail's side, the list's side, the masthead's order and the mark's side. A later
 set is then the category's first set with those four turned, rather than a
 design that starts again, which is what keeps a category reading as one while
-each of its sets reads as its own. The sets on record today predate the shapes,
-and none of them is a new category's first set.
+each of its sets reads as its own. The six sets drawn before the shapes predate
+them, and none of them is a new category's first set; `markdown-writing` is,
+and it is drawn in shape C. The `markdown` category's next set applies the
+four element changes to it.
 
 #### Markdown regions
 

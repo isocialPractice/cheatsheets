@@ -1,0 +1,29 @@
+{
+  "title": "Headings and Emphasis",
+  "subtitle": "Marks that set a heading",
+  "kind": "read",
+  "language": "markdown",
+  "seed": "headings-and-emphasis",
+  "composition": "markdown-writing",
+  "payload": "headings-and-emphasis.md",
+  "openingParagraph": "A `#` at the start of a line makes it a heading, and each `#` more makes it a level smaller. Stars around a word set it in *emphasis* or **strong**.",
+  "infoList": "### Headings\n\n- `#` is the largest, `######` the smallest\n- a space goes after the marks\n- a blank line keeps one apart\n\n### Emphasis\n\n- `*one star*` sets *emphasis*\n- `**two stars**` set **strong**\n- `***three***` set ***both***\n- underscores work the same\n\n### Drawn here\n\n# One\n## Two\n### Three",
+  "footnotes": ["A line of `===` or `---` under a line of text also makes it a heading.","Underscores inside a word, as in `snake_case_name`, are left as text."],
+  "code": [
+    { "text": "# A Title for the Page", "role": "number" },
+    { "text": "## A Section", "role": "number" },
+    { "text": "### A Smaller Part", "role": "number" },
+    { "text": "#### Down to Six Levels", "role": "number" },
+    { "text": "" },
+    { "text": "A word in *emphasis*," },
+    { "text": "a word in **strong**," },
+    { "text": "and ***both*** at once." },
+    { "text": "" },
+    { "text": "> A quote is set apart,", "role": "comment" },
+    { "text": "> and runs on as one.", "role": "comment" },
+    { "text": "" },
+    { "text": "## Another Section", "role": "number" },
+    { "text": "_Underscores_ work as __stars__ do," },
+    { "text": "and <em>HTML</em> tags work too." }
+  ]
+}
