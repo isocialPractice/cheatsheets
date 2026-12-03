@@ -702,21 +702,27 @@ and not the intention - a demo that needs more room is better split than
 scrolled.
 
 **A demo added since is measured against those two heights rather than
-reopening them, and it is measured with every control pressed twice.** The frame
-carries a 1px border under a border-box rule, so what a demo actually gets is
-**734px by 670px** wide and **286px by 830px** narrow. Read at those boxes, each
-control pressed twice, the tallest each group reaches is:
+reopening them, and it is measured with every control pressed twice and then
+pressed again until its log panel stops growing.** The frame carries a 1px
+border under a border-box rule, so what a demo actually gets is **734px by
+670px** wide and **286px by 830px** narrow. Read at those boxes, the tallest
+each group reaches is:
 
 | Group | Wide | Narrow |
 | --- | --- | --- |
-| The five of `html-apis`, 2026.10.26 | 622px, `element-observers` | 744px, `element-observers` |
-| The four of **JS Elements**, 2026.11.24 | 523px, **Creating and Inserting** | 817px, **Creating and Inserting** |
-| The six of **JS DOM**, 2026.11.29 | 561px, **Forms and Validity** | 819px, **Text and Templates** |
+| The five of `html-apis`, added 2026.10.26 | 660px, `element-observers` | 782px, `element-observers` |
+| The four of **JS Elements**, added 2026.11.24 | 522px, **Creating and Inserting** | 817px, **Creating and Inserting** |
+| The six of **JS DOM**, added 2026.11.29 | 561px, **Forms and Validity** | 819px, **Text and Templates** |
 
-All fifteen are inside the two figures. `element-observers` still sets the wide
-one with 48px of slack; **Text and Templates** sets the narrow one with 11px.
-Measure a new demo the same way before committing it, and say so here if it is
-ever the tallest.
+The date names when a group arrived; every figure in the table was re-read on
+2026.12.03, which is when the panel came to be filled rather than emptied. All
+fifteen are inside the two heights. `element-observers` still sets the wide one,
+with 10px of slack where the same demo had 48px when only the first two presses
+were read; **Text and Templates** sets the narrow one with 11px. Every figure is
+reported by `node --test tools/test-demo-pages-browser.mjs` as a diagnostic, one
+per demo and per box, so the table is read off a run rather than measured by
+hand. Measure a new demo the same way before committing it, and say so here if
+it is ever the tallest.
 
 **Press the controls, and press them twice - that is the reading that was
 missed.** The figures first recorded for the two November sets, 753px narrow for
@@ -738,6 +744,28 @@ fifteen:
   `#list` on every press and nothing bounded the list. The list is now bounded
   the way the demo's own log panel already was, with `max-height` and
   `overflow: auto`, and its opening paragraph went from four lines to two: 622px.
+  That was not the end of it - see the next paragraph, which is the same demo
+  two days later and the same control.
+
+**Two presses is not every state either, and the log panel is why.** The suite
+empties the panel before each press, which is what makes a line in it that
+press's line - and so two rounds leave the panel holding one press's lines and
+never more. A control that appends gets past that unaided: `#add` in **Element
+Observers** writes a line to the panel and a row to the list on every press, and
+read that way on 2026.12.03 the demo reached 686px in the wide box by its eighth
+press, 16px over. Neither bound overflows alone - ten lines written straight into
+the panel with one row in the list is inside the box, and the list at its cap
+with a two-line panel is the 622px above - so the 16px was the two together, the
+bounded list sitting 24px taller than the single row it opens with. The panel is
+where the room was: `pre` declares `max-height: 10rem` under the default
+content-box rule, so the 0.75rem of padding and the 1px border are added to it
+and the panel is drawn 186px, 26px of height nobody declared. `box-sizing:
+border-box` makes the declared cap the height it is drawn at: 660px, 10px of
+slack, with both of the demo's own bounds left exactly as they read. The suite
+now presses every control again with the panel left as it stood, and a control
+that writes a line per press until the panel stops growing, so the figures above
+are read in the state one button gets a reader to rather than in the state two
+presses leave.
 
 **A control that appends to the document is bounded by the demo, not by the
 frame.** A log panel that appends rather than clearing, a list a control adds
@@ -753,7 +781,8 @@ cannot.
 to leaving the document no taller than the frame, so the next demo that outgrows
 one says so rather than waiting to be measured by hand. The boxes it frames at
 carry no border, so it reads 736 by 672 and 288 by 832 - two pixels more than
-the page gives each way, which the figures above leave room for.
+the page gives each way; the diagnostic it reports takes those two pixels back
+off, so its figure is the one the table above records.
 
 `node --test tools/test-example-selection.mjs` holds all of it: the grant, that
 the markup ships no frame for a `src` to be rewritten on, that an `embed` sheet

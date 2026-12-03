@@ -846,7 +846,10 @@ for (const demo of demos) {
 //   Validity** took the narrow box to 858 px against 830 on its submit, with
 //   the last line of the submit's own answer below the fold of the thing that
 //   had just answered, and the whole suite was green over it - including the two
-//   walks above, which press that control and read the line it wrote.
+//   walks above, which press that control and read the line it wrote. Two rounds
+//   cannot reach every state a demo has, because {@link press} empties the panel
+//   before each of them: the filling pass at the foot of this walk presses again
+//   with the panel left as it stood, which is what reaches a panel at its cap.
 //
 // **Why the count is read across two presses rather than off the document.**
 // `and holds 2 child element` reports the count the document holds - two - so
@@ -940,6 +943,7 @@ const READ_CLAIMS = () => {
     fits: {
       scroll: root.scrollHeight,
       client: root.clientHeight,
+      content: Math.round(document.body.getBoundingClientRect().bottom + window.scrollY),
       tallest: [...document.querySelectorAll("body *")]
         .map((element) => ({
           name: element.id || element.tagName,
@@ -1015,9 +1019,97 @@ function countAgreement(one, two) {
   return { from: shift.figure, to: shift.into, word: word[1] };
 }
 
+/** How long a filling press is given to settle, and how still it has to go. */
+const FILL_MS = 3000;
+const FILL_STILL_MS = 150;
+
+/** The most presses one control is given to fill the panel. */
+const FILL_PRESSES = 20;
+
+/**
+ * The panel's own height, what the document reaches, and the lines in it.
+ *
+ * Read in one call, as {@link READ_CLAIMS} is and for the same reason: the
+ * filling pass below reads per press rather than per control, and one call is
+ * one round trip.
+ *
+ * `content` is the body's own bottom rather than `scrollHeight`, which clamps
+ * to the viewport the moment the document fits and so cannot say how much room
+ * a demo has left. The overflow is still read off `scroll` against `client`, as
+ * the walk above reads it; `content` is what the diagnostic reports. It is read
+ * here and in {@link READ_CLAIMS}, because the figure the diagnostic carries is
+ * the tallest either pass reached and a cleared panel holding one press's
+ * wrapped lines is sometimes taller than a filled one holding its last.
+ *
+ * `logHeight` is what the panel is drawn at and `logScroll` what it holds. The
+ * pass needs both: a panel whose content has outgrown its box is pinned at its
+ * cap and can never grow again, which is where the filling stops.
+ */
+const READ_FILL = () => {
+  const log = document.querySelector("#log");
+  const root = document.documentElement;
+  return {
+    lines: log ? log.querySelectorAll("span").length : 0,
+    logHeight: log ? log.offsetHeight : 0,
+    logScroll: log ? log.scrollHeight : 0,
+    logClient: log ? log.clientHeight : 0,
+    scroll: root.scrollHeight,
+    client: root.clientHeight,
+    content: Math.round(document.body.getBoundingClientRect().bottom + window.scrollY),
+    tallest: [...document.querySelectorAll("body *")]
+      .map((element) => ({
+        name: element.id || element.tagName,
+        bottom: Math.round(element.getBoundingClientRect().bottom),
+      }))
+      .sort((a, b) => b.bottom - a.bottom)[0],
+    dialog: Boolean(document.querySelector("dialog[open]")),
+  };
+};
+
+/**
+ * Presses one control and leaves the panel holding whatever it already held.
+ *
+ * {@link press} empties the panel first, which is what makes a line in it that
+ * press's line - and is also why nothing walking through it can reach a panel
+ * holding more than one press's lines. This is the other reading: it adds a
+ * press to the state the demo is already in, and settles on the panel and the
+ * document going still rather than on a line having been written, because a
+ * control that appends nothing is an answer here and not a timeout.
+ */
+async function pressAgain(frame, handle) {
+  await handle.click();
+  const deadline = Date.now() + FILL_MS;
+  let seen = await frame.evaluate(READ_FILL);
+  let last = null;
+  let stillSince = Date.now();
+  while (Date.now() < deadline) {
+    if (seen.dialog) break;
+    const print = `${seen.lines}/${seen.logScroll}/${seen.scroll}`;
+    if (print !== last) {
+      last = print;
+      stillSince = Date.now();
+    } else if (Date.now() - stillSince >= FILL_STILL_MS) {
+      break;
+    }
+    await frame.waitForTimeout(50);
+    seen = await frame.evaluate(READ_FILL);
+  }
+  return seen;
+}
+
+/** The frame again, after the harness page has been loaded a second time. */
+async function reframe(page) {
+  await page.reload({ waitUntil: "load" });
+  const element = await page.waitForSelector("iframe", { state: "attached" });
+  const frame = await element.contentFrame();
+  await frame.waitForSelector("#log", { state: "attached" });
+  return frame;
+}
+
 for (const demo of demos) {
-  test(`${demo.title} says only what the document bears out`, { skip }, async () => {
+  test(`${demo.title} says only what the document bears out`, { skip }, async (t) => {
     const contradictions = [];
+    const readings = [];
     for (const [name, box] of Object.entries(FRAME_BOXES)) {
       const { page, frame } = await openFramed(
         demo.payload,
@@ -1028,6 +1120,9 @@ for (const demo of demos) {
       const controls = await frame.$$("button:not(dialog button)");
       assert.ok(controls.length > 0, `${demo.id} offers no control in the ${name} frame`);
       const at = `${demo.id} in the ${name} frame (${box.width}px)`;
+      // The tallest the document reaches at this box, across both passes
+      // below, which is the figure the diagnostic reports.
+      let reached = 0;
 
       for (const control of controls) {
         const id = (await control.getAttribute("id")) ?? (await control.textContent());
@@ -1066,6 +1161,7 @@ for (const demo of demos) {
 
           // --- Nothing scrolls inside the box the page gives the frame.
           const fits = claims.fits;
+          reached = Math.max(reached, fits.content);
           if (fits.scroll > fits.client) {
             contradictions.push(
               `${at}: ${id} press ${round} leaves the document ${fits.scroll}px tall in a ` +
@@ -1138,9 +1234,95 @@ for (const demo of demos) {
         }
       }
 
+      // --- The filling pass: every control pressed again, and one that writes
+      // a line per press pressed until the panel stops growing.
+      //
+      // The walk above reads the document after every press and would have
+      // caught **Element Observers** going 16px past the wide box - except that
+      // it cannot reach the state that does it. {@link press} empties the panel
+      // before each press, by design, so two rounds leave `#log` holding one
+      // press's lines and never more: 622px against the 670px the frame gives
+      // it, which is the `48px of slack` **Fit the frame** in `CONTRIBUTING.md`
+      // recorded for this demo on 2026.12.01. `#add` appends a line to the
+      // panel and a row to the list on every press, and reaches 686px on its
+      // own in eight presses. The reading was right for its own method and the
+      // suite was green over a state one button gets to unaided.
+      //
+      // So this presses through {@link pressAgain} instead, which leaves the
+      // panel as it found it, and holds each press to the one claim that is
+      // about the demo's size rather than its words. It runs after both rounds
+      // of every control, on a freshly loaded frame, for two reasons:
+      //
+      // - **The rounds have to go first.** A count that crosses 1 is the only
+      //   way the walk above can see a count disagreeing with its noun, so a
+      //   press before round 1 that advanced a counter would take the crossing
+      //   away and quietly weaken it.
+      // - **The frame has to be fresh.** `#stop` in **Element Observers**
+      //   disconnects all three observers, so after the rounds `#add` appends
+      //   a row the panel never reports, and the panel this pass exists to fill
+      //   would never grow at all.
+      //
+      // One press per control is what a control that clears the panel costs:
+      // the panel goes from the lines round 2 left to that press's own, so
+      // nothing appended and the pass moves on. Only a control that appends is
+      // pressed again, and only until the panel is pinned - its content past
+      // its box, its drawn height no longer moving - because a panel at its cap
+      // cannot take the document any higher. The presses are cumulative across
+      // the controls, which is the state a reader leaves a demo in and the one
+      // state no other walk in this file reads.
+      const filled = await reframe(page);
+      const fillControls = await filled.$$("button:not(dialog button)");
+      let held = await filled.evaluate(READ_FILL);
+      reached = Math.max(reached, held.content);
+      for (const control of fillControls) {
+        const id = (await control.getAttribute("id")) ?? (await control.textContent());
+        let worst = null;
+        for (let round = 1; round <= FILL_PRESSES; round += 1) {
+          const now = await pressAgain(filled, control);
+          reached = Math.max(reached, now.content);
+          if (now.scroll > now.client && (!worst || now.scroll > worst.scroll)) {
+            worst = { ...now, round };
+          }
+          if (now.dialog) {
+            await filled.press("dialog[open]", "Escape");
+            await filled
+              .waitForFunction(() => !document.querySelector("dialog[open]"))
+              .catch(() => {});
+            await filled.waitForTimeout(SETTLE_MS);
+            held = await filled.evaluate(READ_FILL);
+            break;
+          }
+          const appended = now.lines > held.lines;
+          const pinned = now.logScroll > now.logClient && now.logHeight === held.logHeight;
+          held = now;
+          if (!appended || pinned) break;
+        }
+        if (worst) {
+          contradictions.push(
+            `${at}: ${id} pressed ${worst.round} time(s) with the panel left as it stood ` +
+              `leaves the document ${worst.scroll}px tall in a ${worst.client}px frame, ` +
+              `${worst.scroll - worst.client}px over, with ${worst.tallest.name} reaching ` +
+              `${worst.tallest.bottom}px and the panel drawn ${worst.logHeight}px over ` +
+              `${worst.lines} line(s) - the box is the page's and the room has to come out ` +
+              `of the demo`
+          );
+        }
+      }
+      // The tallest either pass reached at this box, against the box the page
+      // gives a demo rather than the one the harness gives it, which is two
+      // pixels larger each way - see the header of FRAME_BOXES. It is the
+      // figure **Fit the frame** in `CONTRIBUTING.md` records, so the record
+      // is reproducible from a run of this file rather than from a reading
+      // taken by hand.
+      readings.push(
+        `${name}, ${box.width - 2}px by ${box.height - 2}px: reaches ${reached}px, ` +
+          `${box.height - 2 - reached}px of slack`
+      );
+
       await page.close();
     }
 
+    for (const reading of readings) t.diagnostic(`${demo.id} ${reading}`);
     assert.deepEqual(contradictions, [], `${demo.id} writes a line the document does not bear out`);
   });
 }

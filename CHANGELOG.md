@@ -39,6 +39,50 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.21.1]
+
+The **Element Observers** demo fits the frame once its own log panel is full. A
+patch: one declaration in one demo, the check that reaches the state it was
+missing, and the record restated. Nothing a caller writes against moves, and
+every sheet composes byte for byte as before.
+
+`pre` in that demo declared `max-height: 10rem` under the default content-box
+rule, so the 0.75rem of padding and the 1px border were added to it and the
+panel was drawn 186px - 26px of height nobody had declared. `#add` writes a line
+to the panel and a row to the list on every press, and with both of them at
+their caps the demo reached 686px in the 670px the wide frame gives it. Neither
+bound overflows alone: ten lines written straight into the panel with one row in
+the list is inside the box, and the list at its cap with a two-line panel is the
+622px the record already held, so the 16px was the two together.
+
+### Fixed
+
+- **`box-sizing: border-box` on the demo's log panel**, so the declared 10rem
+  cap is the height the panel is drawn at: 660px, 10px of slack, with the
+  panel's cap and the list's bound left exactly as they read.
+
+### Changed
+
+- **The demo walk reaches a filled panel.** `tools/test-demo-pages-browser.mjs`
+  empties the log panel before each press, which is what makes a line in it that
+  press's line - and is why two rounds could never leave the panel holding more
+  than one press's lines. A filling pass now presses every control again with
+  the panel left as it stood, on a freshly loaded frame after both rounds, and a
+  control that writes a line per press until the panel stops growing, holding
+  each press to leaving the document no taller than the frame. It runs after the
+  rounds so a press cannot take away the count crossing 1 that the walk reads,
+  and on a fresh frame because `#stop` disconnects the observers the panel the
+  pass fills is written by.
+- **The suite reports the figure the record keeps.** Each demo's case emits a
+  diagnostic per box naming the tallest the document reached and the slack it
+  left, against the box the page gives a demo rather than the two pixels larger
+  one the harness frames at, so the table in **Fit the frame** is read off a run
+  rather than measured by hand.
+- **The record:** **Fit the frame** in `CONTRIBUTING.md` carries the re-read
+  figures for all fifteen demos, the method that produced them, and why two
+  presses was not every state. `element-observers` still sets the wide height,
+  at 660px against the 622px two presses read.
+
 ## [1.0.0-alpha.1.21.0]
 
 A third category, `markdown`, titled **Writing Markdown**, and its first set:

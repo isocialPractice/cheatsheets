@@ -33,8 +33,15 @@
  }
  button:hover { border-color: var(--accent); }
  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ /* `box-sizing: border-box` is what makes the two heights below the heights
+    the panel is drawn at. Under the default content-box rule the 0.75rem of
+    padding and the 1px border are added to them, so a declared 10rem cap is
+    drawn 186px and a 6rem floor 122px - and the 26px nobody declared is what
+    took this demo 16px past the frame once `#add` had filled the panel and
+    bounded the list in the same state. */
  pre {
   margin: 0 0 1rem;
+  box-sizing: border-box;
   padding: 0.75rem;
   min-height: 6rem;
   max-height: 10rem;
