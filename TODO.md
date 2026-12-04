@@ -214,7 +214,7 @@ asked for it: a commit that creates a `sheet.json` or writes a render out adds
 `graphic-designer`, and one that only moves or regenerates what is there does
 not.
 
-Nothing is outstanding here. The render itself landed on 2026.10.27 as
+One item is outstanding, below. The render itself landed on 2026.10.27 as
 `tools/cheatsheet.mjs`, which composes through the same layer the page does and
 takes one of two routes, reporting which answered. Where it writes is a rule
 rather than a default - beside its own `sheet.json` when the render is
@@ -224,6 +224,11 @@ PNG-then-convert pipeline this section expected is not there and needs no
 ImageMagick: the browser route encodes WebP directly. Its defaults are the
 preset in `CONTRIBUTING.md`, read off that document by a case rather than
 copied into the tool.
+
+- [ ] Send a publishable render to `images/<id>/sheet.<ext>` by default, rather than beside its `sheet.json`
+  - **Issue**: since 2026.12.04 every run renders one sheet into the git-ignored `images/` for the social recipe, passing `--out` to `tools/cheatsheet.mjs` (**Render one sheet, every run** under `## Social Media Posting` in the constants). Without `--out`, the tool's own rule still sends a publishable render beside its `sheet.json`, untracked and outside `.gitignore`, where the recipe would draft the same sheet a second time under another path
+  - **Goal**: the destination rule, the header comment that explains it, `--help`, the cases in `tools/test-cheatsheet-cli.mjs` that pin it, and what `CONTRIBUTING.md` and this section say about where a render lands all name `images/<id>/`. The reserved `sheet.*` names in a cheatsheet folder stay reserved. An unpublishable render still goes to `.tmp/`
+  - **Done when**: `node tools/cheatsheet.mjs --generate <id> --format webp --dry-run --json` reports `images/<id>/sheet.webp` as `wouldWrite`, and the suite passes
 
 ## Repository Records
 
@@ -279,7 +284,7 @@ any discovered file that is a working artifact and naming the remedy.
   - Filed here rather than as a found issue under `## Current` for the reason the item below it is, and it is the same reason: the fix is outside this repository, so an override header carrying it would suppress the regular queue every run until someone changed a tool this repository does not own
   - `tools/test-drawing-credit.mjs` is not what is short. It holds the trailer's exact text against the section, refuses the collaborator reading, and fails any queued item that lists adding the collaborator among its own steps - all three of which pass. What it cannot read is the commit log, because a test that failed on the trailer's absence would fail on every clone before the commit it is about was written
   - From: version.control = null
-- [ ] Settle the `## Social Media Posting` constant, which nothing can currently follow
+- [x] Settle the `## Social Media Posting` constant, which nothing can currently follow
   - **Issue**: measured 2026.10.15. The rule asks every run to record this session's routes with `cross-os-social doctor --workspace mcp-todo --json`, and to check the recipe for drift before drafting. Every command, `--version` included, exits with `The build is older than the source it came from, so this would run the previous behaviour without saying so. Run \`npm run build\` first.` The shim on `PATH` resolves to the globally linked `cross-os-automation-mcp`, so the stale build is in that package and not in this repository
   - **Goal**: rebuild that package, then confirm from here that `doctor` reports `availableDrives` and that `recipes --from .claude/constants.md --heading "Recipe: cheatsheet-post" --json` reports `drift.differs`. If the toolbox is not going to be rebuilt, turn the constant off instead - a standing rule no run can follow is worse than no rule, because each run spends a step discovering it again
   - Filed here rather than as a found issue under `## Current` on purpose. The fix is outside this repository, so an override header carrying it would suppress the regular queue every run until someone rebuilt a tool this repository does not own
@@ -288,6 +293,7 @@ any discovered file that is a working artifact and naming the remedy.
   - Measured again on 2026.11.14 and the stale build is gone: `doctor` reports `availableDrives` as `everyday, api, cdp`, the drift check reports `drift.differs: false`, and the backlog draft for `javaScriptArrays/SlicingArrays.jpg` published to all three sites. Both halves of the **Goal** have now been seen to hold from here, so what is left is for the operator to decide whether the item is closed rather than for a run to measure it again
   - Measured again on 2026.11.27, and a third thing is now worth deciding alongside the first two: **the backlog is empty for good rather than for today.** `doctor` reports the same three routes and the drift check still reports `drift.differs: false`, but `drafts --json` returns 11 drafts and all 11 are `published`, which is every file the watch pattern matches outside its ignore list - the eleven original JPEGs. So `run --dry-run` answers `handled: 0`, and the constant classifies that as the ordinary quiet day on the strength of the pattern having matched something, which it did. What has changed is that the quiet is permanent: every cheatsheet added since the API landed is a `sheet.json` committing no raster, per **Paths** under the **New Cheatsheets** conventions, so nothing the recipe can see will arrive again and no later run can tell this state from the quiet day by the test the constant gives. The mechanism to end it exists and **Raster Export and Example Images** records it - `tools/cheatsheet.mjs` writes a publishable render beside its own `sheet.json` precisely because the recipe globs the working tree - so what is missing is a step that produces one and the decision of whose it is. `cross-os-social seed` is not it: seeding marks images handled, which is the opposite of what is wanted
   - Measured again on 2026.11.29 and unchanged in every reading: `doctor` reports the same three routes, the drift check reports `drift.differs: false`, `drafts --json` returns the same 11 drafts all `published`, and `run --dry-run` answers `handled: 0`. The figure the 11-27 line predicted is now plain in the catalog: **59 cheatsheets, of which 11 commit a raster** - the six **JS DOM** sheets added this run commit none, as every sheet since the API has. So this run posted nothing, and so will every run until something renders a sheet beside its own document
+  - Settled 2026.12.04 by the operator: every run renders one sheet into `images/` before drafting, and that render is the day's post (**Render one sheet, every run** under `## Social Media Posting` in the constants). `images/` is git-ignored, so no render is ever committed, and the eleven originals stay in `javaScriptArrays/` as the design language's reference. A dry run of the poster over a test render at `images/javascript/general-javascript-overview/values-and-types/sheet.webp` answered `handled: 1`, drafting for all three sites; the test render was removed afterwards
   - From: version.control = null
 
 ## New Cheatsheets
