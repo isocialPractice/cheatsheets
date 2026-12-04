@@ -19,35 +19,6 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ### Create and Deploy GitHub Pages Override
 
-### UI/UX Override - the element observers gesture coverage
-
-#### Found Issues
-
-- [ ] Nothing committed drives the two observers that need a gesture
-  - **Issue**: measured 2026.12.03, while verifying that the demo now fits its
-    frame with the panel full - which it does. **Element Observers** teaches
-    three observers and two of them answer a gesture rather than a button: the
-    IntersectionObserver on `#panel`, rooted at `#scroller` with
-    `threshold: 0.5`, and the ResizeObserver on `#box`, read off
-    `entry.contentRect` as the `resize: horizontal` grabber is dragged. The
-    demo walk in `tools/test-demo-pages-browser.mjs` collects
-    `button:not(dialog button)` and presses those, and `scroller`,
-    `ResizeObserver`, `IntersectionObserver`, `resize` and `mouse.` match
-    nothing anywhere in `tools/`. So a change to the threshold, the root, the
-    `contentRect` read, the `resize` rule or the `.shown` toggle would leave
-    all 46 tests green with two thirds of what the sheet teaches broken. This
-    is the same shape as the fault that file's own header was written about -
-    "a demo whose every control threw on the first click would have passed the
-    whole suite" - one step further in. Both gestures were driven by hand on
-    2026.12.01 and again on 2026.12.03 and gave identical figures to the pixel
-    both days, so the check is stable rather than flaky
-  - **Goal**: Resolve to [demo-gesture-pass.prompt.md](.claude/prompts/demo-gesture-pass.prompt.md)
-  - The records are not what is short. `CONTRIBUTING.md` says the suite
-    "presses every control" and the file's nine claims are each written about a
-    press, so nothing in the repository claims the gestures are covered. What
-    is missing is the coverage, not a correction
-  - From: UI/UX Override - the element observers gesture coverage
-
 ## GitHub Pages Deployment
 
 Publish the example page as a GitHub Pages project site, deployed from an
@@ -516,10 +487,11 @@ the set before it over.
 
 **The `javascript` category now carries `embed` payloads.** The four **JS
 Elements** sheets are the first, so a sheet here may bring a `demo/index.html`
-and is then held by `tools/test-demo-pages-browser.mjs` to the nine claims a
-demo answers - directly, inside the sandbox the page frames one in, and twice at
+and is then held by `tools/test-demo-pages-browser.mjs` to the ten claims a
+demo answers - directly, inside the sandbox the page frames one in, twice at
 each of the frame's two widths against the document its lines describe and the
-tone each line is drawn in.
+tone each line is drawn in, and once more by the gesture a control cannot make
+where the demo offers one.
 **What a demo may rely on** in `CONTRIBUTING.md` is the brief; the frame's two
 fixed heights are recorded there too, and a demo added since they were measured
 is measured against them rather than reopening them.
@@ -2748,5 +2720,29 @@ the same day.
   - **Evidence**: `.user-feedback/img/improve-side-menu.png` (local only; the documentation menu with the home link and the "Cheatsheets" title boxed in red and marked as the part to improve)
   - **Done when**: `node --test tools/test-docs-site.mjs` passes, including a pair for anything the design adds, and the head is drawn in both the column layout and the block below the breakpoint.
   - From: User Feedback
+- [x] Nothing committed drives the two observers that need a gesture
+  - **Issue**: measured 2026.12.03, while verifying that the demo now fits its
+    frame with the panel full - which it does. **Element Observers** teaches
+    three observers and two of them answer a gesture rather than a button: the
+    IntersectionObserver on `#panel`, rooted at `#scroller` with
+    `threshold: 0.5`, and the ResizeObserver on `#box`, read off
+    `entry.contentRect` as the `resize: horizontal` grabber is dragged. The
+    demo walk in `tools/test-demo-pages-browser.mjs` collects
+    `button:not(dialog button)` and presses those, and `scroller`,
+    `ResizeObserver`, `IntersectionObserver`, `resize` and `mouse.` match
+    nothing anywhere in `tools/`. So a change to the threshold, the root, the
+    `contentRect` read, the `resize` rule or the `.shown` toggle would leave
+    all 46 tests green with two thirds of what the sheet teaches broken. This
+    is the same shape as the fault that file's own header was written about -
+    "a demo whose every control threw on the first click would have passed the
+    whole suite" - one step further in. Both gestures were driven by hand on
+    2026.12.01 and again on 2026.12.03 and gave identical figures to the pixel
+    both days, so the check is stable rather than flaky
+  - **Goal**: Resolve to [demo-gesture-pass.prompt.md](.claude/prompts/demo-gesture-pass.prompt.md)
+  - The records are not what is short. `CONTRIBUTING.md` says the suite
+    "presses every control" and the file's nine claims are each written about a
+    press, so nothing in the repository claims the gestures are covered. What
+    is missing is the coverage, not a correction
+  - From: UI/UX Override - the element observers gesture coverage
 
 </details>

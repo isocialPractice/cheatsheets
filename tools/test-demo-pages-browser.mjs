@@ -12,7 +12,7 @@
 //
 // ## What a demo is held to
 //
-// Nine claims, none of them about a particular demo, so the next `embed` sheet
+// Ten claims, none of them about a particular demo, so the next `embed` sheet
 // is covered by writing its folder rather than by editing this file:
 //
 // - **Every control answers.** Pressing a control either writes a line into the
@@ -58,6 +58,15 @@
 //   grants a width the layout did not take is granted only where the line
 //   making it is drawn in the amber. See **The narration walk** at the foot of
 //   this file.
+// - **A gesture an observer needs is driven.** A container a reader can scroll
+//   is stepped and an element a reader can resize is dragged, on a freshly
+//   loaded frame, and each has to answer in both halves: a line in the panel,
+//   and the document drawn the way the line says it is. The nine claims above
+//   are all read off a press, and two of the three observers **Element
+//   Observers** teaches answer a gesture rather than a button - so a change to
+//   the threshold, the `contentRect` read, the `resize` rule or the class the
+//   crossing toggles passed every one of them. See **The gesture pass** at the
+//   foot of this file, which also names the one such change nothing here pins.
 //
 // ## Settling, rather than waiting for the first change
 //
@@ -1106,6 +1115,393 @@ async function reframe(page) {
   return frame;
 }
 
+// **The gesture pass: the two observers a button cannot drive.** Every claim
+// above reads a press, and a press is not the whole of what a demo answers.
+// **Element Observers** teaches three observers and two of them answer a
+// gesture: an `IntersectionObserver` rooted at a scrolling strip, which reports
+// once half its target is inside it, and a `ResizeObserver` reading
+// `entry.contentRect` as the reader drags the element's own grabber. Nothing in
+// `tools/` drove either until 2026.12.04 - `scroller`, `ResizeObserver`,
+// `IntersectionObserver`, `resize` and `mouse.` matched nothing in the folder at
+// all - so a change to the threshold, the `contentRect` read, the `resize` rule
+// or the class the crossing toggles left every case in this file green with two
+// thirds of what that sheet teaches broken. It is the fault this file's own
+// header was written about, one step further in: there the demos were never
+// opened, and here they were opened and the half of them a mouse reaches was
+// never touched.
+//
+// **One thing it does not pin, and cannot.** Dropping
+// `root: document.querySelector("#scroller")` from that observer, so it reads
+// against the viewport, was measured on 2026.12.04 as changing nothing at all:
+// the crossing fires at the same scroll position, at the same ratio, and this
+// file reports identical figures. An IntersectionObserver clips its target
+// against every scrolling ancestor whether or not one is named as the root, and
+// the strip is such an ancestor, so for that layout the option is redundant with
+// the clipping it describes. It is still what the sheet teaches and it would
+// matter the moment the strip stopped clipping or the frame grew shorter than it;
+// what it is not is a thing a test observes from outside. Instrumenting the
+// constructor would reach it, and would be the first thing in this file written
+// about a demo's source rather than its behaviour, which is the trade the nine
+// claims above were all written to avoid.
+//
+// **The targets are found by computed style and not by id**, so the next demo
+// that offers a gesture is covered by being written rather than by editing this
+// file: a scroll container is an element whose `overflow-y` computes to `auto`
+// or `scroll` and whose content is taller than its box, and a resizable element
+// is one whose `resize` computes to anything but `none` under an `overflow` that
+// lets it take effect. The log panel is excluded by name - it scrolls once it is
+// full, and it is the thing read rather than a thing driven. Fourteen of the
+// fifteen committed demos offer neither and are skipped, which is the right
+// answer for them; the guard at the foot of this file is what keeps that silence
+// from reaching the fifteenth.
+//
+// **Two traps, both paid for on 2026.12.01 before being written down.** Both
+// were the test's fault rather than the page's, and both read as the page
+// reporting nothing:
+//
+// - **Step the scroll, do not jump it.** An IntersectionObserver fires on a
+//   crossing and not on a position, so a `scrollTop` written straight to the
+//   target can carry the whole element past the root between two frames and
+//   report nothing at all. The container is stepped {@link SCROLL_STEP}px at a
+//   time and read after each step. Computing that target from `offsetTop` is the
+//   same trap in a different hat - `#panel`'s `offsetParent` in **Element
+//   Observers** is `body` and not `#scroller`, so the figure it gives is not a
+//   `scrollTop` for the strip. Nothing here computes one.
+// - **Drive the mouse from the page, in the page's own coordinates.** A
+//   sandboxed frame answers `null` for `window.frameElement`, so an offset read
+//   from inside the frame is measured against the wrong origin and the drag
+//   lands somewhere else entirely. The frame's `boundingBox()` is taken on the
+//   page and added to the element's rectangle, and Chromium draws the grabber in
+//   the corner the `resize` axis allows, so it is taken {@link GRAB_INSET}px
+//   inside it.
+
+/** How far a scroll container is stepped at a time, and the most steps taken. */
+const SCROLL_STEP = 8;
+const SCROLL_STEPS = 60;
+
+/** How long one step of a gesture is given to be answered. */
+const GESTURE_MS = 90;
+
+/**
+ * How far a resizable element is dragged in toward itself, and in how many
+ * moves.
+ *
+ * A share of the element rather than a figure, because the same element is 370px
+ * across in the wide box and 146px in the narrow one, and a drag written for the
+ * first is most of the way to the second's floor. Five moves is what makes the
+ * figures the observer reports a sequence rather than a single reading, which is
+ * what {@link dragged} holds to falling.
+ */
+const DRAG_SHARE = 0.33;
+const DRAG_FLOOR = 40;
+const DRAG_MOVES = [0.15, 0.35, 0.6, 0.8, 1];
+
+/** How far inside the corner the resize grabber is taken. */
+const GRAB_INSET = 3;
+
+/**
+ * The readers the gesture pass works through, installed in the frame.
+ *
+ * One installer rather than five page functions, because every one of them needs
+ * the same answer to "which element is this one": a selector that still names it
+ * in the next `evaluate` into the same document. An id where the demo gave one
+ * and a child chain where it did not, so a demo that leaves its elements unnamed
+ * is still reachable.
+ *
+ * Installed on {@link WATCH_OWN_LINES}'s pattern and for the same reason - a
+ * page function cannot call a helper this file declares, and the alternative is
+ * the same path walker written out five times.
+ */
+const INSTALL_GESTURES = () => {
+  const path = (element) => {
+    if (element.id) return `#${CSS.escape(element.id)}`;
+    const steps = [];
+    for (let at = element; at && at !== document.body; at = at.parentElement) {
+      const parent = at.parentElement;
+      if (!parent) break;
+      steps.unshift(`${at.tagName.toLowerCase()}:nth-child(${[...parent.children].indexOf(at) + 1})`);
+      if (parent.id) return [`#${CSS.escape(parent.id)}`, ...steps].join(" > ");
+    }
+    return ["body", ...steps].join(" > ");
+  };
+  const log = () => document.querySelector("#log");
+  const mine = (element) => {
+    const panel = log();
+    return Boolean(panel) && (element === panel || panel.contains(element));
+  };
+  const box = (element) => {
+    const rect = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const edges = (...names) =>
+      names.reduce((sum, name) => sum + (parseFloat(style[name]) || 0), 0);
+    return {
+      at: path(element),
+      width: rect.width,
+      height: rect.height,
+      right: rect.right,
+      bottom: rect.bottom,
+      // What `entry.contentRect` reports, derived from the document rather than
+      // from an observer, so a line naming a figure is read against the box the
+      // demo says it is reading and not against whichever box agrees with it.
+      content: {
+        width: rect.width - edges("paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"),
+        height: rect.height - edges("paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"),
+      },
+    };
+  };
+  window.__gestures = {
+    /** Every element on the page a reader can scroll or resize. */
+    find() {
+      const scrolls = [];
+      const resizes = [];
+      for (const element of document.querySelectorAll("body *")) {
+        if (mine(element)) continue;
+        const style = getComputedStyle(element);
+        if (
+          (style.overflowY === "auto" || style.overflowY === "scroll") &&
+          element.scrollHeight > element.clientHeight
+        ) {
+          scrolls.push({
+            ...box(element),
+            scrollHeight: element.scrollHeight,
+            clientHeight: element.clientHeight,
+          });
+        }
+        // `resize` takes effect only where the computed `overflow` is not
+        // `visible`, so an element declaring one without the other is a
+        // declaration the engine ignores and not a grabber a reader can reach.
+        const scrollable = !(style.overflowX === "visible" && style.overflowY === "visible");
+        if (style.resize && style.resize !== "none" && scrollable) {
+          resizes.push({ ...box(element), resize: style.resize });
+        }
+      }
+      return { scrolls, resizes };
+    },
+    /**
+     * How every element outside the log panel is drawn, keyed by selector.
+     *
+     * The panel is left out because its lines are what a gesture writes, so its
+     * own subtree changes on every reading and would answer for the document.
+     * What is left is the drawing a crossing toggles - the class, the opacity,
+     * the colours - which is the half of an observer's answer a line cannot
+     * report.
+     */
+    drawn() {
+      const print = {};
+      for (const element of document.querySelectorAll("body *")) {
+        if (mine(element)) continue;
+        const style = getComputedStyle(element);
+        print[path(element)] = [
+          element.className,
+          style.opacity,
+          style.visibility,
+          style.borderTopColor,
+          style.backgroundColor,
+          style.color,
+        ].join(" | ");
+      }
+      return print;
+    },
+    measure(at) {
+      const element = document.querySelector(at);
+      return element ? box(element) : null;
+    },
+    lines() {
+      const panel = log();
+      return panel ? [...panel.querySelectorAll("span")].map((span) => span.textContent) : [];
+    },
+    clear() {
+      const panel = log();
+      if (panel) panel.textContent = "";
+    },
+    /** One step down a container, and whether it actually moved. */
+    step(at, by) {
+      const element = document.querySelector(at);
+      const was = element.scrollTop;
+      element.scrollTop = was + by;
+      return { scrollTop: element.scrollTop, moved: element.scrollTop !== was };
+    },
+    rest(at) {
+      document.querySelector(at).scrollTop = 0;
+    },
+  };
+};
+
+/**
+ * Waits for how the frame is drawn to stop changing.
+ *
+ * A crossing is answered twice over, and the two answers arrive at different
+ * times: the line, written in the observer's own callback, and the drawing,
+ * which is a transition the demo declares and this file knows nothing about -
+ * 400ms in **Element Observers** and whatever the next one says. So the drawing
+ * is waited for rather than timed, which is the reading {@link press} makes of
+ * the panel and for the same reason.
+ */
+async function stillDrawn(frame) {
+  const deadline = Date.now() + ANSWER_MS;
+  let print = await frame.evaluate(() => window.__gestures.drawn());
+  let last = null;
+  let stillSince = Date.now();
+  while (Date.now() < deadline) {
+    const seen = JSON.stringify(print);
+    if (seen !== last) {
+      last = seen;
+      stillSince = Date.now();
+    } else if (Date.now() - stillSince >= SETTLE_MS) {
+      break;
+    }
+    await frame.waitForTimeout(80);
+    print = await frame.evaluate(() => window.__gestures.drawn());
+  }
+  return print;
+}
+
+/** The one claim both gestures share with every press above. */
+function overflowed(what, fits, at, contradictions) {
+  if (fits.scroll <= fits.client) return;
+  contradictions.push(
+    `${at}: ${what} leaves the document ${fits.scroll}px tall in a ${fits.client}px frame, ` +
+      `${fits.scroll - fits.client}px over, with ${fits.tallest.name} reaching ` +
+      `${fits.tallest.bottom}px - the box is the page's and the room has to come out of the demo`
+  );
+}
+
+/**
+ * Steps a scroll container until its crossing is answered, and reads both halves
+ * of the answer.
+ *
+ * The strip is brought to rest and the panel emptied twice before anything is
+ * driven: an IntersectionObserver reports its opening state unprompted, so
+ * `threshold: 0.5` with a quarter of the target already in view writes a line
+ * saying so on load. That line is the frame's and not the gesture's.
+ */
+async function stepped(frame, target, at, contradictions) {
+  await frame.evaluate((sel) => {
+    window.__gestures.rest(sel);
+    window.__gestures.clear();
+  }, target.at);
+  await frame.waitForTimeout(SETTLE_MS);
+  await frame.evaluate(() => window.__gestures.clear());
+  const before = await stillDrawn(frame);
+
+  let steps = 0;
+  let moving = true;
+  let lines = [];
+  while (steps < SCROLL_STEPS && moving) {
+    const step = await frame.evaluate(
+      (arg) => window.__gestures.step(arg.at, arg.by),
+      { at: target.at, by: SCROLL_STEP }
+    );
+    steps += 1;
+    moving = step.moved;
+    await frame.waitForTimeout(GESTURE_MS);
+    lines = await frame.evaluate(() => window.__gestures.lines());
+    if (lines.length > 0) break;
+  }
+  const after = await stillDrawn(frame);
+  lines = await frame.evaluate(() => window.__gestures.lines());
+  const redrawn = Object.keys(after).filter((key) => key in before && before[key] !== after[key]);
+
+  if (lines.length === 0) {
+    contradictions.push(
+      `${at}: stepping ${target.at} ${steps} time(s) by ${SCROLL_STEP}px, through ` +
+        `${target.scrollHeight - target.clientHeight}px of scroll, wrote no line - a strip a ` +
+        `reader scrolls is what drives an observer rooted at it, and no press in this file ` +
+        `reaches one`
+    );
+  } else if (redrawn.length === 0) {
+    contradictions.push(
+      `${at}: stepping ${target.at} wrote ${JSON.stringify(lines)} and left every element in ` +
+        `the frame drawn exactly as it was - the line reports a crossing the document does not ` +
+        `show`
+    );
+  }
+  return { fits: await frame.evaluate(READ_FILL), steps, lines, redrawn };
+}
+
+/**
+ * Drags a resizable element's own grabber in along the axis its `resize` allows,
+ * and holds the figures it reports to the box they are read off.
+ *
+ * The figure is checked against the element's **content** box, which is what
+ * `entry.contentRect` carries and what the sheet teaches a ResizeObserver for.
+ * The border box is named in the failure beside it, because the two differ by
+ * the padding and the border - 26px on **Element Observers**' own box - and a
+ * figure matching the wrong one is the whole of the diagnosis. The inline width
+ * the engine writes while a grabber is dragged is the content width too, under
+ * the default `box-sizing`, which is why the narration walk's own reading of
+ * `[style]` widths is not reused here: it measures a border box against an
+ * inline figure, and on a content-box element the two honestly disagree.
+ */
+async function dragged(page, frame, origin, target, at, contradictions) {
+  await frame.evaluate(() => window.__gestures.clear());
+  // `vertical` and `block` are the two values that offer only the bottom edge;
+  // `both`, `horizontal` and `inline` all offer the side, which is the axis a
+  // width is read on.
+  const sideways = target.resize !== "vertical" && target.resize !== "block";
+  const axis = sideways ? "width" : "height";
+  const before = await frame.evaluate((sel) => window.__gestures.measure(sel), target.at);
+  const grab = { x: origin.x + before.right - GRAB_INSET, y: origin.y + before.bottom - GRAB_INSET };
+  const total = Math.max(DRAG_FLOOR, Math.round((sideways ? before.width : before.height) * DRAG_SHARE));
+
+  await page.mouse.move(grab.x, grab.y);
+  await page.mouse.down();
+  for (const part of DRAG_MOVES) {
+    const by = Math.round(total * part);
+    await page.mouse.move(sideways ? grab.x - by : grab.x, sideways ? grab.y : grab.y - by);
+    await frame.waitForTimeout(GESTURE_MS);
+  }
+  await page.mouse.up();
+  await frame.waitForTimeout(SETTLE_MS);
+
+  const after = await frame.evaluate((sel) => window.__gestures.measure(sel), target.at);
+  const lines = await frame.evaluate(() => window.__gestures.lines());
+  const named = lines
+    .map((text) => ({ text, found: text.match(/(-?[0-9]+(?:\.[0-9]+)?)px/) }))
+    .filter((line) => line.found)
+    .map((line) => ({ text: line.text, figure: Number(line.found[1]) }));
+  const was = before.content[axis];
+  const is = after.content[axis];
+
+  if (named.length === 0) {
+    contradictions.push(
+      `${at}: dragging ${target.at}'s grabber ${total}px in wrote no line naming a figure, ` +
+        `with its content ${axis} going from ${was.toFixed(2)}px to ${is.toFixed(2)}px - a ` +
+        `\`resize: ${target.resize}\` element is driven by the reader's own drag and by no ` +
+        `press in this file`
+    );
+  }
+  if (is >= was) {
+    contradictions.push(
+      `${at}: dragging ${target.at}'s grabber ${total}px in toward itself left its content ` +
+        `${axis} at ${is.toFixed(2)}px against ${was.toFixed(2)}px before - the drag reached ` +
+        `the element and did not resize it`
+    );
+  }
+  if (named.length > 1 && !named.every((line, index) => index === 0 || line.figure <= named[index - 1].figure)) {
+    contradictions.push(
+      `${at}: dragging ${target.at} in reports ` +
+        `${JSON.stringify(named.map((line) => line.figure))} - the figures a shrinking element ` +
+        `reports fall with it`
+    );
+  }
+  if (named.length > 0 && !named.some((line) => Math.abs(line.figure - is) <= HALF_PIXEL)) {
+    contradictions.push(
+      `${at}: dragging ${target.at} ends reporting ` +
+        `${JSON.stringify(named[named.length - 1].text)}, and the element's content ${axis} ` +
+        `measures ${is.toFixed(2)}px with its border box at ${after[axis].toFixed(2)}px - the ` +
+        `figure a line names is a figure something measures`
+    );
+  }
+  return { fits: await frame.evaluate(READ_FILL), before, after, named };
+}
+
+/**
+ * What the gesture pass found, per demo and per box, for the guard at the foot of
+ * this file. Filled by the walk below, which runs before it.
+ */
+const gestureTally = [];
+
 for (const demo of demos) {
   test(`${demo.title} says only what the document bears out`, { skip }, async (t) => {
     const contradictions = [];
@@ -1117,6 +1513,15 @@ for (const demo of demos) {
         name
       );
       await frame.evaluate(WATCH_OWN_LINES);
+      // Read here, on a frame nothing has been pressed on, because what counts
+      // as a gesture target depends on the state the demo is in: `#list` in
+      // **Element Observers** is bounded with `overflow: auto`, so once the
+      // filling pass has pressed `#add` eight times it answers to the scroll
+      // container rule itself - a container nothing is rooted at, which the
+      // pass would then step and report as silent. A demo at rest is the state
+      // a reader opens it in and the only one this reading is true of.
+      await frame.evaluate(INSTALL_GESTURES);
+      const gestures = await frame.evaluate(() => window.__gestures.find());
       const controls = await frame.$$("button:not(dialog button)");
       assert.ok(controls.length > 0, `${demo.id} offers no control in the ${name} frame`);
       const at = `${demo.id} in the ${name} frame (${box.width}px)`;
@@ -1308,6 +1713,53 @@ for (const demo of demos) {
           );
         }
       }
+
+      // --- The gesture pass: the two observers no press reaches. See **The
+      // gesture pass** above for what it drives and the two traps it was written
+      // around.
+      //
+      // It runs last, on a frame loaded a third time, for the reason the filling
+      // pass needs a second one and one more besides: `#stop` in **Element
+      // Observers** disconnects all three observers and the filling pass presses
+      // every control, so after it a gesture reports nothing by design. The
+      // reload is paid for only where the fresh frame at the top of this box
+      // offered a target - one demo in fifteen - which is what the detection up
+      // there is for. The targets themselves are reused from that reading rather
+      // than taken again: a frame reloaded from the same URL is in the same
+      // state, and {@link dragged} re-measures its element anyway.
+      gestureTally.push({
+        demo: demo.id,
+        box: name,
+        scrolls: gestures.scrolls.length,
+        resizes: gestures.resizes.length,
+      });
+      if (gestures.scrolls.length > 0 || gestures.resizes.length > 0) {
+        const driven = await reframe(page);
+        await driven.evaluate(INSTALL_GESTURES);
+        const element = await page.waitForSelector("iframe", { state: "attached" });
+        const origin = (await element.boundingBox()) ?? { x: 0, y: 0 };
+        for (const target of gestures.scrolls) {
+          const read = await stepped(driven, target, at, contradictions);
+          reached = Math.max(reached, read.fits.content);
+          overflowed(`stepping ${target.at} ${read.steps} time(s)`, read.fits, at, contradictions);
+          t.diagnostic(
+            `${demo.id} ${name} ${target.at}: ${read.steps} step(s) to ` +
+              `${JSON.stringify(read.lines)}, ${read.redrawn.length} element(s) redrawn`
+          );
+        }
+        for (const target of gestures.resizes) {
+          const read = await dragged(page, driven, origin, target, at, contradictions);
+          reached = Math.max(reached, read.fits.content);
+          overflowed(`dragging ${target.at}`, read.fits, at, contradictions);
+          t.diagnostic(
+            `${demo.id} ${name} ${target.at}: ${Math.round(read.before.width)}px by ` +
+              `${Math.round(read.before.height)}px to ${Math.round(read.after.width)}px by ` +
+              `${Math.round(read.after.height)}px, reporting ` +
+              `${JSON.stringify(read.named.map((line) => line.figure))}`
+          );
+        }
+      }
+
       // The tallest either pass reached at this box, against the box the page
       // gives a demo rather than the one the harness gives it, which is two
       // pixels larger each way - see the header of FRAME_BOXES. It is the
@@ -1326,3 +1778,47 @@ for (const demo of demos) {
     assert.deepEqual(contradictions, [], `${demo.id} writes a line the document does not bear out`);
   });
 }
+
+// **The gesture pass's own anti-vacuity guard.** The targets above are found by
+// computed style, so a demo offering neither gesture is skipped - and so is a
+// catalog offering neither, silently and for as long as nobody looks. That is
+// the state one deleted CSS declaration puts this file in: take
+// `resize: horizontal` off `#box` in **Element Observers** and the drag has
+// nothing to find, the pass asserts nothing of it, and every case stays green
+// over an observer no reader can drive.
+//
+// Counting demos is the wrong guard, as it is for the catalog test at the head of
+// this file: one demo with a gesture is the right answer for this catalog and
+// zero is the right answer for a catalog that teaches no observer by gesture.
+// What is never right is this file holding a claim with nothing left to meet it.
+// So the guard is that each gesture was found somewhere, and a catalog that
+// genuinely stops teaching one retires the claim here deliberately rather than
+// letting it go quiet.
+test(
+  "some demo in the catalog offers each gesture an observer needs",
+  { skip: skip || (demos.length === 0 ? "the catalog offers no `embed` demo" : false) },
+  (t) => {
+    // Nothing recorded means the walk above never ran, which `--test-name-pattern`
+    // does on purpose. Skipping is the honest answer to a filtered run; in a
+    // whole one the walk fills this before the case is reached, and a walk that
+    // threw before its first reading has already failed on its own account.
+    if (gestureTally.length === 0) {
+      t.skip("the narration walk did not run, so there is no reading to guard");
+      return;
+    }
+    const scrolls = gestureTally.filter((seen) => seen.scrolls > 0);
+    const resizes = gestureTally.filter((seen) => seen.resizes > 0);
+    const where = (rows) =>
+      rows.map((row) => `${row.demo} ${row.box}`).join(", ") || "nothing in the catalog";
+    assert.ok(
+      scrolls.length > 0,
+      `no demo offers a container a reader can scroll, so the crossing is asserted of nothing - ` +
+        `found ${where(scrolls)} across ${gestureTally.length} reading(s)`
+    );
+    assert.ok(
+      resizes.length > 0,
+      `no demo offers an element a reader can resize, so the drag is asserted of nothing - ` +
+        `found ${where(resizes)} across ${gestureTally.length} reading(s)`
+    );
+  }
+);

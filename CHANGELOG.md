@@ -39,6 +39,78 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.21.2]
+
+The demo walk drives the two observers a button cannot reach. A patch: one
+addition to one test file, and the record beside it. No demo changed, nothing a
+caller writes against moved, and every sheet composes byte for byte as before.
+
+**Element Observers** teaches three observers and two of them answer the
+reader's hand rather than a control - an `IntersectionObserver` rooted at its
+scrolling strip, which reports once half its panel is inside it, and a
+`ResizeObserver` reading `entry.contentRect` as the box's own grabber is
+dragged. Nothing in `tools/` drove either: the walk collected
+`button:not(dialog button)` and pressed those, and `scroller`, `ResizeObserver`,
+`IntersectionObserver`, `resize` and `mouse.` matched nothing in the folder at
+all. So a change to the threshold, the `contentRect` read, the `resize` rule or
+the class the crossing toggles would have left all 46 cases green with two
+thirds of what that sheet teaches broken - the fault the walk's own header was
+written about, one step further in: there the demos were never opened, here they
+were opened and the half a mouse reaches was never touched.
+
+### Changed
+
+- **The walk steps what a reader scrolls and drags what a reader resizes.** A
+  tenth claim, beside the filling pass at the foot of the narration walk and on
+  a frame loaded fresh after it, because `#stop` disconnects all three observers
+  and the filling pass presses it. The crossing has to write a line **and** leave
+  something in the frame drawn differently, since those are the two halves of an
+  observer's answer and a class that stopped toggling takes only the second. The
+  drag has to write a line naming a figure, narrow the element, report figures
+  that fall with it, and end on a figure the element's **content** box measures -
+  which is what `entry.contentRect` carries - with the border box named in the
+  failure beside it, because the two differ by the padding and the border and a
+  figure matching the wrong one is the whole of the diagnosis.
+- **The targets are found by computed style, not by id**, so a new demo offering
+  a gesture is covered by being written rather than by editing the walk: a
+  scroll container is an `overflow-y` of `auto` or `scroll` with content taller
+  than its box, and a resizable element is a `resize` of anything but `none`
+  under an `overflow` that lets it take effect. The log panel is excluded by
+  name - it scrolls once it is full, and it is the thing read rather than a
+  thing driven. Fourteen of the fifteen demos offer neither and are skipped, and
+  the reading is taken on a demo at rest: `#list` is bounded with
+  `overflow: auto`, so a list the filling pass has grown answers to the scroll
+  container rule itself with nothing rooted at it.
+- **Two traps are written down rather than left to be found again.** An
+  IntersectionObserver fires on a crossing and not on a position, so the strip is
+  stepped 8px at a time instead of having a `scrollTop` written straight to the
+  target, which can carry the whole element past the root between two frames; and
+  a sandboxed frame answers `null` for `window.frameElement`, so the drag's
+  origin is the frame's own `boundingBox()` taken on the page, in page
+  coordinates. Both cost a run on 2026.12.01, and both read as the page
+  reporting nothing.
+- **A guard keeps the pass from falling silent.** A gesture found by style can
+  stop being found - take `resize: horizontal` off `#box` and the drag asserts
+  nothing - so one case holds that each gesture was found somewhere in the
+  catalog. Counting demos would be the wrong guard, as it is for the catalog test
+  at the head of the file: one is the right answer today and zero is the right
+  answer for a catalog that teaches no observer by gesture.
+- **The record:** **Fit the frame** in `CONTRIBUTING.md` carries what the pass
+  drives, how its targets are found, the guard, and the one thing none of it
+  pins. The two heights in its table are unchanged - the presses are still the
+  tallest each demo reaches, and the gestures are reported beside them as
+  diagnostics: the strip crosses in two steps wide and four narrow, and the box
+  goes from 370px to 248px across wide and 146px to 98px narrow.
+- **The observer's `root` is not pinned by any of this, and cannot be.** Dropping
+  `root: document.querySelector("#scroller")` was measured as changing nothing:
+  an IntersectionObserver clips its target against every scrolling ancestor
+  whether or not one is named as the root, and the strip is such an ancestor, so
+  the crossing fires at the same position and the suite reports identical
+  figures. The option still earns its place in what the sheet teaches and would
+  matter the moment the strip stopped clipping, but it is not a thing a test
+  observes from outside. **Fit the frame** says so, so a green suite is not read
+  as having checked it.
+
 ## [1.0.0-alpha.1.21.1]
 
 The **Element Observers** demo fits the frame once its own log panel is full. A

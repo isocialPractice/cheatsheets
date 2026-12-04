@@ -784,6 +784,53 @@ carry no border, so it reads 736 by 672 and 288 by 832 - two pixels more than
 the page gives each way; the diagnostic it reports takes those two pixels back
 off, so its figure is the one the table above records.
 
+**A press is not the whole of what a demo answers, and a gesture is the rest of
+it.** **Element Observers** teaches three observers and two of them answer the
+reader's hand rather than a control: an `IntersectionObserver` rooted at its
+scrolling strip, which reports once half its panel is inside it, and a
+`ResizeObserver` reading `entry.contentRect` as the box's own grabber is
+dragged. Nothing in `tools/` drove either until 2026.12.04, so a change to the
+threshold, the `contentRect` read, the `resize` rule or the class the crossing
+toggles left every case in the suite green with two thirds of what that sheet
+teaches broken. The walk now steps every container a reader can scroll and drags
+every element a reader can resize, on a frame loaded fresh after the filling
+pass - fresh because `#stop` disconnects all three observers and the filling pass
+presses it - and holds each gesture to answering in both halves: a line in the
+panel, and the document drawn the way the line says it is. **The targets are
+found by computed style rather than by id** - an `overflow-y` of `auto` or
+`scroll` with content taller than the box, and a `resize` of anything but `none`
+under an `overflow` that lets it take effect - so a new demo offering a gesture
+is covered by being written, and the fourteen that offer neither are skipped.
+Neither gesture takes a demo past its box: the figures in the table above are
+still the tallest **Element Observers** reaches, and each gesture is reported
+beside them as a diagnostic - the steps the strip took to its crossing, and the
+box going from 370px to 248px across in the wide frame and 146px to 98px in the
+narrow one.
+
+**A gesture found by style can stop being found, which is the one way this pass
+goes quiet.** Take `resize: horizontal` off `#box` and there is nothing for the
+drag to find, so it asserts nothing and every case stays green over an observer
+no reader can drive. One case at the foot of the file holds against that: the
+pass has to have found each gesture somewhere in the catalog. Counting demos
+would be the wrong guard - one is the right answer today and zero is the right
+answer for a catalog that teaches no observer by gesture - so a catalog that
+genuinely stops teaching one retires the claim there deliberately rather than
+letting it fall silent.
+
+**One of the five things that could break is not pinned by any of this, and the
+DOM is why.** Dropping `root: document.querySelector("#scroller")` from the
+observer, so it reads against the viewport instead of the strip, was measured on
+2026.12.04 as changing nothing at all: the crossing fires at the same scroll
+position, at the same ratio, and the suite reports identical figures. An
+`IntersectionObserver` clips its target against every scrolling ancestor whether
+or not one of them is named as the root, and `#scroller` is such an ancestor - so
+for this layout the option is redundant with the clipping it describes. It still
+earns its place in what the sheet teaches, and it would matter the moment the
+strip stopped clipping or the frame grew shorter than it. What it cannot be is a
+thing a test observes from outside, so **do not read a green suite as saying the
+root is right**; read it as saying the crossing, the drawing, the figures and the
+fit are.
+
 `node --test tools/test-example-selection.mjs` holds all of it: the grant, that
 the markup ships no frame for a `src` to be rewritten on, that an `embed` sheet
 frames the payload the manifest records and every other kind frames nothing,
