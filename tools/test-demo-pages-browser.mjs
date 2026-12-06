@@ -28,7 +28,9 @@
 //   control the order reaches draws an outline of its own or the user agent's.
 // - **Nothing overflows a narrow window.** 320px across, which is the narrow
 //   width this repository has measured at since 2026.10.19 and is well inside
-//   the site's one width breakpoint, `max-width: 767px` in `index.html`. A
+//   the phone query the frame's narrow box comes from, `max-width: 767px` in
+//   `index.html` - the page's row splits at its 1324px measure instead, and a
+//   demo's frame is below that row at either width. A
 //   demo carries no breakpoint of its own, so what is under test is whether it
 //   reflows on its own terms.
 // - **The page is painted in the site's dark theme.** The four values from the
@@ -176,9 +178,11 @@ const FRAME_ROUTE = "/__framed/";
 
 /**
  * The two boxes the page gives a frame, from **Fit the frame** in
- * `CONTRIBUTING.md`: 736 by 672 on the wide layout, and 288 by 832 below the
- * 768px breakpoint, where the frame narrows to the smallest phone the page is
- * drawn for.
+ * `CONTRIBUTING.md`: 736 by 672 at the widths above the page's phone query,
+ * and 288 by 832 below its 767px edge, where the frame narrows to the smallest
+ * phone the page is drawn for. The frame is below the row at every width, so
+ * these two boxes are the page's own measure less its gutter either way and
+ * neither moved when the row's split did.
  *
  * The figures are here so a demo lays out under the walk the way it lays out
  * for a reader, and not because this file holds them - whether a demo fits is

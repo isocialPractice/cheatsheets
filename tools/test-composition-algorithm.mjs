@@ -643,6 +643,11 @@ test("the floors are derived from the language rather than chosen beside it", ()
   assert.equal(FLOORS.displayCap, TOKENS.step);
   // The fill floor is the least filled panel of the eleven, measured at 0.852.
   assert.ok(FLOORS.panelFill <= 0.852 && FLOORS.panelFill > 0.8);
+  // And the accent's floor on paper is the artwork's own lower flanking bar,
+  // which is the thinnest accent shape the record draws on a white ground.
+  assert.equal(FLOORS.accentOnPaper, SHEET_LANGUAGE.rules.lower.height);
+  assert.ok(FLOORS.accentOnPaper < SHEET_LANGUAGE.rules.upper.height);
+  assert.ok(FLOORS.accentOnPaper < SHEET_LANGUAGE.divisions.spine.width);
 });
 
 test("no seed can put a document that fits under a floor", () => {
@@ -1074,11 +1079,12 @@ test("the document records the three figures a seed may move, at the ranges the 
   assert.equal(rows.length, Object.keys(PANEL_FREEDOM).length);
 });
 
-test("and the three floors, each at the value the code enforces", () => {
+test("and the four floors, each at the value the code enforces", () => {
   const body = section("### The floors, and what each is derived from");
   assert.match(body, new RegExp(String.raw`\`displayCap\` \| ${FLOORS.displayCap} px`));
   assert.match(body, new RegExp(String.raw`\`codeCap\` \| ${FLOORS.codeCap} px`));
   assert.match(body, new RegExp(String.raw`\`panelFill\` \| ${FLOORS.panelFill} `));
+  assert.match(body, new RegExp(String.raw`\`accentOnPaper\` \| ${FLOORS.accentOnPaper} px`));
   // The derivation of the code cap, not only its value: the document states
   // the arithmetic, and the arithmetic is what makes the figure defensible.
   assert.match(

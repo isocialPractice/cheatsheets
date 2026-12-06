@@ -17,7 +17,8 @@ says so rather than averaging them.
 > **Status**: everything from **Palette and roles** through **Layout** is
 > implemented. `index.html` declares its language, carries a viewport tag,
 > links the favicon, lays its columns out as a wrapping flex row that
-> collapses to one column below 768px, and since 2026.09.13 draws itself in
+> collapses to one column below its own 1324px measure, and since 2026.09.13
+> draws itself in
 > the palette, the type scale and the 8px step below, in both themes.
 > `tools/test-contrast.mjs` measures every text and background pair the page
 > renders against its floor and fails on one that drops under it, and
@@ -193,7 +194,12 @@ rounded interface would read as belonging to something else.
   `position: fixed` tools panel that made this a desktop only page are gone.
 - Two columns on wide screens: the controls beside the cheatsheet image, as
   a flex row wrapping at a `space-4` gap.
-- One column below 768px, controls first, image beneath at full width.
+- One column below the page's own 1324px measure, controls first, image
+  beneath at the full measure. The split waits for the measure because the
+  panel's 360px basis and the gap come out of the measure before the image's
+  column gets any, so a split row draws the image 424px narrower than a
+  stacked one at the same viewport. Below 1324px each column takes its own
+  measure - 360px for the panel, 900px for the image - rather than the page's.
 - **The example control has room to open its list downward.** A native
   select's list is drawn by the browser and no rule reaches it, so the page
   gives it room instead. The two controls open the instructions panel and the
@@ -239,10 +245,38 @@ page of prose gives the brand's green to its headings rather than to its links.
 | Token | Light | Dark | Why it is here |
 | --- | --- | --- | --- |
 | The `h2` step | 1.5rem / 1.25 | - | The app page has a title and a panel heading and nothing between them. A page split into sections needs the level between |
+| The `h4` to `h6` steps | 1.125rem / 1.35, 1.0625rem / 1.4, 1rem / 1.45 | - | The three levels no page uses yet, sized rather than left to the user agent, which drew them at 16px, 13.28px and 10.72px with symmetric margins |
 | `--font-mono` | `ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace` | - | The app page loads no monospace face because its examples are read off the artwork. The documentation's examples are text on the page |
 | `--code` | `#EEEEF1` | `#0A0C44` | A listing needs a ground of its own, and it has to carry body ink and a link at full strength rather than be a panel text is lightened for |
 | `--brand-green` | `#2E7534` | `#4CAF50` | The brand's green as a role of its own: every heading, `h1` to `h6`, the menu's group labels and the rail on the menu's title. `#4CAF50` is 0.30 from the mark's `#4CAE50` by CIEDE2000, and like it clears no floor on light, at 2.62:1, so the darkened `#2E7534` takes it there |
 | `--accent` | `#2D3A31` | `#DCE4DE` | The one shared token the documentation site draws in values of its own: links, the menu's entries, the page a reader is on, the focus ring and the two anchors. With the green given to the headings, a link is an ink with the green's cast rather than a second green - `#DCE4DE` on dark, and on light the same hue and saturation at the mirrored lightness |
+
+**The heading scale continues downward and stops at the body size.** `h1` to
+`h3` are 2rem / 1.2, 1.5rem / 1.25 and 1.25rem / 1.3 - 32px, 24px and 20px -
+and the steps between them halve: 8 then 4. Carried on, the next step is 2 and
+then the scale meets the 16px body size, which is the floor, because a heading
+set smaller than its own prose is not a heading. So the last two steps are a
+pixel each and `h6` is the body size itself:
+
+| Level | Size | Line height | Margin above | Margin below |
+| --- | --- | --- | --- | --- |
+| `h1` | 2rem, 32px | 1.2 | 0 | `space-2` |
+| `h2` | 1.5rem, 24px | 1.25 | `space-4` | `space-2` |
+| `h3` | 1.25rem, 20px | 1.3 | `space-3` | `space-1` |
+| `h4` | 1.125rem, 18px | 1.35 | `space-2` | `space-1` |
+| `h5` | 1.0625rem, 17px | 1.4 | `space-2` | `space-1` |
+| `h6` | 1rem, 16px | 1.45 | `space-2` | `space-1` |
+
+The line heights climb toward the body's 1.6 by the 0.05 the first three climb
+by. The margin pair stops at a `space-2` over a `space-1`, which is the
+smallest step the page has and still twice the space below it, so a deep
+heading belongs to what follows the way the three above it do. Until
+2026.12.06 the three deeper levels took the brand green and nothing else, so
+an `h4` would have been exactly body size and an `h5` and `h6` smaller than
+both the prose and the 14px menu group labels, each sitting equidistant from
+the text above and below. Nothing failed a floor - the token is 5.33:1 light
+and 7.08:1 dark at every size - which is why the suite was green: it held the
+pairs and nothing held the scale.
 
 A listing is set at 0.9375rem / 1.55 rather than at the body size, because a
 monospace face runs wider than the body face at the same size and the listings
@@ -283,10 +317,45 @@ it already has.
 sheets drawn in the mark's green, so its accent stays that green: `#2E7534` on
 light and `#4CAE50` on dark, under **Palette and roles**. A documentation page
 is prose and headings, and its green is the heading's, so its links take an
-accent that does not compete with them - `#DCE4DE` on dark is 30.0 from
+accent that does not compete with them - `#DCE4DE` on dark is 29.9 from
 `#4CAF50` by CIEDE2000, and 7.4 from the `#F8F8F9` body ink, which leaves the
 underline to say it is a link. Every other shared token is held equal across
 the two stylesheets.
+
+**The two themes order the green's neighbours differently, and the dark page
+carries two greens.** Every token of a theme, measured against that theme's
+`--brand-green` by CIEDE2000, nearest first:
+
+| Light, against `#2E7534` | | Dark, against `#4CAF50` | |
+| --- | --- | --- | --- |
+| `--accent` `#2D3A31` | 24.2 | `--text-secondary` `#9EBEA7` | 18.4 |
+| `--border` `#6F6F8C` | 35.7 | `--accent` `#DCE4DE` | 29.9 |
+| `--text-secondary` `#414566` | 39.1 | `--text` `#F8F8F9` | 35.4 |
+| `--code` `#EEEEF1` | 47.1 | `--border` `#6F6F8C` | 41.6 |
+| `--page` `#F8F8F9` | 48.2 | `--page` `#020433` | 66.8 |
+| `--text` `#020433` | 50.8 | `--code` `#0A0C44` | 67.2 |
+
+On light the accent is the nearest neighbour and no other token is a green:
+`--text-secondary` there is CIELCh hue 290 at chroma 21.1, a violet-blue. On
+dark the nearest is `--text-secondary` instead. `#9EBEA7` is hue 152 at chroma
+17.3, a desaturated green, and it draws `p.lead` and the page footer - and
+`p.lead` sits directly under every `h1`, so the first two things a reader meets
+on a dark page are a saturated green heading and a quiet green paragraph.
+
+**It is recorded rather than levelled**, for the reason the token exists.
+`#9EBEA7` is this record's own **Sage**, under **Palette and roles**, drawn on
+the sheets as well as on the documentation, and every token `docs/docs.css`
+shares with `index.html` carries the app page's value by rule. Moving it on the
+documentation alone would give that half a theme of its own, to settle which of
+two greens is nearer a third. Neither is a contrast fault - `#9EBEA7` is 9.72:1
+on the dark page and `#4CAF50` is 7.08:1 - so this is the method stating what
+it draws rather than a floor being missed. `tools/test-docs-site.mjs` computes
+every figure in the table from the tokens themselves, so a token moved in
+either stylesheet moves the figure with it - which is also how the accent's own
+distance came to be 29.9 here. Both records carried 30.0 until 2026.12.06,
+measured before anything in the repository could compute a CIEDE2000; the
+distance is 29.946, which is 30.0 at two decimals and 29.9 at the one the
+record writes.
 
 **The menu's head is a block of its own.** `p.menu-title` is drawn inverted, in
 `--page` on a block of `--text`, with a `--brand-green` rail a step wide down
@@ -304,9 +373,10 @@ left edge and scrolling in its own right, with the reading column centred in
 what is left of the body and capped at 768px, which is 96 steps. Below 900px it
 is the top of the document, read once and scrolled past, with one fixed anchor
 in the corner that puts a reader back at it from anywhere in a long page. That
-breakpoint is higher than the app page's 768px because the app page has no menu
-to make room for: 900 is where a 280px column and a reading measure stop
-competing for the same screen.
+That breakpoint has nothing to do with the app page's 1324px, which is where
+that page's row splits: 900 is where a 280px column and a reading measure stop
+competing for the same screen, and the app page has no menu column to make room
+for at all.
 
 **The entries wrap below the breakpoint rather than stacking.** Thirteen of
 them stacked, each on a line of its own with the column's padding, make the menu
@@ -671,6 +741,82 @@ substitute green measures 5.33:1 against the one and 5.66:1 against the other.
 The ground has to be named with the ratio or the two records read as a
 contradiction; `api/cheatsheet/contrast.mjs` computes whichever applies rather
 than carrying either.
+
+**Which of the two routes a reader is actually looking at.** The nominated
+green reaches paper two ways, and only one of them is the substitution above.
+A region set as Markdown names it outright: `markdownInks` in
+`api/cheatsheet/markdown.mjs` gives inline code, the list markers and links
+`greenOnWhite` on the region's own ground - the `greenOnWhite` row of the ink
+table under **Markdown regions** - which is a choice rather than a repaint.
+`readableInk` is the other route, and it is a guard rather than a path: it
+fires only on a run of a set's **accent** that has been placed on the white
+body, and no composition on record places one. Composing all 63 catalog sheets
+on 2026.12.06 gives **0 repaint notes** and **0 runs of any set's accent on
+paper** - the runs that land there are the title, the subtitle and the lead-in
+in the `heading` ink and the follow line in the ground colour - against **24
+runs of a set's `greenOnWhite`**, every one of them in the four
+`markdown-writing` sheets and every one of them by the Markdown route.
+
+So a new set reading this is relying on the first route unless it deliberately
+paints a run of its accent onto the white body, which it may: a layout slot
+whose paint is the accent and whose ground is the paper composes, because the
+substitution is what makes it legible and `assertReadable` admits it on that
+basis. `tools/test-set-compositions.mjs` composes such a document, so the guard
+is held by a sheet rather than by a direct call to the function.
+
+##### The accent's drawn thickness
+
+The substitution is about a run of text. The accent's other work on paper is
+shapes - the rail, the divider above the footer, the two bars flanking the
+title - and those stay at the ratios above by decision, because a shape is a
+fill rather than something to read. What they owe a reader instead is being
+visible as shapes, and that is a thickness rather than a colour.
+
+**The page draws a 3600 px sheet in whatever its column leaves**, so a shape's
+drawn thickness is its sheet thickness at the column's scale. At the narrowest
+width the suite draws a sheet - a 390 px phone, where the row is one column and
+the sheet box is 358 px with the artwork inside its one pixel border at 356 -
+the scale is 356/3600, so a step is 4.75 device pixels, a half step 2.37, the
+artwork's lower bar 1.98 and a quarter step 1.19.
+
+A quarter step is where the accent stops being a shape. Measured off a raster
+on 2026.12.05 at 1:1 device pixels, three compositions drew their thinnest bars
+at a quarter step and all three lost the colour:
+
+| Composition | Bar | Drawn | Rastered | Asked for |
+| --- | --- | --- | --- | --- |
+| `javascript-dom` | lower pair | 1.19 px | `#D8ECFA`, 1.21:1 | `#66B3EB`, 2.28:1 |
+| `javascript-elements` | lower pair | 1.19 px | `#5BDDD4`, 1.65:1 | `#2FD4C8`, 1.85:1 |
+| `javascript-statements` | upper pair | 1.19 px | `#F9C7BA`, 1.51:1 | `#F28A6E`, 2.43:1 |
+
+**So the floor is `accentOnPaper`, 20 px**, which is the artwork's own lower bar
+and therefore the thinnest accent shape this record has ever drawn on paper. The
+three compositions above take it in place of their quarter step, each keeping
+the `y` the record gives it so the edge it brackets the title with is where it
+was. Raising the accent's contrast instead is not available: it is deliberately
+under both floors here so the substitution above stays live, and raising it
+would kill that.
+
+**What the floor buys, and what it does not.** At the floor the three read as
+the eleven read, because it is the eleven's own figure. Measured on 2026.12.06
+at the same width, the artwork's lower bar rasters to `#96CF98` at 1.80:1
+against the 2.80:1 its green asks for, and the raised bars land in the same
+band, 1.44 to 2.33:1 against the 1.85 to 2.43 theirs ask for.
+
+That band is wide because **a bar under two device pixels is drawn where the
+pixel grid puts it**. A 1.98 px bar covers one row fully and shares the next, or
+shares two, depending on a fraction neither the record nor the page controls: at
+a 320 px viewport, where the artwork is 286 px and the same bar is 1.59 px, it
+samples its exact `#4DAE51` at one offset and `#B0DBB2` at 1.54:1 at another.
+So the floor is not a promise about what a reader sees at the smallest size. It
+is the point below which the shape cannot survive **any** alignment - a quarter
+step has no fully covered row to find - and the page's answer for a reader who
+needs the artwork smaller than that is the full size link it already carries,
+not a thicker rule.
+
+`tools/test-set-composition-bands-browser.mjs` holds every accent shape each
+composition draws, at that width on the real page, to the floor and to its
+drawn figure.
 
 Every other pairing the sheets use clears its floor:
 
@@ -1214,7 +1360,7 @@ one of them happened to be full.
 A run that does not fit is stepped down until it does, and that has to stop
 somewhere. Until the floors landed it stopped at a one pixel cap, which is a
 sixth of a display pixel and is not text. `FLOORS` in `language.mjs` is where
-it stops instead. Each of the three is derived from something already measured
+it stops instead. Each of the four is derived from something already measured
 rather than chosen:
 
 | Floor | Value | Bounds | Where the figure comes from |
@@ -1222,6 +1368,7 @@ rather than chosen:
 | `displayCap` | 48 px | How small a heading, subtitle, lead-in or follow line may be set | One step of cap height, which is 8.0 display pixels. The step is the unit the whole sheet is drawn to, so a run below one step is set smaller than the grid it sits on can address. The four measured caps - 220, 154, 141, 112 - are each a multiple of it or close to one |
 | `codeCap` | 34 px | How small a line of the example may be set | The cap the **minimum** measured line spacing yields, at the share of the spacing a cap takes: `floor(56 x 0.62)`. The most crowded of the eleven panels is therefore exactly at this floor, which is the point - it is the tightest the artwork itself ever got, not a figure invented under it |
 | `panelFill` | 0.85 | How little of the code panel the example may occupy | The least filled panel of the eleven. `CompareArrayFunction.jpg` measures 0.852 and three others measure 0.966, so 0.85 is the sparsest the artwork ever was. A generated sheet under it is outside the record rather than merely airy |
+| `accentOnPaper` | 20 px | How thin an accent shape crossing the white body may be drawn, on its narrow side | The thinnest the artwork draws one: the lower of the two bars flanking the title, against the upper one's 45. The page draws a 3600 px sheet in whatever its column leaves, so at the narrowest width the suite draws one the floor is 1.98 device pixels and a quarter step is 1.19 - which is where the accent stops being a shape. **The accent's drawn thickness** below has the readings |
 
 The share in the middle row, 0.62, is the one type size this document does not
 record, so it is derived from the spacing rather than measured. It is named
@@ -1812,9 +1959,16 @@ alternative was narrowing the mark square, and it is the wrong one: the square i
 the footer's own link area, so a sheet whose follow line fitted would be a sheet
 whose brand was harder to press.
 
-**The bars flanking the title are a matched pair of hairlines**, both a quarter
-step deep against the recorded thick-over-thin and the third's half step pair,
-and both nine steps long, which is the artwork's length. That length is not a
+**The bars flanking the title are a matched pair of hairlines**, both at
+`accentOnPaper` - the artwork's own 20 px lower bar - against the recorded
+thick-over-thin and the third's half step pair, and both nine steps long, which
+is the artwork's length. They were a matched pair at a quarter step until
+2026.12.06, which is 1.19 device pixels at the narrowest width the page draws a
+sheet and rastered to `#5BDDD4` at 1.65:1 against the azure's 1.85; **The
+accent's drawn thickness** has the readings and the floor. Each keeps the `y`
+the record gives it, so the upper bar grew the 8 px toward the title and the
+lower one away from it, and the pair is still matched and still the thinnest of
+the composed heads. That length is not a
 free choice: the title's measure is the canvas less a bar and a gutter either
 side, so a longer bar is a narrower measure, and at nine steps and a two step
 gutter the measure comes out at the recorded 2544. A title below the follow line
@@ -2007,10 +2161,13 @@ and the third by 16.95.
 The two hairlines flanking the title are **thin over thick**, which is the
 recorded pair inverted and the plainest difference between this head and the
 artwork's at a glance. The recorded bars are 45 px over 20, the third's a
-matched pair at half a step and the fourth's a matched pair at a quarter; these
-are a quarter step over a half, so the weight gathers under the title rather
-than over it and the title reads as sitting on a line rather than hanging from
-one. Both bracket the title half a step above its ink and half a step below its
+matched pair at half a step and the fourth's a matched pair at `accentOnPaper`;
+these are `accentOnPaper` over a half step, so the weight gathers under the
+title rather than over it and the title reads as sitting on a line rather than
+hanging from one. The thin one was a quarter step until 2026.12.06, where it
+rastered to `#F9C7BA` at 1.51:1 against the coral's 2.43; it keeps its `y`, so
+the band's top edge still carries it and the 8 px it gained went toward the
+title. **The accent's drawn thickness** has the readings and the floor. Both bracket the title half a step above its ink and half a step below its
 baseline, so they move with it the way the stack does, and the upper one lands
 on the band's own top edge - which is the arithmetic of a title placed half a
 step in rather than a second decision.
@@ -2314,11 +2471,15 @@ descender reaches 1017.01 px against a band foot at 1056, so it clears by
 by 33.12, the recorded composition by 32.89 and the third by 16.95.
 
 The two bars flanking the title are **thick over thin**, which is the recorded
-direction written at the step. The recorded pair is 45 px over 20 and neither
-figure divides the step; the third's are a matched pair at half a step, the
-fourth's a matched pair at a quarter, and the fifth's a quarter over a half.
-These two azure rules are a half step over a quarter, so the weight gathers above
-the title the way the artwork gathers it and both figures divide the grid. Both
+direction written at the step above the floor. The recorded pair is 45 px over
+20; the third's are a matched pair at half a step, the fourth's a matched pair
+at `accentOnPaper`, and the fifth's `accentOnPaper` over a half step. These two
+azure rules are a half step over `accentOnPaper`, so the weight gathers above
+the title the way the artwork gathers it. The thin one was a quarter step until
+2026.12.06 and was the pair that read worst of the three measured, `#D8ECFA` at
+1.21:1 against the azure's 2.28, which is the azure gone; it keeps its `y`, so
+the 8 px it gained went downward, away from the title. **The accent's drawn
+thickness** has the readings and the floor. Both
 bracket the title half a step above its ink and half a step below its baseline,
 so they move with it the way the stack does, and the upper one lands on the
 band's own top edge - which is the arithmetic of a title placed half a step in

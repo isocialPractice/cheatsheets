@@ -50,7 +50,8 @@
   "floors": {
     "displayCap": 48,
     "codeCap": 34,
-    "panelFill": 0.85
+    "panelFill": 0.85,
+    "accentOnPaper": 20
   },
   "contrastHolds": true,
   "contrast": [

@@ -210,6 +210,25 @@ export function contrastRatio(a, b) {
  * for and inventing one would mean a sheet quietly drawn in a palette nobody
  * chose.
  *
+ * **This is the guard, and not how the nominated green reaches paper today.**
+ * Composing all 63 catalog sheets on 2026.12.06 gives 0 repaint notes and no
+ * run of any set's accent asked for on the white ground: the runs that land on
+ * paper are the title, the subtitle and the lead-in in the `heading` ink and
+ * the follow line in the ground colour, and none of them is the accent. The
+ * `greenOnWhite` a reader actually sees - 24 runs, all four `markdown-writing`
+ * sheets - gets there because `markdownInks` in `markdown.mjs` names
+ * `colors.greenOnWhite` outright for inline code, the list markers and links,
+ * which is a choice rather than a substitution and never reaches this
+ * function.
+ *
+ * So what this guards is a set that puts its accent on the white body, which
+ * no composition on record does yet. A composition may: it is a layout slot
+ * whose paint is `green` and whose ground is `white`, and `assertReadable`
+ * admits one because the substitution makes it legible. `composeSheet` then
+ * repaints the run and says so in the variation's notes, and
+ * `tools/test-set-compositions.mjs` composes exactly that document so the
+ * route is covered by a sheet rather than by a bare call.
+ *
  * @param {string} ink
  * @param {string} ground
  * @param {typeof SHEET_LANGUAGE} [language]

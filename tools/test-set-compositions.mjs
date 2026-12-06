@@ -525,6 +525,56 @@ for (const id of COMPOSED) {
     assert.equal(readableInk(colors.green, colors.navy, { colors, contrast }), colors.green);
   });
 
+  test(`${id}: a run of the accent placed on paper is repainted by the sheet, not only by the call`, () => {
+    // The case above is a direct call, and so is every other hold on
+    // `readableInk` in the suite. Nothing composed reached the function:
+    // composing all 63 catalog sheets on 2026.12.06 gives 0 repaint notes and
+    // no run of any set's accent asked for on the white ground, because the
+    // runs that land on paper take the `heading` ink or the ground colour. The
+    // `greenOnWhite` a reader sees in the four `markdown-writing` sheets is
+    // `markdownInks` naming it outright, which never passes through here.
+    //
+    // So the guard is exercised by the thing it guards: a layout that paints
+    // the lead-in in the set's accent and leaves it on the paper, which is the
+    // one shape of composition the record says this exists for. The slot is
+    // the only change - every other figure is the set's own - so what the case
+    // measures is the substitution and not a second layout.
+    const { colors } = compositionNamed(id).theme;
+    const base = compositionNamed(id).layout;
+    const layout = {
+      ...base,
+      name: `${base.name}-accent-on-paper`,
+      slots: base.slots.map((slot) => (slot.name === "lead-in" ? { ...slot, paint: "green" } : slot)),
+    };
+    const onPaper = base.slots.find((slot) => slot.name === "lead-in");
+    assert.equal(onPaper.ground, "white", "the lead-in is not set on the paper in this layout");
+
+    const { composition, variation } = composeSheet({ ...ONE_LINE, composition: id }, { seed: 1, layout });
+    // The note names both colours, so a reader of the report can see which
+    // substitution happened rather than only that one did.
+    const note = variation.notes.find((one) => /was repainted from/.test(one));
+    assert.ok(note, `${id}: composing the accent onto the paper produced no repaint note`);
+    assert.match(note, new RegExp(`from ${colors.green} to ${colors.greenOnWhite}\\b`));
+    // The drawn element carries the substituted ink, and so does the pairing
+    // the contrast report measured - which is the half a direct call cannot
+    // show, since the ink reaching the artwork is `composeSheet`'s doing.
+    const element = composition.toDocument().elements.find((one) => one.name === "lead-in");
+    assert.equal(element.fill, colors.greenOnWhite, `${id}: the drawn lead-in kept the accent`);
+    const measured = drawn(variation, "lead-in");
+    assert.equal(measured.ink, colors.greenOnWhite);
+    assert.equal(measured.ground, colors.white);
+    assert.ok(measured.holds, `${id}: the repainted lead-in still misses the text floor`);
+    assert.ok(variation.contrastHolds);
+    // And the recorded layout is untouched: without the slot change nothing is
+    // repainted, which is the state the catalog is in.
+    const asRecorded = composeSheet({ ...ONE_LINE, composition: id }, { seed: 1 });
+    assert.deepEqual(
+      asRecorded.variation.notes.filter((one) => /was repainted from/.test(one)),
+      [],
+      `${id}: the set repaints a run as recorded, so the case above proves nothing`
+    );
+  });
+
   test(`${id}: the type scale is the anchor at the factors recorded, and the stems derive`, () => {
     const theme = compositionNamed(id).theme;
     const rows = rowsOf(sectionOf(scaleHeading(own), own));

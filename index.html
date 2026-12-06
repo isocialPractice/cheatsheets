@@ -186,7 +186,7 @@
  }
  /* The panel column keeps its 360px basis on a wide screen. "min-width: 0" is
     what stops the widest option in the dropdown raising the column's own
-    minimum above that basis and wrapping the row early, before the 768px
+    minimum above that basis and wrapping the row early, before the 1324px
     breakpoint below has had a chance to decide. */
  div.row > div.col:first-child {
   flex: 0 1 360px;
@@ -222,9 +222,10 @@
     whole measure, and the measure is what decides its height: these demos lay
     out in a wrapping row of buttons over a log panel, so they are tall when
     they are narrow and short when they are wide, and the sheet's column is
-    344px wide at a 768px viewport even though the layout there is still the
-    wide one. Beside the sheet the frame would have been at its tallest
-    exactly where the page had least room for it.
+    344px wide in a split row at a 768px viewport - which is why the row no
+    longer splits there, and why the frame is still placed below it. Beside the
+    sheet the frame would have been at its tallest exactly where the page had
+    least room for it.
 
     The two heights are measured rather than chosen, from the five demos that
     existed when the frame was fixed, at every width the frame can take, after
@@ -330,7 +331,35 @@
   width: 100%;
   height: auto;
  }
- @media (max-width: 767px) {
+ /* The row splits at the page's own measure and nowhere earlier, which is the
+    only width where splitting pays for itself. Below 1324px the two columns
+    cannot both have what they were sized for: the panel's 360px basis and a
+    space-4 gap come out of the measure first, so a split row draws the sheet
+    424px narrower than a stacked one at the same viewport, and the sheet is
+    sized by its column.
+
+    Measured in Chromium on 2026.12.05, one sheet at 1:1 device pixels, when
+    the row still split at 768px: a 760px viewport drew the sheet at 728px and
+    its code at 13.78 page px, and 768px drew it at 344px and 6.51 page px.
+    Eight pixels of viewport more than halved the drawing, and the whole 768 to
+    1150 band drew it smaller than the stacked layout did - at 768px smaller
+    even than the 358px a 390px phone gets. The arithmetic says so for every
+    width under the measure, not only at the step: stacked is min(viewport less
+    the gutter, 900) and split is the viewport less 424, and the two are equal
+    at 1324 and nowhere below it.
+
+    So the sheet's drawn width now rises with the viewport and never falls, and
+    `tools/test-page-structure-browser.mjs` walks 320px to 1400px asserting it.
+
+    Each column takes its own measure while the row is stacked rather than the
+    page's. Both caps are `min(100%, ...)`, so they resolve to 100% on a phone
+    and nothing under about 392px changes: what they stop is a full width panel
+    handing `select { width: 100% }` a 1257px control at 1323px, and the sheet
+    sitting capped and left aligned inside a column 391px wider than itself -
+    the stranded ground the measure was set to 1324 to remove in the first
+    place. Capped, the sheet still ends exactly where its own column ends at
+    every width. */
+ @media (max-width: 1323px) {
   div.row {
    flex-direction: column;
    gap: var(--space-2);
@@ -340,11 +369,23 @@
    flex: 1 1 auto;
    width: 100%;
   }
-  /* A step tighter again below the breakpoint, where the panel is as wide as
-     the page and the page is all the room there is. At 375px the gutter leaves
-     343, the panel's border takes 2 and a space-1 padding takes 16, so the
-     control gets 325 against the 310 the widest label needs. A space-2 padding
-     would leave 309 - one pixel short, which is the whole of this. */
+  div.row > div.col:first-child {
+   max-width: min(100%, 360px);
+  }
+  div.row > div.col:last-child {
+   max-width: min(100%, 900px);
+  }
+ }
+ /* The phone's own query, and it is not the row's. Both rules below are about
+    how little room the page has rather than about how the row is arranged, so
+    neither moved with the split: a page under 768px wide is a phone whichever
+    way its row runs, and a stacked row at 1000px is not. */
+ @media (max-width: 767px) {
+  /* A step tighter again on a phone, where the panel's cap is the whole page
+     and the page is all the room there is. At 375px the gutter leaves 343, the
+     panel's border takes 2 and a space-1 padding takes 16, so the control gets
+     325 against the 310 the widest label needs. A space-2 padding would leave
+     309 - one pixel short, which is the whole of this. */
   div.tools {
    padding: var(--space-1);
   }

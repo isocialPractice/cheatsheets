@@ -39,6 +39,123 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.22.0]
+
+Five findings from the colour method's own surfaces, queued by the 2026.12.05
+UI/UX review. A minor: a new floor on the design language's public `FLOORS`, a
+breakpoint moved on the app page, three set compositions drawing one bar
+thicker, and three heading levels the documentation site had never sized. No
+document model, theme, layout or command line surface moved, and four of the
+seven compositions draw byte for byte as before. The variation report gains the
+new floor beside the other three, so `tools/fixtures/sheet.variation.json` moved
+by those two lines and the SVG and PNG pinned beside it did not move at all.
+
+### Changed
+
+- **The app page's row splits at its own measure, 1324px, rather than at
+  768px.** The panel's 360px basis and a `space-4` gap come out of the measure
+  before the sheet's column gets any, so a split row draws the sheet 424px
+  narrower than a stacked one at the same viewport - which made widening the
+  window shrink the drawing. Measured on 2026.12.05 in Chromium at 1:1 device
+  pixels: a 760px viewport drew the sheet at 728px and its code at 13.78 page
+  px, and 768px drew it at 344px and 6.51 page px, smaller even than the 358px
+  a 390px phone gets, and it did not reach 728px again until about 1150px. The
+  arithmetic holds at every width and not only at the step: stacked is
+  `min(viewport less the gutter, 900)` and split is the viewport less 424, and
+  the two are equal at 1324 and nowhere below it. Each column now takes its own
+  measure while stacked - `min(100%, 360px)` and `min(100%, 900px)` - so the
+  panel does not hand `select { width: 100% }` a 1257px control at 1323px and
+  the sheet still ends exactly where its own column ends at every width. Both
+  caps resolve to 100% under about 392px, so nothing on a phone changed.
+- **The two rules that stayed at 767px are the phone's**, not the row's: the
+  tools panel's tighter padding, justified at 375px, and the demo frame's 832px
+  height, justified at the 288px frame. The frame is below the row at either
+  width, so neither figure moved.
+- **`FLOORS.accentOnPaper`, a floor on how thin an accent shape crossing the
+  white body may be drawn.** 20 sheet pixels, which is the artwork's own lower
+  flanking bar and therefore the thinnest the record has ever drawn on paper.
+  The accent is deliberately under both contrast floors there so that
+  `greenOnWhite` stays live, so what the shapes owe a reader is thickness
+  rather than contrast. The page draws a 3600px sheet in whatever its column
+  leaves, so at the narrowest width the suite draws one - a 390px phone, where
+  the artwork is 356px inside a 358px box - a quarter step is 1.19 device
+  pixels. Measured off a raster on 2026.12.05, all three compositions drawing a
+  quarter step lost the colour: `javascript-dom`'s lower pair rastered
+  `#D8ECFA` at 1.21:1 against the azure's 2.28, `javascript-elements`' at 1.65
+  against 1.85 and `javascript-statements`' upper at 1.51 against 2.43.
+- **Those three bars are drawn at the floor instead**, each keeping the `y` the
+  record gives it so the edge it brackets the title with is where it was: the
+  fourth composition is a matched pair at the floor, the fifth is the floor over
+  a half step, and the sixth a half step over the floor. All five pairs on
+  record stay distinct and every set keeps its own direction. At the floor they
+  read as the eleven read, because it is the eleven's figure.
+- **The documentation site sizes `h4` to `h6`.** They took the brand green and
+  nothing else, so the user agent drew them at 16px, 13.28px and 10.72px - an
+  `h4` exactly the body size, an `h5` and `h6` smaller than both the 16px prose
+  and the 14px menu group labels, each with symmetric 21 to 25px margins so it
+  sat equidistant from the text above and below instead of belonging to what
+  follows. The scale continues instead: its steps halve, 32 to 24 to 20 to 18,
+  and then meet the 16px body size, which is the floor because a heading set
+  smaller than its own prose is not a heading - so the last two steps are a
+  pixel each and `h6` is the body size. Line heights carry on toward the body's
+  1.6, and the margin pair stops at a `space-2` over a `space-1`.
+
+### Fixed
+
+- **The dark theme's note about its own greens.** `docs/docs.css` recorded that
+  the accent "leaves the headings the only green on the page". It does not: the
+  dark `--text-secondary` `#9EBEA7` is CIELCh hue 152 at chroma 17.3 and sits
+  18.4 from `#4CAF50`, nearer than the accent's 29.9, and it draws `p.lead` and
+  the footer - so the first two things a reader meets on a dark page are a
+  saturated green heading and a quiet green paragraph. On light the order is the
+  other way, `#414566` being a violet-blue 39.1 away. The token is kept and the
+  note corrected: `#9EBEA7` is the record's own **Sage**, drawn on the sheets as
+  well, and every token the two stylesheets share carries the app page's value
+  by rule, so moving it on one page would give that half a theme of its own to
+  settle which green is nearest a third. Neither green misses a floor.
+- **The accent's distance from the green is 29.9, not 30.0.** Both records
+  carried 30.0, measured before anything here could compute a CIEDE2000. It is
+  29.946 - 30.0 at two decimals, 29.9 at the one the record writes.
+- **What `readableInk` actually guards.** `contrast.mjs` described it as what
+  turns the sheets' green into `greenOnWhite` on a light ground, and composing
+  all 63 catalog sheets on 2026.12.06 gives 0 repaint notes and no run of any
+  set's accent asked for on the white ground. The 24 runs of a set's
+  `greenOnWhite` a reader does see, all four `markdown-writing` sheets, get
+  there because `markdownInks` names it outright for inline code, the list
+  markers and links. Both files now say which route is which, and that
+  `readableInk` is the guard for a set that puts its accent on the white body,
+  which none does yet.
+
+### Added
+
+- **A case that walks the viewport from 320px to 1400px** with a sheet chosen
+  and asserts the drawn width of `#curCheatSheet` never decreases, in
+  `tools/test-page-structure-browser.mjs`. It fails at the 767 to 768 step on
+  the old breakpoint. The scan beside it asked where the row changes shape,
+  which a correct breakpoint and a costly one look identical under.
+- **A case per composition holding every accent shape on the white body to the
+  floor**, in `tools/test-set-composition-bands-browser.mjs`, read off the real
+  page at the narrow width rather than computed from the sheet's own figures.
+- **CIEDE2000, held to the Sharma, Wu and Dalal (2005) test data**, in
+  `tools/test-docs-site.mjs`, with cases that measure every neighbour figure in
+  the record's new ordering table and every figure in the stylesheet's dark
+  comment from the tokens beside them. The repository's only colour difference
+  before this was a CIE76 in the bands suite, a different metric, so the
+  CIEDE2000 figures in both records were quoted rather than measured.
+- **Cases for the heading scale**, holding every level to a size, a line height
+  and a step margin pair, no level under the body size, the six descending, and
+  the whole scale against the table in `DESIGN_LANGUAGE.md`.
+- **A case composing a document that puts a set's accent on the paper**, in
+  `tools/test-set-compositions.mjs`, asserting the repaint note names both
+  colours and that the drawn element and the measured pairing carry the
+  substituted ink. Every other hold on `readableInk` is a direct call.
+- **The record**, in `DESIGN_LANGUAGE.md`: **The accent's drawn thickness** with
+  the readings, the floor and what a sub-two-pixel bar does to the pixel grid;
+  the heading scale table and the green's neighbour ordering per theme under
+  **The documentation site**; which of the two routes carries `greenOnWhite` to
+  paper; the new floors row; and the app page's breakpoint wherever it was
+  stated as 768px.
+
 ## [1.0.0-alpha.1.21.2]
 
 The demo walk drives the two observers a button cannot reach. A patch: one

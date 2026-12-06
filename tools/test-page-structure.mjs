@@ -39,10 +39,32 @@ test("the columns lay out with a wrapping flex row", () => {
   assert.match(style, /div\.row\s*\{[^}]*flex-wrap:\s*wrap/);
 });
 
-test("the layout collapses to a single column below the 768px breakpoint", () => {
+test("the layout collapses to a single column below the page's own measure", () => {
+  // The split used to happen at 768px, where it cost the sheet 424px of drawn
+  // width: the panel's basis and the gap come out of the measure before the
+  // sheet's column gets any, so a split row is narrower than a stacked one at
+  // every viewport under 1324px. The breakpoint is the measure itself now, and
+  // `tools/test-page-structure-browser.mjs` holds the consequence - the drawn
+  // sheet never narrows as the viewport widens.
+  const query = style.match(/@media\s*\(max-width:\s*1323px\)\s*\{[\s\S]*?\n\s\}/);
+  assert.ok(query, "expected a max-width: 1323px media query");
+  assert.match(query[0], /flex-direction:\s*column/);
+  // Each column takes its own measure while stacked, so the panel does not
+  // hand a full width page to `select { width: 100% }` and the sheet is not
+  // left aligned inside a column wider than its own cap.
+  assert.match(query[0], /div\.row > div\.col:first-child\s*\{[^}]*max-width:\s*min\(100%,\s*360px\)/);
+  assert.match(query[0], /div\.row > div\.col:last-child\s*\{[^}]*max-width:\s*min\(100%,\s*900px\)/);
+});
+
+test("the phone's query is the page's room rather than the row's arrangement", () => {
+  // The two rules that stayed at 767px when the row's split moved to the
+  // measure. Both are about how little room a phone has, which a stacked row
+  // at 1000px does not share.
   const query = style.match(/@media\s*\(max-width:\s*767px\)\s*\{[\s\S]*$/);
   assert.ok(query, "expected a max-width: 767px media query");
-  assert.match(query[0], /flex-direction:\s*column/);
+  assert.doesNotMatch(query[0], /flex-direction:\s*column/);
+  assert.match(query[0], /div\.tools\s*\{[^}]*padding:\s*var\(--space-1\)/);
+  assert.match(query[0], /div\.demo iframe\s*\{[^}]*height:\s*832px/);
 });
 
 test("the sheet scales down rather than overflowing a narrow screen", () => {

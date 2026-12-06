@@ -742,8 +742,20 @@ const FOURTH_LANGUAGE = {
   rules: {
     width: FOURTH_BAR.width,
     gap: STEP,
-    upper: { height: STEP / 4, y: FOURTH_STACK.titleInkTop - STEP / 2 },
-    lower: { height: STEP / 4, y: FOURTH_STACK.titleBaseline + STEP / 2 },
+    // A matched pair at the accent's floor on paper, which until 2026.12.06 was
+    // a matched pair at a quarter step. A quarter step is 1.19 device pixels at
+    // the narrowest width the page draws a sheet, and these two rastered to
+    // `#5BDDD4` at 1.65:1 against the 1.85:1 the azure asks for. The floor is
+    // `FLOORS.accentOnPaper`, the artwork's own lower bar, and the pair is
+    // still matched and still the thinnest of the composed heads.
+    //
+    // Each keeps the `y` it had, so the upper bar grows the 8 px toward the
+    // title - leaving 28 px rather than 36 between it and the title's ink - and
+    // the lower bar grows away from it. Both edges the record describes, the
+    // one half a step off the title's ink and the one half a step off its
+    // baseline, are where they were.
+    upper: { height: FLOORS.accentOnPaper, y: FOURTH_STACK.titleInkTop - STEP / 2 },
+    lower: { height: FLOORS.accentOnPaper, y: FOURTH_STACK.titleBaseline + STEP / 2 },
     gutter: FOURTH_BAR.gutter,
     measure: SHEET_LANGUAGE.canvas - 2 * (FOURTH_BAR.width + FOURTH_BAR.gutter),
   },
@@ -1071,7 +1083,12 @@ const FIFTH_LANGUAGE = {
     // under it does. The upper hairline lands on the band's own top edge, which
     // is the arithmetic of a title placed half a step in rather than a second
     // decision.
-    upper: { height: STEP / 4, y: FIFTH_STACK.titleInkTop - STEP / 2 },
+    //
+    // The thin one is `FLOORS.accentOnPaper` rather than the quarter step it
+    // was until 2026.12.06, where it rastered to `#F9C7BA` at 1.51:1 against
+    // the 2.43:1 the coral asks for. It keeps its `y`, so the band's top edge
+    // still carries it and the 8 px it gains go toward the title.
+    upper: { height: FLOORS.accentOnPaper, y: FIFTH_STACK.titleInkTop - STEP / 2 },
     lower: { height: STEP / 2, y: FIFTH_STACK.titleBaseline + STEP / 2 },
     gutter: FIFTH_BAR.gutter,
     measure: SHEET_LANGUAGE.canvas - 2 * (FIFTH_BAR.width + FIFTH_BAR.gutter),
@@ -1428,8 +1445,14 @@ const SIXTH_LANGUAGE = {
     // under it does. The upper bar lands on the band's own top edge, which is
     // the arithmetic of a title placed half a step in rather than a second
     // decision.
+    //
+    // The thin one is `FLOORS.accentOnPaper` rather than the quarter step it
+    // was until 2026.12.06. It is the pair that read worst of the three
+    // measured: at a quarter step these rastered to `#D8ECFA` at 1.21:1
+    // against the 2.28:1 the azure asks for, which is the azure gone. It keeps
+    // its `y`, so the 8 px it gains go downward, away from the title.
     upper: { height: STEP / 2, y: SIXTH_STACK.titleInkTop - STEP / 2 },
-    lower: { height: STEP / 4, y: SIXTH_STACK.titleBaseline + STEP / 2 },
+    lower: { height: FLOORS.accentOnPaper, y: SIXTH_STACK.titleBaseline + STEP / 2 },
     gutter: SIXTH_BAR.gutter,
     measure: SHEET_LANGUAGE.canvas - 2 * (SIXTH_BAR.width + SIXTH_BAR.gutter),
   },

@@ -693,10 +693,12 @@ offers a link to the same demo in its own tab, which is where a reader goes for
 the half the sandbox withholds.
 
 **Fit the frame.** Its height is fixed, measured from the five demos that
-existed when it was fixed, at every width the page can give them: **672px** on
-the wide layout, where the frame is 736px across at its narrowest, and
-**832px** below the 768px breakpoint, where it narrows to 288px on the smallest
-phone. Both are the tallest demo rounded up to the page's 8px step. A taller
+existed when it was fixed, at every width the page can give them: **672px**
+above the page's phone query, where the frame is 736px across at its narrowest,
+and **832px** below its 767px edge, where it narrows to 288px on the smallest
+phone. The frame sits below the row at every width, so its box is the page's
+own measure less its gutter and neither figure moved when the row's split moved
+to 1324px. Both are the tallest demo rounded up to the page's 8px step. A taller
 demo scrolls inside the frame rather than being clipped, which is the fallback
 and not the intention - a demo that needs more room is better split than
 scrolled.

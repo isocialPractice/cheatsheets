@@ -208,7 +208,10 @@ function readLayout() {
 }
 
 test("the two columns start at the same height on a wide screen", { skip }, async () => {
-  const page = await openPage(1280, 900);
+  // 1400 rather than the 1280 this used until 2026.12.06: the row splits at
+  // the page's own 1324px measure now, because a split row under it draws the
+  // sheet 424px narrower than a stacked one does.
+  const page = await openPage(1400, 900);
   const layout = await page.evaluate(readLayout);
   await page.close();
 
@@ -224,17 +227,17 @@ test("the two columns start at the same height on a wide screen", { skip }, asyn
 });
 
 test(
-  "the row changes shape exactly once between 1280px and 360px, at the breakpoint",
+  "the row changes shape exactly once between 1400px and 360px, at the breakpoint",
   { skip },
   async () => {
-    const page = await openPage(1280, 900);
+    const page = await openPage(1400, 900);
     const transitions = [];
     const escapes = [];
     const overflows = [];
     const stranded = [];
     let previous = null;
 
-    for (let width = 1280; width >= 360; width--) {
+    for (let width = 1400; width >= 360; width--) {
       await page.setViewportSize({ width, height: 900 });
       const layout = await page.evaluate(readLayout);
       if (previous !== null && layout.twoColumns !== previous) {
@@ -242,18 +245,18 @@ test(
       }
       if (!layout.sheetInsideColumn) escapes.push(width);
       if (layout.overflow > 0) overflows.push(width);
-      // Two columns only: below the breakpoint the sheet fills its column by
-      // rule and there is nothing for this to catch. It was measured at 176px
-      // on 2026.09.13 at every width from 1025px up, worst at exactly the
-      // 1200px `body { max-width }` then carried.
-      if (width >= 769 && layout.sheetTrailingGap > 32) {
+      // Measured at 176px on 2026.09.13 at every width from 1025px up, worst
+      // at exactly the 1200px `body { max-width }` then carried. Below the
+      // breakpoint the sheet's own column is capped at the sheet's cap, so the
+      // two edges are together there as well and the scan reads every width.
+      if (layout.sheetTrailingGap > 32) {
         stranded.push({ width, gap: layout.sheetTrailingGap });
       }
       previous = layout.twoColumns;
     }
     await page.close();
 
-    assert.deepEqual(transitions, [{ from: 768, to: 767, twoColumns: false }]);
+    assert.deepEqual(transitions, [{ from: 1324, to: 1323, twoColumns: false }]);
     assert.deepEqual(escapes, [], "the sheet left its column at these widths");
     assert.deepEqual(overflows, [], "the page scrolled sideways at these widths");
     assert.deepEqual(
@@ -263,6 +266,44 @@ test(
     );
   }
 );
+
+test("the drawn sheet never narrows as the viewport widens", { skip }, async () => {
+  // The other half of the scan above, and the one the 768px breakpoint failed.
+  // That scan asks where the row changes shape; this asks what the change cost
+  // the reader, which is the thing a reader can actually see.
+  //
+  // Measured on 2026.12.05 over 21 widths from 320 to 1600, one sheet at 1:1
+  // device pixels: 760px drew the sheet at 728px, 768px at 344px, 800px at
+  // 376px, 1024px at 600px, and it did not reach 728px again until about
+  // 1150px. A reader who widened the window watched the drawing halve, and no
+  // case here could see it - the scan above reported one clean transition at
+  // exactly that step, which is what a correct breakpoint also looks like.
+  //
+  // Walked upward rather than down, so a failure names the step that lost
+  // width in the direction a reader resizes.
+  const page = await openPage(320, 900);
+  const drops = [];
+  let widest = 0;
+  let previous = null;
+  for (let width = 320; width <= 1400; width++) {
+    await page.setViewportSize({ width, height: 900 });
+    const { sheetWidth } = await page.evaluate(readLayout);
+    if (previous !== null && sheetWidth < previous.sheetWidth) {
+      drops.push({
+        from: `${previous.width}px drew ${previous.sheetWidth}px`,
+        to: `${width}px drew ${sheetWidth}px`,
+      });
+    }
+    widest = Math.max(widest, sheetWidth);
+    previous = { width, sheetWidth };
+  }
+  await page.close();
+
+  assert.deepEqual(drops, [], "widening the viewport narrowed the drawn sheet at these steps");
+  // And the walk really did reach the cap, so a page that drew nothing at all
+  // cannot pass by never changing.
+  assert.equal(widest, 900, `the widest drawn sheet over the walk was ${widest}px, not its 900px cap`);
+});
 
 test("the sheet ends exactly where its own column ends", { skip }, async () => {
   // The scan above allows one space-4 of slack, which is the right tolerance

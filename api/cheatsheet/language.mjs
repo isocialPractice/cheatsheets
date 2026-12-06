@@ -427,7 +427,7 @@ export const PANEL_FREEDOM = {
 /**
  * The floors a variation may not cross, whatever the seed or the document.
  *
- * Everything else in this file describes what a sheet **is**. These three
+ * Everything else in this file describes what a sheet **is**. These four
  * describe what a sheet may not become, which is a different kind of figure and
  * is why they are grouped rather than folded into the tables above.
  *
@@ -455,6 +455,22 @@ export const PANEL_FREEDOM = {
  *   counting the blanks. `SlicingArrays.jpg` draws only 14 lines of code and
  *   still fills 0.966 of the panel, because three of its rows are empty and a
  *   blank row occupies its slot exactly like an inked one.
+ * - `accentOnPaper` is the thinnest accent shape the artwork draws on its white
+ *   body: the lower of the two bars flanking the title, 20 px against the upper
+ *   one's 45. It is the one floor that is not about a seed - a composition
+ *   chooses its rule weights, and this is how thin it may choose them - and the
+ *   reason is the medium rather than the palette. The page draws a 3600 px sheet
+ *   in whatever its column leaves, so at the narrowest width the suite draws
+ *   one - 358 px, the sheet a 390 px phone gets - the scale is about 1:10 and
+ *   the artwork's 20 px bar comes out at 1.99 device pixels. Measured off a
+ *   raster on 2026.12.06 at 1:1 device pixels, a bar at the floor keeps its
+ *   ink: `#4DAE51` reads `#56B25A`, 2.65:1 against the 2.80:1 it asks for, and
+ *   `markdown-writing`'s `#E2D25C` reads `#E3D464` at 1.51 against 1.54. A
+ *   quarter step - 12 px, 1.19 device pixels - does not: `javascript-dom`'s
+ *   lower pair read `#D8ECFA` at 1.21:1 against 2.28, which is the azure gone.
+ *   Raising the accent's contrast on paper is not the answer, because it is
+ *   deliberately under both floors there so that `greenOnWhite` stays live, so
+ *   the thickness is what the floor binds.
  *
  * **What a floor does when it is reached is not to clamp.** A run stops
  * shrinking at the floor and the composition reports that it did; it is never
@@ -475,6 +491,15 @@ export const FLOORS = {
   codeCap: 34,
   /** Least of the code panel's height a sheet's example may occupy, 0 to 1. */
   panelFill: 0.85,
+  /**
+   * Thinnest an accent shape crossing the white body may be drawn, in sheet
+   * pixels, measured on its narrow side.
+   *
+   * The artwork's own lower flanking bar.
+   * `tools/test-set-composition-bands-browser.mjs` holds every accent shape
+   * each composition draws to it, at the narrow width the record names.
+   */
+  accentOnPaper: 20,
 };
 
 /**

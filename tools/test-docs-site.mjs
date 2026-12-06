@@ -471,6 +471,253 @@ test("every heading level and the menu's group labels draw in the brand green", 
   }
 });
 
+// The heading scale, read off the stylesheet's own rules. Every level is sized
+// here, so the user agent chooses nothing: left to it the three deeper levels
+// came out at 16px, 13.28px and 10.72px.
+const HEADING_LEVELS = ["h1", "h2", "h3", "h4", "h5", "h6"];
+
+/** One heading level's own rule, by its selector standing alone. */
+function headingRule(level) {
+  const found = new RegExp("(?:^|\\})\\s*" + level + "\\s*\\{([^{}]*)\\}", "m").exec(CSS);
+  assert.ok(found, `the stylesheet has no ${level} rule of its own`);
+  return found[1];
+}
+
+const BODY_REM = 1;
+
+test("every heading level is sized by the stylesheet, and none below the body size", () => {
+  const sizes = [];
+  for (const level of HEADING_LEVELS) {
+    const body = headingRule(level);
+    const size = /font-size:\s*([\d.]+)rem/.exec(body);
+    assert.ok(size, `${level} declares no font-size, so the user agent picks one`);
+    const rem = Number(size[1]);
+    assert.ok(
+      rem >= BODY_REM,
+      `${level} is ${rem}rem, under the ${BODY_REM}rem body size - a heading smaller than its own prose`
+    );
+    assert.match(body, /line-height:\s*[\d.]+/, `${level} declares no line-height`);
+    assert.match(
+      body,
+      /margin:\s*(?:0|var\(--space-\d\))\s+0\s+var\(--space-\d\)/,
+      `${level}'s margin pair is not a step above and a step below`
+    );
+    sizes.push({ level, rem });
+  }
+  // And the six descend, so a deeper level never reads as a shallower one.
+  for (let i = 1; i < sizes.length; i += 1) {
+    assert.ok(
+      sizes[i].rem < sizes[i - 1].rem,
+      `${sizes[i].level} is ${sizes[i].rem}rem against ${sizes[i - 1].level}'s ${sizes[i - 1].rem}rem`
+    );
+  }
+});
+
+test("the heading scale is the one its record states", () => {
+  // Read off the table under **The documentation site**, the way the token
+  // values above are, so a size moved in one and not the other fails here.
+  const record = read("DESIGN_LANGUAGE.md");
+  const opens = record.indexOf("\n## The documentation site\n");
+  const section = record.slice(opens, record.indexOf("\n## ", opens + 1));
+  for (const level of HEADING_LEVELS) {
+    const row = new RegExp(
+      "^\\| `" + level + "` \\| ([\\d.]+)rem, \\d+px \\| ([\\d.]+) \\| (0|`space-\\d`) \\| `space-\\d` \\|",
+      "m"
+    ).exec(section);
+    assert.ok(row, `the heading scale table has no row for ${level}`);
+    const body = headingRule(level);
+    assert.equal(/font-size:\s*([\d.]+)rem/.exec(body)[1], row[1], `${level} size`);
+    assert.equal(/line-height:\s*([\d.]+)/.exec(body)[1], row[2], `${level} line height`);
+  }
+});
+
+// ## The colour distances the record states
+//
+// `DESIGN_LANGUAGE.md` and `docs/docs.css` both say how far a token is from
+// the theme's brand green by CIEDE2000, and until 2026.12.06 nothing in the
+// repository could compute one: the only colour difference it held is the
+// CIE76 in `tools/test-set-composition-bands-browser.mjs`, which is a
+// different metric and a different number. So the figures were quoted rather
+// than measured, and one of them was wrong - the dark `--text-secondary` is
+// 18.4 from the green, nearer than the accent's 30.0, while the comment above
+// the dark block said the accent left the headings the only green on the page.
+//
+// Implemented here rather than in `api/cheatsheet/` because it measures the
+// site's stylesheet, which is what this file is for, and the sheets measure
+// contrast rather than distance. `CIEDE2000_CASES` below is the Sharma, Wu and
+// Dalal (2005) test data, so the function is held to the standard rather than
+// to itself.
+
+/** sRGB to CIE Lab on the D65 white point. */
+function toLab(hex) {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex);
+  assert.ok(match, `not a six digit hex color: ${hex}`);
+  const n = parseInt(match[1], 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(channel);
+  const x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.9504559;
+  const y = r * 0.2126729 + g * 0.7151522 + b * 0.072175;
+  const z = (r * 0.0193339 + g * 0.119192 + b * 0.9503041) / 1.0890578;
+  const f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (841 / 108) * t + 4 / 29);
+  return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+/** CIEDE2000, with every weighting factor at 1. */
+function ciede2000Lab([l1, a1, b1], [l2, a2, b2]) {
+  const rad = Math.PI / 180;
+  const deg = 180 / Math.PI;
+  const c1 = Math.hypot(a1, b1);
+  const c2 = Math.hypot(a2, b2);
+  const cBar = (c1 + c2) / 2;
+  const g = 0.5 * (1 - Math.sqrt(cBar ** 7 / (cBar ** 7 + 25 ** 7)));
+  const ap1 = (1 + g) * a1;
+  const ap2 = (1 + g) * a2;
+  const cp1 = Math.hypot(ap1, b1);
+  const cp2 = Math.hypot(ap2, b2);
+  const hueOf = (b, ap) => {
+    if (b === 0 && ap === 0) return 0;
+    const h = Math.atan2(b, ap) * deg;
+    return h < 0 ? h + 360 : h;
+  };
+  const hp1 = hueOf(b1, ap1);
+  const hp2 = hueOf(b2, ap2);
+  const dL = l2 - l1;
+  const dC = cp2 - cp1;
+  let dhp = 0;
+  if (cp1 * cp2 !== 0) {
+    dhp = hp2 - hp1;
+    if (dhp > 180) dhp -= 360;
+    else if (dhp < -180) dhp += 360;
+  }
+  const dH = 2 * Math.sqrt(cp1 * cp2) * Math.sin((dhp * rad) / 2);
+  const lBar = (l1 + l2) / 2;
+  const cpBar = (cp1 + cp2) / 2;
+  let hpBar = hp1 + hp2;
+  if (cp1 * cp2 !== 0) {
+    if (Math.abs(hp1 - hp2) > 180) hpBar = hp1 + hp2 < 360 ? hpBar + 360 : hpBar - 360;
+    hpBar /= 2;
+  }
+  const t =
+    1 -
+    0.17 * Math.cos((hpBar - 30) * rad) +
+    0.24 * Math.cos(2 * hpBar * rad) +
+    0.32 * Math.cos((3 * hpBar + 6) * rad) -
+    0.2 * Math.cos((4 * hpBar - 63) * rad);
+  const dTheta = 30 * Math.exp(-(((hpBar - 275) / 25) ** 2));
+  const rc = 2 * Math.sqrt(cpBar ** 7 / (cpBar ** 7 + 25 ** 7));
+  const sl = 1 + (0.015 * (lBar - 50) ** 2) / Math.sqrt(20 + (lBar - 50) ** 2);
+  const sc = 1 + 0.045 * cpBar;
+  const sh = 1 + 0.015 * cpBar * t;
+  const rt = -Math.sin(2 * dTheta * rad) * rc;
+  return Math.sqrt((dL / sl) ** 2 + (dC / sc) ** 2 + (dH / sh) ** 2 + rt * (dC / sc) * (dH / sh));
+}
+
+const distance = (a, b) => ciede2000Lab(toLab(a), toLab(b));
+
+/** Lab pair and expected difference, from the Sharma, Wu and Dalal test data. */
+const CIEDE2000_CASES = [
+  [[50, 2.6772, -79.7751], [50, 0, -82.7485], 2.0425],
+  [[50, 3.1571, -77.2803], [50, 0, -82.7485], 2.8615],
+  [[50, 2.8361, -74.02], [50, 0, -82.7485], 3.4412],
+  [[50, -1.3802, -84.2814], [50, 0, -82.7485], 1.0],
+  [[50, -0.9009, -85.5211], [50, 0, -82.7485], 1.0],
+  [[50, 0, 0], [50, -1, 2], 2.3669],
+  [[50, 2.49, -0.001], [50, -2.49, 0.0009], 7.1792],
+  [[50, 2.49, -0.001], [50, -2.49, 0.0011], 7.2195],
+  [[50, -0.001, 2.49], [50, 0.0009, -2.49], 4.8045],
+  [[50, 2.5, 0], [50, 0, -2.5], 4.3065],
+  [[50, 2.5, 0], [73, 25, -18], 27.1492],
+  [[50, 2.5, 0], [61, -5, 29], 22.8977],
+  [[50, 2.5, 0], [56, -27, -3], 31.903],
+  [[50, 2.5, 0], [58, 24, 15], 19.4535],
+  [[50, 2.5, 0], [50, 3.1736, 0.5854], 1.0],
+  [[60.2574, -34.0099, 36.2677], [60.4626, -34.1751, 39.4387], 1.2644],
+  [[2.0776, 0.0795, -1.135], [0.9033, -0.0636, -0.5514], 0.9082],
+];
+
+test("the colour difference this file measures with is CIEDE2000", () => {
+  for (const [a, b, want] of CIEDE2000_CASES) {
+    const got = ciede2000Lab(a, b);
+    assert.ok(
+      Math.abs(got - want) < 0.0001,
+      `Lab ${a.join(", ")} to ${b.join(", ")} is ${got.toFixed(4)} and the standard says ${want}`
+    );
+  }
+});
+
+test("the green's neighbours are the record's, nearest first, in both themes", () => {
+  // The table under **The documentation site**, measured from the tokens
+  // rather than compared with a figure typed twice. The ordering is what the
+  // record claims and the point of the table: on light the accent is nearest
+  // and no other token is a green, and on dark `--text-secondary` is nearer
+  // still, so the dark page carries two greens.
+  const record = read("DESIGN_LANGUAGE.md");
+  const opens = record.indexOf("\n## The documentation site\n");
+  const section = record.slice(opens, record.indexOf("\n## ", opens + 1));
+  const rows = [
+    ...section.matchAll(
+      /^\| `(--[\w-]+)` `(#[0-9A-F]{6})` \| ([\d.]+) \| `(--[\w-]+)` `(#[0-9A-F]{6})` \| ([\d.]+) \|$/gm
+    ),
+  ];
+  assert.equal(rows.length, 6, "the neighbour table holds a row per token");
+  for (const [theme, tokens, at] of [
+    ["light", LIGHT, 1],
+    ["dark", DARK, 4],
+  ]) {
+    const green = tokens["--brand-green"];
+    let previous = 0;
+    for (const row of rows) {
+      const name = row[at];
+      const hex = row[at + 1];
+      const stated = Number(row[at + 2]);
+      assert.equal(
+        tokens[name]?.toUpperCase(),
+        hex,
+        `${theme}: the table reads ${name} as ${hex} and the stylesheet draws it ${tokens[name]}`
+      );
+      const measured = distance(hex, green);
+      assert.equal(
+        Number(measured.toFixed(1)),
+        stated,
+        `${theme}: ${name} is ${measured.toFixed(3)} from ${green} and the record says ${stated}`
+      );
+      assert.ok(
+        measured >= previous,
+        `${theme}: ${name} at ${measured.toFixed(1)} is nearer the green than the row above it`
+      );
+      previous = measured;
+    }
+  }
+});
+
+test("the figures in the stylesheet's dark comment are the tokens' own", () => {
+  // The comment above the dark block names four distances and two contrast
+  // ratios. Each is read out of it and measured, so a token moved without the
+  // comment fails here rather than leaving the file describing an older page.
+  const comment = /\/\*([\s\S]*?)\*\/\s*@media \(prefers-color-scheme: dark\)/.exec(
+    read("docs", "docs.css")
+  );
+  assert.ok(comment, "docs.css has no comment above its dark block");
+  const said = comment[1];
+  /** Rounded the way the comment writes it, so the two can be compared. */
+  const holds = (measured, pattern, places) => {
+    const found = pattern.exec(said);
+    assert.ok(found, `the comment states no figure matching ${pattern}`);
+    const says = Number(found[1]);
+    const to = (value) => Number(value.toFixed(places));
+    assert.equal(
+      to(measured),
+      says,
+      `the comment says ${says} where the tokens measure ${measured.toFixed(places + 2)}: ${pattern}`
+    );
+  };
+  holds(distance(DARK["--accent"], DARK["--brand-green"]), /([\d.]+) from the green by CIEDE2000/, 1);
+  holds(distance(DARK["--text-secondary"], DARK["--brand-green"]), /sits\s+([\d.]+) from #4CAF50/, 1);
+  holds(distance(LIGHT["--text-secondary"], LIGHT["--brand-green"]), /a violet-blue ([\d.]+) away/, 1);
+  holds(distance(LIGHT["--accent"], LIGHT["--brand-green"]), /the accent at ([\d.]+)\s/, 1);
+  holds(ratio(DARK["--text-secondary"], DARK["--page"]), /is ([\d.]+):1 on the\s+dark page/, 2);
+  holds(ratio(DARK["--brand-green"], DARK["--page"]), /#4CAF50\s+reaches ([\d.]+):1/, 2);
+});
+
 test("the spacing tokens are whole multiples of the 8px step", () => {
   const spacing = Object.entries(LIGHT).filter(([name]) => name.startsWith("--space-"));
   assert.equal(spacing.length, 4, "expected four spacing tokens");
