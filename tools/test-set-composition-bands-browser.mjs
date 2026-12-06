@@ -56,7 +56,7 @@ import { compositionNamed } from "../api/cheatsheet/compositions.mjs";
 import { composeSheet } from "../api/cheatsheet/compose.mjs";
 import { prepareAccents } from "../api/cheatsheet/accents.mjs";
 import { SHEET_FACE } from "../api/cheatsheet/faces.mjs";
-import { STEP } from "../api/cheatsheet/language.mjs";
+import { FLOORS, STEP } from "../api/cheatsheet/language.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -67,6 +67,32 @@ const CAP_SHARE_OF_SIZE = SHEET_FACE.capHeight / SHEET_FACE.unitsPerEm;
 const SLACK = 1;
 
 /**
+ * The narrowest viewport the suite draws a sheet at, and the sheet it gets.
+ *
+ * A 390 px phone, which `tools/test-page-structure-browser.mjs` also drives.
+ * The page's row is one column below its 1324 px measure and the sheet's own
+ * column is capped at the sheet's cap, so the sheet box takes the viewport less
+ * the page's two space-2 gutters, 358 px, and the artwork inside its one pixel
+ * border is drawn in **356**. That is the scale the accent's floor on paper is
+ * judged at under **The one place the sheets break the site's own rule** in
+ * `DESIGN_LANGUAGE.md`, and it is the artwork's width rather than the box's
+ * because the artwork is what the scale applies to.
+ */
+const NARROW_VIEWPORT = { width: 390, height: 844 };
+const NARROW_SHEET = 356;
+
+/**
+ * Half a device pixel, for a drawn thickness against a floor.
+ *
+ * The floor is a sheet figure scaled by the column, so it lands between device
+ * pixels, and an engine lays a box out on a fraction the record cannot predict.
+ * Half a pixel is smaller than the difference the case exists to catch - a
+ * quarter step draws 1.19 px against a floor of 1.99 - and larger than any
+ * rounding on the way to the DOM.
+ */
+const DRAWN_SLACK = 0.5;
+
+/**
  * Two pixels of slack where a figure is read off a raster rather than the DOM.
  *
  * A glyph's edge is antialiased, so the row a scan first calls inked sits a
@@ -74,6 +100,30 @@ const SLACK = 1;
  * between two such rows carries both.
  */
 const RASTER_SLACK = 2;
+
+/**
+ * The sub-pixel offsets a bar is rastered at, and how far its colour may drift.
+ *
+ * A bar's thickness at the narrow width is a fraction of a device pixel, and
+ * where its top edge falls between two rows is not the record's to choose: the
+ * page puts the svg box wherever the flow puts it, and a reload at another
+ * scroll position or another zoom puts it somewhere else. So the thickness the
+ * case above holds is only half the claim. What a reader is given is the
+ * colour, and the colour depends on the offset - a span shorter than two rows
+ * can be split between two of them, and each row is then the accent laid over
+ * the paper at that row's share.
+ *
+ * Twenty offsets over one device pixel is finer than the worst case needs: a
+ * span of L rows, L under 2, is palest at the even split, and the 0.05 grid
+ * passes within 0.025 of it. The drift allowed is 2.3, the just-noticeable
+ * step this file's other colour cases are read against. Measured on
+ * 2026.12.06 at the narrow width, the three bars the floor raised drift 0.00,
+ * 0.53 and 0.00 from their accent at the worst offset they can land on; at the
+ * quarter step they came from they drifted 13.80, 9.40 and 17.79, so the
+ * threshold has an order of magnitude either side of it.
+ */
+const SUBPIXEL_OFFSETS = 20;
+const ACCENT_DRIFT = 2.3;
 
 /** Every sheet of the catalog that names a set composition, by the one it names. */
 function setsOfTheCatalog() {
@@ -538,6 +588,189 @@ for (const set of SETS) {
     }
     console.log(`  ${set.id}: ${[...seen].join(" | ")}`);
     assert.equal(seen.size, 1, `${set.id}: the set does not draw one pair of hairlines`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test(`${set.id}: every accent shape on the paper clears the floor at the narrow width`, { skip }, async () => {
+    // The page draws a 3600 px sheet in whatever its column leaves, so a
+    // shape's drawn thickness is its sheet thickness at the column's scale -
+    // about 1:10 at the narrowest width the page draws a sheet. Measured off a
+    // raster on 2026.12.05 at 1:1 device pixels, that is where the accent's
+    // thinnest shapes stopped being shapes: `javascript-dom`'s lower pair drew
+    // 1.19 px and rastered to `#D8ECFA`, 1.21:1 against the 2.28:1 the azure
+    // asks for, and `javascript-elements`' and `javascript-statements`' drew
+    // the same 1.19 px at 1.65 and 1.51 against 1.85 and 2.43. The spine and
+    // the divider survived, because they are thick; it was the bars that went.
+    //
+    // The answer is `FLOORS.accentOnPaper`, a thickness rather than a colour,
+    // because the accent is deliberately under both contrast floors on paper
+    // so that `greenOnWhite` stays live - **The one place the sheets break the
+    // site's own rule** in `DESIGN_LANGUAGE.md` - and raising its contrast
+    // would kill that substitution. The floor is the artwork's own lower bar,
+    // so the eleven are at it rather than under it.
+    //
+    // Read off the real page at the real width rather than computed from the
+    // sheet's own numbers: what a reader gets is the column's scale applied by
+    // an engine, and the column is what this is about.
+    const { context, page, errors } = await openPage();
+    await page.setViewportSize(NARROW_VIEWPORT);
+    const thin = [];
+    const widths = new Set();
+    for (const sheet of set.sheets) {
+      await choose(page, sheet.category, sheet.slug);
+      const read = await page.evaluate((accent) => {
+        const svg = document.querySelector("#curCheatSheet svg");
+        const drawn = svg.getBoundingClientRect().width;
+        const shapes = [];
+        for (const node of svg.querySelectorAll("rect[data-name]")) {
+          if ((node.getAttribute("fill") ?? "").toUpperCase() !== accent.toUpperCase()) continue;
+          const box = node.getBoundingClientRect();
+          shapes.push({
+            name: node.getAttribute("data-name"),
+            thickness: Math.round(Math.min(box.width, box.height) * 100) / 100,
+            sheetThickness: Math.min(
+              Number(node.getAttribute("width") ?? 0),
+              Number(node.getAttribute("height") ?? 0)
+            ),
+          });
+        }
+        return { drawn: Math.round(drawn * 100) / 100, shapes };
+      }, compositionNamed(set.id).theme.colors.green);
+
+      widths.add(read.drawn);
+      // The scale the floor is judged at, so a change to either the floor or
+      // the page's narrow column moves the figure rather than the verdict.
+      const floor = (FLOORS.accentOnPaper * read.drawn) / canvas;
+      assert.ok(read.shapes.length > 0, `${sheet.slug}: the sheet draws no shape in the set's accent`);
+      for (const shape of read.shapes) {
+        if (shape.thickness + DRAWN_SLACK < floor) {
+          thin.push(
+            `${sheet.slug}: ${shape.name} is ${shape.sheetThickness} sheet px, drawn ${shape.thickness} px ` +
+              `against the ${floor.toFixed(2)} px the ${FLOORS.accentOnPaper} px floor is at this width`
+          );
+        }
+        // And the record's own figure, which is what the floor is written in.
+        assert.ok(
+          shape.sheetThickness >= FLOORS.accentOnPaper,
+          `${sheet.slug}: ${shape.name} is ${shape.sheetThickness} sheet px, under the ` +
+            `${FLOORS.accentOnPaper} px floor`
+        );
+      }
+    }
+    assert.deepEqual(thin, [], `${set.id}: an accent shape washes into the paper at the narrow width`);
+    // One column width across the set, and it is the one the record names.
+    assert.deepEqual([...widths], [NARROW_SHEET], `${set.id}: the narrow column is not the recorded width`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test(`${set.id}: a bar flanking the title still rasters to its accent at the narrow width`, { skip }, async () => {
+    // The case above holds the thickness; this one holds what the thickness is
+    // for. A bar that clears the floor and still rasters to a tint has not
+    // answered the reading the floor was written for - the bars washing into
+    // the paper on 2026.12.05 - because a reader sees the colour and not the
+    // figure.
+    //
+    // So the bar is rastered at every sub-pixel offset it can land on, and the
+    // palest row it ever gives is held against the accent the composition asks
+    // for. That is the reading the floor has to survive, and it is the one a
+    // change to the page's narrow column would break without touching this
+    // file: the floor is written in sheet pixels, so a column narrower than
+    // the 356 px the record names scales the same 20 px back under two device
+    // rows and the bars go again.
+    //
+    // One sheet of the set rather than all of them. A bar is the
+    // composition's, so every sheet of a set draws the same two, and the case
+    // above is the one that walks the set.
+    const { context, page, errors } = await openPage();
+    await page.setViewportSize(NARROW_VIEWPORT);
+    const sheet = set.sheets[0];
+    await choose(page, sheet.category, sheet.slug);
+    const accent = compositionNamed(set.id).theme.colors.green.toUpperCase();
+    const palest = await page.evaluate(
+      async ({ accent, offsets, paper }) => {
+        const svg = document.querySelector("#curCheatSheet svg");
+        const drawn = svg.getBoundingClientRect().width;
+        const box = svg.viewBox.baseVal;
+        const scale = drawn / box.width;
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("the composed svg did not raster"));
+          image.src =
+            "data:image/svg+xml;charset=utf-8," +
+            encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        });
+        const width = Math.round(drawn);
+        const height = Math.round((box.height * drawn) / box.width);
+        // Only the bars that flank the title, and only where they are drawn on
+        // the paper: a bar laid over a masthead is read against that ground
+        // rather than this one.
+        const bars = [...svg.querySelectorAll("rect[data-name^='rule-']")]
+          .filter((node) => (node.getAttribute("fill") ?? "").toUpperCase() === accent)
+          .map((node) => ({
+            name: node.getAttribute("data-name"),
+            x: Number(node.getAttribute("x")),
+            y: Number(node.getAttribute("y")),
+            w: Number(node.getAttribute("width")),
+            h: Number(node.getAttribute("height")),
+          }));
+        const surface = document.createElement("canvas");
+        surface.width = width;
+        surface.height = height + 2;
+        const ctx = surface.getContext("2d", { willReadFrequently: true });
+        const hex = (r, g, b) =>
+          "#" + [r, g, b].map((c) => c.toString(16).toUpperCase().padStart(2, "0")).join("");
+        const luminance = ([r, g, b]) =>
+          [r, g, b]
+            .map((c) => {
+              const s = c / 255;
+              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            })
+            .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const worst = bars.map((bar) => ({ name: bar.name, sheetPx: bar.h, hex: null }));
+        for (let step = 0; step < offsets; step += 1) {
+          const dy = step / offsets;
+          ctx.fillStyle = paper;
+          ctx.fillRect(0, 0, surface.width, surface.height);
+          ctx.drawImage(image, 0, dy, width, height);
+          for (let i = 0; i < bars.length; i += 1) {
+            const bar = bars[i];
+            const column = Math.round((bar.x + bar.w / 2) * scale);
+            const top = bar.y * scale + dy;
+            const bottom = (bar.y + bar.h) * scale + dy;
+            // The best row of the bar, because a reader reads a bar by the
+            // most of it there is; then the worst that best ever gets.
+            let best = null;
+            for (let row = Math.floor(top); row <= Math.ceil(bottom) - 1; row += 1) {
+              const pixel = [...ctx.getImageData(column, row, 1, 1).data].slice(0, 3);
+              if (!best || luminance(pixel) < luminance(best)) best = pixel;
+            }
+            if (worst[i].hex === null || luminance(best) > luminance([...hexOf(worst[i].hex)])) {
+              worst[i].hex = hex(...best);
+            }
+          }
+        }
+        function hexOf(value) {
+          const n = parseInt(value.slice(1), 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        return { drawn: Math.round(drawn * 100) / 100, bars: worst };
+      },
+      { accent, offsets: SUBPIXEL_OFFSETS, paper: compositionNamed(set.id).theme.colors.white }
+    );
+
+    assert.ok(palest.bars.length > 0, `${sheet.slug}: no bar is drawn in the set's accent`);
+    for (const bar of palest.bars) {
+      const drift = deltaE(bar.hex, accent);
+      assert.ok(
+        drift <= ACCENT_DRIFT,
+        `${sheet.slug}: ${bar.name} is ${bar.sheetPx} sheet px and rasters to ${bar.hex} at its ` +
+          `worst offset, ${drift.toFixed(2)} from the accent ${accent} against the ` +
+          `${ACCENT_DRIFT} allowed - it reads as a tint rather than as a bar`
+      );
+    }
     assert.deepEqual(errors, []);
     await context.close();
   });
