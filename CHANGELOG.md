@@ -39,6 +39,121 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.23.0]
+
+Three queued items: the export command's publishable destination moved to the
+gitignored `images/`, the **JS Versions** subject landed as two sheets in an
+eighth set composition, and five more JavaScript subjects were proposed and
+queued. A minor on both counts that move - a changed default on the command
+line, and a new entry in the public `SET_COMPOSITIONS` record - and no document
+model, theme, layout or output format moved. The catalog grows from 63 sheets to
+65 and the `javascript` category gains its ninth group and its first `read`
+sheets.
+
+### Changed
+
+- **A publishable render goes to `images/<id>/sheet.<ext>` rather than beside
+  its own `sheet.json`.** The rule existed because the social recipe globs the
+  working tree for `**/*.{jpg,webp}` and drafts a post for every new match, so
+  whatever lands where a render lands is a thing somebody may publish. What
+  changed is that there is now one such place: `/images/` is in `.gitignore`, so
+  a render is never committed and is made again from `sheet.json` whenever it is
+  wanted, while the recipe still finds it because it globs the tree rather than
+  asking git what is tracked. The run that posts a sheet every morning has
+  passed `--out images/<id>/` since 2026.12.04 to move the render off the old
+  default, which left the default naming a *second* publishable path for the
+  same sheet - untracked, outside `.gitignore`, and one the recipe would draft a
+  second post from the moment a caller forgot the flag. Nothing that consumed
+  the default loses a path: the only caller was already writing to the new one.
+- **`--out` is unchanged and still obeyed**, and `sheet.webp`, `sheet.png`,
+  `sheet.jpg` and `sheet.svg` stay reserved names inside a cheatsheet folder, so
+  `--out <that folder>` still works and `node tools/build-manifest.mjs --check`
+  still passes a render there by name rather than reporting it as a stray. An
+  unpublishable render still goes to `.tmp/`, and a `--document` render still
+  goes there whether it is publishable or not, because it has no catalog slug to
+  be published under.
+- **The destination rule is stated in five places and all five moved together**:
+  the header of `tools/cheatsheet.mjs`, its `--help`, the `destinationFor`
+  documentation, `CONTRIBUTING.md` and `CHEATSHEET.md` with `docs/cheatsheet.html`
+  beside it. `tools/test-cheatsheet-cli.mjs` holds the new path twice - once on
+  `destinationFor` directly, and once end to end through `--dry-run --json`,
+  which is what the item's acceptance asked for - and asserts the old path is
+  *not* what comes back, so a rule that merely gained a prefix somewhere would
+  still fail.
+
+### Added
+
+- **The JS Versions cheatsheets, at `javascript/versions/`**, as two `read`
+  sheets: **ES2015 and What It Replaced**, which sets each ES5 form beside the
+  2015 one that replaced it, and **Yearly Additions**, one release per section
+  from ES2016 to ES2024. A version comparison is a table rather than a
+  demonstration, so neither payload is injected into the page. What the page
+  shows a reader of a `read` sheet in place of a run is queued by the
+  2026.12.07 UI/UX override, because today it shows nothing: `selectExample` in
+  `index.html` branches on `run` and on `embed` and fetches no other kind's
+  payload.
+- **`read` in the `javascript` category, carried by the declared kind.**
+  `tools/build-manifest.mjs` detects a `.js` payload as `run`, so a sheet whose
+  payload is JavaScript the page should show rather than run says
+  `"kind": "read"` in its own document; a declared kind wins over the detected
+  one and `read` beside a browser script raises no contradiction. Both payloads
+  open by saying they are read rather than run, for a reason of their own: the
+  ES2015 one holds lines that are deliberately the old form, and the yearly one
+  holds sections that need a runtime new enough to have shipped them.
+- **`javascript-versions`, the eighth set composition** - periwinkle on umber,
+  with the follow line leading the type scale. Its full record is under **Set
+  compositions** in `DESIGN_LANGUAGE.md`: the palette and every ratio, the
+  scale, the grid, the display stack, the masthead lockup, the follow line's
+  inset, the footer and the panel's freedom.
+  - **The follow line leads the scale, and the title is last of the three
+    display runs**, which is an ordering no set has taken. A `read` sheet's
+    subject is the source on it, so the head recedes and the one display run
+    with work left to do at the foot of the sheet is the line that says where to
+    read more. The scale spans 112 to 154 and its four caps sit an eighth of the
+    anchor apart at every step, which is the only even scale on record.
+  - **One inset moved, and promoting the follow line is the whole of why.** At
+    the artwork's own six steps from the mark square the tagline measures
+    2797.27 px in the 2736 px its region leaves, so the composer stepped the run
+    down to 150 and the set would have failed the clean-compose check every
+    composed set has to pass. Four steps is the widest inset that draws it: five
+    leaves 2784 px, 13.27 short, and four leaves 2832 and 34.73 px of slack.
+  - **Both head bands give two steps and the code field takes all four**, which
+    no composition before this one does - 46 steps against the sixth's 45 and the
+    artwork's 42, the largest any set has been given. The rail is eight steps,
+    the widest any set draws, with the three steps coming out of the panel and
+    the right margin keeping the artwork's six. Both totals still hold at 75
+    steps.
+  - **The palette is the first warm ground**, an umber at 21.0 by CIE76 from the
+    nearest ground drawn and 19.7 from the fifth's graphite, the only other
+    neutral ground, with a periwinkle accent at 32.7 from the nearest accent.
+    The accent reaches 2.43:1 on paper, so the `greenOnWhite` substitution is
+    live as it is in every palette before it, at 6.52:1.
+  - **The window is 20 to 28 rows**, measured by composing a probe at every
+    length from twelve to thirty-four: at nineteen the 85% fill floor stops being
+    reachable and at twenty-nine the lines fall to 69.98 px, under the 72 px
+    spacing floor. That is the sixth set's window reached by different
+    arithmetic - a code field a step taller, and half a step more padding at the
+    deep end, which spends it. Both sheets are written at 24 rows and compose at
+    83.16 to 86.95 px of spacing and 0.889 to 0.930 of fill, with nothing stepped
+    down.
+- **Five JavaScript subjects proposed and queued**, all five accepted: **JS
+  Async** as four sheets, **JS Collections**, **JS Classes** and **JS Regular
+  Expressions** as three each, and **JS Modules** as two. Each names the gap it
+  fills and what it does not repeat, so none overlaps **JS Objects** on the
+  object model or **JS Statements** on control flow.
+
+### Fixed
+
+- **The catalog-wide repaint measurement is re-read at 65 sheets.** The claim in
+  `api/cheatsheet/contrast.mjs`, `DESIGN_LANGUAGE.md` and
+  `tools/test-set-compositions.mjs` was measured over 63 sheets on 2026.12.06;
+  composing all 65 on 2026.12.07 still gives 0 repaint notes, 0 runs of any
+  set's accent on paper, and 24 runs of a set's `greenOnWhite`, every one of
+  them in the four `markdown-writing` sheets by the Markdown route.
+- **Two set-wide counts that go stale by arithmetic** were moved with the set:
+  the JavaScript sets a mirror is read over, now six, and the right-hand sheets
+  it reads, now 20 of the 44 JavaScript sheets plus 2 of the 4 markdown ones.
+
 ## [1.0.0-alpha.1.22.0]
 
 Five findings from the colour method's own surfaces, queued by the 2026.12.05
