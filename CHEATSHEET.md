@@ -42,9 +42,10 @@ node tools/cheatsheet-data.mjs <file>       # the same, out of one data file
 --json                 machine readable, naming which renderer answered
 ```
 
-A publishable render goes beside its `sheet.json`; one that is not goes to
-`.tmp/`. A `--document` render has no catalog folder, so it goes to `.tmp/`
-either way.
+A publishable render goes to `images/<slug>/sheet.<ext>`; one that is not goes
+to `.tmp/`. A `--document` render has no catalog slug, so it goes to `.tmp/`
+either way. `images/` is gitignored, so a render is never committed and is made
+again from `sheet.json` whenever it is wanted.
 
 `--all` is the whole catalog in one act, which is what decides the cost of
 writing a new sheet: it composes each entry from its own `sheet.json` by the

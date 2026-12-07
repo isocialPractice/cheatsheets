@@ -54,6 +54,11 @@
 // file that happens to be a JPEG. A payload is never named `sheet.*`, so
 // nothing is ambiguous.
 //
+// The names stay reserved although the export command no longer writes here by
+// default. Since 2026.12.07 a publishable render goes to `images/<id>/`, which
+// is gitignored; `--out` can still put one in a cheatsheet folder, and this
+// rule is what keeps `--check` passing it rather than reporting it as a stray.
+//
 // ## The two modes
 //
 // **Build** is the default. It walks, composes, and writes. It fails only on

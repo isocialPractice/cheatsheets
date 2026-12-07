@@ -16,9 +16,9 @@
 //   "unknown flag", a render written where the social recipe will draft a post
 //   from it.
 // - **Anything that writes goes to `.tmp/`**, through `--out`, and the folder is
-//   cleaned afterwards. Nothing in this file writes beside a `sheet.json`: that
-//   is the one destination the recipe watches, and a test that put a render
-//   there would have the tool drafting a post for a file a test made up.
+//   cleaned afterwards. Nothing in this file writes into `images/`: that is the
+//   one destination the recipe watches, and a test that put a render there
+//   would have the tool drafting a post for a file a test made up.
 // - **The browser route is behind the same skip as every other browser file
 //   here.** Playwright is looked for at run time by the raster layer itself, so
 //   the cases below ask it rather than resolving a copy of their own.
@@ -119,9 +119,9 @@ test("a flag this command does not take is refused rather than collected and ign
   // The same fault `--layout` is refused for, reached by a shorter road. A
   // typo was taken, dropped into the flags object and never read again, so
   // `--fomat webp` rendered the default format and `--output` left the
-  // destination at its default - which for a publishable render is beside the
-  // cheatsheet's own `sheet.json`, the one place the social recipe drafts a
-  // post from. Both report success.
+  // destination at its default - which for a publishable render is
+  // `images/<id>/sheet.<ext>`, the one place the social recipe drafts a post
+  // from. Both report success.
   for (const typo of ["--fomat", "--output", "--maxbytes", "--renderrer"]) {
     assert.throws(
       () => parseFlags(["--generate", RUNNABLE, typo, "webp"]),
@@ -143,8 +143,8 @@ test("a format or renderer named after an Object property is not one", async () 
   // `FORMATS` and `RENDERERS` are object literals, so an unguarded lookup
   // answers for every key on `Object.prototype` too. `--format constructor`
   // got past the guard, drew SVG because the entry it found had no `raster`,
-  // and reported `publishable: yes` for bytes bound for `sheet.undefined`
-  // beside a committed cheatsheet.
+  // and reported `publishable: yes` for bytes bound for `sheet.undefined` in
+  // the publishable destination.
   for (const key of ["constructor", "__proto__"]) {
     await assert.rejects(
       run(["--generate", RUNNABLE, "--format", key, "--dry-run"]),
@@ -189,7 +189,13 @@ test("and a slug that names nothing suggests what it might have meant", () => {
 // asserting it by writing files beside real cheatsheets, which is the one place
 // a test must not write.
 
-test("a publishable render goes beside its own sheet.json", () => {
+test("a publishable render goes to images/<id>/, the one path the recipe posts from", () => {
+  // `images/<id>/` rather than the cheatsheet's own folder, since 2026.12.07.
+  // The run that posts a sheet every morning was already passing
+  // `--out images/<id>/` to move it off the default, which left the default
+  // naming a second publishable path for the same sheet - one the recipe would
+  // draft a second post from, under another path, the moment a caller forgot
+  // the flag.
   const entry = { id: EMBEDDED, path: EMBEDDED };
   const { path, stdout } = destinationFor({
     entry,
@@ -198,7 +204,23 @@ test("a publishable render goes beside its own sheet.json", () => {
     publishable: true,
   });
   assert.equal(stdout, false);
-  assert.equal(path, join(root, ...EMBEDDED.split("/"), "sheet.webp"));
+  assert.equal(path, join(root, "images", ...EMBEDDED.split("/"), "sheet.webp"));
+  // And it is not where it used to be, which is the half a path assertion on
+  // its own would still pass if the rule had simply gained a prefix somewhere.
+  assert.notEqual(path, join(root, ...EMBEDDED.split("/"), "sheet.webp"));
+});
+
+test("and the folder is still what decides whether there is one at all", () => {
+  // `folder: null` is a document read by path. It has no id in the catalog, so
+  // there is no `images/<id>/` for it to be published from, whatever the
+  // renderer managed.
+  const { path } = destinationFor({
+    entry: { id: "off-catalog-sheet", path: undefined, folder: null },
+    format: { raster: true, ext: "webp" },
+    out: undefined,
+    publishable: true,
+  });
+  assert.equal(path.slice(root.length + 1).split(sep)[0], ".tmp");
 });
 
 test("and an unpublishable one goes to .tmp/, which the recipe cannot see into", () => {
@@ -803,7 +825,7 @@ test("a scale or quality that is not a number names the flag it came from", asyn
 
 // ## The raster routes
 
-test("the built-in route comes back unpublishable, and so is not written beside a sheet", { skip }, async () => {
+test("the built-in route comes back unpublishable, and so is not written into images/", { skip }, async () => {
   const { json } = await run([
     "--generate",
     EMBEDDED,
@@ -847,6 +869,16 @@ test("the browser route draws in the face the design language measured", { skip 
   assert.equal(Buffer.from(bytes.subarray(0, 4)).toString("latin1"), "RIFF");
   assert.equal(Buffer.from(bytes.subarray(8, 12)).toString("latin1"), "WEBP");
   assert.equal(bytes.byteLength, json.bytes);
+});
+
+test("and a publishable one is reported at images/<id>/, end to end", { skip }, async () => {
+  // The unit case above holds `destinationFor`; this holds the whole command
+  // through it, because the rule the social recipe reads is the one the command
+  // prints. `--dry-run` writes nothing, so the assertion is on `wouldWrite`.
+  const { json } = await run(["--generate", EMBEDDED, "--format", "webp", "--dry-run", "--json"]);
+  assert.equal(json.publishable, true);
+  assert.equal(json.wouldWrite, `images/${EMBEDDED}/sheet.webp`);
+  assert.equal(json.written, null);
 });
 
 test("and lands inside the preset's weight target without being asked to", { skip }, async () => {

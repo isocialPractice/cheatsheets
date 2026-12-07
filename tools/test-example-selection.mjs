@@ -136,6 +136,12 @@ test("the examples are offered in the order they are taught", () => {
       "Text and Templates",
       "Observing the Tree",
       "Dialogs and Popovers",
+      // Then JS Versions, ordered ninth. Those two are the next batch and so
+      // the next set, drawn in the eighth set composition, and the first `read`
+      // sheets this category carries: a version comparison is a table rather
+      // than a script, so the page shows the source instead of running it.
+      "ES2015 and What It Replaced",
+      "Yearly Additions",
     ],
     "html-css": [
       // General HTML Overview, which `meta.json` orders first in the category.

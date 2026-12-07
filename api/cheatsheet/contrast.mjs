@@ -211,7 +211,7 @@ export function contrastRatio(a, b) {
  * chose.
  *
  * **This is the guard, and not how the nominated green reaches paper today.**
- * Composing all 63 catalog sheets on 2026.12.06 gives 0 repaint notes and no
+ * Composing all 65 catalog sheets on 2026.12.07 gives 0 repaint notes and no
  * run of any set's accent asked for on the white ground: the runs that land on
  * paper are the title, the subtitle and the lead-in in the `heading` ink and
  * the follow line in the ground colour, and none of them is the accent. The

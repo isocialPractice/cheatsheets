@@ -381,9 +381,9 @@ two answers to the same question - and so is pairing `--document` with `--list`
 or `--check`, which are questions about the catalog.
 
 A `--document` render always goes to `.tmp/`, publishable or not, and the rule
-below says why: the folder a publishable render lands in is where a `sheet.json`
-lives and where the social recipe looks, and a document named by path is in
-neither. `--out` is the way to put one anywhere else.
+below says why: a publishable render lands in `images/<slug>/`, and a slug is a
+catalog fact a document named by path does not have. `--out` is the way to put
+one anywhere else.
 
 **It reports which renderer answered, and that is not cosmetic.** The browser
 route draws the face the design language measured; the built-in route draws a
@@ -393,13 +393,22 @@ back with the reason recorded, and never claims the route it did not take.
 `--renderer browser` refuses to fall back.
 
 **Where it writes depends on whether what it made may be published.** A
-publishable render goes beside its own `sheet.json` as `sheet.<ext>`; anything
-else goes to `.tmp/`. The reason is the social recipe in
-`.claude/constants.md`: it globs the working tree for `**/*.{jpg,webp}` and
-drafts a post for each new match, so whatever lands beside a document is a
-thing somebody may post. A built-in-alphabet render is not, nor is one under
-the publish floor or over the weight cap. `--out` overrides the destination and
-is always obeyed.
+publishable render goes to `images/<slug>/sheet.<ext>`; anything else goes to
+`.tmp/`. The reason is the social recipe in `.claude/constants.md`: it globs the
+working tree for `**/*.{jpg,webp}` and drafts a post for each new match, so
+whatever lands in `images/` is a thing somebody may post. A built-in-alphabet
+render is not, nor is one under the publish floor or over the weight cap.
+`--out` overrides the destination and is always obeyed.
+
+`images/` rather than the cheatsheet's own folder, since 2026.12.07. `/images/`
+is in `.gitignore`, so a render is never committed and is made again from
+`sheet.json` whenever it is wanted; the recipe still finds it, because it globs
+the working tree rather than asking git what was committed. The run that posts a
+sheet every morning was already passing `--out images/<slug>/`, which left the
+default naming a second publishable path for the same sheet - and a second path
+is a second draft. `sheet.webp`, `sheet.png`, `sheet.jpg` and `sheet.svg` stay
+reserved names inside a cheatsheet folder, so `--out` may still put one there
+and `node tools/build-manifest.mjs --check` still passes it by name.
 
 **`--theme` and `--layout` each take one recorded name or a file.** The record
 holds one of each - the theme is `default` and the layout is `sheet` - so a
@@ -603,8 +612,9 @@ has a consequence a contributor meets:
   looking mis-set. A sheet written for a set should therefore be written to the
   line count that fills the set's panel - 20 to 26 lines for
   `javascript-general`, 19 to 24 for `javascript-elements`, 19 to 26 for
-  `javascript-statements`, 20 to 28 for `javascript-dom` and 13 to 17 for
-  `markdown-writing`, whose panel shape C shortens - rather than to
+  `javascript-statements`, 20 to 28 for `javascript-dom` and for
+  `javascript-versions`, and 13 to 17 for `markdown-writing`, whose panel shape
+  C shortens - rather than to
   whatever length the example came out at. **Each set has its own window and
   the window is its top padding's doing**: the two bounds are where the fill
   floor stops being reachable and where the spacing floor is crossed, so a
@@ -615,9 +625,10 @@ has a consequence a contributor meets:
   Which display run leads the scale is the composition's decision - the
   recorded composition leads with the brand wordmark, `javascript-general` with
   the title, `javascript-elements` with nothing much, `javascript-statements`
-  with the brand again and the title promoted to second behind it, and
+  with the brand again and the title promoted to second behind it,
   `javascript-dom` with the title over a follow line that leaves the wordmark
-  last of the three - and the two checks below
+  last of the three, and `javascript-versions` with the follow line itself,
+  which leaves the title last - and the two checks below
   read the ordering off the set's own scale rather than holding every set to
   one. `tools/test-set-compositions.mjs` carries a `TREATMENT` entry per
   composed set naming the claim its factors are chosen to make, and a new set
@@ -931,9 +942,10 @@ writing a render out is image work. Any commit that does either credits
 `graphic-designer`, per the collaborators constant this repository is
 maintained under.
 
-That applies to a new cheatsheet, to a correction that changes what a sheet
-draws, and to a render written beside one. It does not apply to a commit that
-only moves, renames or regenerates what is already there.
+That applies to a new cheatsheet and to a correction that changes what a sheet
+draws. It does not apply to a commit that only moves, renames or regenerates
+what is already there - nor to a render, which goes to the gitignored `images/`
+and so is never in a commit at all.
 
 ### What "collaborator" means here, settled 2026.11.02
 

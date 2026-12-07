@@ -730,7 +730,7 @@ test("every right-hand sheet is its set's left-hand layout mirrored", { skip }, 
   const { canvas } = SHEET_LANGUAGE;
   const { context, page, errors } = await openPage();
   const sets = railSetsOfTheCatalog();
-  assert.equal(sets.length, 5, "the five JavaScript sets");
+  assert.equal(sets.length, 6, "the six JavaScript sets");
   let mirrored = 0;
   for (const set of sets) {
     const [first, ...rest] = set.sheets;
@@ -765,7 +765,7 @@ test("every right-hand sheet is its set's left-hand layout mirrored", { skip }, 
       mirrored += 1;
     }
   }
-  assert.equal(mirrored, 19, "every right-hand sheet was read");
+  assert.equal(mirrored, 20, "every right-hand sheet was read");
   assert.deepEqual(errors, []);
   await context.close();
 });

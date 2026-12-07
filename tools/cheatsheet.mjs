@@ -31,13 +31,13 @@
 // than the other way round.
 //
 // **A document off disk has no folder of its own, so it is never written beside
-// itself.** The destination rule below sends a publishable render to the
-// cheatsheet's own folder, and that folder is a catalog fact: it is where
-// `sheet.json` lives and where the social recipe looks. A document named by
-// path has no entry, no slug and no folder the recipe knows about, so it goes
-// to `.tmp/` under a name slugged from its title unless `--out` says otherwise.
-// Writing it beside the file it was read from would drop a publishable image
-// into whatever folder a caller happened to point at.
+// itself.** The destination rule below sends a publishable render to
+// `images/<id>/`, and an id is a catalog fact: it is the slug `sheet.json`
+// sits under and the path the social recipe reads a category out of. A
+// document named by path has no entry and no slug, so it goes to `.tmp/` under
+// a name slugged from its title unless `--out` says otherwise. Writing it
+// beside the file it was read from would drop a publishable image into
+// whatever folder a caller happened to point at.
 //
 // ## What this command does, now that the layer has an output surface
 //
@@ -55,16 +55,24 @@
 //
 // ## Where a render is written, and why that is a rule rather than a default
 //
-//     publishable  ->  <the cheatsheet's own folder>/sheet.<ext>
+//     publishable  ->  images/<id>/sheet.<ext>
 //     not          ->  .tmp/<slug>.sheet.<ext>
 //
 // One rule, and the social recipe in `.claude/constants.md` is the reason for
 // it. That recipe watches `**/*.{jpg,webp}` across the working tree and drafts
-// a post for every new match, so whatever lands beside a `sheet.json` is a
-// thing somebody may publish. A built-in-alphabet render is not that thing: it
+// a post for every new match, so whatever lands in `images/` is a thing
+// somebody may publish. A built-in-alphabet render is not that thing: it
 // draws a single stroke alphabet rather than the face the design language
 // measured, so a post made from one shows a reader a typeface the page never
 // uses. Nor is a render under the publish floor, or one over the weight cap.
+//
+// **`images/<id>/` rather than the cheatsheet's own folder, since 2026.12.07.**
+// The publishable destination was beside `sheet.json` until then, and the run
+// that posts a sheet every morning was already passing `--out images/<id>/` to
+// move it - which left the default pointing at a second publishable path for
+// the same sheet, untracked and outside `.gitignore`, where the recipe would
+// draft the same sheet twice. The default is now the one place a render is
+// published from, and `--out` has nothing it has to correct.
 //
 // So an unpublishable render is still produced - a thumbnail and a geometry
 // target are both legitimate things to want - and it is produced somewhere the
@@ -73,18 +81,21 @@
 //
 // Three things follow that are worth stating, because each is a trap:
 //
-// - **Nothing writes a PNG beside a cheatsheet by default.** The recipe's watch
+// - **Nothing writes a PNG into `images/` by default.** The recipe's watch
 //   cannot be widened to `png` without sweeping in the favicon working set,
 //   measured at 46 files. The browser route encodes WebP directly, so the
 //   PNG-then-convert pipeline the item was written around is not needed and
 //   there is no ImageMagick dependency here; `--format png --out <folder>` is
 //   how a caller asks for one anyway, deliberately.
-// - **A render is untracked and is not in `.gitignore`.** It shows in
-//   `git status` and `node tools/build-manifest.mjs --check` passes it by name,
-//   because `sheet.webp`, `sheet.png`, `sheet.jpg` and `sheet.svg` are reserved
-//   in a cheatsheet folder. That is what makes the recipe's working-tree glob
-//   find it: a rule that asked git what was committed would pass on the
-//   machine that rendered and fail on every other.
+// - **A render is never committed, and the recipe finds it anyway.**
+//   `/images/` is in `.gitignore`, so a render does not show in `git status`
+//   and is made again from `sheet.json` whenever it is wanted. The recipe
+//   globs the working tree rather than asking git what was committed, which is
+//   what lets it draft from an ignored folder - a rule written the other way
+//   round would pass on the machine that rendered and fail on every other.
+//   `sheet.webp`, `sheet.png`, `sheet.jpg` and `sheet.svg` stay reserved names
+//   in a cheatsheet folder, so `node tools/build-manifest.mjs --check` still
+//   passes one by name wherever `--out` puts it.
 // - **Seed the social ledger before a first bulk render.** The ledger is keyed
 //   by path, so rendering the whole catalog at once reads as 28 new images and
 //   drafts 28 posts. `cross-os-social seed --workspace mcp-todo` first.
@@ -212,8 +223,8 @@ const SWITCHES = new Set([
  * ignoring it is the outcome `NOT_YET` exists to avoid, and a typo reaches it
  * by a shorter road than `--layout` does: `--fomat webp` leaves the format at
  * its default, and `--output .tmp/x.webp` leaves the destination at *its*
- * default, which for a publishable render is beside the cheatsheet's own
- * `sheet.json` - the one place the social recipe drafts a post from.
+ * default, which for a publishable render is `images/<id>/sheet.<ext>` - the
+ * one place the social recipe drafts a post from.
  */
 const VALUES = new Set([
   "--generate",
@@ -263,8 +274,8 @@ node tools/cheatsheet.mjs --check [<slug>]  [--json]
   --json                 Machine readable result, naming which renderer answered
   --help, -h             This
 
-A render goes beside its sheet.json when it is publishable, and into .tmp/ when
-it is not. A --document render has no folder in the catalog, so it goes to .tmp/
+A render goes to images/<slug>/ when it is publishable, and into .tmp/ when it
+is not. A --document render has no slug in the catalog, so it goes to .tmp/
 whichever it is. See the header of this file for why that is a rule.
 
 --all composes every catalog sheet by the same path --generate does, so the two
@@ -522,12 +533,11 @@ async function subjectOf(flags, options) {
  *
  * A subject whose `folder` is `null` is a document read by path rather than a
  * cheatsheet in the catalog, and it has nowhere of its own to be published
- * from: the folder in the rule above is where a `sheet.json` lives and where
- * the social recipe looks, and a document named by path is in neither. So it
- * takes the `.tmp/` route whether it is publishable or not, and `--out` is the
- * way to put one anywhere else. An absent `folder` is the catalog's own case
- * and is derived from `entry.path`, which is what every caller before
- * 2026.11.01 passed.
+ * from: a publishable render goes to `images/<id>/`, and an id is a catalog
+ * fact. So a document takes the `.tmp/` route whether it is publishable or
+ * not, and `--out` is the way to put one anywhere else. An absent `folder` is
+ * the catalog's own case and is derived from `entry.path`, which is what every
+ * caller before 2026.11.01 passed.
  *
  * @param {object} config
  * @param {{ id: string, path?: string, folder?: string | null }} config.entry
@@ -558,7 +568,16 @@ export function destinationFor({ entry, format, out, publishable }) {
   const folder =
     entry.folder === undefined ? join(root, ...String(entry.path).split("/")) : entry.folder;
   if (publishable && folder !== null) {
-    return { path: join(folder, `sheet.${format.ext}`), stdout: false };
+    // `images/<id>/`, not the cheatsheet folder. The folder decides *whether* a
+    // render may be published - a document read by path has none - and
+    // `images/` is where the published copy lives, so the two are no longer the
+    // same place. `/images/` is gitignored, which is what keeps a render out of
+    // `git status` without taking it out of the social recipe's reach: the
+    // recipe globs the working tree, which git ignoring does not touch.
+    return {
+      path: join(root, "images", ...entry.id.split("/"), `sheet.${format.ext}`),
+      stdout: false,
+    };
   }
   // `.tmp/` is gitignored and the social recipe ignores it twice over, so an
   // unpublishable render cannot be drafted from here. The slug is in the name
@@ -664,7 +683,8 @@ function routeOf(flags) {
   // object literal, so `FORMATS.constructor` and `FORMATS.__proto__` are both
   // truthy and neither is a format: `--format constructor` got past this
   // guard, drew SVG because `raster` was undefined, and wrote the bytes to
-  // `sheet.undefined` beside the cheatsheet with `publishable: yes` on it.
+  // `sheet.undefined` into the publishable destination with `publishable:
+  // yes` on it.
   const format = Object.hasOwn(FORMATS, name) ? FORMATS[name] : undefined;
   if (!format) {
     throw new Error(
@@ -935,7 +955,7 @@ async function generateAll(flags) {
   if (flags.out !== undefined) {
     throw new Error(
       "cheatsheet: --out names one destination, and --all has one per cheatsheet - a publishable render " +
-        "goes beside its own sheet.json, which is the rule the social recipe reads. Pass --out with " +
+        "goes to images/<slug>/, which is the rule the social recipe reads. Pass --out with " +
         "--generate <slug>."
     );
   }

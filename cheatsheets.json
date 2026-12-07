@@ -585,6 +585,34 @@
           "seed": "dialogs-and-popovers",
           "composition": "javascript-dom",
           "order": 6
+        },
+        {
+          "id": "javascript/versions/es2015-and-what-it-replaced",
+          "path": "javascript/versions/es2015-and-what-it-replaced",
+          "title": "ES2015 and What It Replaced",
+          "kind": "read",
+          "group": "versions",
+          "groupTitle": "JS Versions",
+          "payload": "javascript/versions/es2015-and-what-it-replaced/es2015-and-what-it-replaced.js",
+          "width": 3600,
+          "height": 3600,
+          "seed": "es2015-and-what-it-replaced",
+          "composition": "javascript-versions",
+          "order": 1
+        },
+        {
+          "id": "javascript/versions/yearly-additions",
+          "path": "javascript/versions/yearly-additions",
+          "title": "Yearly Additions",
+          "kind": "read",
+          "group": "versions",
+          "groupTitle": "JS Versions",
+          "payload": "javascript/versions/yearly-additions/yearly-additions.js",
+          "width": 3600,
+          "height": 3600,
+          "seed": "yearly-additions",
+          "composition": "javascript-versions",
+          "order": 2
         }
       ]
     },

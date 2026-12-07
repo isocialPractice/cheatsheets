@@ -109,6 +109,7 @@ const SET_SIZE = {
   "javascript-statements": 9,
   "javascript-dom": 6,
   "markdown-writing": 4,
+  "javascript-versions": 2,
 };
 
 /**
@@ -155,6 +156,25 @@ const TREATMENT = {
         "recorded four that leaves the brand below both of the other display runs"
     );
     assert.ok(scale.masthead.cap > scale.leadIn.cap, "the wordmark is still a display run and not body type");
+  },
+  "javascript-versions": (scale) => {
+    assert.ok(scale.followLine.cap > scale.masthead.cap, "the follow line leads the scale");
+    assert.ok(
+      scale.masthead.cap > scale.title.cap,
+      "and the title is last of the three display runs, which no set before it puts there"
+    );
+    assert.ok(scale.title.cap > scale.leadIn.cap, "the title is still a display run and not body type");
+    assert.equal(
+      scale.followLine.cap,
+      TYPE_ROLES.followLine.cap,
+      "the run that leads is at the artwork's own cap, which is why the scale came down to it"
+    );
+    const caps = [scale.leadIn, scale.title, scale.masthead, scale.followLine].map((role) => role.cap);
+    assert.deepEqual(
+      caps.slice(1).map((cap, index) => cap - caps[index]),
+      [14, 14, 14],
+      "and the four are evenly spaced, an eighth of the anchor apart at every step"
+    );
   },
   "markdown-writing": (scale) => {
     assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the scale");
@@ -528,7 +548,7 @@ for (const id of COMPOSED) {
   test(`${id}: a run of the accent placed on paper is repainted by the sheet, not only by the call`, () => {
     // The case above is a direct call, and so is every other hold on
     // `readableInk` in the suite. Nothing composed reached the function:
-    // composing all 63 catalog sheets on 2026.12.06 gives 0 repaint notes and
+    // composing all 65 catalog sheets on 2026.12.07 gives 0 repaint notes and
     // no run of any set's accent asked for on the white ground, because the
     // runs that land on paper take the `heading` ink or the ground colour. The
     // `greenOnWhite` a reader sees in the four `markdown-writing` sheets is
@@ -950,5 +970,5 @@ test("every JavaScript set and every set since alternates its rail in catalog or
     });
   }
   assert.deepEqual(wrong, []);
-  assert.equal(right, 21, "19 of the 42 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
+  assert.equal(right, 22, "20 of the 44 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
 });
