@@ -17,19 +17,45 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Send a publishable render to `images/<id>/sheet.<ext>` by default, rather than beside its `sheet.json`
-  - **Issue**: since 2026.12.04 every run renders one sheet into the git-ignored `images/` for the social recipe, passing `--out` to `tools/cheatsheet.mjs` (**Render one sheet, every run** under `## Social Media Posting` in the constants). Without `--out`, the tool's own rule still sends a publishable render beside its `sheet.json`, untracked and outside `.gitignore`, where the recipe would draft the same sheet a second time under another path
-  - **Goal**: the destination rule, the header comment that explains it, `--help`, the cases in `tools/test-cheatsheet-cli.mjs` that pin it, and what `CONTRIBUTING.md` and this section say about where a render lands all name `images/<id>/`. The reserved `sheet.*` names in a cheatsheet folder stay reserved. An unpublishable render still goes to `.tmp/`
-  - **Done when**: `node tools/cheatsheet.mjs --generate <id> --format webp --dry-run --json` reports `images/<id>/sheet.webp` as `wouldWrite`, and the suite passes
-  - From: Raster Export and Example Images
-- [ ] Add the **JS Versions** cheatsheet at `javascript/versions/`, `kind: read`
-  - Create `2` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - A version comparison is a table rather than a runnable script, which is why it reads rather than runs
-  - From: New Cheatsheets `->` JavaScript
-- [ ] Propose 5 new JavaScript cheatsheet ideas and queue one item per accepted idea
-  - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
-  - From: New Cheatsheets `->` JavaScript
+- [ ] Define the helper's single entry point: a source - a URL or raw data - and a requested output, returning a cheatsheet document
+  - From: AI Helper API
+- [ ] Fetch and extract readable content from a URL, and accept raw text, HTML and JSON as the same source type
+  - From: AI Helper API
+- [ ] Reduce an extracted source to the cheatsheet document model, so the helper's output is the API's input and nothing skips the model
+  - From: AI Helper API
+- [ ] Build the plugin the helper calls, exclusive to this tool, exposing the document, theme and layout models
+  - From: AI Helper API
+- [ ] Generate a composed SVG as the first supported output, the shortest path from a source to something a reader can see
+  - A media file is a render of that SVG rather than a separate output, so the helper produces one thing and the export route turns it into the rest
+  - From: AI Helper API
+
+### UI/UX Override - the eighth set composition on screen
+
+#### Found Issues
+
+- [ ] A `read` sheet's payload reaches no reader, and in `javascript` that now stands two sheets beside thirty-two that run with nothing on the page to tell them apart
+  - **Issue**: `selectExample` in `index.html` branches on `run` and on `embed` and on nothing else, so for `kind: "read"` it injects no script, frames no demo, and through `showConsoleGuidance(entry.kind === "run")` hides the three console lines. The payload `cheatsheets.json` carries for all eighteen `read` sheets is fetched by nothing - `payload` appears six times in `index.html`, every one of them inside those two branches. Measured 2026.12.07 at 1400x1000 and 390x844, collecting every visible run of page text for one sheet of each kind: a `read` sheet differs from a `run` sheet by **four absences and no additions**, and is **identical to an `embed` sheet** but for the frame. So the only thing the page says about these two is nothing. Both `.js` files open with a comment that says it - `// ES5 on the left of each pair, ES2015 on the right. Read rather than run` - but that comment is in the payload and not in the sheet's `code`, so it reaches neither the page nor the graphic. The comment added to `tools/test-example-selection.mjs` this turn states the opposite, that "the page shows the source instead of running it". Readings in `test-results/ui-ux-tester.agent/ui-ux-tester.2026.12.07-readrun.txt`
+  - **Issue (what this is not)**: not new, and not these two sheets' fault. Sixteen `read` sheets shipped before this turn - every **General HTML/CSS Overview** sheet and all four markdown sheets - and the page has ignored their payloads since the first of them landed. What is new is the company they keep: those sixteen carry `.html`, `.css` and `.md` payloads nobody expects to execute, while these two carry `.js` in a dropdown where thirty-two other `.js` sheets run and say so in three lines of their own
+  - **Goal**: give `read` a surface, the way 2026.10.27 gave `embed` one. `### What the Page Does With a Payload` records that the page "ignored every other kind, which was right while `run` was the only kind committed and stopped being right" when a second kind landed; the same sentence is owed to the third, and that section's "nothing is outstanding" closes with it. The fuller answer is to fetch the payload and show it as escaped source under the sheet; the smallest honest one is a line that says this sheet is read rather than run, shown from `kind` the way the console lines already are. Record what a `read` payload may rely on in `CONTRIBUTING.md` beside what an `embed` demo may
+  - **Done when**: `tools/test-example-selection.mjs` holds the destination and the teardown for a `read` payload as it already holds both for `run` and for `embed`, and a case asserts the page shows something for `read` that it shows for neither of the other two - so "the page ignores this kind" fails rather than passing in silence. The comment added this turn either describes what the page does or comes out
+  - From: UI/UX Override - the eighth set composition on screen
+- [ ] The eighth composition's ground reads as a brown, and its record says it reads as a dark warm neutral
+  - **Issue**: `EIGHTH_LANGUAGE` in `api/cheatsheet/compositions.mjs` holds the umber "at a sixth of full saturation and a lightness of 14, where it reads as a dark warm neutral rather than as a brown", and names the fifth composition's graphite as the only other ground that is a neutral rather than a colour. The catalog's own figures do not put the two together. Measured 2026.12.07: `#30220B` is L\* 14.4 at **chroma 17.1**, hue 78 deg - **2.30x the graphite `#1B1F29`'s 7.4**, and level with `javascript-dom`'s navy at 18.9 and `markdown-writing`'s pine at 18.5, both of which the record treats as colours. Against the grey of its own lightness it stands **17.08** by CIE76 where the graphite stands 7.41. The rendered page agrees at both widths: the masthead and the code panel read as dark chocolate, not as a warm grey. The record's other claim is sound and worth keeping - it is the catalog's only warm ground, every other sitting between hue 150 and 297 deg. Readings in `...-2026.12.07-grounds.txt`, pictures in `...-es2015-wide-900.png` and `...-yearly-wide-900.png`
+  - **Goal**: settle which of the two it is and make the record say that. Either bring the chroma down toward the graphite's, which is what "a dark warm neutral" means and what a sixth of full saturation at L\* 14 does not give; or keep the umber - it is a good ground, it carries every pairing above 4.5:1, and the warm note is the point of the set - and write it down as the catalog's first warm **colour** rather than as its second neutral, with the chroma beside the graphite's so the next set's author can see where the line sits. Record whichever under this composition's entry in `DESIGN_LANGUAGE.md`
+  - **Done when**: the sentence in `compositions.mjs` and the record in `DESIGN_LANGUAGE.md` state a figure a reader can reproduce from the colour written beside it, and `tools/test-set-compositions.mjs` - which already holds every colour and every ratio of that record against the file - holds the chroma that decides it
+  - From: UI/UX Override - the eighth set composition on screen
+- [ ] The run the eighth composition puts at the top of its scale is drawn on neither of its sheets
+  - **Issue**: `EIGHTH_FACTORS` leads with `followLine: 1.375`, 154 px of cap, and the header above it makes that the whole treatment - "the three display runs therefore come down together and the one that stays at the artwork's own figure is the follow line" - with the title last at 126. `EIGHTH_FOLLOW_LINE_INSET` then moves the one inset this composition moves, six steps to four, for the stated reason that at 154 the tagline would overrun its region and "a composed set must compose with nothing stepped down". Neither figure is drawn. `compose.mjs` draws the follow line as text only where `brandModes.footer === "drawn"`, and the brand strip places on both sheets, so the foot carries `footer-lockup`, a 3312x336 raster in a fixed slot that no cap and no inset touches. Read off the page 2026.12.07 at both widths, the drawn display runs are wordmark 140, title 126, subtitle 112, lead-in 112, and `follow-line` is absent from the DOM of both sheets. What is left is the **flattest head of the eight** - a title-to-subtitle step of **1.125** against 1.250 at the next narrowest and 1.750 at the widest - three lines in one colour at one weight, so the title reads as the first line of a paragraph rather than as the sheet's name. Readings in `...-2026.12.07-heads.txt`, picture in `...-es2015-head-crop.png`
+  - **Issue (what this is not)**: not this set's bug alone. Every composition records a `followLine` cap and none of the eight draws one, because every sheet places the strip. It is this set's problem because this is the first composition whose other three runs were sized **from** it
+  - **Goal**: either give the title back a step that does its job on a sheet where nothing at the foot leads it, or record plainly that `followLine` is a slot the brand strip usually fills and that its cap governs only a sheet drawn without that strip - and then justify the 126 title on its own terms. The second is the smaller change and the more honest one, and it also settles whether `EIGHTH_FOLLOW_LINE_INSET` is worth keeping, since the inset it moves is the one the absent run would have used
+  - **Done when**: a case in `tools/test-set-compositions.mjs` composes one sheet per composition and asserts every display run the record carries either appears in the output or is named in the record as a slot the brand asset fills, so a cap no sheet draws can no longer sit in a scale unremarked
+  - From: UI/UX Override - the eighth set composition on screen
+- [ ] Thin over thick is 20 px against 24, which the page draws as a matched pair at every width it draws
+  - **Issue**: `EIGHTH_BAR`'s record makes the inversion a treatment - "the artwork's direction inverted, which no composition before this one does", "the weight gathers below the title rather than above it". The artwork's pair is 45 over 20, a ratio of 2.25. This pair is 20 over 24, a ratio of 1.2, and the page draws a 3600 px sheet into a 898 px column at the wide layout and a 356 px one at phone width. Measured 2026.12.07 by scanning the left flank row by row rather than computing the offset: at the wide layout the upper bar gives **four** rows of `#A99BF2` and the lower **five**; at phone width and 1x it is **one** row against **two**, at 2x three against four, at 3x five against six. A one row difference is not a direction. Two further things the scan shows and the record does not: the upper bar sits flush on the masthead's own bottom edge at y 432 with no paper between them, so it reads as the dark band's lower lip rather than as the title's upper bracket - the flank crop shows the three periwinkle marks of the left edge stepping into the rail - and at phone width and 1x the row above that bar is a 50/50 blend with the masthead at `#7B707D`, a grey. Readings in `...-2026.12.07-bars.txt`, pictures in `...-es2015-flank-crop.png` and `...-es2015-head-crop.png`
+  - **Issue (what this is not)**: not the washout the 2026.12.05 override raised, and not a regression of its fix. Both bars still carry the accent at every width and density tested - the question that override asked is answered, and `FLOORS.accentOnPaper` is why the thin one survives at all. This is about the pair reading as a pair
+  - **Goal**: decide what a bar pair has to differ by before the record may call it a direction, given the widths this page actually draws, and either widen the gap here - the sixth composition's 24 over 20 is the same two figures the other way round and reads the same - or drop the inversion from the record and describe the pair as the matched one it draws as. Whichever, say in `DESIGN_LANGUAGE.md` what the upper bar's abutting the masthead does to the bracket, since that is a property of placing the title half a step into its band and will recur in the next composition that does it
+  - **Done when**: `DESIGN_LANGUAGE.md` records the minimum difference and `tools/test-set-composition-bands-browser.mjs`, which already rasters every flanking bar at the narrow width, holds each set's pair to it
+  - From: UI/UX Override - the eighth set composition on screen
 
 ### Create and Deploy GitHub Pages Override
 
@@ -224,18 +250,18 @@ reference rather than any cheatsheet's deliverable, the evidence
 reproducing, kept as JPEG because `tools/test-sheet-composition.mjs`
 re-measures them against those tables. The collaborator record went into
 `CONTRIBUTING.md` beside how a category is added, which is where its item
-asked for it: a commit that creates a `sheet.json` or writes a render out adds
-`graphic-designer`, and one that only moves or regenerates what is there does
-not.
+asked for it: a commit that creates a `sheet.json` adds `graphic-designer`, and
+one that only moves or regenerates what is there does not. A render is not in a
+commit at all, since `images/` is gitignored.
 
-Its one outstanding item was queued into `## Current` on 2026.12.05 - sending a
-publishable render to `images/<id>/` by default - which leaves this section with
-no items of its own. The render itself landed on 2026.10.27 as
-`tools/cheatsheet.mjs`, which composes through the same layer the page does and
-takes one of two routes, reporting which answered. Where it writes is a rule
-rather than a default - beside its own `sheet.json` when the render is
-publishable, and into `.tmp/` when it is not - because the social recipe globs
-the working tree and drafts a post for whatever lands beside a document. The
+Its one outstanding item was queued into `## Current` on 2026.12.05 and closed
+on 2026.12.07 - a publishable render goes to `images/<id>/sheet.<ext>` by
+default - which leaves this section with no items of its own. The render itself
+landed on 2026.10.27 as `tools/cheatsheet.mjs`, which composes through the same
+layer the page does and takes one of two routes, reporting which answered.
+Where it writes is a rule rather than a default - `images/<id>/` when the render
+is publishable, and `.tmp/` when it is not - because the social recipe globs the
+working tree and drafts a post for whatever lands in `images/`. The
 PNG-then-convert pipeline this section expected is not there and needs no
 ImageMagick: the browser route encodes WebP directly. Its defaults are the
 preset in `CONTRIBUTING.md`, read off that document by a case rather than
@@ -593,11 +619,67 @@ examples in as a list of titles per category, written by hand, so a batch that
 adds sheets adds its titles to the `javascript` entry in the order its
 `meta.json` files give - and the case fails rather than drifting if it does not.
 
-The rest of the section follows in the order below. **JS Versions** and the
-proposal item were queued into `## Current` on 2026.12.05; the master cheatsheet
-stays here, because it carries the takeaways from every sibling and the proposal
-queues five more of them.
+**Its next subject landed on its own on 2026.12.07** - **JS Versions** as two
+cheatsheets, the fifth batch here and so the fifth set. Their composition is
+`javascript-versions`, periwinkle on umber with the follow line leading the type
+scale, and three further things they settled hold for every item left in this
+section.
 
+**A set of two is a set.** The batch before this one proved a single subject is
+one, and this one is the smallest batch the repository has taken: two sheets,
+one composition, a full record section and an entry in
+`tools/test-set-compositions.mjs` naming the claim its factors make. What makes a
+batch is the run of work and not its size, so an item here taken on its own with
+two sheets under it owes a composition exactly as a nine sheet pair does.
+
+**`read` arrived in the `javascript` category, and the declared kind is what
+carries it.** `tools/build-manifest.mjs` detects a `.js` payload as `run`,
+because `RUNNABLE` holds `.js` and `.mjs`, so a sheet whose payload is
+JavaScript the page should *show* rather than inject has to say `"kind": "read"`
+in its own document - a declared kind wins over the detected one, and `read`
+beside a browser script raises no contradiction. An item here whose subject is a
+comparison rather than a demonstration declares it, and writes a payload that is
+honest about never being run: the two **JS Versions** payloads both open by
+saying so, because each holds lines that are deliberately the old form.
+
+**A display run may lead the scale only if the room for it is found.** This is
+the first composition to put the follow line at the top of its scale, and at the
+artwork's own inset of six steps from the mark square the tagline measures
+2797.27 px in the 2736 px its region leaves - so the composer stepped it down to
+150 and the set would have failed the clean-compose check that every composed set
+has to pass. The inset came in to four steps, which gives the run 2832 px. What
+follows for an item here is that a scale is not finished when its factors are
+chosen: compose a sheet and read `variation.notes` before writing the record,
+because a run promoted to the top of a scale may have no region to be drawn in.
+
+The rest of the section follows in the order below. **JS Versions** landed on
+2026.12.07 and the proposal item queued the five subjects under it on the same
+day, all five accepted: the gaps a reader of the eleven existing groups is
+likeliest to fall into, with no overlap on **JS Objects** for the object model
+or on **JS Statements** for control flow. The master cheatsheet stays last,
+because it carries the takeaways from every sibling and now has five more to
+carry.
+
+- [ ] Add the **JS Async** cheatsheet at `javascript/async/`, `kind: run`
+  - Create `4` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - The one subject the eleven groups leave a reader without: a promise, `await`, work done at the same time, and a call given up on
+- [ ] Add the **JS Collections** cheatsheet at `javascript/collections/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - `Map` and `Set` against the plain object and the array **JS Objects** and **Arrays** already cover, so each sheet says which to reach for rather than restating either
+- [ ] Add the **JS Classes** cheatsheet at `javascript/classes/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Fields, private members and `static` on one sheet, `extends` and `super` on another, and what `instanceof` answers on the third. **JS Objects** holds the object model, so nothing here repeats a descriptor
+- [ ] Add the **JS Regular Expressions** cheatsheet at `javascript/regular-expressions/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Every example logs what it matched, so `tools/test-example-comments.mjs` holds the claim a pattern makes
+- [ ] Add the **JS Modules** cheatsheet at `javascript/modules/`, `kind: read`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - `import` and `export` cannot run in the page's sandbox, so these read as **JS Versions** does: a declared `"kind": "read"` over a `.js` payload the page shows
 - [ ] Add the **Master Cheatsheet: JavaScript** at `javascript/master/`, `kind: none`, carrying the imperative takeaways from every sibling in this section
   - Graphic: `sheet.json` required, composed through the API
 
@@ -1505,12 +1587,15 @@ documents rather than pictures, so nothing here bypasses the models.
 **Intent**: let a source become a cheatsheet without anyone writing the
 document by hand.
 
-- [ ] Define the helper's single entry point: a source - a URL or raw data - and a requested output, returning a cheatsheet document
-- [ ] Fetch and extract readable content from a URL, and accept raw text, HTML and JSON as the same source type
-- [ ] Reduce an extracted source to the cheatsheet document model, so the helper's output is the API's input and nothing skips the model
-- [ ] Build the plugin the helper calls, exclusive to this tool, exposing the document, theme and layout models
-- [ ] Generate a composed SVG as the first supported output, the shortest path from a source to something a reader can see
-  - A media file is a render of that SVG rather than a separate output, so the helper produces one thing and the export route turns it into the rest
+Its first five items were queued into `## Current` on 2026.12.07 - the entry
+point, the source reader, the reduction to the document model, the plugin, and
+the composed SVG that is the first output. They are one phase rather than five
+errands: together they are a source going in and an SVG coming out, and none of
+the seven below can be judged until that path exists. The four further outputs
+are the same document taken further, and the three after them - validation,
+caching and what the documentation says the helper will not do - are claims
+about a surface that has to be there to make them.
+
 - [ ] Generate a single webpage from the same document, once the media file output is settled
 - [ ] Generate a new section for an existing website, reusing the scripted tool's insertion points rather than a second mechanism
 - [ ] Generate a whole new site from one source, as the largest of the four outputs
@@ -2784,5 +2869,18 @@ the same day.
   - **Goal**: say in `contrast.mjs` and in the `greenOnWhite` paragraph of `DESIGN_LANGUAGE.md` what is actually true today - that the colour reaches paper through `markdownInks` and that `readableInk` is the guard for a set that puts its accent on the white body, which none does yet - so the next set's author knows which of the two they are relying on. Then hold it: compose a document that does put the accent on paper and assert both the repaint note and the substituted ink, so the guard is covered by a sheet rather than by a bare call
   - **Done when**: a case in `tools/test-set-compositions.mjs` composes such a document and asserts the note names the two colours, and neither file describes a route no sheet takes without saying so
   - From: UI/UX Override - the colour method as it stands
+- [x] Send a publishable render to `images/<id>/sheet.<ext>` by default, rather than beside its `sheet.json`
+  - **Issue**: since 2026.12.04 every run renders one sheet into the git-ignored `images/` for the social recipe, passing `--out` to `tools/cheatsheet.mjs` (**Render one sheet, every run** under `## Social Media Posting` in the constants). Without `--out`, the tool's own rule still sends a publishable render beside its `sheet.json`, untracked and outside `.gitignore`, where the recipe would draft the same sheet a second time under another path
+  - **Goal**: the destination rule, the header comment that explains it, `--help`, the cases in `tools/test-cheatsheet-cli.mjs` that pin it, and what `CONTRIBUTING.md` and this section say about where a render lands all name `images/<id>/`. The reserved `sheet.*` names in a cheatsheet folder stay reserved. An unpublishable render still goes to `.tmp/`
+  - **Done when**: `node tools/cheatsheet.mjs --generate <id> --format webp --dry-run --json` reports `images/<id>/sheet.webp` as `wouldWrite`, and the suite passes
+  - From: Raster Export and Example Images
+- [x] Add the **JS Versions** cheatsheet at `javascript/versions/`, `kind: read`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - A version comparison is a table rather than a runnable script, which is why it reads rather than runs
+  - From: New Cheatsheets `->` JavaScript
+- [x] Propose 5 new JavaScript cheatsheet ideas and queue one item per accepted idea
+  - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
+  - From: New Cheatsheets `->` JavaScript
 
 </details>
