@@ -315,6 +315,29 @@ The walk now sweeps what the command sweeps and `.gitignore` answers what the
 repository owns rather than what is in the suite, with a third case failing on
 any discovered file that is a working artifact and naming the remedy.
 
+Recorded 2026.12.07: the day's render and the way it goes out changed in the
+git-ignored constants (**Render one sheet, every run** and **Publishing** under
+`## Social Media Posting`), and the recipe did not: `cross-os-social recipes
+--workspace mcp-todo --from .claude/constants.md --heading "Recipe:
+cheatsheet-post" --json` read `drift.differs: false` before and after. A sheet
+now renders as JPG, `node tools/cheatsheet.mjs --generate <id> --format jpg
+--renderer browser --json`, with no `--out`, because the tool's own default
+since 2026.12.07 writes a publishable render to `images/<id>/sheet.jpg` and an
+unpublishable one to `.tmp/`; the next sheet is the first in `--list` order with
+no `images/<id>/sheet.*` in any format. The reason is Instagram: every post it
+took was a JPEG, and the first WebP render, drafted 2026.12.05, was refused
+there on three runs while X and Mastodon took it. A draft is now published
+through the toolbox smart task `cheatsheet-post`: `cross-os-smart run
+cheatsheet-post --dry-run --input draft=<id> --input sites=owed --json` with
+that day's draft, then the same without `--dry-run` within 15 minutes. When the
+smart task refuses or stops before publishing - not on `PATH`, not approved, its
+hash changed, the dry run not ready, or the operator's own Chrome not open with
+its bridge, which a scheduled run cannot open itself - the run falls back to
+`cross-os-social publish <id> --workspace mcp-todo` and raises a found issue
+naming the refusal; after a real run that changed a receipt there is no
+fallback that day. A `ready` or `failed` draft is still the day's post, so no
+new sheet starts until a failed site is finished.
+
 - [ ] Get the drawing commit's `Co-Authored-By` trailer actually written
   - **Issue**: measured 2026.11.24, and it is the one half of **What "collaborator" means here** nothing closed. That section settles the text - `Co-Authored-By: graphic-designer <noreply@anthropic.com>` - and says whoever writes the commit adds it, "a contributor committing by hand, or the automation that commits on a run's behalf". `git log --grep=graphic-designer -i` returns **0 commits**, which is the same figure the section was written to fix on 2026.11.02: the commit that created the nine `javascript-general` sheets on 2026.11.21 carries no trailer, and neither will the one carrying the seven of `javascript-elements`. So 44 sheet documents have been drawn and credited nowhere
   - **Goal**: give the automation somewhere to put it, or record that it will not have one. `.claude/commit-mode.request` is two lines, a mode and a description, with nowhere to carry a trailer - which `CONTRIBUTING.md` already says - so a run cannot close this from inside this repository however the rule is worded. Either the commit step gains a trailer it adds when the run's diff creates or rewrites a `sheet.json`, or the constant and the CONTRIBUTING section are rewritten to say the trailer is a hand committer's and the automation's commits carry none. The second is a smaller change and is honest; the first is what the section as written promises
