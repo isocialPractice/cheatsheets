@@ -39,6 +39,95 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.24.0]
+
+Four found issues a UI/UX review of the eighth set composition queued, one of
+them a reader-facing gap in the page and three of them records that disagreed
+with what is drawn. A minor on the first - the page now does something with a
+kind of payload it had ignored since the first one landed - and the other three
+move no figure at all: every colour, cap, inset and bar height in
+`SET_COMPOSITIONS` is exactly what it was, and what changed is the prose beside
+them and the cases that hold it. No document model, theme, layout or output
+format moved, and the catalog still holds 65 sheets.
+
+### Added
+
+- **A `read` cheatsheet's payload is listed under the sheet as source.** The
+  page branched on `run` and on `embed` and on nothing else, so the payload of
+  all eighteen `read` sheets was fetched by nobody: measured on 2026.12.07 at
+  1400x1000 and 390x844, a `read` sheet differed from a `run` sheet by four
+  absences and no additions, and was identical to an `embed` sheet but for the
+  frame. Both `.js` files of **JS Versions** open on a comment that says they
+  are read rather than run, and that comment is in the payload rather than in
+  the sheet's `code`, so it reached neither the page nor the graphic. From this
+  version the payload is fetched and set as `textContent` - escaped by
+  definition, so a `.html` payload is listed as the markup it is rather than
+  parsed - in a box below the row where an `embed` demo is framed, with a line
+  saying the sheet is read rather than run and a link opening the file in a tab
+  of its own. The box is monospace so a payload's own columns line up, bounded
+  at the demo frame's two heights of 672px and 832px, and a payload that cannot
+  be read says so rather than leaving a heading with nothing under it.
+- **`CONTRIBUTING.md` records what a `read` payload may rely on**, beside what
+  an `embed` demo may: nothing runs, so nothing has to be safe to run; the
+  listing is text and never parsed; 79 columns is what the box draws without
+  scrolling sideways on a phone; and the page writes the sentence that
+  introduces the kind, so a payload does not introduce itself.
+  `tools/test-example-selection.mjs` holds this kind's destination and teardown
+  as it already held the other two's, and one case asserts the page shows
+  something for `read` that it shows for neither `run` nor `embed` - which is
+  the case that fails if the surface is ever taken away again. Every other case
+  about a non-`run` payload asserts an absence, which is why "the page ignores
+  this kind" passed in silence for as long as it did.
+
+### Fixed
+
+- **The eighth composition's umber is recorded as a colour, which is what its
+  chroma makes it.** `#30220B` was recorded as *a dark warm neutral rather than
+  a brown* and as the warm counterpart of the fifth composition's graphite,
+  *the only other ground that is a neutral rather than a colour*. It is L\* 14.4
+  at a chroma of 17.1 - 2.30 times the graphite's 7.4, which is the lowest of
+  the eight, and level with `javascript-dom`'s 18.9 and `markdown-writing`'s
+  18.5, both of which the record treats as colours - and 17.08 by CIE76 from
+  the grey of its own lightness where the graphite stands 7.41. The distance
+  the old sentence gave from the graphite, 19.7, was 24.3. The colour is
+  unchanged and is the point of the set: **Neutral or colour, and the figure
+  that decides it** in `DESIGN_LANGUAGE.md` now carries every ground's
+  lightness, chroma, hue and distance from grey, and
+  `tools/test-set-compositions.mjs` holds each figure against the colour
+  written beside it.
+- **A `followLine` cap is recorded as the drawn route's figure rather than the
+  sheet's.** All eight compositions record a cap for the follow line and none
+  of them draws one: `compose.mjs` draws `follow-line` only under
+  `brandModes.footer === "drawn"`, and every caller that fetches
+  `assets/footer.png` places the strip instead, so the foot of a sheet a reader
+  meets is a 3312 x 336 raster that no cap and no inset reaches. It mattered to
+  the eighth set because it is the first composition whose other three runs
+  were sized *from* that cap. Those three are drawn - 140, 126 and 112 on the
+  page - so the treatment holds; the record now says plainly that the run it
+  was measured from is not, names the three cases the cap does govern, and
+  justifies the 126 px title on its own terms along with what it costs, which
+  is the flattest head of the eight at a 1.125 step. `EIGHTH_FOLLOW_LINE_INSET`
+  is kept, with its scope stated: it is what makes a sheet composed with no
+  brand compose with nothing stepped down.
+- **A bar pair is recorded as a direction only where it draws as one.** Three
+  composed sets described a 4 px difference as a direction -
+  `javascript-statements` at *thin over thick*, `javascript-dom` at *thick over
+  thin*, `javascript-versions` at *the artwork's own direction inverted, which
+  no composition before this one does* - and the last of those was false on the
+  record's own enumeration three sentences earlier, since the fifth composition
+  draws the same two figures in the same order. The floor is now derived and
+  recorded: a drawn row at the narrowest width the page draws is 3600 / 356 =
+  10.11 sheet px, so a quarter step is the finest division of the grid that
+  clears one and **12 px** is what a pair has to differ by. All three are
+  recorded as near-matched pairs, the artwork's own 45 over 20 stays the
+  catalog's only direction, and what the upper bar's abutting the masthead does
+  to the bracket is recorded too - it reads as the dark band's lower lip, and
+  the row where the two meet is a grey. No bar moved; widening one is left as a
+  design decision with the arithmetic beside it.
+  `tools/test-set-composition-bands-browser.mjs` reads the floor back off the
+  record, derives it from the grid and the page's narrowest column, and
+  measures every set's pair at that width.
+
 ## [1.0.0-alpha.1.23.0]
 
 Three queued items: the export command's publishable destination moved to the

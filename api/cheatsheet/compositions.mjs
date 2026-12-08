@@ -959,15 +959,20 @@ const FIFTH_COLUMNS = {
 };
 
 /**
- * The bars flanking the fifth composition's title: thin over thick.
+ * The bars flanking the fifth composition's title: a near-matched pair.
  *
- * **The recorded pair inverted, which is the plainest difference between this
- * head and the artwork's at a glance.** The recorded bars are 45 px over 20,
- * the third's a matched pair at half a step and the fourth's a matched pair at a
- * quarter; this one is a quarter step over a half, so the weight gathers under
- * the title rather than over it and the title reads as sitting on a line rather
- * than hanging from one. It is the same inversion the type scale makes, where
- * the run that gains is the one the recorded order puts lower.
+ * `FLOORS.accentOnPaper` over a half step, 20 px over 24, which is a difference
+ * of 4 px. The recorded bars are 45 px over 20, the third's a matched pair at
+ * half a step and the fourth's a matched pair at the floor.
+ *
+ * **It was recorded as the recorded pair inverted until 2026.12.08**, and 4 px
+ * is under the 12 px a pair has to differ by before a record may call it a
+ * direction: a drawn row at the narrowest width the page draws is 10.11 sheet
+ * px, so the quarter step is the finest division of the grid that clears one.
+ * **The bars flanking the title, and what a pair has to differ by** in
+ * `DESIGN_LANGUAGE.md` has the derivation, the readings and the arithmetic for
+ * widening a pair, which is a design decision rather than a record one. The
+ * pair is unchanged; the sentence is what moved.
  *
  * Four steps long, and that is the title's measure talking. The measure is the
  * canvas less a bar and a gutter either side, so a bar's length is how much room
@@ -1078,11 +1083,13 @@ const FIFTH_LANGUAGE = {
   rules: {
     width: FIFTH_BAR.width,
     gap: STEP,
-    // Thin over thick, bracketing the title half a step above its ink and half a
-    // step below its baseline, so both move with the title the way the stack
-    // under it does. The upper hairline lands on the band's own top edge, which
-    // is the arithmetic of a title placed half a step in rather than a second
-    // decision.
+    // A near-matched pair at 20 over 24, bracketing the title half a step above
+    // its ink and half a step below its baseline, so both move with the title
+    // the way the stack under it does. The upper hairline lands on the band's
+    // own top edge, which is the arithmetic of a title placed half a step in -
+    // and is also why it reads as the masthead's lower lip rather than as the
+    // title's upper bracket, which `DESIGN_LANGUAGE.md` records under **The
+    // bars flanking the title, and what a pair has to differ by**.
     //
     // The thin one is `FLOORS.accentOnPaper` rather than the quarter step it
     // was until 2026.12.06, where it rastered to `#F9C7BA` at 1.51:1 against
@@ -1314,15 +1321,20 @@ const SIXTH_COLUMNS = {
 };
 
 /**
- * The bars flanking the sixth composition's title: thick over thin.
+ * The bars flanking the sixth composition's title: a near-matched pair.
  *
- * **The recorded direction at the step, which is a pair no composition before
- * this one has.** The recorded bars are 45 px over 20 - thick over thin, and
- * neither figure a division of the step; the third's are a matched pair at half
- * a step, the fourth's a matched pair at a quarter, and the fifth's a quarter
- * over a half. This one is a half step over a quarter, so the weight gathers
- * above the title as the artwork has it and both figures are divisions of the
- * grid.
+ * A half step over `FLOORS.accentOnPaper`, 24 px over 20, which is a difference
+ * of 4 px - the fifth composition's two figures the other way round. The
+ * recorded bars are 45 px over 20, and neither figure a division of the step;
+ * the third's are a matched pair at half a step and the fourth's a matched pair
+ * at the floor.
+ *
+ * **It was recorded as the recorded direction at the step until 2026.12.08**,
+ * and 4 px is under the 12 px a pair has to differ by before a record may call
+ * it a direction, whichever way round the two figures are. **The bars flanking
+ * the title, and what a pair has to differ by** in `DESIGN_LANGUAGE.md` has the
+ * derivation and the readings. The pair is unchanged; the sentence is what
+ * moved.
  *
  * Six steps long, and the title's measure is what sets that. The measure is the
  * canvas less a bar and a gutter either side, so a bar's length is how much room
@@ -1440,11 +1452,13 @@ const SIXTH_LANGUAGE = {
   rules: {
     width: SIXTH_BAR.width,
     gap: STEP,
-    // Thick over thin, bracketing the title half a step above its ink and half a
-    // step below its baseline, so both move with the title the way the stack
-    // under it does. The upper bar lands on the band's own top edge, which is
-    // the arithmetic of a title placed half a step in rather than a second
-    // decision.
+    // A near-matched pair at 24 over 20, bracketing the title half a step above
+    // its ink and half a step below its baseline, so both move with the title
+    // the way the stack under it does. The upper bar lands on the band's own
+    // top edge, which is the arithmetic of a title placed half a step in - and
+    // is also why it reads as the masthead's lower lip rather than as the
+    // title's upper bracket, which `DESIGN_LANGUAGE.md` records under **The
+    // bars flanking the title, and what a pair has to differ by**.
     //
     // The thin one is `FLOORS.accentOnPaper` rather than the quarter step it
     // was until 2026.12.06. It is the pair that read worst of the three
@@ -1668,17 +1682,36 @@ const SEVENTH_LANGUAGE = {
  *
  * **The follow line leads the scale, which no composition before this one
  * does.** The set is why. **JS Versions** is two `read` sheets: the payload is
- * source rendered as text, so a reader comes to one of these for the listing
- * and not for the head above it. The three display runs therefore come down
+ * source listed as text, so a reader comes to one of these for the listing and
+ * not for the head above it. The three display runs therefore come down
  * together and the one that stays at the artwork's own figure is the follow
- * line, at 154 - the line that says where to go and run what the sheet shows.
- * The title is last of the three, which is the other half of the treatment and
- * the one ordering of the recorded four no set has taken.
+ * line, at 154 - the line that says where to go and read the rest of it. The
+ * title is last of the three, which is the other half of the treatment and the
+ * one ordering of the recorded four no set has taken.
+ *
+ * **The run that leads it is drawn on neither sheet of the set**, and that is
+ * not this composition's doing: `followLine` is drawn only where the brand
+ * footer strip is not, both sheets place the strip, and all eight compositions
+ * record a cap for a run none of them draws while it is placeable. **A
+ * `followLine` cap is the drawn route's figure, not the sheet's** in
+ * `DESIGN_LANGUAGE.md` sets that out for the catalog; what is this set's own is
+ * that it is the first composition whose other three runs were sized *from*
+ * that figure. Those three are drawn - 140, 126 and 112 on the page - so the
+ * treatment holds; what it cannot claim is that a reader sees the run it was
+ * measured from.
  *
  * The scale spans 112 to 154, between the seventh's 112 to 140 and the
  * fourth's 112 to 168, and its four sit at 112, 126, 140 and 154 - one
  * eighth of the anchor apart at every step, which is the only even scale any
- * composition here has.
+ * composition here has. Of the four, 112, 126 and 140 reach the page.
+ *
+ * **The 126 px title stands on its own terms**, which the record states at
+ * length: it is what the two head bands paid to the code field, it is what
+ * affords the longest bars any composition draws and so the most generous
+ * measure of any set at 20.95 times its own cap, and a label on a listing is
+ * what a `read` sheet's title is. What it costs is a title-to-subtitle step of
+ * 1.125, the flattest head of the eight, so the title is told from the stack
+ * below it by the bars that bracket it rather than by its size.
  */
 const EIGHTH_FACTORS = { leadIn: 1, title: 1.125, masthead: 1.25, followLine: 1.375 };
 
@@ -1787,15 +1820,27 @@ const EIGHTH_COLUMNS = {
 };
 
 /**
- * The bars flanking the eighth composition's title: thin over thick.
+ * The bars flanking the eighth composition's title: a near-matched pair.
  *
- * **The artwork's direction inverted, which no composition before this one
- * does.** The recorded bars are 45 px over 20, thick over thin; the third's are
- * a matched pair at half a step, the fourth's a matched pair at a quarter, the
- * fifth's a quarter over a half and the sixth's a half over the accent floor.
- * This one is the accent floor over a half step, so the weight gathers below
- * the title rather than above it and the heavier bar sits between the title and
- * the stack it leads.
+ * `FLOORS.accentOnPaper` over a half step, 20 px over 24, which is a difference
+ * of 4 px. The recorded bars are 45 px over 20; the third's are a matched pair
+ * at half a step, the fourth's a matched pair at the floor, the fifth's the
+ * floor over a half step - these same two figures, in this same order - and the
+ * sixth's a half step over the floor.
+ *
+ * **It was recorded as the artwork's direction inverted, and as a pair no
+ * composition before this one has, until 2026.12.08.** Two claims, both wrong.
+ * A pair has to differ by 12 px before a record may call it a direction,
+ * because a drawn row at the narrowest width the page draws is 10.11 sheet px
+ * and the quarter step is the finest division of the grid that clears one;
+ * scanned off the page on 2026.12.07 this pair gives four drawn rows against
+ * five at the wide layout and one against two at the narrow width and 1x. And
+ * the fifth composition draws the same two figures in the same order, which the
+ * sentence before this one already said. **The bars flanking the title, and
+ * what a pair has to differ by** in `DESIGN_LANGUAGE.md` has the derivation,
+ * the readings, what the upper bar's abutting the masthead does to the bracket,
+ * and the arithmetic for widening a pair - which is a design decision rather
+ * than a record one. The pair is unchanged; the sentence is what moved.
  *
  * Both figures clear `FLOORS.accentOnPaper`, and that is not a free choice: the
  * sixth composition's record states what a quarter step rasters to, which is
@@ -1827,6 +1872,14 @@ const EIGHTH_BAR = { width: STEP * 8, gutter: STEP * 2 };
  * only inset of the eight that moves, which no composed set before this one has
  * needed: the fourth bought room for its follow line by moving this same inset
  * outward, and this is the same trade read the other way.
+ *
+ * **Its whole scope is the drawn route, and it is kept for that.** The run it
+ * moves is drawn only where the brand footer strip is not - neither sheet of
+ * this set draws one on the page - so what the inset buys is a sheet composed
+ * with no brand composing with nothing stepped down: the Node suite, a bare
+ * clone, and any caller that does not fetch the assets. Without it that route
+ * steps this run from 154 to 150, which would leave a composed set with a
+ * figure it draws nowhere at all.
  */
 const EIGHTH_FOLLOW_LINE_INSET = STEP * 4;
 
@@ -1874,13 +1927,26 @@ const EIGHTH_LANGUAGE = {
   // Chosen with the `html-css-style-color-guide` skill alongside
   // `graphic-designer`, as every composed set's is, and measured by
   // `assertReadable` before a sheet composes; the ratios are in
-  // `DESIGN_LANGUAGE.md` under this composition's record. The first warm
-  // ground: an umber at 21.0 by CIE76 from the nearest ground drawn, the pine
-  // of the seventh, and the warm counterpart of the fifth's graphite, which is
-  // the only other ground that is a neutral rather than a colour. The guide
-  // keeps every hot colour, pink and purple off a ground, so the umber is held
-  // at a sixth of full saturation and a lightness of 14, where it reads as a
-  // dark warm neutral rather than as a brown.
+  // `DESIGN_LANGUAGE.md` under this composition's record. The catalog's first
+  // warm ground, and its first warm colour: an umber at 21.0 by CIE76 from the
+  // nearest ground drawn, the pine of the seventh, and the only one of the
+  // eight whose hue sits outside the 150 to 297 degree band the other seven
+  // share, at 78. The guide keeps every hot colour, pink and purple off a
+  // ground, which a sixth of full saturation at a lightness of 14 answers.
+  //
+  // **It is not the warm counterpart of the fifth's graphite**, which is what
+  // this comment and the record both said until 2026.12.08. The figures do not
+  // put the two together: `#30220B` is L* 14.4 at a chroma of 17.1, which is
+  // 2.30 times the graphite `#1B1F29`'s 7.4 - the lowest of the eight - and
+  // level with `javascript-dom`'s 18.9 and `markdown-writing`'s 18.5, both of
+  // which the record treats as colours. Against the grey of its own lightness
+  // it stands 17.08 by CIE76 where the graphite stands 7.41, and the page
+  // agrees at both widths: the masthead and the code panel read as a dark
+  // chocolate rather than as a warm grey. The colour is unchanged and is the
+  // point of the set; what changed is the sentence beside it. **Neutral or
+  // colour, and the figure that decides it** in the record carries every
+  // ground's chroma, and `tools/test-set-compositions.mjs` holds each one
+  // against the colour it is written beside.
   //
   // The accent is a periwinkle, 32.7 from the nearest accent drawn, the azure
   // of the sixth, and the cool complement of the ground. The guide keeps bright
@@ -1936,11 +2002,16 @@ const EIGHTH_LANGUAGE = {
   rules: {
     width: EIGHTH_BAR.width,
     gap: STEP,
-    // Thin over thick, bracketing the title half a step above its ink and half
-    // a step below its baseline, so both move with the title the way the stack
-    // under it does. The upper bar lands on the band's own top edge, which is
-    // the arithmetic of a title placed half a step in rather than a second
-    // decision.
+    // A near-matched pair at 20 over 24, bracketing the title half a step above
+    // its ink and half a step below its baseline, so both move with the title
+    // the way the stack under it does. The upper bar lands on the band's own
+    // top edge, which is the arithmetic of a title placed half a step in - and
+    // is also why it reads as the masthead's lower lip rather than as the
+    // title's upper bracket: at the narrow width and 1x the row where the two
+    // meet is the accent over the umber at that row's share, `#7B707D`, a grey.
+    // So what brackets this title is really the lower bar. **The bars flanking
+    // the title, and what a pair has to differ by** in `DESIGN_LANGUAGE.md` has
+    // the readings.
     upper: { height: FLOORS.accentOnPaper, y: EIGHTH_STACK.titleInkTop - STEP / 2 },
     lower: { height: STEP / 2, y: EIGHTH_STACK.titleBaseline + STEP / 2 },
     gutter: EIGHTH_BAR.gutter,

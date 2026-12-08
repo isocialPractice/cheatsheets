@@ -267,6 +267,60 @@
  p.demo-note a {
   color: var(--accent);
  }
+ /* The source a `read` cheatsheet carries, listed below the row exactly where
+    an `embed` cheatsheet's demo is framed. The two kinds are the same decision
+    read twice: a payload the page will not inject still has a reader, and the
+    only difference is that an `embed` payload is a document to run and a `read`
+    payload is a file to look at.
+
+    Monospace, and not the page's own face: the payload is written to be read in
+    an editor, so its columns line up only in a face whose glyphs are one width.
+    A stack rather than a family, as `--font` is, so nothing ships.
+
+    Bounded at the demo frame's own two heights rather than at two of its own,
+    because the page already made that decision once and this box sits in the
+    same place at the same widths. The longest `read` payload in the catalog is
+    81 lines, which draws about 1700px at 14px over a 1.5 line height - more
+    than twice the wide figure - so an unbounded listing would put the follow
+    links and the full size route that far below the sheet they belong to.
+    `overflow: auto` rather than a clip: the vertical is what the height caps
+    and the horizontal is what a 79 column line needs on a 358px phone. */
+ div.source {
+  margin: var(--space-3) 0 var(--space-2);
+ }
+ div.source pre {
+  margin: var(--space-1) 0 0;
+  max-height: 672px;
+  overflow: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--page);
+  color: var(--text);
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  tab-size: 2;
+ }
+ p.source-note {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+ }
+ p.source-note a {
+  color: var(--accent);
+ }
+ /* Shown only where the payload did not answer, and written by the script so
+    the path and the status are in it. The same shape as `#catalogError`, for
+    the same reason: a heading with an empty box under it is the silent failure
+    this page has a paragraph for everywhere else. */
+ p.source-error {
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+ }
  /* The route to full size, which is the half of the cap raise the cap cannot
     reach. "min(100%, 900px)" resolves to 100% at every width under 900px, so a
     phone gets exactly what it got before: the code is drawn at 65.4 sheet
@@ -395,6 +449,11 @@
   div.demo iframe {
    height: 832px;
   }
+  /* And the source listing takes the same figure, for the same reason it takes
+     the wide one: one decision for the page's two heights. */
+  div.source pre {
+   max-height: 832px;
+  }
  }
 </style>
 
@@ -498,6 +557,34 @@
   itself worth seeing. <a id="sheetDemoLink" href="" target="_blank" rel="noopener">Open the demo in its own tab</a>
   to run it with the site's own permissions.</p>
 </div>
+<!-- Where a `kind: read` cheatsheet's payload is listed, below the row as the
+     demo above it is framed. Added 2026.12.08, and it is the third kind getting
+     the surface the second got on 2026.10.27: until then the page branched on
+     `run` and on `embed` and on nothing else, so eighteen `read` sheets carried
+     a payload the page fetched for nobody - measured identical to an `embed`
+     sheet but for the frame, and differing from a `run` sheet by four absences
+     and no additions.
+
+     The listing is text rather than a frame, and that is the whole difference
+     between the two kinds. An `embed` payload is a document to run, so it needs
+     an origin of its own and a sandbox to withhold it; a `read` payload is a
+     file to look at, so it is fetched and set as `textContent` - which escapes
+     whatever it holds by definition, markup included, and is why a `.html`
+     payload is listed here rather than parsed.
+
+     The note says which kind the reader is looking at, because that is the part
+     the graphic cannot say. The three console lines are hidden on a sheet like
+     this and a hidden line teaches nobody anything: a reader who came expecting
+     output needs told, once, that this sheet is read rather than run. -->
+<div class="source" id="sheetSource" style="display:none">
+ <h3>The source on this sheet</h3>
+ <p class="source-note">This cheatsheet is read rather than run, so the page lists its file here
+  instead of injecting it and nothing is written to the console.
+  <a id="sheetSourceLink" href="" target="_blank" rel="noopener">Open the file in its own tab</a>
+  to read it at the browser's own size.</p>
+ <pre id="sheetSourcePre"><code id="sheetSourceCode"></code></pre>
+ <p class="source-error" id="sheetSourceError" style="display:none"></p>
+</div>
 <p id="showFootNote" style="display:none">To see the results you must open the terminal using one of the methods mentioned up top.</p>
 <p id="catalogError" style="display:none">The cheatsheet catalog could not be loaded. This page reads
  <code>cheatsheets.json</code> over the network, so it needs to be served rather than opened as a file.</p>
@@ -547,6 +634,11 @@ const catalogError = document.getElementById("catalogError");
 const demoBox = document.getElementById("sheetDemo");
 const demoFrameBox = document.getElementById("sheetDemoFrame");
 const demoLink = document.getElementById("sheetDemoLink");
+const sourceBox = document.getElementById("sheetSource");
+const sourcePre = document.getElementById("sheetSourcePre");
+const sourceCode = document.getElementById("sheetSourceCode");
+const sourceLink = document.getElementById("sheetSourceLink");
+const sourceError = document.getElementById("sheetSourceError");
 
 // Every cheatsheet the manifest listed, keyed by the slug its option carries.
 // The option's value is that slug and nothing else: a path derived from the
@@ -842,6 +934,63 @@ function showDemo(entry) {
  demoBox.style.display = "block";
 }
 
+/**
+ * Takes the source listing down, and everything inside it with it.
+ *
+ * Called before every selection lists a new one and from `clearSheet`, so a
+ * category change takes the listing with it rather than leaving one sheet's
+ * file under a dropdown that no longer offers it - which is `clearDemo`'s own
+ * reason, and this box has the same one.
+ */
+function clearSource() {
+ sourceBox.style.display = "none";
+ sourceCode.textContent = "";
+ sourcePre.style.display = "";
+ sourceError.style.display = "none";
+ sourceError.textContent = "";
+ sourceLink.removeAttribute("href");
+}
+
+/**
+ * Lists a `read` cheatsheet's payload under the sheet, as escaped source.
+ *
+ * The box is revealed before the fetch, as the demo frame is: the link is
+ * known from the entry, so the reader gets the route to the file whether or
+ * not the listing itself answers. `textContent` is what puts the bytes in -
+ * it escapes everything by definition, so an `.html` payload is listed as the
+ * markup it is rather than parsed into the page.
+ *
+ * `token` is the selection this call belongs to, exactly as `showSheet`'s is.
+ * Everything after the await is abandoned the moment a later selection has
+ * been made, so a slow payload cannot list itself under the sheet that
+ * replaced it.
+ *
+ * Its own failures are caught here rather than thrown, because the selection
+ * does not await it: the sheet is the thing a reader came for and a payload
+ * that would not answer is not a reason to take the graphic down.
+ */
+async function showSource(entry, token) {
+ sourceLink.href = entry.payload;
+ sourceLink.textContent = `Open the ${entry.title} file in its own tab`;
+ sourceBox.style.display = "block";
+ try {
+  const response = await fetch(entry.payload);
+  if (!response.ok) throw new Error(`answered ${response.status}`);
+  const text = await response.text();
+  if (token !== current) return;
+  sourceCode.textContent = text;
+ } catch (error) {
+  console.error(`The source for ${entry.id} could not be read.`, error);
+  if (token !== current) return;
+  // The listing is taken out rather than left empty under its own heading,
+  // and the paragraph says which file and what happened to it.
+  sourcePre.style.display = "none";
+  sourceError.textContent =
+   `${entry.payload} could not be read, so the source is not listed here. The link above opens it directly.`;
+  sourceError.style.display = "block";
+ }
+}
+
 /** Takes the sheet, the footnote and the full size link back down. */
 function clearSheet() {
  // Taking the sheet down is a selection like any other, so a composition still
@@ -856,6 +1005,7 @@ function clearSheet() {
  sheetFollow.style.display = "none";
  showConsoleGuidance(false);
  clearDemo();
+ clearSource();
  fullSize.style.display = "none";
  if (fullSizeUrl) {
   URL.revokeObjectURL(fullSizeUrl);
@@ -969,9 +1119,10 @@ async function selectExample() {
   injected.remove();
   injected = null;
  }
- // And the previous selection's frame, which has to come out whether or not
- // this selection has one of its own to put in.
+ // And the previous selection's frame and source listing, which have to come
+ // out whether or not this selection has one of its own to put in.
  clearDemo();
+ clearSource();
  if (entry.kind === "run" && entry.payload) {
   selections += 1;
   const script = document.createElement("script");
@@ -988,10 +1139,17 @@ async function selectExample() {
 
  if (entry.kind === "embed" && entry.payload) showDemo(entry);
 
- // Still `run` and nothing else. An embed writes into its own frame's panel,
- // so the three lines asking the reader to open a console would be pointing
- // them at a console nothing will write to - which is the fault those lines
- // stopped being hard wired to avoid.
+ // The third kind, and the one the page had nothing for until 2026.12.08. Not
+ // awaited, for the reason `showSource` gives: the sheet is what the selection
+ // is, and a payload fetched for the listing is an addition to it.
+ if (entry.kind === "read" && entry.payload) showSource(entry, token);
+
+ // Still `run` and nothing else. An embed writes into its own frame's panel
+ // and a read sheet writes nowhere at all, so the three lines asking the
+ // reader to open a console would be pointing them at a console nothing will
+ // write to - which is the fault those lines stopped being hard wired to
+ // avoid. What a read sheet gets instead is the note in its own box, which
+ // says the sheet is read rather than run.
  showConsoleGuidance(entry.kind === "run");
 
  try {

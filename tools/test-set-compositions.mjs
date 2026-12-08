@@ -63,6 +63,11 @@ import {
   TYPE_ROLES,
   TYPE_SCALE_ROLES,
 } from "../api/cheatsheet/index.mjs";
+// The repository's own brand assets, read off the tree the way the page and the
+// command line fetch them: the follow line is drawn only where the footer strip
+// is not, so a case about that run needs a sheet composed with the strip and a
+// sheet composed without one.
+import { readBrandAssets } from "./build-manifest.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const record = readFileSync(join(root, "DESIGN_LANGUAGE.md"), "utf8");
@@ -683,6 +688,242 @@ for (const id of COMPOSED) {
         assert.equal((bound / STEP) % 0.5, 0, `${key} bound ${bound} is a whole half step`);
       }
     }
+  });
+}
+
+// ## Where a ground sits between a neutral and a colour
+//
+// The one figure of a palette that the ratio tables cannot carry. Contrast says
+// whether a pairing is readable and says nothing about whether a ground reads
+// as a grey or as a colour, and the eighth composition's record described its
+// umber as *a dark warm neutral rather than a brown* and as the warm
+// counterpart of the fifth's graphite - two claims about a colour, neither of
+// them a ratio, so every case above passed while the rendered page showed a
+// dark chocolate. Chroma is the figure that settles it, and this is where the
+// record states one.
+//
+// Read out of the record rather than retyped, as every other figure here is.
+
+/** sRGB to CIE Lab, through XYZ on the D65 white point. */
+function toLab(hex) {
+  const [r, g, b] = [1, 3, 5]
+    .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+  const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
+  const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+  const z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
+  const f = (t) => (t > (6 / 29) ** 3 ? Math.cbrt(t) : t / (3 * (6 / 29) ** 2) + 4 / 29);
+  const [fx, fy, fz] = [f(x), f(y), f(z)];
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+}
+
+/** A ground's lightness, chroma and hue, which is Lab read in cylindrical form. */
+function lch(hex) {
+  const [l, a, b] = toLab(hex);
+  return { l, c: Math.hypot(a, b), h: ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360 };
+}
+
+/** CIE76 distance, the plain Euclidean one in Lab. */
+function deltaE(a, b) {
+  const [l1, a1, b1] = toLab(a);
+  const [l2, a2, b2] = toLab(b);
+  return Math.hypot(l1 - l2, a1 - a2, b1 - b2);
+}
+
+/** The sRGB grey whose lightness is nearest a given one, which is 256 candidates. */
+function greyOfLightness(lightness) {
+  let nearest = null;
+  for (let value = 0; value < 256; value += 1) {
+    const hex = `#${value.toString(16).padStart(2, "0").repeat(3)}`;
+    const away = Math.abs(toLab(hex)[0] - lightness);
+    if (nearest === null || away < nearest.away) nearest = { hex, away };
+  }
+  return nearest.hex;
+}
+
+/** The heading the chroma table sits under, inside the composition that states it. */
+const CHROMA = "Neutral or colour, and the figure that decides it";
+
+test("every ground's chroma is the figure the colour beside it gives", () => {
+  const rows = rowsOf(sectionOf(CHROMA));
+  assert.equal(rows.length, SET_COMPOSITION_IDS.length, "the table holds a row per composition");
+  const read = [];
+  for (const [id, colour, lightness, chroma, hue, fromGrey] of rows) {
+    const name = plain(id);
+    assert.ok(SET_COMPOSITION_IDS.includes(name), `${name} is not a composition`);
+    const hex = plain(colour);
+    // The ground the composition actually draws, so a row cannot be right
+    // about a colour the set does not use.
+    assert.equal(hex, compositionNamed(name).theme.colors.navy, `${name}: the ground`);
+    const { l, c, h } = lch(hex);
+    assert.equal(l.toFixed(1), plain(lightness), `${name}: L*`);
+    assert.equal(c.toFixed(1), plain(chroma), `${name}: chroma`);
+    assert.equal(h.toFixed(0), plain(hue), `${name}: hue`);
+    assert.equal(
+      deltaE(hex, greyOfLightness(l)).toFixed(2),
+      plain(fromGrey),
+      `${name}: distance from the grey of its own lightness`
+    );
+    read.push({ name, hex, c, h });
+  }
+  // The table is in the order the sets were drawn, as the listing table is.
+  assert.deepEqual(read.map((one) => one.name), SET_COMPOSITION_IDS);
+  console.log(`  ${read.map((one) => `${one.name} C* ${one.c.toFixed(1)}`).join(", ")}`);
+});
+
+test("the umber is recorded as a colour, which is what its chroma makes it", () => {
+  // The claim the correction of 2026.12.08 put in place of two wrong ones, held
+  // as the comparison it is rather than as a sentence. Nothing here is about
+  // the colour, which did not change: it is about whether the record may call
+  // a ground a neutral.
+  const umber = compositionNamed("javascript-versions").theme.colors.navy;
+  const graphite = compositionNamed("javascript-statements").theme.colors.navy;
+  const chromas = SET_COMPOSITION_IDS.map((id) => ({
+    id,
+    c: lch(compositionNamed(id).theme.colors.navy).c,
+  }));
+  const lowest = chromas.reduce((low, one) => (one.c < low.c ? one : low));
+
+  assert.equal(lowest.id, "javascript-statements", "the graphite is no longer the least coloured ground");
+  assert.equal(
+    (lch(umber).c / lch(graphite).c).toFixed(2),
+    "2.30",
+    "the umber is no longer 2.30 times the graphite's chroma, so the record's figure is stale"
+  );
+  // Level with the two grounds the record treats as colours, rather than with
+  // the one it treats as a neutral. Both comparisons, because *level with* is
+  // the whole of the claim: nearer to either of them than to the graphite.
+  for (const id of ["javascript-dom", "markdown-writing"]) {
+    const other = lch(compositionNamed(id).theme.colors.navy).c;
+    assert.ok(
+      Math.abs(lch(umber).c - other) < Math.abs(lch(umber).c - lch(graphite).c),
+      `the umber's chroma is further from ${id}'s than from the graphite's`
+    );
+  }
+  // And the record no longer says otherwise. The sentence is what was wrong, so
+  // the sentence is what is held - but the correction quotes the wrong one in
+  // order to retract it, so the words cannot simply be banned. Held per
+  // paragraph instead: a paragraph that calls the umber a neutral has to be a
+  // paragraph that says so was wrong. A reversion restores the claim without
+  // the retraction and fails here; the retraction keeps both and passes.
+  const own = recordOf("javascript-versions");
+  const stale = ["dark warm neutral", "neutral rather than a colour"];
+  const retracted = [];
+  for (const paragraph of own.split(/\n[ \t]*\n/)) {
+    const flat = paragraph.replace(/\s+/g, " ");
+    const found = stale.filter((claim) => flat.includes(claim));
+    if (found.length === 0) continue;
+    retracted.push(...found);
+    assert.match(
+      flat,
+      /\bwrong\b/,
+      `the record calls the umber a neutral without retracting it: ${JSON.stringify(flat.slice(0, 120))}`
+    );
+  }
+  // Asserted so the case cannot pass by matching nothing: a record reworded
+  // past both phrases has dropped the retraction, and the next author reads a
+  // palette with no record of what it used to claim.
+  assert.deepEqual([...new Set(retracted)].sort(), [...stale].sort(), "the record retracts neither old claim");
+  assert.ok(own.includes("first warm colour and not its second"), "the record no longer states the correction");
+});
+
+// ## Every display run a record carries, against what a sheet draws
+//
+// A type scale is four caps and the cases above hold every one of them against
+// the record. What none of them asks is whether the run a cap belongs to is
+// drawn at all - and on 2026.12.07 the answer for one of the four was no, on
+// every sheet in the catalog. `followLine` is drawn only under
+// `brandModes.footer === "drawn"`, every caller that fetches `assets/footer.png`
+// places the strip instead, and all eight compositions record a cap for it
+// anyway. `javascript-versions` then sized its other three runs *from* that cap
+// and said so in its own record, which is a treatment measured off a figure no
+// reader meets.
+//
+// So the pair is held rather than the record: one sheet per composition
+// composed with the brand and again without it. Every run the record carries
+// has to be drawn on the route that draws it, and `follow-line` has to be the
+// only one the strip takes away - so a ninth composition cannot quietly record
+// a fifth cap for a run nothing draws, and this one's is documented rather than
+// assumed.
+
+/** The element each type scale role is drawn as, where it is drawn at all. */
+const RUN_ELEMENTS = { leadIn: "lead-in", title: "title", masthead: "wordmark", followLine: "follow-line" };
+
+/** Every element of a composed document, flattened through its groups. */
+function elementsOf(composition) {
+  const out = [];
+  const walk = (elements) => {
+    for (const element of elements) {
+      out.push(element);
+      if (Array.isArray(element.children)) walk(element.children);
+    }
+  };
+  walk(composition.toDocument().elements);
+  return out;
+}
+
+/** The names a composed sheet drew, as a set. */
+const namesDrawn = (composition) =>
+  new Set(elementsOf(composition).map((element) => element.name).filter(Boolean));
+
+/** The repository's own brand assets, which is what the page and the CLI fetch. */
+const brandAssets = await readBrandAssets(root);
+
+/** The heading the catalog-wide statement about the follow line sits under. */
+const DRAWN_ROUTE = "A `followLine` cap is the drawn route's figure, not the sheet's";
+
+test("the record says the follow line's cap belongs to the route that draws it", () => {
+  // The statement the case below rests on. It is the catalog's rather than any
+  // one set's, so it is read once, from the shared half of the record.
+  const stated = sectionOf(DRAWN_ROUTE);
+  assert.match(stated, /brandModes\.footer === "drawn"/, "the record does not say what gates the run");
+  // The three cases the cap does govern, as a table, so the scope is a list and
+  // not an adverb.
+  const rows = rowsOf(stated);
+  assert.equal(rows.length, 3, "the record names a different number of drawn cases");
+  // And every composition's own cap is in it, so the claim is about all of them.
+  const caps = SET_COMPOSITION_IDS.map((id) => compositionNamed(id).theme.scale.followLine.cap);
+  assert.ok(
+    stated.includes(caps.join(", ").replace(/, (\d+)$/, " and $1")),
+    `the record does not list the eight recorded caps, which are ${caps.join(", ")}`
+  );
+});
+
+for (const id of SET_COMPOSITION_IDS) {
+  test(`${id}: every display run the record carries is drawn, or the brand fills its slot`, () => {
+    const { scale } = compositionNamed(id).theme;
+    const document = { ...ONE_LINE, composition: id };
+    // Both routes, which is the whole case: the strip placed, as every caller
+    // that fetches the assets has it, and the strip absent, as a bare clone has
+    // it. One document, so the only difference is the brand.
+    const withStrip = composeSheet(document, { seed: 1, brand: brandAssets });
+    const without = composeSheet(document, { seed: 1 });
+    assert.equal(withStrip.variation.brand.footer, "image", `${id}: the strip did not place`);
+    assert.equal(without.variation.brand.footer, "drawn", `${id}: the footer was not drawn without a brand`);
+
+    const placed = namesDrawn(withStrip.composition);
+    const drawnFoot = namesDrawn(without.composition);
+    const missing = [];
+    const filled = [];
+    for (const [role, element] of Object.entries(RUN_ELEMENTS)) {
+      assert.ok(scale[role], `${id}: the scale carries no ${role}`);
+      // The route that draws it has to draw it. A cap in a scale that appears
+      // on neither route is a figure in the record and nothing else.
+      assert.ok(drawnFoot.has(element), `${id}: ${role} records a ${scale[role].cap} px cap and draws no ${element}`);
+      if (!placed.has(element)) missing.push(role);
+      else filled.push(role);
+    }
+    // `follow-line` and nothing else. A composition that lost a second run to
+    // the strip would be a composition recording two caps a reader never sees.
+    assert.deepEqual(missing, ["followLine"], `${id}: the strip takes away ${missing.join(", ")}`);
+    assert.deepEqual(filled.sort(), ["leadIn", "masthead", "title"], `${id}: drawn with the strip placed`);
+    // What stands in its place, named, so the slot is accounted for rather than
+    // merely empty.
+    assert.ok(placed.has("footer-lockup"), `${id}: the strip placed and no footer-lockup was drawn`);
+    assert.equal(placed.has("mark-square"), false, `${id}: the drawn mark square outlived the strip`);
+    console.log(
+      `  ${id}: ${scale.followLine.cap} px follow line, drawn with no brand and filled by the strip otherwise`
+    );
   });
 }
 

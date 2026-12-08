@@ -56,7 +56,7 @@ import { compositionNamed } from "../api/cheatsheet/compositions.mjs";
 import { composeSheet } from "../api/cheatsheet/compose.mjs";
 import { prepareAccents } from "../api/cheatsheet/accents.mjs";
 import { SHEET_FACE } from "../api/cheatsheet/faces.mjs";
-import { FLOORS, STEP } from "../api/cheatsheet/language.mjs";
+import { FLOORS, SHEET_LANGUAGE, STEP } from "../api/cheatsheet/language.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -915,6 +915,135 @@ for (const set of SETS) {
     );
     assert.equal(caps.size, 1, `${set.id}: the set draws the follow line at ${caps.size} caps`);
     assert.equal(texts.size, 1, `${set.id}: the set draws ${texts.size} different follow lines`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// ## What a bar pair has to differ by before the record may call it a direction
+//
+// Case 2 above holds each pair's two heights against the record, and that is
+// the whole of what it can hold: a composition that records 20 over 24 and
+// draws 20 over 24 passes it. What it cannot ask is whether 20 over 24 is a
+// *direction*, which is what three records claimed - *thin over thick*, *thick
+// over thin*, *the artwork's own direction inverted* - for a difference of 4 px
+// on a page that draws a 3600 px sheet in a 356 px column at its narrowest.
+//
+// So the floor is derived, recorded and then held here. A drawn row at that
+// width is 3600 / 356 = 10.11 sheet px, so the quarter step is the finest
+// division of the grid that clears one, and 12 px is the floor. **The bars
+// flanking the title, and what a pair has to differ by** in `DESIGN_LANGUAGE.md`
+// states it; the two cases below read it back and measure each pair at the
+// width the claim is about.
+
+const designLanguage = readFileSync(join(root, "DESIGN_LANGUAGE.md"), "utf8");
+
+/** The floor the record states, read back rather than retyped. */
+function recordedMinimum() {
+  const found = /\*\*The minimum difference is a quarter step, (\d+) px\.\*\*/.exec(designLanguage);
+  assert.ok(found, "DESIGN_LANGUAGE.md no longer states the minimum a bar pair must differ by");
+  return Number(found[1]);
+}
+
+/**
+ * One composition's record section, by the id and title it is headed with.
+ *
+ * Two compositions draw the recorded pair and have no section of their own, so
+ * an id with no heading answers with the record above **Set compositions**,
+ * which is where the recorded composition's own prose lives.
+ */
+function recordOf(id) {
+  const { title } = compositionNamed(id);
+  const heading = `${id}: ${title.toLowerCase()}`.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const found = new RegExp(`^(#{2,6}) ${heading}\\s*$`, "m").exec(designLanguage);
+  if (!found) return designLanguage.slice(0, designLanguage.indexOf("\n## Set compositions\n"));
+  const depth = found[1].length;
+  const rest = designLanguage.slice(found.index + found[0].length);
+  const next = new RegExp(`^#{1,${depth}} `, "m").exec(rest);
+  return next ? rest.slice(0, next.index) : rest;
+}
+
+const MINIMUM = recordedMinimum();
+
+test("the minimum a bar pair must differ by is the grid division a drawn row needs", () => {
+  // Derived rather than chosen, so the figure moves if either the grid or the
+  // page's narrowest column does. One drawn row at the narrow width is the
+  // canvas over that column, and the floor is the finest division of the step
+  // that clears it.
+  const row = SHEET_LANGUAGE.canvas / NARROW_SHEET;
+  assert.ok(MINIMUM >= row, `the recorded ${MINIMUM} px is under the ${row.toFixed(2)} px a drawn row needs`);
+  assert.equal(MINIMUM, STEP / 4, "the recorded minimum is not a quarter step");
+  assert.ok(
+    STEP / 8 < row,
+    `an eighth step is ${STEP / 8} px and clears a ${row.toFixed(2)} px row, so the quarter is not the finest that does`
+  );
+  console.log(`  a drawn row at ${NARROW_SHEET} px is ${row.toFixed(2)} sheet px; the floor is ${MINIMUM} px`);
+});
+
+for (const set of SETS) {
+  test(`${set.id}: its bar pair is read as what it draws at the narrow width`, { skip }, async () => {
+    const { rules } = compositionNamed(set.id).language;
+    const difference = Math.abs(rules.lower.height - rules.upper.height);
+    const own = recordOf(set.id);
+    // Three readings, and every pair the catalog draws is one of them. The
+    // middle one is the correction of 2026.12.08: a pair that differs by
+    // something under the floor is a near-matched pair, whichever way round its
+    // two figures are, and the record has to call it that.
+    const reading = difference === 0 ? "matched" : difference >= MINIMUM ? "a direction" : "near-matched";
+    if (reading === "near-matched") {
+      assert.ok(
+        own.includes("near-matched pair"),
+        `${set.id}: its bars differ by ${difference} px, under the ${MINIMUM} px floor, and the record ` +
+          "does not call the pair near-matched"
+      );
+    }
+
+    // Measured at the width the claim is about, because the claim is about what
+    // a reader is given rather than about the figures. A pair the record may
+    // call a direction has to differ by a whole drawn row there; a pair it may
+    // not, has to differ by less than one.
+    const { context, page, errors } = await openPage();
+    await page.setViewportSize(NARROW_VIEWPORT);
+    const seen = [];
+    for (const sheet of set.sheets) {
+      await choose(page, sheet.category, sheet.slug);
+      const read = await page.evaluate((side) => {
+        const svg = document.querySelector("#curCheatSheet svg");
+        const thickness = (name) => {
+          const node = svg.querySelector(`[data-name="${name}"]`);
+          return node ? node.getBoundingClientRect().height : null;
+        };
+        return {
+          drawn: Math.round(svg.getBoundingClientRect().width * 100) / 100,
+          upper: thickness(`rule-upper-${side}`),
+          lower: thickness(`rule-lower-${side}`),
+        };
+      }, sheet.rail === "right" ? "left" : "right");
+      // Shape C draws only the far pair, so the far side is read for every set
+      // rather than the left one, which that shape leaves undrawn.
+      assert.ok(read.upper !== null && read.lower !== null, `${sheet.slug}: a flanking bar was not drawn`);
+      assert.equal(read.drawn, NARROW_SHEET, `${sheet.slug}: the narrow column is not the recorded width`);
+      seen.push({ slug: sheet.slug, ...read, apart: Math.abs(read.lower - read.upper) });
+    }
+    await context.close();
+
+    for (const row of seen) {
+      if (reading === "a direction") {
+        assert.ok(
+          row.apart >= 1 - DRAWN_SLACK,
+          `${row.slug}: the record may call this pair a direction and it draws ${row.apart.toFixed(2)} px apart`
+        );
+      } else {
+        assert.ok(
+          row.apart < 1,
+          `${row.slug}: the pair draws ${row.apart.toFixed(2)} px apart, a whole row, and the record calls it ${reading}`
+        );
+      }
+    }
+    console.log(
+      `  ${set.id}: ${rules.upper.height} over ${rules.lower.height} sheet px, ${difference} px apart - ${reading}; ` +
+        `drawn ${seen[0].upper.toFixed(2)} and ${seen[0].lower.toFixed(2)} px at ${NARROW_SHEET}`
+    );
+    assert.deepEqual(errors, []);
   });
 }
 

@@ -139,7 +139,12 @@ test("the examples are offered in the order they are taught", () => {
       // Then JS Versions, ordered ninth. Those two are the next batch and so
       // the next set, drawn in the eighth set composition, and the first `read`
       // sheets this category carries: a version comparison is a table rather
-      // than a script, so the page shows the source instead of running it.
+      // than a script, so the page lists the source under the sheet instead of
+      // injecting it. That is true of the page from 2026.12.08 and was not
+      // true when this comment was written on 2026.12.07, when the page
+      // branched on `run` and on `embed` and on nothing else - the cases under
+      // **What a `read` cheatsheet is given** below are what makes it a claim
+      // rather than a description.
       "ES2015 and What It Replaced",
       "Yearly Additions",
     ],
@@ -394,6 +399,11 @@ const TYPES = {
   ".js": "text/javascript; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  // The two a `read` payload is written in besides `.js` and `.html`. A fetch
+  // reads text whatever the type, so the page does not need these - the server
+  // does, so that what the fixture serves is what a real one serves.
+  ".css": "text/css; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
   ".jpg": "image/jpeg",
   ".png": "image/png",
   ".ico": "image/vnd.microsoft.icon",
@@ -1531,6 +1541,235 @@ test("and framing five demos leaves the back button where it was", { skip }, asy
     `framing ${embedded.length} demos moved the history depth`
   );
   await page.close();
+});
+
+// ## What a `read` cheatsheet is given
+//
+// The three cases above split what the page does with a payload into `embed`
+// and everything else, because from 2026.10.27 it did two things with four
+// kinds. From 2026.12.08 it does three, and these are the third's half: the
+// destination, the teardown, and the one claim neither of the other two kinds
+// can satisfy.
+//
+// The last of those is the case this section exists for. Measured on
+// 2026.12.07, a `read` sheet differed from a `run` sheet by four absences and
+// no additions and was identical to an `embed` sheet but for the frame - so
+// "the page ignores this kind" passed every case in this file in silence,
+// because every case about a non-`run` payload asserted an absence. An
+// assertion that the page shows something for `read` that it shows for neither
+// of the other two is what fails if the surface is ever taken away again.
+
+/** The `read` cheatsheets the catalog holds, and the ones that are not read. */
+const readable = htmlCss?.cheatsheets.filter((sheet) => sheet.kind === "read") ?? [];
+const unlisted = htmlCss?.cheatsheets.filter((sheet) => sheet.kind !== "read") ?? [];
+
+/** What the source box is showing, and what is in it. */
+function readSourceBox() {
+  const shown = (id) => getComputedStyle(document.getElementById(id)).display !== "none";
+  const code = document.getElementById("sheetSourceCode");
+  return {
+    box: shown("sheetSource"),
+    listing: shown("sheetSourcePre"),
+    error: shown("sheetSourceError"),
+    // The text, not the markup: a payload set as `textContent` is escaped by
+    // definition, so reading `innerHTML` back is how the escaping is held.
+    text: code.textContent,
+    html: code.innerHTML,
+    link: document.getElementById("sheetSourceLink").getAttribute("href"),
+    label: document.getElementById("sheetSourceLink").textContent,
+  };
+}
+
+test("the source listing ships hidden rather than shown empty", () => {
+  // Same claim as the console guidance's, for the same reason: a box whose
+  // contents are correct only after the first selection would still be
+  // offering every arriving reader a heading with nothing under it.
+  for (const id of ["sheetSource", "sheetSourceError"]) {
+    assert.match(
+      html,
+      new RegExp(`id="${id}"[^>]*style="display:none"`),
+      `#${id} is not hidden in the markup`
+    );
+  }
+});
+
+test("the source is listed for a read payload and for nothing else", () => {
+  assert.match(script, /if \(entry\.kind === "read" && entry\.payload\) showSource\(entry, token\)/);
+  // Set as text, never as markup. A `read` payload may be `.html`, so this is
+  // the line between listing a file and parsing it into the page.
+  assert.match(script, /sourceCode\.textContent = text/);
+  assert.doesNotMatch(script, /sourceCode\.innerHTML/);
+});
+
+test("a committed read cheatsheet lists the payload the manifest records for it", { skip }, async () => {
+  assert.ok(readable.length > 0, "the catalog holds no read cheatsheet, so this proves nothing");
+  const { page } = await openPage();
+  await chooseCategory(page, "html-css");
+
+  const seen = [];
+  for (const sheet of readable) {
+    await page.selectOption("#example", sheet.id);
+    await waitForSheet(page, sheet.title);
+    await page.waitForFunction(
+      () => document.getElementById("sheetSourceCode").textContent !== ""
+    );
+    seen.push(await page.evaluate(readSourceBox));
+  }
+  await page.close();
+
+  for (const [index, sheet] of readable.entries()) {
+    const box = seen[index];
+    assert.ok(box.box, `${sheet.id} listed its source out of sight`);
+    assert.ok(box.listing, `${sheet.id} showed the box with the listing taken out of it`);
+    assert.equal(box.error, false, `${sheet.id} reported its own payload unreadable`);
+    assert.equal(box.link, sheet.payload, `${sheet.id} offered the wrong file`);
+    assert.equal(box.label, `Open the ${sheet.title} file in its own tab`);
+    // The file's own first line, read off disk rather than described, which is
+    // what says the listing is this payload and not the one before it.
+    const file = readFileSync(join(root, sheet.payload), "utf8");
+    assert.equal(box.text, file, `${sheet.id} listed something other than its payload`);
+    // And the bytes are escaped. Every `read` payload in `html-css` is markup
+    // or a stylesheet, so a `<` listed as a `<` would have been parsed.
+    assert.ok(
+      !box.html.includes("<") || box.html.includes("&lt;"),
+      `${sheet.id} listed its payload as markup rather than as text`
+    );
+  }
+});
+
+test("and a cheatsheet of any other kind lists nothing at all", { skip }, async () => {
+  assert.ok(unlisted.length > 0, "the catalog holds nothing but read sheets, so this proves nothing");
+  const { page } = await openPage();
+  await chooseCategory(page, "html-css");
+
+  const seen = [];
+  for (const sheet of unlisted) {
+    await page.selectOption("#example", sheet.id);
+    await waitForSheet(page, sheet.title);
+    seen.push(await page.evaluate(readSourceBox));
+  }
+  await page.close();
+
+  for (const [index, sheet] of unlisted.entries()) {
+    assert.equal(seen[index].box, false, `${sheet.id} is kind ${sheet.kind} and was listed anyway`);
+    assert.equal(seen[index].text, "", `${sheet.id} left a payload in the listing`);
+  }
+});
+
+test("the listing comes down on the next selection and on a category change", { skip }, async () => {
+  // The frame's own teardown case, read against the listing: a selection that
+  // has no source of its own still has to take the last one's away, or one
+  // sheet's file sits under another sheet's graphic.
+  const listed = readable[0];
+  const other = unlisted[0];
+  const { page } = await openPage();
+  const box = () => page.evaluate(readSourceBox);
+  await chooseCategory(page, "html-css");
+
+  await page.selectOption("#example", listed.id);
+  await page.waitForFunction(() => document.getElementById("sheetSourceCode").textContent !== "");
+  assert.ok((await box()).box);
+
+  // On to a sheet with no source of its own.
+  await page.selectOption("#example", other.id);
+  await waitForSheet(page, other.title);
+  assert.equal((await box()).box, false, `a ${other.kind} cheatsheet was shown under the last listing`);
+
+  // Back to one with a listing, then out of the category entirely.
+  await page.selectOption("#example", listed.id);
+  await page.waitForFunction(() => document.getElementById("sheetSourceCode").textContent !== "");
+  assert.ok((await box()).box);
+  await page.selectOption("#category", "javascript");
+  assert.equal((await box()).box, false, "the listing outlived the category it belonged to");
+
+  // And the blank option, which is how a reader puts a sheet back down.
+  await page.selectOption("#category", "html-css");
+  await page.selectOption("#example", listed.id);
+  await page.waitForFunction(() => document.getElementById("sheetSourceCode").textContent !== "");
+  await page.selectOption("#example", "");
+  const down = await box();
+  assert.equal(down.box, false, "the listing stayed up after the sheet was taken down");
+  assert.equal(down.text, "", "the listing kept its payload after the sheet was taken down");
+  assert.equal(down.link, null, "the listing kept its link after the sheet was taken down");
+  await page.close();
+});
+
+test("the page says something on a read sheet that it says on neither other kind", { skip }, async () => {
+  // The case the whole section is for. Every other case about a non-`run`
+  // payload asserts an absence, so a page that did nothing with `read` passed
+  // all of them - and did, from the first `read` sheet in 2026.10.19 until
+  // 2026.12.08. This one is the addition, and it is read as page text rather
+  // than as an element id so that taking the box away and leaving the id
+  // cannot satisfy it.
+  const { page } = await openPage();
+  const text = async (categoryId, sheet) => {
+    await chooseCategory(page, categoryId);
+    await page.selectOption("#example", sheet.id);
+    await waitForSheet(page, sheet.title);
+    if (sheet.kind === "read") {
+      await page.waitForFunction(() => document.getElementById("sheetSourceCode").textContent !== "");
+    }
+    return page.evaluate(() => document.body.innerText);
+  };
+
+  const javascript = manifest.categories.find((entry) => entry.id === "javascript");
+  const running = javascript.cheatsheets.find((sheet) => sheet.kind === "run");
+  const framing = javascript.cheatsheets.find((sheet) => sheet.kind === "embed");
+  const reading = javascript.cheatsheets.find((sheet) => sheet.kind === "read");
+  for (const [name, sheet] of [["run", running], ["embed", framing], ["read", reading]]) {
+    assert.ok(sheet, `the javascript category holds no ${name} cheatsheet`);
+  }
+
+  const onRun = await text("javascript", running);
+  const onEmbed = await text("javascript", framing);
+  const onRead = await text("javascript", reading);
+  await page.close();
+
+  // The heading and the sentence that names the kind, neither of which the
+  // other two sheets carry.
+  for (const line of ["The source on this sheet", "read rather than run"]) {
+    assert.ok(onRead.includes(line), `a read sheet does not say ${JSON.stringify(line)}`);
+    assert.ok(!onRun.includes(line), `a run sheet says ${JSON.stringify(line)} as well`);
+    assert.ok(!onEmbed.includes(line), `an embed sheet says ${JSON.stringify(line)} as well`);
+  }
+  // And the payload's own first line, so the claim is the file and not only a
+  // sentence about it.
+  const first = readFileSync(join(root, reading.payload), "utf8").split("\n")[0];
+  assert.ok(first.length > 0, `${reading.id}'s payload opens on a blank line`);
+  assert.ok(onRead.includes(first), `a read sheet does not list ${JSON.stringify(first)}`);
+  assert.ok(!onRun.includes(first), "a run sheet lists the read sheet's first line as well");
+});
+
+test("a read payload that cannot be read says so rather than listing nothing", { skip }, async () => {
+  // The silent failure the paragraph exists for: a heading with an empty box
+  // under it, which is what revealing the box before the fetch would otherwise
+  // leave behind. The route is 404ed rather than the file moved, so the
+  // repository is untouched.
+  const reading = readable[0];
+  const { page } = await openPage();
+  await page.route(`**/${reading.payload}`, (route) => route.fulfill({ status: 404 }));
+  await chooseCategory(page, "html-css");
+  await page.selectOption("#example", reading.id);
+  await waitForSheet(page, reading.title);
+  await page.waitForFunction(
+    () => getComputedStyle(document.getElementById("sheetSourceError")).display !== "none"
+  );
+  const box = await page.evaluate(readSourceBox);
+  // The sheet itself is still on screen, which is the other half of the claim:
+  // the listing is an addition to the selection rather than the selection, so
+  // a payload that would not answer takes no graphic down with it.
+  const drawn = await page.evaluate(
+    () => document.querySelector("#curCheatSheet > svg > title")?.textContent
+  );
+  await page.close();
+
+  assert.ok(box.box, "the box came down with the payload it could not read");
+  assert.equal(box.listing, false, "an empty listing was left under its own heading");
+  assert.ok(box.error, "nothing said the payload could not be read");
+  // The link is still the route to the file, which is the half the box can
+  // offer whether or not the listing answered.
+  assert.equal(box.link, reading.payload);
+  assert.equal(drawn, reading.title, "an unreadable payload took the sheet down with it");
 });
 
 test("a catalog that cannot be read says so rather than failing silently", { skip }, async () => {

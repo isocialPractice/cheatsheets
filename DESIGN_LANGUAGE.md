@@ -1575,6 +1575,107 @@ may do to any sheet, so a set that lowered one would be a set permitted to be
 unreadable, which is not a design decision. A composition that wants a roomier
 panel states a roomier panel freedom instead.
 
+#### A `followLine` cap is the drawn route's figure, not the sheet's
+
+Four of the five fixed runs are drawn on every sheet. The fifth, the **follow
+line**, is drawn only where the brand footer strip is not: `assets/footer.png`
+carries the mark square, the tagline and the four social icons as one raster, so
+where it places there is nothing left for the drawn run to do, and `compose.mjs`
+draws `follow-line` and `mark-square` only under `brandModes.footer === "drawn"`.
+
+The page and the command line both fetch that strip, so **the figure a
+composition records for `followLine` is drawn on no sheet a reader of the site
+meets.** Read off the page on 2026.12.07 at 1400x1000 and at 390x844, the drawn
+display runs of a `javascript-versions` sheet are the wordmark at 140, the title
+at 126 and the subtitle and lead-in at 112, and `follow-line` is absent from the
+DOM of both sheets; the foot of the sheet is `footer-lockup`, a 3312 x 336
+raster in a fixed slot that no cap and no inset reaches.
+
+That is a property of the brand rather than of any one composition. All eight
+record a `followLine` cap - 154, 154, 140, 154, 126, 140, 126 and 154, in the
+order the sets were drawn - and none of the eight draws one while the strip is
+placeable. So the cap governs exactly three cases, each of them real:
+
+| When the follow line is drawn | Why |
+| --- | --- |
+| No brand was handed to `composeSheet` | A bare clone, the Node suite, and any caller that does not fetch the assets |
+| The strip would not place | A raster of the wrong size, or one that did not decode |
+| The document carries its own `followLine`, or a shape puts the mark on the right | The strip's mark is baked in at its left end, so neither can use it |
+
+**So read a `followLine` cap as the drawn route's figure and never as the
+sheet's.** A scale whose other runs were sized *from* it has sized them from a
+figure the reader never meets, which is what `javascript-versions` did -
+recorded under **The follow line, and the one inset this composition moves**,
+where the cost of it is set out. `tools/test-set-compositions.mjs` composes one
+sheet per composition both ways and holds the pair: every run the record carries
+is drawn where the strip is absent, and `follow-line` is the only one the strip
+takes away.
+
+#### The bars flanking the title, and what a pair has to differ by
+
+A composition states two bar heights, and several records describe the pair as a
+**direction** - *thick over thin*, *thin over thick*, *the artwork's direction
+inverted*. A direction is a claim about what a reader sees, so it is bounded by
+what the page can draw, and the page draws a 3600 px sheet in a column.
+
+**The minimum difference is a quarter step, 12 px.** It is derived, not chosen.
+The narrowest artwork the page draws is 356 px wide - a 390 px phone, less the
+page's two gutters and the frame's one pixel border either side - so at one
+device pixel per CSS pixel a single drawn row is 3600 / 356 = **10.11 sheet
+px**. Two heights closer together than that cannot differ by a whole row there
+at all. The grid's divisions are the step, the half, the quarter and the eighth:
+the eighth is 6 px and draws 0.59 of a row, and the quarter is 12 px and draws
+1.19 of one. So the quarter step is the finest division of the grid that clears
+a row at the narrowest width the page draws, and that is the floor on the claim.
+
+Three readings follow, and every pair the catalog draws is one of them:
+
+| The two heights differ by | What the record may call the pair |
+| --- | --- |
+| 12 px or more | A direction. The heavier bar reads as the heavier one at every width the page draws |
+| Nothing | A matched pair, which is what it is |
+| 1 to 11 px | A **near-matched pair**, with the difference stated. Not a direction, whichever way round the two figures are |
+
+The last row is where three composed sets sat until 2026.12.08, each describing
+as a direction a pair that differs by 4 px: `javascript-statements` and
+`javascript-versions` draw `accentOnPaper` over a half step, 20 over 24, and
+`javascript-dom` draws the same two figures the other way round. Measured off
+the page on 2026.12.07, the eighth set's pair gives **four** drawn rows against
+**five** at the wide layout, one against two at the narrow width and 1x, three
+against four at 2x and five against six at 3x. A one row difference is not a
+direction at any of them.
+
+What was corrected on that date is the three records and not the three pairs.
+**Widening one is available and is a design decision rather than a record
+one**, so the arithmetic is left here for whoever takes it: the thin bar cannot
+come down, because 20 px is `FLOORS.accentOnPaper` and a quarter step rasters to
+a tint - **The accent's drawn thickness** has the readings - so the heavier bar
+has to go up, to three quarters of a step at least. On the eighth set's grid
+that fits: the lower bar's top is at 606 and the subtitle's ink starts at
+654.38, so a 36 px bar leaves 12.38 px of paper where the 48 px of a whole step
+would leave none. Swapping the two figures is the one thing that buys nothing -
+`javascript-dom` draws 24 over 20 and reads exactly as `javascript-versions`
+does at 20 over 24.
+
+The artwork's own pair is a direction and the only one in the catalog: 45 px
+over 20, a difference of 25 px, which draws 11 rows against 5 at the wide layout
+and 4 against 2 at the narrow one.
+
+**And a pair bracketing a title placed half a step into its band abuts the
+masthead.** `javascript-statements`, `javascript-dom` and `javascript-versions`
+all place the title that way, so all three put the upper bar's top edge on the
+masthead band's own bottom edge with no paper between them - which is
+arithmetic rather than a second decision, and the three records say so. What
+none of them said until 2026.12.08 is what it does to the reader: a bar flush on
+the dark band reads as **that band's lower lip** rather than as the title's upper
+bracket, and at the narrow width and 1x the row where the two meet is the accent
+laid over the masthead at that row's share - a grey, `#7B707D` on the eighth
+set's umber, 41.0 by CIE76 from the ground. So a composition that wants its
+title bracketed above as well as below has to leave the band a half step of
+paper, and the next composition to place a title half a step in will meet this
+again. `tools/test-set-composition-bands-browser.mjs` holds every set's pair to
+the 12 px floor and to the record's own wording.
+
 ### javascript-general: amber on navy, titled
 
 #### The palette, and the ratio each pairing is drawn at
@@ -2159,13 +2260,15 @@ and the band is thirteen steps. The stack's lowest descender then reaches
 of the four, where the recorded composition clears by 32.89, the fourth by 33.12
 and the third by 16.95.
 
-The two hairlines flanking the title are **thin over thick**, which is the
-recorded pair inverted and the plainest difference between this head and the
-artwork's at a glance. The recorded bars are 45 px over 20, the third's a
-matched pair at half a step and the fourth's a matched pair at `accentOnPaper`;
-these are `accentOnPaper` over a half step, so the weight gathers under the
-title rather than over it and the title reads as sitting on a line rather than
-hanging from one. The thin one was a quarter step until 2026.12.06, where it
+The two hairlines flanking the title are a **near-matched pair**,
+`accentOnPaper` over a half step: 20 px over 24, a difference of 4 px. The
+recorded bars are 45 px over 20, the third's a matched pair at half a step and
+the fourth's a matched pair at `accentOnPaper`. It was recorded as *the recorded
+pair inverted and the plainest difference between this head and the artwork's at
+a glance* until 2026.12.08, and 4 px is under the 12 px a pair has to differ by
+before a record may call it a direction - see **The bars flanking the title, and
+what a pair has to differ by**, which also records what the upper bar's abutting
+the masthead does to the bracket here. The thin one was a quarter step until 2026.12.06, where it
 rastered to `#F9C7BA` at 1.51:1 against the coral's 2.43; it keeps its `y`, so
 the band's top edge still carries it and the 8 px it gained went toward the
 title. **The accent's drawn thickness** has the readings and the floor. Both bracket the title half a step above its ink and half a step below its
@@ -2471,12 +2574,15 @@ descender reaches 1017.01 px against a band foot at 1056, so it clears by
 38.99 px: the roomiest of the five, where the fifth clears by 35.08, the fourth
 by 33.12, the recorded composition by 32.89 and the third by 16.95.
 
-The two bars flanking the title are **thick over thin**, which is the recorded
-direction written at the step above the floor. The recorded pair is 45 px over
-20; the third's are a matched pair at half a step, the fourth's a matched pair
-at `accentOnPaper`, and the fifth's `accentOnPaper` over a half step. These two
-azure rules are a half step over `accentOnPaper`, so the weight gathers above
-the title the way the artwork gathers it. The thin one was a quarter step until
+The two bars flanking the title are a **near-matched pair**, a half step over
+`accentOnPaper`: 24 px over 20, a difference of 4 px. The recorded pair is 45 px
+over 20; the third's are a matched pair at half a step, the fourth's a matched
+pair at `accentOnPaper`, and the fifth's `accentOnPaper` over a half step. It
+was recorded as *the recorded direction written at the step above the floor*
+until 2026.12.08, and 4 px is under the 12 px a pair has to differ by before a
+record may call it a direction - see **The bars flanking the title, and what a
+pair has to differ by**, which also records what the upper bar's abutting the
+masthead does to the bracket here. The thin one was a quarter step until
 2026.12.06 and was the pair that read worst of the three measured, `#D8ECFA` at
 1.21:1 against the azure's 2.28, which is the azure gone; it keeps its `y`, so
 the 8 px it gained went downward, away from the title. **The accent's drawn
@@ -2770,12 +2876,18 @@ already drawn, and measured by `assertReadable` before a sheet composes.
 | `greenOnWhite`, the substitution | `#5B4AC4` | `#FFFFFF` | 6.52:1 |
 | `heading`, display type on paper | `#2F2A22` | `#FFFFFF` | 14.24:1 |
 
-**The first warm ground, and the warm counterpart of the fifth's graphite.**
-The guide keeps every hot colour, pink and purple off a ground, so the umber is
-held at a sixth of full saturation and a lightness of 14, where it reads as a
-dark warm neutral rather than as a brown: at 21.0 by CIE76 from the nearest
-ground drawn, the pine of the seventh, and 19.7 from the graphite of the fifth,
-which is the only other ground that is a neutral rather than a colour.
+**The catalog's first warm ground, and its first warm colour.** The guide keeps
+every hot colour, pink and purple off a ground, so the umber is held at a sixth
+of full saturation and a lightness of 14: at 21.0 by CIE76 from the nearest
+ground drawn, the pine of the seventh, and the only one of the eight whose hue
+sits outside the 150 to 297 degree band the other seven share, at 78 degrees.
+
+It was recorded until 2026.12.08 as *a dark warm neutral rather than a brown*,
+and as the warm counterpart of the fifth's graphite, *which is the only other
+ground that is a neutral rather than a colour*. Both halves were wrong, and
+**Neutral or colour, and the figure that decides it** below is the correction -
+including the distance the old sentence gave from the graphite, 19.7, which is
+24.3.
 
 The accent is a periwinkle, the cool complement of that ground, at 32.7 from
 the nearest accent drawn, the azure of the sixth. The guide keeps bright pinks
@@ -2813,6 +2925,51 @@ the two pairs a reader tells apart most often - identifier against keyword, and
 string against number - are the two widest-apart pairs on the wheel. The guide
 puts no ink in a yellow or a pink. They spread over 8.13 to 11.09:1, and the
 closest pair of the six is `plain` against `comment` at 32.5 by CIE76.
+
+#### Neutral or colour, and the figure that decides it
+
+Every ground the catalog draws, in CIE Lab on the D65 white point, each figure
+reproducible from the colour beside it. **Chroma** is `hypot(a*, b*)`, which is
+how far from the neutral axis a colour sits at its own lightness; the last
+column is the CIE76 distance from the sRGB grey nearest that lightness, which
+is the plainest reading of *how far from grey is this*.
+
+| Ground | Colour | L\* | Chroma | Hue | From the grey of its own lightness |
+| --- | --- | --- | --- | --- | --- |
+| `javascript-arrays` | `#000132` | 2.3 | 32.4 | 296 | 32.41 |
+| `html-css` | `#000132` | 2.3 | 32.4 | 296 | 32.41 |
+| `javascript-general` | `#18193E` | 10.8 | 26.9 | 297 | 26.94 |
+| `javascript-elements` | `#0B2026` | 10.9 | 9.0 | 227 | 9.02 |
+| `javascript-statements` | `#1B1F29` | 11.8 | 7.4 | 279 | 7.41 |
+| `javascript-dom` | `#0A1A33` | 9.3 | 18.9 | 281 | 18.86 |
+| `markdown-writing` | `#0F2B18` | 14.9 | 18.5 | 150 | 18.53 |
+| `javascript-versions` | `#30220B` | 14.4 | 17.1 | 78 | 17.08 |
+
+Read the chroma column and the old sentence does not survive it. The umber is
+at **17.1**, which is **2.30 times** the graphite `#1B1F29`'s 7.4 - the lowest
+of the eight - and level with `javascript-dom`'s `#0A1A33` at 18.9 and
+`markdown-writing`'s `#0F2B18` at 18.5, both of which this record treats as
+colours. Against the grey of its own lightness it stands **17.08** where the
+graphite stands 7.41. The page agrees at both widths it draws: the masthead and
+the code panel read as a dark chocolate rather than as a warm grey.
+
+So **the umber is this catalog's first warm colour and not its second
+neutral**, and that is the composition rather than something to apologise for.
+The colour is unchanged and nothing about the set moves: the palette table in
+the section above reaches 15.45:1 on the paper, the six code inks on this
+ground run 5.36 to 13.72:1, and the warm note is what the set was drawn for.
+What changed is the sentence beside it.
+
+**What the next set's author takes from this.** The line between a neutral
+ground and a coloured one is a chroma, and the catalog's own figures put it
+between the slate's 9.0 and the umber's 17.1: a ground near the graphite's 7.4
+reads as a neutral and a ground near 17 reads as a colour, whatever its hue and
+whatever fraction of full saturation it was named at. *A sixth of full
+saturation* sounds like a neutral and is not one at L\* 14, because saturation
+is a figure in the space a colour was picked in and chroma is a figure in the
+space a reader meets it in. `tools/test-set-compositions.mjs` holds every figure
+in the table above against the colour beside it, so a ninth ground is measured
+rather than described.
 
 #### The type scale, and the run that leads it
 
@@ -2901,19 +3058,45 @@ fourth's 33.12, and roomier than the third's 16.95. A band that gave two steps
 away holds a stack whose title is 15 px shorter in cap, and 31.16 px is what the
 two steps cost.
 
-The two bars flanking the title are **thin over thick**, which is the artwork's
-own direction inverted and a pair no composition before this one has. The
-recorded pair is 45 px over 20, thick over thin; the third's are a matched pair
-at half a step, the fourth's a matched pair at `accentOnPaper`, the fifth's
-`accentOnPaper` over a half step, and the sixth's a half step over
-`accentOnPaper`. These two periwinkle rules are `accentOnPaper` over a half
-step, so the weight gathers below the title and the heavier bar sits between the
-title and the stack it leads. Neither figure is free: **The accent's drawn
-thickness** has the readings and the floor, and the sixth composition's record
-states what a quarter step rasters to. Both bracket the title half a step above
-its ink and half a step below its baseline, so they move with it the way the
-stack does, and the upper one lands on the band's own top edge - which is the
-arithmetic of a title placed half a step in rather than a second decision.
+The two bars flanking the title are a **near-matched pair**, `accentOnPaper`
+over a half step: 20 px over 24, a difference of 4 px. The recorded pair is 45
+px over 20; the third's are a matched pair at half a step, the fourth's a
+matched pair at `accentOnPaper`, the fifth's `accentOnPaper` over a half step -
+these same two figures, in this same order - and the sixth's a half step over
+`accentOnPaper`. Neither figure is free: **The accent's drawn thickness** has
+the readings and the floor, and the sixth composition's record states what a
+quarter step rasters to. Both bracket the title half a step above its ink and
+half a step below its baseline, so they move with it the way the stack does.
+
+**It was recorded as a direction until 2026.12.08** - *the artwork's own
+direction inverted*, *a pair no composition before this one has*, *the weight
+gathers below the title* - and it is neither. Two claims were wrong and the
+measurements are in **The bars flanking the title, and what a pair has to differ
+by**, which this record is the case that bought:
+
+- **4 px is not a direction at any width the page draws.** The floor is a
+  quarter step, 12 px, because a drawn row at the narrowest width the page
+  draws is 10.11 sheet px. Scanned off the page on 2026.12.07 the pair gives
+  four drawn rows against five at the wide layout, one against two at the
+  narrow width and 1x, three against four at 2x and five against six at 3x.
+- **No composition before this one has it** was false on this record's own
+  enumeration, three sentences earlier: the fifth composition draws
+  `accentOnPaper` over a half step, which is these two figures in this order.
+
+The pair is unchanged and the sentence is what moved. **Widening it is a design
+decision still available**, with the arithmetic in the section named above: 36
+px over 20 clears the floor and leaves 12.38 px before the subtitle's ink.
+
+**And the upper bar abuts the masthead**, which this record said was *the
+arithmetic of a title placed half a step in rather than a second decision* and
+left there. It is both: at y 432 the bar's top edge is the masthead band's own
+bottom edge with no paper between them, so the bar reads as the dark band's
+lower lip rather than as the title's upper bracket - the flank crop shows the
+three periwinkle marks of the left edge stepping into the rail - and at the
+narrow width and 1x the row where the two meet is the accent over the masthead
+at that row's share, `#7B707D`, a grey 41.0 by CIE76 from the umber. So what
+brackets this title is really the lower bar, and the shared section above records
+what a half step of paper would buy a composition that wants both.
 
 They are eight steps long, the longest any composition draws, and the title at
 the bottom of the scale is what affords it. The measure is the canvas less a bar
@@ -2971,6 +3154,56 @@ The recorded composition does step this run down, from 154 to 150, and so does
 every sheet drawn in it - which is on record rather than a defect: those sheets
 transcribe artwork whose follow line starts at 603 px, and what the document
 says is what the artwork draws.
+
+**Every figure in the table above is the drawn route's, and this set's two
+sheets do not take it.** A `followLine` cap is drawn only where the brand footer
+strip is not, which **A `followLine` cap is the drawn route's figure, not the
+sheet's** sets out for all eight compositions - and both of these sheets place
+the strip, so `follow-line` is absent from the page's DOM at both widths and the
+foot of each sheet is the 3312 x 336 raster. So:
+
+- **The inset is worth keeping**, and its scope is the drawn route. It is what
+  makes a sheet composed with no brand compose with nothing stepped down, which
+  is the Node suite, a bare clone and any caller that does not fetch the assets.
+  Without it that route steps the run from 154 to 150, and a composed set whose
+  only drawn route steps a run down is a composed set with a figure it cannot
+  draw anywhere.
+- **The table's claim is the drawn route's and not the set's.** *A composed set
+  must compose with nothing stepped down* is still true of what this inset
+  bought; what it does not buy is anything a reader of the site sees, because
+  the run it moves is not drawn there.
+- **The scale's own treatment is a decision about the other three runs.**
+  Putting the follow line at the head of the scale is what brings the wordmark,
+  the title and the subtitle down together, and that *is* drawn: 140, 126 and
+  112 are the three caps on the page. What the treatment cannot claim is that
+  the reader sees the run it was measured from.
+
+**The 126 px title, then, on its own terms.** It is the smallest title of the
+eight and it does not need the follow line to justify it:
+
+- **It is what the two bands paid for.** The masthead gives two steps and the
+  heading band two, all four to a code field of 46 steps - the largest any
+  composition has given one - and a title 15 px shorter in cap is what lets the
+  shorter band still hold the stack with 31.16 px of clearance.
+- **It is what the bars afford.** They are eight steps long, the longest any
+  composition draws, so the measure is the canvas less a bar and a gutter either
+  side: 2640 px, which is 20.95 times the 126 px cap where the artwork's 2544 is
+  18.0 times its 141. The smallest title of any set reads in the most generous
+  measure of any set.
+- **It is what the set is.** Two `read` sheets carry source a reader reads on
+  the sheet; the title is a label on a listing rather than the thing they came
+  for, and `#### The grid, and the steps it conserves` spends the head's steps
+  accordingly.
+
+**What it costs, said plainly.** At 126 over a 112 px subtitle the step is
+**1.125**, the flattest head of the eight - against 1.250 at the next narrowest,
+`javascript-elements`, and 1.750 at the widest, `javascript-general` - and all
+three runs of the stack are one colour at one weight. So size alone does not
+tell the title from the first line of the stack under it. What tells them apart
+is drawn rather than sized: the two periwinkle bars bracket the title and
+nothing else on the sheet, half a step above its ink and half a step below its
+baseline. **The bars flanking the title, and what a pair has to differ by**
+records what those two can and cannot be read as.
 
 #### The footer, which this composition does not touch
 

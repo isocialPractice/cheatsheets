@@ -868,6 +868,58 @@ figure the layout actually produced** rather than the one that was asked for,
 so the line a reader reads as a refusal is one, and **write a count's noun off
 the count** rather than hardcoding either number.
 
+### What a `kind: read` payload may rely on
+
+A `read` sheet's payload is fetched by the page and listed under the sheet as
+escaped source, in a box below the row where an `embed` sheet's demo is framed.
+Settled on 2026.12.08, and it is the section above read once more for the kind
+the page had nothing for: an `embed` payload is a document to run, so it needs
+an origin of its own and a sandbox to withhold it, and a `read` payload is a
+file to look at, so it needs neither.
+
+What that means for a payload author:
+
+| | A `read` payload | An `embed` demo |
+| --- | --- | --- |
+| How the page uses it | Fetched and set as `textContent` | Loaded into an `iframe` |
+| What runs | Nothing | The document, under `sandbox="allow-scripts allow-forms"` |
+| What the reader is given | The file, as it is on disk | The demo, and its own controls |
+| What the file may assume about the page | Nothing at all | The grant in the table above |
+
+**Nothing in a `read` payload runs, so nothing in one needs to be safe to
+run.** It is the file as a reader would meet it in an editor, and that is the
+whole of the contract. Three things follow:
+
+- **It is listed as text and never parsed.** `textContent` escapes whatever the
+  file holds, so the six `general-html-overview` payloads are listed as the
+  markup they are rather than drawn as a second document inside the page. A
+  payload is never written to be *rendered* here.
+- **The listing is a monospace box, so columns line up.** A payload aligned by
+  hand - a table of ES5 against ES2015, a column of comments - keeps that
+  alignment, which is a thing it can only have in a face whose glyphs are one
+  width. Write it to be read at 79 columns or fewer: the box scrolls sideways
+  past that on a phone, which is the fallback rather than the intention.
+- **Length costs the reader a scroll and nothing else.** The box is bounded at
+  the demo frame's own two heights - 672px wide, 832px below the page's 767px
+  edge - and scrolls inside them. The longest payload in the catalog is 81
+  lines; a payload much past that is better split into two cheatsheets than
+  listed in full, for the same reason a demo that outgrows its frame is.
+
+The page also says, on a `read` sheet and on neither other kind, that the sheet
+is read rather than run, and offers the file in a tab of its own. That sentence
+is the page's to write, not the payload's: **a payload does not introduce
+itself.** The `code` array of `sheet.json` and the payload still carry the same
+text, as **Adding a cheatsheet to a category that exists** requires, so a note
+written into the payload's first line would be on the graphic too.
+
+`node --test tools/test-example-selection.mjs` holds this half as it holds the
+`embed` half: that a `read` sheet lists the payload the manifest records for it
+and every other kind lists nothing, that the listing comes down on the next
+selection and on a category change, that an unreadable payload says so rather
+than leaving an empty box under its own heading, and that the page shows
+something for `read` which it shows for neither of the other two kinds - which
+is the case that fails if this surface is ever taken away again.
+
 ## Adding a new category
 
 A category is a folder at the repository root, and the work that is easy to
