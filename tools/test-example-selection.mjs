@@ -364,7 +364,23 @@ function candidateBases() {
   return bases;
 }
 
-async function loadChromium() {
+/**
+ * The browser types Playwright offers this machine, or why there are none.
+ *
+ * `chromium` is the one every case below is gated on, and the other two are
+ * returned beside it for the keyboard reach cases at the end of this file,
+ * which are about an engine difference and so cannot be read in one engine.
+ * `tools/test-site-pages-browser.mjs` settled that shape on 2026.11.14 for the
+ * same reason; this is the same walk, reading three names out of the module
+ * instead of one, so there is one place Playwright is looked for rather than
+ * two.
+ *
+ * **What this resolves is the library and not a browser.** Every engine is a
+ * named export whether or not its binary was ever downloaded, so a type found
+ * here says nothing about whether it launches - that is settled per engine
+ * where it is used, with the install command as the skip's reason.
+ */
+async function loadEngines() {
   const named = process.env.PLAYWRIGHT_MODULE;
   const specifiers = named ? [named] : [];
   for (const base of candidateBases()) {
@@ -381,8 +397,11 @@ async function loadChromium() {
   for (const specifier of specifiers) {
     try {
       const module = await import(specifier);
-      const chromium = module.chromium ?? module.default?.chromium;
-      if (chromium) return { chromium };
+      // The resolved entry is CommonJS, so the named exports arrive under
+      // default as well as beside it depending on how it was built.
+      const pick = (name) => module[name] ?? module.default?.[name];
+      const chromium = pick("chromium");
+      if (chromium) return { chromium, firefox: pick("firefox"), webkit: pick("webkit") };
     } catch {
       // Try the next one.
     }
@@ -549,7 +568,7 @@ function serveRepository() {
   });
 }
 
-const runtime = await loadChromium();
+const runtime = await loadEngines();
 const skip = runtime.chromium ? false : runtime.reason;
 
 let browser;
@@ -1771,6 +1790,424 @@ test("a read payload that cannot be read says so rather than listing nothing", {
   assert.equal(box.link, reading.payload);
   assert.equal(drawn, reading.title, "an unreadable payload took the sheet down with it");
 });
+
+// ### And the reach a scroll container does not get for nothing
+//
+// The box above is read in both axes on the longest payload in the catalog -
+// 81 lines in a 672px cap, 79 columns in a 356px box on a phone - so what the
+// reader gets is decided by whether they can scroll it. A pointer always can.
+// A keyboard could not: measured on 2026.12.08 at 390x844 with Playwright
+// 1.62.1, chromium and firefox put `#sheetSourcePre` in the tab order and
+// webkit did not, which is Safari's own default for a scroll box rather than a
+// bug to wait out, and the reader was left with 39 of 81 lines and 46 of 79
+// columns. `tabindex="0"` is what decides it, as `docs/docs.css` decided it
+// for `.table-scroll` on 2026.11.13.
+//
+// The four cases below are that attribute and the geometry it makes matter.
+// The first two are the attribute: one in a real engine, one off the source
+// text, so a bare clone still fails if the markup loses it. The last two are
+// the caps, which nothing in the suite held until now - they were read by hand
+// on 2026.12.08 and a cap nothing measures is a cap that stops being true.
+
+/** The `read` sheet with the longest payload, and the category holding it. */
+function longestRead() {
+  let found = null;
+  for (const category of manifest.categories) {
+    for (const sheet of category.cheatsheets) {
+      if (sheet.kind !== "read" || !sheet.payload) continue;
+      let lines;
+      try {
+        lines = readFileSync(join(root, sheet.payload), "utf8").split("\n").length;
+      } catch {
+        // A payload the manifest names and the tree does not hold is the
+        // catalog builder's case, not this one.
+        continue;
+      }
+      if (!found || lines > found.lines) found = { category: category.id, sheet, lines };
+    }
+  }
+  return found;
+}
+
+const longest = longestRead();
+
+/**
+ * The height caps the stylesheet sets on the listing, in source order.
+ *
+ * Read off the stylesheet rather than written down here, so the geometry cases
+ * below measure the page against its own figures. Two blocks set them - the
+ * wide one and the phone's - and the count is asserted where they are used, so
+ * a third cap or a lost one fails loudly instead of being averaged over.
+ */
+function sourceCaps() {
+  return [...html.matchAll(/div\.source pre \{([^}]*)\}/g)]
+    .map((match) => match[1].match(/max-height:\s*(\d+)px/))
+    .filter(Boolean)
+    .map((match) => Number(match[1]));
+}
+
+/** The longest `read` sheet on screen with its payload listed. */
+async function openLongestRead(viewport) {
+  assert.ok(longest, "the catalog holds no read cheatsheet, so this proves nothing");
+  const { page } = await openPage();
+  if (viewport) await page.setViewportSize(viewport);
+  await chooseCategory(page, longest.category);
+  await page.selectOption("#example", longest.sheet.id);
+  await waitForSheet(page, longest.sheet.title);
+  await page.waitForFunction(
+    () => document.getElementById("sheetSourceCode").textContent !== ""
+  );
+  return page;
+}
+
+test("the markup carries the tabindex that puts the listing in the tab order", () => {
+  // Off the source text, the way `style="display:none"` is read above: a bare
+  // clone with no browser still fails if the attribute is taken out, which is
+  // what makes the engine case below an addition rather than the only guard.
+  assert.match(
+    html,
+    /id="sheetSourcePre"[^>]*tabindex="0"/,
+    "#sheetSourcePre carries no tabindex, so WebKit leaves it out of the tab order"
+  );
+  // And what the attribute owes a screen reader in return: a named region
+  // rather than a bare focusable box, labelled by the heading already above it.
+  assert.match(html, /id="sheetSourcePre"[^>]*role="region"/);
+  assert.match(html, /id="sheetSourcePre"[^>]*aria-labelledby="sheetSourceHeading"/);
+  assert.match(html, /<h3 id="sheetSourceHeading">/, "the region's label has no id to point at");
+  // The focus ring, which a focusable element with none is a keyboard trap of
+  // its own kind. One rule for the page, shared with the controls that were
+  // always in the order - so two selectors in one block is the claim, either
+  // way round and however the pair is wrapped, rather than a line of CSS.
+  assert.match(
+    html,
+    /(select:focus-visible,\s*div\.source pre:focus-visible|div\.source pre:focus-visible,\s*select:focus-visible)\s*\{/,
+    "the listing and the dropdowns no longer share one focus ring"
+  );
+});
+
+test("a keyboard reaches the listing and scrolls it", { skip }, async () => {
+  const page = await openLongestRead();
+  // From the document's own start rather than from wherever `selectOption`
+  // left focus, so the bound below is the page's tab order and not the
+  // driver's.
+  await page.evaluate(() => document.activeElement?.blur());
+
+  // Bounded, because the claim is that the listing is in the order and not
+  // that it is at any particular place in it. The page offers a handful of
+  // focusable elements, so a sequence this long either reaches the box or
+  // has cycled past it more than once.
+  const bound = 24;
+  let presses = 0;
+  let reached = false;
+  while (presses < bound && !reached) {
+    await page.keyboard.press("Tab");
+    presses += 1;
+    reached = await page.evaluate(() => document.activeElement?.id === "sheetSourcePre");
+  }
+  assert.ok(
+    reached,
+    `${bound} presses of Tab never reached #sheetSourcePre on ${longest.sheet.id}`
+  );
+
+  // And what the reach is for. A focused scroll box answers the arrow keys, so
+  // this is the half the attribute buys: the lines past the first screen.
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.waitForFunction(() => document.getElementById("sheetSourcePre").scrollTop > 0);
+  const scrolled = await page.evaluate(
+    () => document.getElementById("sheetSourcePre").scrollTop
+  );
+  await page.close();
+  assert.ok(scrolled > 0, "the listing took focus and would not scroll from the keyboard");
+});
+
+test("the listing stays inside its own cap at both of the page's widths", { skip }, async () => {
+  const caps = sourceCaps();
+  assert.equal(caps.length, 2, `the stylesheet sets ${caps.length} height caps on the listing, not 2`);
+  const [wide, narrow] = caps;
+  assert.ok(wide < narrow, "the wide cap is no longer the smaller of the two");
+
+  const page = await openLongestRead();
+  const measure = () =>
+    page.evaluate(() => {
+      const pre = document.getElementById("sheetSourcePre");
+      return {
+        clientHeight: pre.clientHeight,
+        scrollHeight: pre.scrollHeight,
+        pageWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+
+  const at1280 = await measure();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const at390 = await measure();
+  await page.close();
+
+  // At or under, rather than equal to: the caps are the outer box under the
+  // page's border-box sizing and `clientHeight` is inside the border, so the
+  // measured figure is the cap less two.
+  assert.ok(
+    at1280.clientHeight <= wide,
+    `the listing draws ${at1280.clientHeight}px against a ${wide}px cap at 1280`
+  );
+  assert.ok(
+    at390.clientHeight <= narrow,
+    `the listing draws ${at390.clientHeight}px against a ${narrow}px cap at 390`
+  );
+  // And the cap is binding rather than decorative on this payload, which is
+  // what makes the two figures above a measurement of it.
+  assert.ok(
+    at1280.scrollHeight > wide,
+    `${longest.sheet.id} is ${at1280.scrollHeight}px tall and never reaches the ${wide}px cap`
+  );
+  assert.ok(
+    at390.scrollHeight > narrow,
+    `${longest.sheet.id} is ${at390.scrollHeight}px tall and never reaches the ${narrow}px cap`
+  );
+  // The horizontal, which is the box's own and never the page's: a 79 column
+  // line in a 356px box scrolls inside the listing, and the document does not
+  // move sideways with it.
+  assert.equal(at390.innerWidth, 390);
+  assert.ok(
+    at390.pageWidth <= at390.innerWidth,
+    `the page scrolls to ${at390.pageWidth}px in a ${at390.innerWidth}px window`
+  );
+});
+
+test("scrolling the listing to its end leaves the page the height it was", { skip }, async () => {
+  // The claim the caps are for. A box that grew the document as it was read
+  // would put the follow links and the full size route further down the page
+  // with every line the reader moved past, which is the shape the unbounded
+  // listing had.
+  const page = await openLongestRead({ width: 390, height: 844 });
+  const before = await page.evaluate(() => ({
+    height: document.documentElement.scrollHeight,
+    width: document.documentElement.scrollWidth,
+  }));
+  const after = await page.evaluate(() => {
+    const pre = document.getElementById("sheetSourcePre");
+    pre.scrollTop = pre.scrollHeight;
+    pre.scrollLeft = pre.scrollWidth;
+    return {
+      top: pre.scrollTop,
+      left: pre.scrollLeft,
+      height: document.documentElement.scrollHeight,
+      width: document.documentElement.scrollWidth,
+    };
+  });
+  await page.close();
+
+  assert.ok(after.top > 0, "the listing would not scroll down, so this proves nothing");
+  assert.ok(after.left > 0, "the listing would not scroll across, so this proves nothing");
+  assert.equal(after.height, before.height, "reading the listing to its end grew the page");
+  assert.equal(after.width, before.width, "reading the listing across moved the page sideways");
+});
+
+// ### The same reach, in the engines that needed it
+//
+// Everything above runs on chromium, which is one of the two engines that
+// reached the box with no attribute at all: the A/B on 2026.12.08 found
+// chromium focusing `#sheetSourcePre` whether or not `tabindex` was set, so
+// *a keyboard reaches the listing and scrolls it* passes there with the fix
+// taken back out, and the only chromium case that would fail is the source
+// text one. That leaves the behaviour the attribute was added for asserted
+// nowhere, which is what sent 1.0.0-alpha.1.24.1 to a browser by hand.
+//
+// So the claim is read again in firefox and webkit, per engine, with the
+// install command as the skip's reason - the shape
+// `tools/test-site-pages-browser.mjs` settled for the wide tables on
+// 2026.11.14, on the same finding about the same engine. chromium is left out
+// rather than looped over, because the case above already holds it and one
+// claim asserted twice in one file is two places to change it.
+//
+// Verified by hand first, in all three engines at 390x844 and 1400x1000, on
+// 2026.12.09: webkit reached the box at the third Tab press and scrolled to
+// 922/922 down and 340/340 across, where the day before it never reached it.
+const OTHER_ENGINES = ["firefox", "webkit"];
+
+/** The longest `read` sheet listed, on a browser this file launched itself. */
+async function openLongestReadOn(engineBrowser, viewport) {
+  const page = await engineBrowser.newPage({ viewport });
+  await page.goto(site.base);
+  await page.waitForSelector('html[data-catalog="ready"]');
+  await chooseCategory(page, longest.category);
+  await page.selectOption("#example", longest.sheet.id);
+  await waitForSheet(page, longest.sheet.title);
+  await page.waitForFunction(
+    () => document.getElementById("sheetSourceCode").textContent !== ""
+  );
+  return page;
+}
+
+/** Where focus is, named the way a failure reads best. */
+const focusedId = () => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return "body";
+  return `${el.tagName.toLowerCase()}${el.id ? "#" + el.id : ""}`;
+};
+
+/** Tab from the document's own start until the listing takes focus. */
+async function tabToListing(page, bound = 24) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.activeElement?.blur();
+    document.body.focus();
+  });
+  const stops = [];
+  for (let i = 1; i <= bound; i += 1) {
+    await page.keyboard.press("Tab");
+    const where = await page.evaluate(focusedId);
+    stops.push(where);
+    if (where === "pre#sheetSourcePre") return { reachedAt: i, stops };
+  }
+  return { reachedAt: null, stops };
+}
+
+/** Presses `key` until the box stops moving along `prop`, or the bound runs out. */
+async function pressToEnd(page, key, prop, bound = 140) {
+  let last = -1;
+  let still = 0;
+  for (let i = 0; i < bound; i += 1) {
+    const done = await page.evaluate((p) => {
+      const box = document.getElementById("sheetSourcePre");
+      const max = p === "scrollTop"
+        ? box.scrollHeight - box.clientHeight
+        : box.scrollWidth - box.clientWidth;
+      return box[p] >= max - 1;
+    }, prop);
+    if (done) break;
+    await page.keyboard.press(key);
+    await page.waitForTimeout(60);
+    const now = await page.evaluate((p) => document.getElementById("sheetSourcePre")[p], prop);
+    // Three presses that move nothing is the end, whether or not the maximum
+    // was reached - which is the failure this bound is here to report.
+    if (now === last) {
+      if (++still >= 3) break;
+    } else {
+      still = 0;
+      last = now;
+    }
+  }
+  return page.evaluate((p) => {
+    const box = document.getElementById("sheetSourcePre");
+    return {
+      at: box[p],
+      max: p === "scrollTop"
+        ? box.scrollHeight - box.clientHeight
+        : box.scrollWidth - box.clientWidth,
+    };
+  }, prop);
+}
+
+for (const name of OTHER_ENGINES) {
+  test(`a keyboard reaches the listing and reads it to the end on ${name}`, { skip }, async (t) => {
+    const type = runtime[name];
+    if (!type) {
+      return t.skip(`This copy of Playwright offers no ${name}.`);
+    }
+    let engineBrowser;
+    try {
+      engineBrowser = await type.launch();
+    } catch (error) {
+      // A missing binary and a broken one read the same from here, and the
+      // same command fixes both.
+      return t.skip(
+        `${name} did not launch: ${error.message.split(/\r?\n/)[0]}. ` +
+          `Run \`npx playwright install ${name}\`.`
+      );
+    }
+    try {
+      // The phone, where both axes overflow: 81 lines in an 832px cap and 79
+      // columns in a 356px box. The wide width overflows down only.
+      const page = await openLongestReadOn(engineBrowser, { width: 390, height: 844 });
+
+      const { reachedAt, stops } = await tabToListing(page);
+      assert.ok(
+        reachedAt !== null,
+        `Tab never reached #sheetSourcePre on ${name}: ${stops.join(" -> ")}`
+      );
+
+      // Focused, it answers the arrow keys - which is the whole of what the
+      // attribute buys, and what webkit could not do before it.
+      await page.evaluate(() => {
+        const box = document.getElementById("sheetSourcePre");
+        box.scrollTop = 0;
+        box.scrollLeft = 0;
+      });
+      await page.keyboard.press("ArrowDown");
+      await page.waitForFunction(
+        () => document.getElementById("sheetSourcePre").scrollTop > 0,
+        undefined,
+        { timeout: 5000 }
+      );
+
+      // And it answers them all the way to the last line and the last column,
+      // because a box a keyboard can move but not finish is the same gap one
+      // screen further down.
+      const down = await pressToEnd(page, "ArrowDown", "scrollTop");
+      const across = await pressToEnd(page, "ArrowRight", "scrollLeft");
+      assert.ok(down.max > 0, `the listing does not overflow downward on ${name}`);
+      assert.ok(across.max > 0, `the listing does not overflow sideways on ${name}`);
+      assert.ok(
+        down.at >= down.max - 1,
+        `the keyboard reached ${down.at} of ${down.max} down the listing on ${name}`
+      );
+      assert.ok(
+        across.at >= across.max - 1,
+        `the keyboard reached ${across.at} of ${across.max} across the listing on ${name}`
+      );
+
+      // The ring the page draws on it, which a focusable element with none is
+      // a keyboard trap of its own kind. `:focus-visible` is read after a real
+      // Tab press, since it matches a programmatic focus in no engine.
+      const ring = await page.evaluate(() => {
+        const box = document.getElementById("sheetSourcePre");
+        const style = getComputedStyle(box);
+        return {
+          visible: box.matches(":focus-visible"),
+          width: style.outlineWidth,
+          style: style.outlineStyle,
+        };
+      });
+      assert.ok(ring.visible, `a real Tab press left #sheetSourcePre unringed on ${name}`);
+      assert.notEqual(ring.style, "none", `no focus ring is drawn on the listing on ${name}`);
+      assert.ok(
+        parseFloat(ring.width) > 0,
+        `the listing's focus ring is ${ring.width} wide on ${name}`
+      );
+      await page.close();
+
+      // And the stop belongs to a `read` sheet alone: the whole `.source` div
+      // is `display: none` on the other kinds, and a focusable element inside
+      // a hidden container that still takes focus is a tab stop that scrolls
+      // to nothing.
+      const runPage = await engineBrowser.newPage({ viewport: { width: 390, height: 844 } });
+      await runPage.goto(site.base);
+      await runPage.waitForSelector('html[data-catalog="ready"]');
+      const runnable = manifest.categories
+        .flatMap((category) => category.cheatsheets.map((sheet) => ({ ...sheet, category })))
+        .find((sheet) => sheet.kind === "run");
+      assert.ok(runnable, "the catalog holds no run cheatsheet, so this proves nothing");
+      await chooseCategory(runPage, runnable.category.id);
+      await runPage.selectOption("#example", runnable.id);
+      await waitForSheet(runPage, runnable.title);
+      const onRun = await tabToListing(runPage, 20);
+      const hidden = await runPage.evaluate(
+        () => getComputedStyle(document.getElementById("sheetSource")).display
+      );
+      await runPage.close();
+      assert.equal(hidden, "none", `div.source is shown on a run sheet on ${name}`);
+      assert.equal(
+        onRun.reachedAt,
+        null,
+        `#sheetSourcePre took focus on a run sheet on ${name}: ${onRun.stops.join(" -> ")}`
+      );
+    } finally {
+      await engineBrowser.close();
+    }
+  });
+}
 
 test("a catalog that cannot be read says so rather than failing silently", { skip }, async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
