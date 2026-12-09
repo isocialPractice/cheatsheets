@@ -31,14 +31,14 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ### Create and Deploy GitHub Pages Override
 
-### UI/UX Override - a read sheet's source listed
+### UI/UX Override - the listing's keyboard reach
 
 #### Found Issues
 
-- [ ] The source listing scrolls in both axes and no keyboard can reach it in Safari
-  - **Issue**: `#sheetSourcePre` in `index.html` is a scroll container in both axes and carries no `tabindex`, so WebKit never puts it in the tab order. Read on the served page at 390x844 with Playwright 1.62.1 on `javascript/versions/es2015-and-what-it-replaced`: chromium and firefox both land on it with Tab, webkit cycles `#category`, `#example`, body and never reaches it. Setting `tabindex="0"` on that element at run time, changing nothing on disk, puts it in webkit's order on the Tab after `#example` and two ArrowDown presses then scroll the listing. Without it a reader with no pointer gets 39 of the payload's 81 lines and 46 of its 79 columns at 390x844, and 31 of 81 lines at 1400x1000. `docs/docs.css` settled the same question for `.table-scroll` on 2026.11.13, in a comment naming this engine and this reason; `index.html` carries no `tabindex` anywhere
-  - **Goal**: Resolve to [source-listing-keyboard-reach.prompt.md](.claude/prompts/source-listing-keyboard-reach.prompt.md)
-  - From: UI/UX Override - a read sheet's source listed
+- [ ] `openPage` waits on the catalog by the clock, so a loaded machine reports a timeout rather than what the page did
+  - **Issue**: observed 2026.12.09 while verifying `1.0.0-alpha.1.24.1`. `the console guidance follows the selected cheatsheet's kind` failed at 30052.67 ms on the `waitForSelector('html[data-catalog="ready"]')` that closes `openPage` - a timeout, not an assertion - and `tools/test-example-selection.mjs` passed 69 of 69 twice either side of it, once minutes before and once immediately after. Neither the page nor this run's change is implicated: that case sits at line 1198 and the two engine cases added this run at line 2104, so it ran and failed some 900 lines before any of them, and `index.html` was byte-identical to the main call's version throughout. What the machine was carrying is the likely cause - three browser engines' worth of hand verification alongside the suite. `openPage` has 39 call sites in the file and passes no `timeout`, so most of its 44 browser cases rest on Playwright's default 30s ceiling and report a bare `TimeoutError` with the page's own state never read, which is a red suite nobody can reproduce and nothing to read when it happens. This is the shape `Size the accent-arrival wait against a loaded machine rather than an idle one` closed for `tools/test-sheet-accent-arrival-browser.mjs`, where the remedy was a named wait plus a catch that reads `documentElement.dataset.catalog` and the category options back before failing. This file never took it, so the one most exposed to suite contention is the one that says least when it loses
+  - **Goal**: Give `openPage` what `tools/test-sheet-accent-arrival-browser.mjs` line 278 already has - keep the wait, and on a timeout read the catalog state back and fail with it, so a page that never arrives is told apart from a machine that was busy. A bare raise of the ceiling is what that item turned down. Four waits in this file carry the idiom, at lines 593, 1105, 2033 and 2187; the last two are the engine cases added this run and follow the file's existing shape, so they want the same treatment rather than a second one
+  - From: UI/UX Override - the listing's keyboard reach
 
 ## GitHub Pages Deployment
 
@@ -2947,5 +2947,9 @@ the same day.
   - **Goal**: decide what a bar pair has to differ by before the record may call it a direction, given the widths this page actually draws, and either widen the gap here - the sixth composition's 24 over 20 is the same two figures the other way round and reads the same - or drop the inversion from the record and describe the pair as the matched one it draws as. Whichever, say in `DESIGN_LANGUAGE.md` what the upper bar's abutting the masthead does to the bracket, since that is a property of placing the title half a step into its band and will recur in the next composition that does it
   - **Done when**: `DESIGN_LANGUAGE.md` records the minimum difference and `tools/test-set-composition-bands-browser.mjs`, which already rasters every flanking bar at the narrow width, holds each set's pair to it
   - From: UI/UX Override - the eighth set composition on screen
+- [x] The source listing scrolls in both axes and no keyboard can reach it in Safari
+  - **Issue**: `#sheetSourcePre` in `index.html` is a scroll container in both axes and carries no `tabindex`, so WebKit never puts it in the tab order. Read on the served page at 390x844 with Playwright 1.62.1 on `javascript/versions/es2015-and-what-it-replaced`: chromium and firefox both land on it with Tab, webkit cycles `#category`, `#example`, body and never reaches it. Setting `tabindex="0"` on that element at run time, changing nothing on disk, puts it in webkit's order on the Tab after `#example` and two ArrowDown presses then scroll the listing. Without it a reader with no pointer gets 39 of the payload's 81 lines and 46 of its 79 columns at 390x844, and 31 of 81 lines at 1400x1000. `docs/docs.css` settled the same question for `.table-scroll` on 2026.11.13, in a comment naming this engine and this reason; `index.html` carries no `tabindex` anywhere
+  - **Goal**: Resolve to [source-listing-keyboard-reach.prompt.md](.claude/prompts/source-listing-keyboard-reach.prompt.md)
+  - From: UI/UX Override - a read sheet's source listed
 
 </details>
