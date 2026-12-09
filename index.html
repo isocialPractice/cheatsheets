@@ -161,7 +161,12 @@
   font: inherit;
   text-overflow: ellipsis;
  }
- select:focus-visible {
+ /* One focus ring for the page, so the listing `tabindex` put in the tab
+    order is as visibly focused as the two controls that were always there. A
+    focusable element the page draws no ring for is a keyboard trap of its own
+    kind, and a second idiom for it would be two answers to one question. */
+ select:focus-visible,
+ div.source pre:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
  }
@@ -284,7 +289,18 @@
     than twice the wide figure - so an unbounded listing would put the follow
     links and the full size route that far below the sheet they belong to.
     `overflow: auto` rather than a clip: the vertical is what the height caps
-    and the horizontal is what a 79 column line needs on a 358px phone. */
+    and the horizontal is what a 79 column line needs on a 358px phone.
+
+    And `tabindex` on the box, because a scroll container WebKit has not put in
+    the tab order is a listing a reader with no pointer gets the first screen
+    of and no more: measured on 2026.12.08 at 390x844, 39 of the longest
+    payload's 81 lines and 46 of its 79 columns. chromium and firefox reach it
+    without the attribute and Safari does not, which is its own default rather
+    than a bug to wait out. `docs/docs.css` settled the same question for
+    `.table-scroll` on 2026.11.13, in a comment naming this engine and this
+    reason. The `role` and `aria-labelledby` are what the attribute owes a
+    screen reader in return: a named region rather than a bare focusable box,
+    labelled by the heading already above it. */
  div.source {
   margin: var(--space-3) 0 var(--space-2);
  }
@@ -577,12 +593,12 @@
      this and a hidden line teaches nobody anything: a reader who came expecting
      output needs told, once, that this sheet is read rather than run. -->
 <div class="source" id="sheetSource" style="display:none">
- <h3>The source on this sheet</h3>
+ <h3 id="sheetSourceHeading">The source on this sheet</h3>
  <p class="source-note">This cheatsheet is read rather than run, so the page lists its file here
   instead of injecting it and nothing is written to the console.
   <a id="sheetSourceLink" href="" target="_blank" rel="noopener">Open the file in its own tab</a>
   to read it at the browser's own size.</p>
- <pre id="sheetSourcePre"><code id="sheetSourceCode"></code></pre>
+ <pre id="sheetSourcePre" tabindex="0" role="region" aria-labelledby="sheetSourceHeading"><code id="sheetSourceCode"></code></pre>
  <p class="source-error" id="sheetSourceError" style="display:none"></p>
 </div>
 <p id="showFootNote" style="display:none">To see the results you must open the terminal using one of the methods mentioned up top.</p>

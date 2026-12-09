@@ -39,6 +39,69 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.24.1]
+
+One found issue a UI/UX review of `1.0.0-alpha.1.24.0` queued against the
+source listing that version added: the box is read by scrolling, and on Safari
+no keyboard could scroll it. A patch, because the listing's content, its two
+height caps and its overflow are exactly what they were and what changed is who
+can reach them. No document model, theme, layout or output format moved, and
+the catalog still holds 65 sheets.
+
+### Fixed
+
+- **The source listing is in the tab order, so a reader with no pointer gets
+  the whole payload.** `#sheetSourcePre` is a scroll container in both axes and
+  carried no `tabindex`, and a scroll box is focusable by default in Chromium
+  and Firefox and is not in WebKit. Measured on 2026.12.08 at 390x844 with
+  Playwright 1.62.1 on the catalog's longest payload, chromium and firefox land
+  on the box with Tab, and webkit cycles the two dropdowns and the body and
+  never reaches it. What that cost a reader with no pointer was 39 of the
+  payload's 81 lines and 46 of its 79 columns at 390x844, and 31 of 81 lines at
+  1400x1000. The box now carries `tabindex="0"`, with `role="region"` and an
+  `aria-labelledby` naming the heading already above it, so a screen reader
+  meets a named region rather than a bare focusable box; and the page's one
+  focus ring, the rule the two dropdowns already use, draws on it, because a
+  focusable element the page draws no ring for is a keyboard trap of its own
+  kind. `docs/docs.css` settled the same question for `.table-scroll` on
+  2026.11.13, in a comment naming this engine and this reason, and **What a
+  generated page carries** in `docs/generating-from-a-site.html` settled it for
+  the site generator's wrappers while leaving a `pre` to its markup's owner;
+  this is the repository's own page taking that remedy, on the first scroll
+  container `index.html` has had. Nothing else about the box moved: the caps,
+  the overflow and the font stack are as they were.
+- **And four cases hold the box rather than only its contents.**
+  `tools/test-example-selection.mjs` reads the attribute off the source text, so
+  a bare clone with no browser fails when it goes; reaches the box from the
+  keyboard within a bounded run of Tab presses and scrolls it with the arrow
+  keys; measures `clientHeight` against each of the two caps, read off the
+  stylesheet rather than retyped, with `scrollHeight` past them so the cap is
+  measured where it binds; and asserts that scrolling the box to its end in both
+  axes leaves the document the height and the width it was, which is the claim
+  the caps are for. The last two were read by hand on 2026.12.08 and nothing in
+  the suite held them, and a cap nothing measures is a cap that stops being
+  true. Each takes its subject from `cheatsheets.json` by kind, as the section's
+  cases already did, which on this claim means the longest `read` payload in the
+  catalog: a shorter one never reaches the cap, so the geometry it measured
+  would be decorative.
+- **The contrast suite reads a selector list, because the ring is declared in
+  one.** `tools/test-contrast.mjs` maps each measured pair to the rule that
+  declares it and looked that rule up by its whole selector, so one ring
+  declared once - `select:focus-visible` and `div.source pre:focus-visible`
+  sharing a block - read as the rule having been taken away. A named selector
+  is now looked for among a rule's comma separated parts as well, with the
+  exact match preferred: `label` is named by two rules, `select, label` for the
+  layout and `label` alone for the colour, and the list is the earlier of them,
+  so taking the first rule naming a selector would have handed the layout block
+  to a pair measured on a colour. Every pair reads the rule it always read.
+- **`CONTRIBUTING.md` and the documentation record the reach as a decision
+  rather than an attribute.** **What a `kind: read` payload may rely on**
+  carries the three engines' readings, what the attribute owes a screen reader
+  in return, and the two documents that had already answered the same question
+  elsewhere; **Viewing the examples** tells a reader that the listing is
+  bounded, scrolls in both directions where the file is wide, and is reachable
+  from the keyboard with a focus ring of its own.
+
 ## [1.0.0-alpha.1.24.0]
 
 Four found issues a UI/UX review of the eighth set composition queued, one of

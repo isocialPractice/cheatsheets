@@ -195,8 +195,30 @@ const PAIRS = [
   },
 ];
 
+// A rule's selector may be a list, so a named selector is looked for among its
+// comma separated parts as well as against the whole of it.
+// `select:focus-visible` shared its block with `div.source pre:focus-visible`
+// on 2026.12.09, when the source listing joined the tab order and took the ring
+// the two dropdowns already had, and a lookup that only matched the whole
+// selector read one ring declared once as the rule having been taken away.
+//
+// **The exact match is preferred, and that ordering is the whole of it.** A
+// selector can be named by more than one rule, and `label` is named by two -
+// `select, label`, which lays both controls out, and `label` alone, which is
+// where its colour is. The list is the earlier of the two, so a lookup that
+// took the first rule naming the selector would hand the layout block to the
+// pair that is measured on a colour. Exact first keeps every pair reading the
+// rule it has always read, and the list path is reached only where no rule
+// names the selector on its own.
+function selectorParts(rule) {
+  return rule.selector.split(",").map((part) => part.trim());
+}
+
 function ruleBody(selector, media = null) {
-  const rule = ALL_RULES.find((r) => r.selector === selector && r.media === media);
+  const naming = ALL_RULES.filter(
+    (r) => r.media === media && selectorParts(r).includes(selector)
+  );
+  const rule = naming.find((r) => r.selector === selector) ?? naming[0];
   assert.ok(rule, `the stylesheet no longer carries a "${selector}" rule`);
   return rule.body;
 }
@@ -238,7 +260,10 @@ test("the background every pair is measured against is the one body sets", () =>
 
 test("an element said to inherit its color does not set one of its own", () => {
   for (const pair of PAIRS.filter((p) => p.inheritedBy)) {
-    const rule = ALL_RULES.find((r) => r.selector === pair.inheritedBy && r.media === null);
+    const naming = ALL_RULES.filter(
+      (r) => r.media === null && selectorParts(r).includes(pair.inheritedBy)
+    );
+    const rule = naming.find((r) => r.selector === pair.inheritedBy) ?? naming[0];
     if (!rule) continue;
     assert.doesNotMatch(
       rule.body,

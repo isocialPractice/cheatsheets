@@ -904,6 +904,23 @@ whole of the contract. Three things follow:
   edge - and scrolls inside them. The longest payload in the catalog is 81
   lines; a payload much past that is better split into two cheatsheets than
   listed in full, for the same reason a demo that outgrows its frame is.
+- **And the box is in the tab order, because WebKit does not put it there.** A
+  listing bounded in both axes is only as readable as the reader's ability to
+  scroll it, and a pointer is not the only way anybody reads. Measured on
+  2026.12.08 at 390x844: chromium and firefox focus the box without being
+  asked, and webkit does not in a sequence long enough to cycle the page
+  twice - Safari's own default for a scroll container rather than a bug to
+  wait out. A reader with no pointer got 39 of the longest payload's 81 lines
+  and 46 of its 79 columns. So the `pre` carries `tabindex="0"`, with
+  `role="region"` and an `aria-labelledby` naming the heading already above it,
+  so a screen reader meets a named region rather than a bare focusable box, and
+  the page's one focus ring - the rule the two dropdowns already use - draws on
+  it, because a focusable element with no ring is a keyboard trap of its own
+  kind. `docs/docs.css` settled the same question for `.table-scroll` on
+  2026.11.13, and **What a generated page carries** in
+  `docs/generating-from-a-site.html` settled it for the site generator's
+  wrappers; this is the repository's own page taking the one remedy that
+  document leaves to the markup's owner.
 
 The page also says, on a `read` sheet and on neither other kind, that the sheet
 is read rather than run, and offers the file in a tab of its own. That sentence
@@ -919,6 +936,18 @@ selection and on a category change, that an unreadable payload says so rather
 than leaving an empty box under its own heading, and that the page shows
 something for `read` which it shows for neither of the other two kinds - which
 is the case that fails if this surface is ever taken away again.
+
+Four more cases hold the box itself, on the longest payload the catalog has,
+read out of `cheatsheets.json` by kind rather than named: that the markup
+carries `tabindex="0"` with its role and label, which is read off the source
+text so a bare clone with no browser fails when the attribute goes; that a
+keyboard reaches the box within a bounded run of Tab presses and the arrow keys
+then scroll it; that `clientHeight` stays inside each of the two caps, read off
+the stylesheet rather than retyped, while `scrollHeight` exceeds them, so the
+cap is measured where it binds; and that scrolling the box to its end in both
+axes leaves the document the height and the width it was, which is the claim
+the caps are for. The last two were read by hand on 2026.12.08 and nothing in
+the suite held them, and a cap nothing measures is a cap that stops being true.
 
 ## Adding a new category
 
