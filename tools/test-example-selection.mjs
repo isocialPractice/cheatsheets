@@ -584,13 +584,88 @@ after(async () => {
   site?.server.close();
 });
 
+/**
+ * Waits for the catalog to report ready, and says what the page had got to
+ * when the ceiling is reached instead.
+ *
+ * The ceiling itself is left alone - Playwright's default, which every wait
+ * here has always used - because the wait is not what was wrong. *the console
+ * guidance follows the selected cheatsheet's kind* failed at 30,052.67 ms on
+ * 2026.12.09 while this same file passed 69 of 69 twice either side of it,
+ * minutes apart, against a byte-identical `index.html`: a loaded machine, not
+ * a page. A bare `TimeoutError` on such a morning costs the reading rather
+ * than the run - it names the selector and nothing about whether the manifest
+ * was ever asked for, so a page fault and three engines' worth of suite
+ * contention arrive looking identical, and neither can be reproduced from the
+ * log afterwards. Raising the ceiling instead is what
+ * `Size the accent-arrival wait against a loaded machine rather than an idle
+ * one` turned down, for the reason it gave: it treats contention as the
+ * page's problem and still says nothing when it fails.
+ *
+ * So the ceiling holds and the failure arrives diagnosed, the shape
+ * `tools/test-sheet-accent-arrival-browser.mjs` settled for its one held
+ * arrival: read `data-catalog`, the category options and the manifest's own
+ * timing back off the page, and fail with those three. A manifest that
+ * answered beside a catalog still not ready is the page's fault; a manifest
+ * never requested is a page that got nowhere near ready; neither of them
+ * reaching the page at all is this wait being too short for the machine it
+ * ran on.
+ *
+ * `where` names the arrival, because the waits that call this are spread over
+ * 40 openings and four engines, and a failure that cannot say which of them it
+ * was is half diagnosed.
+ */
+async function waitForCatalog(page, where) {
+  try {
+    await page.waitForSelector('html[data-catalog="ready"]');
+  } catch (error) {
+    // The read can fail in its own right - a closed or crashed page answers
+    // nothing - and a `Target closed` thrown in place of the diagnosis would
+    // be the bare timeout again under a new name. So a page that cannot be
+    // read still reports the arrival that failed and why the read failed with
+    // it, and the timeout stays on `cause` either way.
+    let state;
+    try {
+      state = await page.evaluate(() => ({
+        catalog: document.documentElement.dataset.catalog ?? "(unset)",
+        options: document.getElementById("category")?.options.length ?? 0,
+        manifest: performance
+          .getEntriesByType("resource")
+          .filter((entry) => entry.name.endsWith("cheatsheets.json"))
+          .map((entry) => `${entry.responseEnd.toFixed(1)} ms`),
+      }));
+    } catch (unreadable) {
+      throw new Error(
+        `${where} did not report its catalog ready, and could not be read ` +
+          `afterwards either: ${unreadable.message.split(/\r?\n/)[0]}`,
+        { cause: error }
+      );
+    }
+    // A new error rather than a longer message on this one. An `Error`'s stack
+    // is built at construction with the message baked into it, and the
+    // reporter prints the stack, so assigning `.message` on a thrown
+    // Playwright error changes nothing a reader ever sees. The original goes
+    // on `cause`, which keeps its call log.
+    throw new Error(
+      `${where} did not report its catalog ready. ` +
+        `data-catalog=${state.catalog}, ${state.options} category options, ` +
+        `manifest ${
+          state.manifest.length ? `answered at ${state.manifest.join(", ")}` : "never requested"
+        }. ` +
+        "A manifest that answered and a catalog still not ready is a page fault; " +
+        "neither reaching the page is this wait being too short for a loaded machine.",
+      { cause: error }
+    );
+  }
+}
+
 /** A loaded page whose dropdowns have been built, and the lines it logged. */
 async function openPage(path = "") {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const logged = [];
   page.on("console", (message) => logged.push(message.text()));
   await page.goto(new URL(path, site.base).href);
-  await page.waitForSelector('html[data-catalog="ready"]');
+  await waitForCatalog(page, `openPage(${JSON.stringify(path)})`);
   return { page, logged };
 }
 
@@ -1102,7 +1177,7 @@ test("an arrival with no fragment writes nothing to the address bar", { skip }, 
   const entries = await page.evaluate(() => history.length);
 
   await page.goto(site.base);
-  await page.waitForSelector('html[data-catalog="ready"]');
+  await waitForCatalog(page, "the plain arrival, with no fragment named");
   const state = await page.evaluate(readSelection);
   const after = await page.evaluate(() => history.length);
 
@@ -2027,10 +2102,10 @@ test("scrolling the listing to its end leaves the page the height it was", { ski
 const OTHER_ENGINES = ["firefox", "webkit"];
 
 /** The longest `read` sheet listed, on a browser this file launched itself. */
-async function openLongestReadOn(engineBrowser, viewport) {
+async function openLongestReadOn(engineBrowser, viewport, name) {
   const page = await engineBrowser.newPage({ viewport });
   await page.goto(site.base);
-  await page.waitForSelector('html[data-catalog="ready"]');
+  await waitForCatalog(page, `the longest read sheet's page on ${name}`);
   await chooseCategory(page, longest.category);
   await page.selectOption("#example", longest.sheet.id);
   await waitForSheet(page, longest.sheet.title);
@@ -2120,7 +2195,7 @@ for (const name of OTHER_ENGINES) {
     try {
       // The phone, where both axes overflow: 81 lines in an 832px cap and 79
       // columns in a 356px box. The wide width overflows down only.
-      const page = await openLongestReadOn(engineBrowser, { width: 390, height: 844 });
+      const page = await openLongestReadOn(engineBrowser, { width: 390, height: 844 }, name);
 
       const { reachedAt, stops } = await tabToListing(page);
       assert.ok(
@@ -2184,7 +2259,7 @@ for (const name of OTHER_ENGINES) {
       // to nothing.
       const runPage = await engineBrowser.newPage({ viewport: { width: 390, height: 844 } });
       await runPage.goto(site.base);
-      await runPage.waitForSelector('html[data-catalog="ready"]');
+      await waitForCatalog(runPage, `the run sheet's page on ${name}`);
       const runnable = manifest.categories
         .flatMap((category) => category.cheatsheets.map((sheet) => ({ ...sheet, category })))
         .find((sheet) => sheet.kind === "run");

@@ -39,6 +39,56 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.24.2]
+
+One found issue a UI/UX review of `1.0.0-alpha.1.24.1` queued against the
+browser cases in `tools/test-example-selection.mjs`, not against the page. A
+patch, and a patch to test diagnostics alone: no document model, theme, layout
+or output format moved, `index.html` is untouched, and the catalog still holds
+65 sheets. The suite runs 1,719 cases, 1,718 passing with one skipped, exactly
+as it did before.
+
+### Fixed
+
+- **A browser case that loses a catalog wait now reports what the page had got
+  to, rather than the name of a selector.** Every wait on
+  `html[data-catalog="ready"]` in `tools/test-example-selection.mjs` went
+  through `page.waitForSelector` with no handling, so Playwright's default 30s
+  ceiling produced a bare `TimeoutError`: the page's own state was never read,
+  and a page fault and a busy machine arrived looking identical. On 2026.12.09
+  that cost a reading rather than a run - *the console guidance follows the
+  selected cheatsheet's kind* failed at 30,052.67 ms while the same file passed
+  69 of 69 twice either side of it, minutes apart, against a byte-identical
+  `index.html`, which is a red suite nobody can reproduce. The four waits now
+  share one `waitForCatalog` helper that keeps the ceiling and, when it is
+  reached, reads `data-catalog`, the number of category options and the
+  manifest's own `responseEnd` back off the page and fails with those three,
+  naming which opening it was. A manifest that answered beside a catalog still
+  not ready is the page's fault; a manifest never requested is a page that got
+  nowhere near ready; neither of them reaching the page is the wait having been
+  too short for the machine. The original timeout is carried on the new error's
+  `cause`, so its call log survives, and a page that cannot be read at all
+  reports the arrival that failed with the reason the read failed beside it
+  instead of a `Target closed` in place of the diagnosis.
+- **Raising the ceiling was turned down again, for the reason it was turned
+  down the first time.** This is the shape
+  `Size the accent-arrival wait against a loaded machine rather than an idle
+  one` settled for `tools/test-sheet-accent-arrival-browser.mjs`, where a
+  generous timeout was rejected as treating contention as the page's problem
+  while still saying nothing on failure. `tools/test-example-selection.mjs`
+  never took that remedy, which left the file most exposed to suite contention
+  - 40 openings behind one wait, across four engines - the one that said least
+  when it lost. Verified by forcing the wait to expire against a healthy page:
+  the failure reads `openPage("") did not report its catalog ready.
+  data-catalog=ready, 4 category options, manifest answered at 49.2 ms`, which
+  is the too-short-a-wait case naming itself.
+
+### Changed
+
+- `docs/tests.html` says what a browser case reports when a catalog wait
+  expires, so a contributor meeting a red suite knows the three readings to
+  look at and that the timeout is still on the error's `cause`.
+
 ## [1.0.0-alpha.1.24.1]
 
 One found issue a UI/UX review of `1.0.0-alpha.1.24.0` queued against the

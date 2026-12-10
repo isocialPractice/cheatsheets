@@ -75,6 +75,18 @@ anything else: in November 2026 it was 38 test files inside an installed
 browser extension, in a tool's working folder, and the fix was the tool's
 rather than this repository's.</p>
 
+<p><strong>A browser case that times out says what the page had got to.</strong>
+A wait that expires is not an assertion, so on its own it names a selector and
+nothing else - and the commonest cause is not the page but the machine, which is
+why the same case can fail once and pass twice around it. The waits on the
+catalog therefore read the page back before they fail, and report
+<code>data-catalog</code>, how many category options were built and when the
+manifest answered. A manifest that answered beside a catalog still not ready is
+the page's fault; a manifest never requested is a page that got nowhere near
+ready; neither of them reaching the page is the wait having been too short for
+whatever else the machine was running. The original timeout is kept as the
+error's <code>cause</code>, so its call log is still there to read.</p>
+
 <h2>The checks the workflow runs first</h2>
 
 <pre><code>node tools/build-manifest.mjs --check
