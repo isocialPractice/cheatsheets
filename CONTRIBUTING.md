@@ -1127,7 +1127,7 @@ documents the composition shapes are held by.
 
 | Folder | What it is |
 | --- | --- |
-| `fixtures/site/` | Six pages, half tutorial and half tool documentation, carrying every marking and every page shape the tooling reads. It reads clean: the tool has nothing to report about it |
+| `fixtures/site/` | Six pages, half tutorial and half tool documentation, carrying every marking and every page shape the tooling reads. It reads clean: the tool has nothing to report about it. Since 2026.12.12 it is read twice - by the scripted tool through its markings, and by the AI helper as pages that marked nothing |
 | `fixtures/site-taken/` | A second root where everything is already the site owner's - a `cheatsheets/` folder the output ladder resolves past, and a hand written menu a run refuses |
 | `fixtures/expected/` | Every file a run creates or changes in either root, committed at the path it lands at |
 | `fixtures/shapes/` | Eight sheet documents, one per composition shape on each side of the rail, which `tools/test-sheet-shapes.mjs` and `tools/test-sheet-shapes-browser.mjs` compose. Named for the shape and the side rather than `sheet.json`, so the catalog walk never reads them |
@@ -1202,7 +1202,7 @@ The long documentation moved out of `README.md` into `docs/` on 2026.11.08,
 when the README crossed 300 lines. Four things follow for anyone writing
 documentation here.
 
-**`docs/` is hand written HTML, and there is no build step.** Thirteen pages,
+**`docs/` is hand written HTML, and there is no build step.** Fourteen pages,
 one stylesheet, and nothing else - no generator, no dependency, no script on
 any page. That is the same constraint that keeps `php -S localhost:8000` the
 whole local workflow, and it is the reason a `.md` file is not a page: the site
@@ -1214,7 +1214,7 @@ repetition is what lets the site read with JavaScript off, and it is exactly
 the shape that drifts, so `tools/test-docs-site.mjs` compares the menu across
 the pages byte for byte, checks that every entry names a file and every file is
 named by an entry, and resolves every relative link. Add a page and you add it
-to thirteen menus; the test tells you which one you missed.
+to fourteen menus; the test tells you which one you missed.
 
 **`README.md` is a front door.** Each section keeps a short stand-in - a
 paragraph, a small table, one code block - and its level 2 heading is a link to

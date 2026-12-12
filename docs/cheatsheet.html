@@ -30,9 +30,10 @@
   <li><a href="catalog.html">The catalog</a></li>
   <li><a href="adding-to-the-catalog.html">Adding to the catalog</a></li>
  </ul>
- <p class="menu-group">Generating from a site</p>
+ <p class="menu-group">Generating cheatsheets</p>
  <ul>
   <li><a href="generating-from-a-site.html">Generating from another site</a></li>
+  <li><a href="generating-from-a-source.html">Generating from a source</a></li>
  </ul>
  <p class="menu-group">Reference</p>
  <ul>
@@ -235,6 +236,49 @@ if (element) document.body.append(element);</code></pre>
 
 <p>It finds a marker a script wrote at run time, which a file scan cannot. It
 fills no menu, because nothing here writes a folder for one to list.</p>
+
+<h2><code>ai-helper/cheatsheet-helper/</code></h2>
+
+<p>The AI helper: a URL or raw data in, a cheatsheet document out, and the
+composed SVG of it where that is asked for.</p>
+
+<pre><code>import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
+
+const { document, render, findings } = await generateCheatsheet(url, { output: "svg" });</code></pre>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<thead>
+<tr><th>Source</th><th>Read as</th></tr>
+</thead>
+<tbody>
+<tr><td>a URL string, a <code>URL</code>, <code>{ url }</code></td><td>fetched, kind from the response's media type</td></tr>
+<tr><td><code>{ html }</code>, <code>{ text }</code>, <code>{ json }</code></td><td>raw data of the kind the field names</td></tr>
+<tr><td><code>{ data, mediaType }</code></td><td>raw data, kind from the media type, sniffed where it names none</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<thead>
+<tr><th>Option</th><th>Does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>output</code></td><td><code>document</code>, the default, or <code>svg</code></td></tr>
+<tr><td><code>fetch</code></td><td>the fetch a URL is read with; an explicit <code>null</code> is refused, not replaced</td></tr>
+<tr><td><code>title</code>, <code>subtitle</code>, <code>seed</code></td><td>head and seed the sheet rather than reading them off the source</td></tr>
+<tr><td><code>theme</code>, <code>layout</code></td><td>reach the composition, through the plugin</td></tr>
+<tr><td><code>plugin</code></td><td>only the one plugin there is; anything else is refused by identity</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The document is on the result whatever output was asked for, and is
+<code>null</code> where the source carried no sheet. Rows are held to 31 and a
+line to 84 characters - the catalog's own figures - and whatever any step gave
+way on is a sentence on <code>findings</code> rather than a throw. It writes
+nothing anywhere.</p>
 
 <h2>The three models</h2>
 

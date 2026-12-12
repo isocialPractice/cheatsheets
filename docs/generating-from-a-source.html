@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generating from a source - cheatsheets</title>
+<link rel="icon" href="../favicon.ico" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48">
+<link rel="stylesheet" href="docs.css">
+</head>
+
+<body>
+<a class="skip" href="#content">Skip to the documentation</a>
+<nav id="docs-menu" class="menu" aria-label="Documentation">
+ <a class="menu-home" href="../index.html">&#8592; Example outputs</a>
+ <p class="menu-title">Cheatsheets</p>
+ <p class="menu-group">Start here</p>
+ <ul>
+  <li><a href="index.html">Overview</a></li>
+  <li><a href="quickstart.html">Quickstart</a></li>
+  <li><a href="viewing-the-examples.html">Viewing the examples</a></li>
+ </ul>
+ <p class="menu-group">The cheatsheet API</p>
+ <ul>
+  <li><a href="drawing-a-sheet.html">Drawing a sheet</a></li>
+  <li><a href="three-models.html">The three models</a></li>
+  <li><a href="rendering-outside-the-page.html">Rendering outside the page</a></li>
+ </ul>
+ <p class="menu-group">The catalog</p>
+ <ul>
+  <li><a href="catalog.html">The catalog</a></li>
+  <li><a href="adding-to-the-catalog.html">Adding to the catalog</a></li>
+ </ul>
+ <p class="menu-group">Generating cheatsheets</p>
+ <ul>
+  <li><a href="generating-from-a-site.html">Generating from another site</a></li>
+  <li><a aria-current="page" href="generating-from-a-source.html">Generating from a source</a></li>
+ </ul>
+ <p class="menu-group">Reference</p>
+ <ul>
+  <li><a href="cheatsheet.html">Cheatsheet</a></li>
+  <li><a href="tests.html">Tests</a></li>
+  <li><a href="drawing-surface.html">Where the surface came from</a></li>
+  <li><a href="licence.html">Licence</a></li>
+ </ul>
+</nav>
+<main id="content">
+<h1>Generating a cheatsheet from a source</h1>
+
+<p class="lead">Hand the helper a URL or raw data and it gives back a cheatsheet
+document - and, if you ask for it, the composed SVG of that document.
+<code>ai-helper/cheatsheet-helper/</code> is where it lives.</p>
+
+<p>It is the other way in. The scripted tool on the page beside this one reads a
+site that has <em>marked</em> its material, which means somebody edited the
+pages first. This reads a source that has marked nothing: a documentation page
+somebody else published, a configuration file, a page of notes. What it produces
+is a document of the same three models everything else here composes, so a
+generated sheet and a committed one are the same kind of object.</p>
+
+<pre><code>import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
+
+const page = await generateCheatsheet("https://example.com/docs/exit-codes.html", {
+  output: "svg",
+});
+
+console.log(page.document.title, page.render.bytes);
+for (const finding of page.findings) console.log(finding);</code></pre>
+
+<h2>One source type, three kinds</h2>
+
+<p>Text, HTML and JSON are kinds of one source type rather than three types.
+They differ in how their content is <em>found</em> - markup has elements, JSON
+has keys, text has blank lines - and not at all in what is found, because
+headings, prose, items, listings and term-and-description pairs are what a
+reference page is made of whichever of the three it arrived as. So the
+difference sits in a reader and the sameness sits in the type, and everything
+after the reader sees one shape.</p>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>What may be handed over</caption>
+<thead>
+<tr><th>Source</th><th>Read as</th></tr>
+</thead>
+<tbody>
+<tr><td><code>"https://example.com/page"</code>, or a <code>URL</code></td><td>Fetched, kind from the response's media type</td></tr>
+<tr><td><code>{ url }</code></td><td>The same</td></tr>
+<tr><td><code>{ html }</code>, <code>{ text }</code>, <code>{ json }</code></td><td>Raw data of the kind the field names</td></tr>
+<tr><td><code>{ data, mediaType }</code></td><td>Raw data, kind from the media type, sniffed where it names none</td></tr>
+<tr><td>Any other string</td><td>Raw data, kind sniffed</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>A <code>file:</code> URL is refused rather than read as text, because a
+caller who wrote one meant a file and nothing here reads files. Read it yourself
+and hand the string over.</p>
+
+<h2>The fetch is a parameter, and that is what keeps the suite offline</h2>
+
+<p><code>options.fetch</code> defaults to the platform's own and is a parameter
+so that no test reaches the network. Every case that reads a URL passes a fetch
+that answers out of the committed <code>fixtures/site/</code>, which is how this
+repository already tests its site tooling. An explicit
+<code>fetch: null</code> is refused rather than quietly answered by the global
+one - a caller whose own lookup came back empty is saying there is no fetch, and
+falling back there is how a suite ends up on the network by accident.</p>
+
+<p>Three things the fetch deliberately does not do: it does not cache, it does
+not retry, and it does not follow a link out of the page. One source is one
+document; a site is the scripted tool's.</p>
+
+<h2>Reading HTML without a DOM and without a parser</h2>
+
+<p>There is no HTML parser in the standard library and this repository installs
+nothing, so markup arriving as a string is scanned - and it is scanned by the
+same scanner the scripted tool uses, imported rather than written again. What
+the helper adds is the two things a marked site never needs.</p>
+
+<p><strong>The region.</strong> A page fetched from a URL says nothing about
+which of it is the material, so the helper chooses: <code>&lt;main&gt;</code>,
+else <code>&lt;article&gt;</code>, else <code>&lt;body&gt;</code>, else the
+whole string. Narrowest first, because a page's navigation and footer are
+readable text and are not what the page is about. Reading the whole body is
+reported every time rather than only when it goes wrong, because what it costs
+is invisible on the result: a footer address reads as prose and lands on the
+sheet looking like material.</p>
+
+<p><strong>The elements.</strong> A whole page carries shapes that mean
+something. A definition list is terms and their descriptions; a table row is a
+term and its columns, and the header row names the columns rather than being one
+of them; a <code>&lt;pre&gt;</code> is a listing whose line breaks and indent
+are the content. Flattening those to lines loses the structure the document
+model has fields for, so each is read as what it is.</p>
+
+<h2>What becomes what</h2>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>The reduction</caption>
+<thead>
+<tr><th>Read from the source</th><th>On the sheet</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td>A heading</td><td>A section title</td><td>What a page calls a group is what the sheet calls it</td></tr>
+<tr><td>A term and its description</td><td>An entry with both</td><td>The two fields an entry has</td></tr>
+<tr><td>A list item</td><td>An entry with a term alone</td><td>A bullet is a name, and an entry with no description is legitimate</td></tr>
+<tr><td>A paragraph</td><td>A line, painted plain</td><td>A sentence is not a term, and the model has nowhere else for one</td></tr>
+<tr><td>A listing's line</td><td>A line, painted by its own opener</td><td>A line opening <code>//</code> or <code>#</code> is a comment; anything past that would be highlighting</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>A section carries entries or lines and never both, so a page section holding
+a paragraph and then a listing becomes two sheet sections: the heading goes on
+the first and the rest are untitled. That is a reading of the model rather than a
+workaround for it - entries and listings are drawn differently on purpose, and
+merging them would mean choosing one of the two drawings for content that is
+both.</p>
+
+<p>Two headings in a row are told apart by level rather than by text. A deeper
+one is a sub-heading, so the first titles the section and the deeper one is
+carried into it as content. One at the same level is a sibling, so the one before
+it headed nothing - which the findings say, naming it.</p>
+
+<h2>Nothing is invented, and everything given way on is said</h2>
+
+<p>A term with no description gets no description. A source with no title gets
+no document at all, because a sheet has to be called something and naming it
+would be the helper writing content. A page whose material is an image produces
+nothing rather than a sheet with an invented row on it. The precedent is the
+browser entry in <code>api/cheatsheet/site.mjs</code>, which hands back
+<code>null</code> for the same reason.</p>
+
+<p>The result's <code>findings</code> is the field worth reading. A page with no
+<code>&lt;main&gt;</code>, a heading with nothing under it, content left off
+because the sheet filled up, a title read off a URL, anything the composition
+gave way on: each is a sentence, and none of them is a throw. A throw is kept for
+a caller's own mistake - a source that is not a source, an option nothing reads,
+an output that is not an output, a URL that answered 404.</p>
+
+<h2>What bounds a generated sheet</h2>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>Measured off the catalog, not chosen</caption>
+<thead>
+<tr><th>Figure</th><th>Value</th><th>Where it came from</th></tr>
+</thead>
+<tbody>
+<tr><td>Rows on a sheet</td><td>31</td><td>The 65 committed sheets run 15 to 31 rows, and the composition records that 32 rows is already below the minimum line spacing the originals were measured at</td></tr>
+<tr><td>Characters on a line</td><td>84</td><td>The longest line any committed sheet carries</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>A source with more in it is trimmed - whole sections from the end, because
+half a section reads as a sheet that is wrong rather than one that is short - and
+the finding says how many sections the sheet carries out of how many the source
+had. Prose is wrapped to the line width, on words and never inside one. A listing
+is never re-wrapped, because a listing's line breaks are its content.</p>
+
+<h2>The plugin, and why there is one</h2>
+
+<p>The document, theme and layout models are already public from
+<code>api/cheatsheet/index.mjs</code>, so a plugin that restated them would be a
+second authority that could disagree with the first. What
+<code>plugin.mjs</code> adds is a boundary and an exclusivity.</p>
+
+<p>Every file in the helper reaches the models through the plugin and through
+nothing else, which makes <em>nothing bypasses the models</em> something a test
+reads rather than an intention somebody stated.
+<code>pluginFor</code> answers for one tool and refuses every other name, and the
+check on a plugin a caller passes is on identity rather than on shape: an object
+carrying three functions called <code>read</code> is exactly the substitution
+this refuses, and a duck-typed check would have taken it and validated a
+generated sheet against somebody else's schema.</p>
+
+<p>A caller who wants the models for something other than a generated sheet
+imports <code>api/cheatsheet/index.mjs</code> directly. That is shorter, and it
+is the honest path.</p>
+
+<h2>The outputs</h2>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>What may be asked for</caption>
+<thead>
+<tr><th>Output</th><th>State</th></tr>
+</thead>
+<tbody>
+<tr><td><code>document</code></td><td>Built, and the default</td></tr>
+<tr><td><code>svg</code></td><td>Built: the composition itself, in the face the page draws</td></tr>
+<tr><td><code>png</code>, <code>jpeg</code>, <code>webp</code>, <code>html</code>, <code>media</code></td><td>Planned, and refused with what to ask for instead</td></tr>
+<tr><td><code>page</code>, <code>section</code>, <code>site</code></td><td>Planned, and not built</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>An SVG is the first output because it needs no renderer and no encoder behind
+it: the markup is the composition. Every other format on the
+<a href="rendering-outside-the-page.html">rendering page</a> is that same markup
+taken further, which is why a media file is a render of the SVG rather than a
+second output.</p>
+
+<p>A planned output and something that is not an output at all get different
+answers, which is the whole reason the planned ones are listed. A caller asking
+for <code>png</code> is told to ask for <code>svg</code> and render it; a caller
+asking for <code>pdf</code> is told it is not an output of this helper. One
+answer for both would have told the first caller nothing.</p>
+
+<h2>What it does not do</h2>
+
+<ul>
+<li><strong>It writes nothing.</strong> No file, no folder, no cache. Where the
+document and the markup go is the caller's; <code>tools/cheatsheet.mjs</code> is
+the half of this repository with a destination rule.</li>
+<li><strong>It does not read a page's own markings.</strong> A fetched page is
+read as a reader reads it. <code>data-cheatsheet</code> belongs to the scripted
+tool and to the browser entry.</li>
+<li><strong>It does not write into the catalog.</strong> The committed
+<code>sheet.json</code> documents have one author, and
+<a href="adding-to-the-catalog.html">adding to the catalog</a> is how a sheet
+joins it.</li>
+</ul>
+
+<h2>Testing it</h2>
+
+<pre><code>node --test tools/test-ai-helper.mjs
+node --test tools/test-ai-helper-source.mjs</code></pre>
+
+<p>The first covers the entry point, the plugin and the outputs - including the
+case that reads every module's import list and fails if anything but
+<code>plugin.mjs</code> reaches <code>api/</code>. The second covers the readers
+and the reduction, against the committed fixture site: its definition list, its
+captioned table, its indented listings and the chart whose script holds a
+<code>&lt;/div&gt;</code> in a string.</p>
+
+<p class="foot">Part of the <a href="index.html">cheatsheets documentation</a>.
+The repository is on
+<a href="https://github.com/isocialPractice/cheatsheets">GitHub</a>, and the
+example page it documents is <a href="../index.html">here</a>.</p>
+</main>
+<a class="contents" href="#docs-menu">Contents</a>
+</body>
+</html>

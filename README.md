@@ -234,6 +234,20 @@ with [fixtures/site-taken/](fixtures/site-taken/README.md) beside it for the
 cases where a site owner got there first. What a run writes against either is
 committed under `fixtures/expected/` and compared before the site publishes.
 
+## [Generating a Cheatsheet From a Source](https://isocialpractice.github.io/cheatsheets/docs/generating-from-a-source.html)
+
+A source that marked nothing - somebody else's documentation page, a
+configuration file, a page of notes - still holds a reference sheet:
+
+```js
+import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
+const { document, render } = await generateCheatsheet(url, { output: "svg" });
+```
+
+Text, HTML and JSON are kinds of one source type. It returns a document of the
+three models rather than a picture, writes nothing anywhere, and whatever it
+gave way on is a sentence on `findings` rather than a throw.
+
 ## [Adding to the Catalog](https://isocialpractice.github.io/cheatsheets/docs/adding-to-the-catalog.html)
 
 [CONTRIBUTING.md](CONTRIBUTING.md) is the record of how a cheatsheet and a

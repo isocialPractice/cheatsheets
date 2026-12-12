@@ -197,6 +197,36 @@ if (element) document.body.append(element);
 It finds a marker a script wrote at run time, which a file scan cannot. It
 fills no menu, because nothing here writes a folder for one to list.
 
+## `ai-helper/cheatsheet-helper/`
+
+The AI helper: a URL or raw data in, a cheatsheet document out, and the composed
+SVG of it where that is asked for.
+
+```js
+import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
+
+const { document, render, findings } = await generateCheatsheet(url, { output: "svg" });
+```
+
+| Source | Read as |
+| --- | --- |
+| a URL string, a `URL`, `{ url }` | fetched, kind from the response's media type |
+| `{ html }`, `{ text }`, `{ json }` | raw data of the kind the field names |
+| `{ data, mediaType }` | raw data, kind from the media type, sniffed where it names none |
+
+| Option | Does |
+| --- | --- |
+| `output` | `document`, the default, or `svg` |
+| `fetch` | the fetch a URL is read with; an explicit `null` is refused, not replaced |
+| `title`, `subtitle`, `seed` | head and seed the sheet rather than reading them off the source |
+| `theme`, `layout` | reach the composition, through the plugin |
+| `plugin` | only the one plugin there is; anything else is refused by identity |
+
+The document is on the result whatever output was asked for, and is `null` where
+the source carried no sheet. Rows are held to 31 and a line to 84 characters -
+the catalog's own figures - and whatever any step gave way on is a sentence on
+`findings` rather than a throw. It writes nothing anywhere.
+
 ## The three models
 
 | Model | Carries |

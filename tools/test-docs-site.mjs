@@ -1,11 +1,12 @@
 // Dependency free checks over the documentation site in `docs/`.
 //
 // **Why a test and not a convention.** The documentation moved out of
-// `README.md` on 2026.11.08 into thirteen hand written pages, and the menu that
+// `README.md` on 2026.11.08 into hand written pages - thirteen then, fourteen
+// since 2026.12.12 - and the menu that
 // reaches them is static markup repeated on every one of them. That repetition
 // is deliberate - it is what lets the whole site read with JavaScript off - and
-// it is exactly the shape that drifts: a page added to the menu on twelve pages
-// and forgotten on the thirteenth is invisible to whoever is reading the twelve.
+// it is exactly the shape that drifts: a page added to the menu on every page
+// but one is invisible to whoever is reading that one.
 //
 // So the menu is held byte for byte across the pages, in both directions: every
 // entry names a file that exists, and every file is named by an entry. The same
