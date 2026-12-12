@@ -17,16 +17,14 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Define the helper's single entry point: a source - a URL or raw data - and a requested output, returning a cheatsheet document
+- [ ] Validate every generated document before rendering, so a malformed generation fails at the model rather than inside a renderer
+  - Validation has to know the limits the design language and the package set, or a generated document can ask for what the renderer draws wrongly: an elliptical arc in path data, which the package draws as nonsense rather than refusing, and a paint its SVG writer passes through unread. The package draws gradients and effects now and the design language allows none, so the validator refuses those on the language's authority
   - From: AI Helper API
-- [ ] Fetch and extract readable content from a URL, and accept raw text, HTML and JSON as the same source type
+- [ ] Cache a fetched source by URL so repeated generations do not refetch it
   - From: AI Helper API
-- [ ] Reduce an extracted source to the cheatsheet document model, so the helper's output is the API's input and nothing skips the model
+- [ ] State in the documentation what the helper does not do: it composes what the source carries, and does not invent reference content
   - From: AI Helper API
-- [ ] Build the plugin the helper calls, exclusive to this tool, exposing the document, theme and layout models
-  - From: AI Helper API
-- [ ] Generate a composed SVG as the first supported output, the shortest path from a source to something a reader can see
-  - A media file is a render of that SVG rather than a separate output, so the helper produces one thing and the export route turns it into the rest
+- [ ] Cover the helper with tests driven by recorded fixtures rather than live network calls
   - From: AI Helper API
 
 ### Create and Deploy GitHub Pages Override
@@ -1620,23 +1618,33 @@ documents rather than pictures, so nothing here bypasses the models.
 **Intent**: let a source become a cheatsheet without anyone writing the
 document by hand.
 
-Its first five items were queued into `## Current` on 2026.12.07 - the entry
-point, the source reader, the reduction to the document model, the plugin, and
-the composed SVG that is the first output. They are one phase rather than five
-errands: together they are a source going in and an SVG coming out, and none of
-the seven below can be judged until that path exists. The four further outputs
-are the same document taken further, and the three after them - validation,
-caching and what the documentation says the helper will not do - are claims
-about a surface that has to be there to make them.
+Its first five items were queued into `## Current` on 2026.12.07 and finished on
+2026.12.12 as `1.0.0-alpha.1.25.0` - the entry point, the source reader, the
+reduction to the document model, the plugin, and the composed SVG that is the
+first output. They were one phase rather than five errands: together they are a
+source going in and an SVG coming out, and none of the rest could be judged
+until that path existed. `ai-helper/cheatsheet-helper/` is the path, and
+[Generating from a source](https://isocialpractice.github.io/cheatsheets/docs/generating-from-a-source.html)
+is what it does.
+
+**Four of the remaining seven were queued into `## Current` on 2026.12.12** -
+validation, the cache, what the documentation says the helper will not do, and
+the fixture driven tests. They are the claims about the surface, which is now
+there to make them against, and two of the four are mostly answered already: the
+documentation page carries a *What it does not do* section and a *Nothing is
+invented* one, and the 35 cases in `tools/test-ai-helper.mjs` and
+`tools/test-ai-helper-source.mjs` are driven by the committed `fixtures/site/`
+with no case on the network. A run working either should check the repository
+first and close it rather than build it again.
+
+The three left below are the further outputs - a webpage, a section inserted
+into an existing site, a whole site - which are the same document taken further.
+They are held until the validator exists, because a generated page of a document
+nothing refused is worse than no page.
 
 - [ ] Generate a single webpage from the same document, once the media file output is settled
 - [ ] Generate a new section for an existing website, reusing the scripted tool's insertion points rather than a second mechanism
 - [ ] Generate a whole new site from one source, as the largest of the four outputs
-- [ ] Validate every generated document before rendering, so a malformed generation fails at the model rather than inside a renderer
-  - Validation has to know the limits the design language and the package set, or a generated document can ask for what the renderer draws wrongly: an elliptical arc in path data, which the package draws as nonsense rather than refusing, and a paint its SVG writer passes through unread. The package draws gradients and effects now and the design language allows none, so the validator refuses those on the language's authority
-- [ ] Cache a fetched source by URL so repeated generations do not refetch it
-- [ ] State in the documentation what the helper does not do: it composes what the source carries, and does not invent reference content
-- [ ] Cover the helper with tests driven by recorded fixtures rather than live network calls
 
 ## Cliche Tutorial/Documentation Site to Test Cheatsheet API and Script
 
@@ -2946,5 +2954,16 @@ the same day.
   - **Issue**: observed 2026.12.09 while verifying `1.0.0-alpha.1.24.1`. `the console guidance follows the selected cheatsheet's kind` failed at 30052.67 ms on the `waitForSelector('html[data-catalog="ready"]')` that closes `openPage` - a timeout, not an assertion - and `tools/test-example-selection.mjs` passed 69 of 69 twice either side of it, once minutes before and once immediately after. Neither the page nor this run's change is implicated: that case sits at line 1198 and the two engine cases added this run at line 2104, so it ran and failed some 900 lines before any of them, and `index.html` was byte-identical to the main call's version throughout. What the machine was carrying is the likely cause - three browser engines' worth of hand verification alongside the suite. `openPage` has 39 call sites in the file and passes no `timeout`, so most of its 44 browser cases rest on Playwright's default 30s ceiling and report a bare `TimeoutError` with the page's own state never read, which is a red suite nobody can reproduce and nothing to read when it happens. This is the shape `Size the accent-arrival wait against a loaded machine rather than an idle one` closed for `tools/test-sheet-accent-arrival-browser.mjs`, where the remedy was a named wait plus a catch that reads `documentElement.dataset.catalog` and the category options back before failing. This file never took it, so the one most exposed to suite contention is the one that says least when it loses
   - **Goal**: Give `openPage` what `tools/test-sheet-accent-arrival-browser.mjs` line 278 already has - keep the wait, and on a timeout read the catalog state back and fail with it, so a page that never arrives is told apart from a machine that was busy. A bare raise of the ceiling is what that item turned down. Four waits in this file carry the idiom, at lines 593, 1105, 2033 and 2187; the last two are the engine cases added this run and follow the file's existing shape, so they want the same treatment rather than a second one
   - From: UI/UX Override - the listing's keyboard reach
+- [x] Define the helper's single entry point: a source - a URL or raw data - and a requested output, returning a cheatsheet document
+  - From: AI Helper API
+- [x] Fetch and extract readable content from a URL, and accept raw text, HTML and JSON as the same source type
+  - From: AI Helper API
+- [x] Reduce an extracted source to the cheatsheet document model, so the helper's output is the API's input and nothing skips the model
+  - From: AI Helper API
+- [x] Build the plugin the helper calls, exclusive to this tool, exposing the document, theme and layout models
+  - From: AI Helper API
+- [x] Generate a composed SVG as the first supported output, the shortest path from a source to something a reader can see
+  - A media file is a render of that SVG rather than a separate output, so the helper produces one thing and the export route turns it into the rest
+  - From: AI Helper API
 
 </details>

@@ -39,6 +39,158 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.25.0]
+
+The first five items of **AI Helper API**, worked as the one phase they were
+queued as: a source goes in and a composed SVG comes out. A minor, because what
+landed is a surface rather than a change to one - `ai-helper/cheatsheet-helper/`,
+seven modules and a README of its own - and nothing already published moved. No
+document model, theme, layout or output format changed, `index.html` is
+untouched, the catalog still holds 65 sheets and `cheatsheets.json` regenerates
+byte for byte. The suite runs 1,754 cases, 35 of them new, 1,753 passing with
+one skipped.
+
+### Added
+
+- **One entry point, and it returns a document.** `generateCheatsheet(source,
+  options)` takes a URL or raw data and a requested output, and hands back a
+  result whose `document` is the cheatsheet document **whatever output was asked
+  for**. That is the section's own intent made visible in the signature rather
+  than stated in a comment: the helper produces documents and a render is a view
+  of one, so a call that asked for `svg` gets the markup and the document it was
+  composed from. `document` is `null` where the source carried no sheet, with a
+  finding saying which of the two reasons it was, and a throw is kept for a
+  caller's own mistake - a source that is not a source, an option nothing reads,
+  an output that is not an output, a URL that answered 404.
+- **Text, HTML and JSON as kinds of one source type.** `readSource` accepts a
+  URL string, a `URL`, `{ url }`, `{ html }`, `{ text }`, `{ json }`,
+  `{ data, mediaType }` or a bare run of data, and every one of them comes back
+  as the same `Source`: a kind, a media type, the URL it was read from, the title
+  it calls itself, its bytes, its parts and its findings. The three differ in how
+  their content is *found* - markup has elements, JSON has keys, text has blank
+  lines - and not at all in what is found, so the difference sits in a reader and
+  the sameness sits in the type. A fourth kind is a reader added beside them
+  rather than a second path through everything after. A `file:` URL is refused by
+  name rather than read as two words of text, because a caller who wrote one
+  meant a file and nothing here reads files.
+- **An HTML reader that reads elements rather than text.** The scanner is the
+  scripted tool's own - `opaqueRanges` and `textLines` imported from
+  `tools/cheatsheet-site.mjs`, so this repository has one scanner and not two
+  that agree until one is edited - and what the helper adds is the two things a
+  marked site never needs. It **chooses the region**, `<main>` then `<article>`
+  then `<body>` then the whole string, narrowest first, because a page's
+  navigation and footer are readable text and are not what the page is about;
+  reading the whole body is reported every time rather than only when it goes
+  wrong, since what it costs is invisible on the result. And it **reads the
+  shapes**: a definition list as terms and their descriptions, a table row as a
+  term and its columns with the header row dropped, a `<pre>` as a listing whose
+  line breaks and indent are content. The fixture site's chart, whose script
+  holds a `</div>` in a string, is read past rather than into, which is the
+  fixture's own reason for carrying it.
+- **A reduction to the document model, and nothing but it.** Every document
+  leaves through the model's own reader, so one that would not validate never
+  leaves the helper. A heading becomes a section title, a term and its
+  description become an entry, a bullet becomes an entry with a term alone, a
+  paragraph and a listing line become lines - painted `plain`, or `comment` where
+  the line's own opener says so, which is reading rather than highlighting. A
+  section carries entries or lines and never both, so a page section holding a
+  paragraph and then a listing becomes two sheet sections with the heading on the
+  first. Two headings in a row are told apart by **level**: a deeper one is a
+  sub-heading and is carried into the section as content, a sibling replaces the
+  one held and the finding names what headed nothing. Nothing is invented - a
+  term with no description gets none, and a source with no title, no heading and
+  no URL to read a name off gets no document at all, because naming it would be
+  the helper writing content.
+- **The plugin, which is a boundary and an exclusivity rather than a copy.** The
+  three models are already public from `api/cheatsheet/index.mjs`, so
+  `plugin.mjs` restates none of them: it exposes the readers, the schemas, the
+  recorded theme and layout as the API's own objects, the layout's row
+  projection, and the compose and render acts. Every other module in the folder
+  reaches the models through it and through nothing else, which makes *nothing
+  bypasses the models* something a test reads - it reads each module's import
+  list and fails if anything but `plugin.mjs` names `api/`. `pluginFor` answers
+  for one tool and refuses every other name, and a plugin a caller passes is
+  checked on **identity**: an object carrying three functions called `read` is
+  exactly the substitution this refuses, and a duck-typed check would have taken
+  it and held a generated sheet to somebody else's schema.
+- **A composed SVG as the first output.** `output: "svg"` composes the reduced
+  document and renders it through the API's own export surface, so what comes
+  back is a `SheetRender` - the route that drew it, whether the face is the one
+  the design language measured, the variation, and anything the composition gave
+  way on - rather than a bare string. An SVG is first because it needs no
+  renderer and no encoder behind it: the markup is the composition. The four
+  raster and markup formats and the three larger outputs the roadmap names are
+  **refused by name with what to ask for instead**, which is a different answer
+  from the one `pdf` gets, and listing them is what makes the two different.
+- **Two figures that bound a generated sheet, measured off the catalog rather
+  than chosen.** Rows are held to 31 - the 65 committed sheets run 15 to 31, and
+  `compose.mjs` records that 32 rows is already below the minimum line spacing
+  the originals were measured at - and a line to 84 characters, the longest any
+  committed sheet carries. A longer source is trimmed by whole sections from the
+  end, because half a section reads as a sheet that is wrong rather than one that
+  is short, and the finding says how many sections the sheet carries out of how
+  many the source had. Prose is wrapped on words and never inside one; a listing
+  is never re-wrapped, because its line breaks are its content.
+- **One list of findings, and it is where everything given way on goes.** A page
+  with no `<main>`, a heading with nothing under it, a media type naming none of
+  the three kinds, a redirect, content left off because the sheet filled up, a
+  title read off a URL, and the composition's own notes - labelled `composing: `
+  so a reader knows which half they came from. None of them is a throw: a page
+  with a missing `<main>` is a sheet worth having and a sentence worth printing.
+- **`tools/test-ai-helper.mjs` and `tools/test-ai-helper-source.mjs`**, 35
+  cases over the entry point, the plugin, the outputs, the three readers and the
+  reduction - two of them a review's, over a page with no `<title>` and a
+  heading whose content starts on the next line, which are the two shapes the
+  readers were wrong about. **No case reaches the network**: every case that
+  reads a URL passes a fetch answering out of the committed `fixtures/site/`,
+  which is how this repository already tests its site tooling, and an explicit
+  `fetch: null` is now refused rather than quietly answered by the platform's
+  own. That last one was not a precaution - it is what `??` did until a case
+  asserting the refusal fetched a live host and got a 404 back.
+
+### Changed
+
+- `docs/` carries a fourteenth page,
+  [Generating from a source](https://isocialpractice.github.io/cheatsheets/docs/generating-from-a-source.html),
+  reached from a renamed **Generating cheatsheets** menu group that now holds
+  both ways in - the scripted tool for a site that marked its material, the
+  helper for a source that marked nothing. `docs/index.html` names the helper in
+  its table of the parts, `CHEATSHEET.md` and `docs/cheatsheet.html` carry its
+  entry point, its sources and its options, and `README.md` has a stand-in
+  section at 299 lines, still inside the 300 the site exists to keep it under.
+- `CONTRIBUTING.md` says fourteen pages and fourteen menus rather than thirteen,
+  and records that `fixtures/site/` is now read twice: by the scripted tool
+  through its markings, and by the helper as pages that marked nothing.
+
+### Fixed
+
+Both found by the code review of this version, before it was tagged, and both
+in a reader rather than in the reduction: a source the reader read wrongly is a
+document the reduction never sees.
+
+- **Markup with no `<title>` threw rather than falling to its first heading.**
+  `titleOf` in `tools/cheatsheet-site.mjs` answers `null` where a page carries
+  no `<title>`, and `readMarkup` passed that straight out as the source's title
+  against its own documented `string` - so `titleFor` called `.trim()` on
+  `null` and `generateCheatsheet({ html: "<main><h1>Exit codes</h1>..." })`
+  raised a `TypeError`. A fragment handed over as `{ html }` has no `<head>` to
+  carry a name in and is the commonest raw source there is, and the three
+  places a title is looked for exist exactly so that a source with no name of
+  its own still gets one. The reader holds it to `""`, which is what a `Source`
+  says it carries where the source says nothing.
+- **A heading whose content started on the very next line was read as the
+  opening words of a paragraph.** The text reader took an ATX heading only
+  where it was its block's one line and a setext heading only where the block
+  was exactly two, so `# Options` with its first term under it reduced to the
+  single sentence `# Options folder: which folder is read` - no heading, so no
+  title, so no document at all, and a finding saying the source carried no
+  heading about a source that plainly carried one. The same went for
+  `Options\n=======\nfolder: ...` and for two headings with nothing between
+  them. A heading ends its own line in the conventions this reader reads, so a
+  leading one is taken off and what is left is read as the block it is, which
+  also gives the lines under a heading back their own shape: a run of bullets
+  under one is items again rather than prose.
+
 ## [1.0.0-alpha.1.24.2]
 
 One found issue a UI/UX review of `1.0.0-alpha.1.24.1` queued against the
