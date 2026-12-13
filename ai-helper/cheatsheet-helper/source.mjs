@@ -28,17 +28,43 @@
 // answers from `fixtures/site/` is what the cases pass, so every case reads real
 // recorded markup and no case depends on a host being up.
 //
-// Three things the fetch deliberately does not do:
+// Two things the fetch deliberately does not do:
 //
-// - **It does not cache.** Caching a fetched source by URL is its own roadmap
-//   item, and a cache written here before that item is worked would be a cache
-//   nothing states the lifetime of.
 // - **It does not retry.** A failed fetch is reported with the status and the
 //   URL, because the caller is the one who knows whether asking again is
 //   sensible.
 // - **It does not follow a link out of the page.** One source is one document.
 //   A page whose material is spread over its children is a site, and
 //   `tools/cheatsheet-site.mjs` is what reads a site.
+//
+// ## The cache, and the two things that had to be settled before it existed
+//
+// It **does** cache, since 2026.12.13. The item it closes was deferred on the
+// day the readers landed, and what deferred it was two questions rather than
+// the code. Both are answered in the obvious place -
+// {@link SOURCE_CACHE_LIFETIME} and {@link sourceCache} - and they are worth
+// stating here as well, because a cache is the kind of thing a reader has to be
+// able to rule out when a generation surprises them.
+//
+// - **Where it lives: in memory, and nowhere else.** `helper.mjs` promises that
+//   nothing is written anywhere - no file, no folder - and a cache on disk
+//   would be the first thing to break that promise, with a cache directory to
+//   choose, a lock to think about and somebody else's bytes to clean up. A
+//   `Map` held by this module costs none of that, and a caller who wants one
+//   that outlives the process has `cache` to pass their own store to.
+// - **How long an entry lives: five minutes, stated rather than forever.** A
+//   cache with no lifetime is the reason this was not written sooner: a
+//   reference page that changed between two generations would be generated from
+//   the old one indefinitely, with nothing in the result saying why. Five
+//   minutes spans the case the item is actually about - several generations from
+//   one source, seconds apart, for a document and then a picture - and expires
+//   well inside the gap between two scheduled runs.
+//
+// Two things follow from that and are the whole of what a caller has to know.
+// **A cached read says so**, on `cached` and in a finding, so a surprising
+// document can always be traced to a page read four minutes ago rather than
+// now. And **nothing is shared**: an entry is cloned on the way out, so a
+// caller holding a source cannot edit the copy the next generation will read.
 //
 // ## What a reader may and may not do
 //
@@ -71,6 +97,162 @@ export const JSON_DEPTH = 3;
 export const JSON_TITLE_FIELDS = ["title", "name", "heading", "subject"];
 
 /**
+ * How long a fetched source stays in the cache, in milliseconds.
+ *
+ * **Five minutes, and the figure is stated rather than measured**, which is the
+ * honest way round for this one: there is nothing in the catalog or the design
+ * language to measure a cache against, so what the number has to be is
+ * defensible rather than derived.
+ *
+ * It spans the case the item is about - a caller generating a document and then
+ * a picture from one source, or a batch walking a reference section, seconds
+ * apart - and it expires long before the next scheduled run, so no two runs
+ * ever share a reading of a page. A source read from the cache says so in its
+ * findings either way, so a caller who needs the page as it is **now** has
+ * `cache: false` and can see when they needed it.
+ */
+export const SOURCE_CACHE_LIFETIME = 5 * 60 * 1000;
+
+/**
+ * The most URLs the helper's own cache holds before the oldest is dropped.
+ *
+ * Anchored on the largest thing a batch is likely to read: this repository's
+ * own documentation site is 14 pages and the committed fixture site is 6, so 32
+ * covers either twice over, and a cache that covers the batch is the whole of
+ * what the item asks for. The cap exists because the entries are whole pages -
+ * a long reference page is tens of kilobytes - and a cache with no cap in a
+ * long-lived process is a leak with a stated lifetime.
+ *
+ * Dropped oldest first, which a `Map` gives for nothing: it iterates in
+ * insertion order, and an entry is re-inserted when it is read again.
+ */
+export const SOURCE_CACHE_MOST = 32;
+
+/**
+ * The helper's own cache, made once.
+ *
+ * **In memory and nowhere else**, which is the first of the two questions this
+ * item was deferred on. `helper.mjs` promises that a call writes no file and no
+ * folder, and that promise is worth more than the cache: a cache on disk brings
+ * a directory to choose, bytes to clean up and a second process to race with,
+ * for a saving a caller can have by holding the store themselves.
+ *
+ * A caller wanting one that outlives this module, or one they can inspect,
+ * passes their own as `cache`. Anything with `get`, `set`, `has` and `delete`
+ * will do - a `Map` is the obvious one - and its lifetime is then theirs rather
+ * than {@link SOURCE_CACHE_LIFETIME}, since nothing here can expire a store it
+ * does not own. The entries are still stamped, so a store handed back to the
+ * helper is still read against the lifetime.
+ *
+ * @type {Map<string, { at: number, source: Source }>}
+ */
+const CACHE = new Map();
+
+/**
+ * The helper's own cache, for a caller who wants to look at it or clear it.
+ *
+ * @returns {Map<string, { at: number, source: Source }>}
+ */
+export function sourceCache() {
+  return CACHE;
+}
+
+/**
+ * Empties the helper's own cache.
+ *
+ * Published because a suite needs it: a case asserting that a URL was fetched
+ * is asserting something about a call, and a cache is state between calls. It
+ * is the one thing a caller can do to the cache that is not passing their own.
+ *
+ * @returns {number} How many entries were dropped.
+ */
+export function clearSourceCache() {
+  const held = CACHE.size;
+  CACHE.clear();
+  return held;
+}
+
+/**
+ * The store a call reads and writes, or `null` where it is not to cache.
+ *
+ * @param {any} cache What the caller passed as `options.cache`.
+ * @returns {Map<string, { at: number, source: Source }> | null}
+ */
+function storeFor(cache) {
+  if (cache === false || cache === null) return null;
+  if (cache === undefined || cache === true) return CACHE;
+  for (const name of ["get", "set", "has", "delete"]) {
+    if (typeof cache[name] === "function") continue;
+    throw new Error(
+      `cheatsheet-helper: \`options.cache\` is neither a store nor a yes or no. Pass a Map, or anything ` +
+        `with get, set, has and delete; pass false for no cache; pass nothing for the helper's own.`
+    );
+  }
+  return cache;
+}
+
+/**
+ * A source handed back out of a store, or `null` where there is none to hand.
+ *
+ * Cloned on the way out, so nothing a caller is handed shares an array with the
+ * copy the next generation will read - the same reason `themeOver` clones the
+ * recorded theme. An entry past its lifetime is deleted rather than left: a
+ * cache that keeps what it will not use is a cache whose size says nothing
+ * about what it holds.
+ *
+ * @param {Map<string, { at: number, source: Source }>} store
+ * @param {string} url
+ * @param {number} now
+ * @returns {Source | null}
+ */
+function cachedSource(store, url, now) {
+  const held = store.get(url);
+  if (held === undefined) return null;
+  const age = now - held.at;
+  if (age > SOURCE_CACHE_LIFETIME) {
+    store.delete(url);
+    return null;
+  }
+  const source = structuredClone(held.source);
+  source.cached = true;
+  source.findings = [
+    ...source.findings,
+    `${url} was read from the cache rather than fetched: it was read ${(age / 1000).toFixed(1)} s ago, ` +
+      `inside the ${(SOURCE_CACHE_LIFETIME / 1000).toFixed(0)} s an entry lives. Pass \`cache: false\` for ` +
+      `the page as it is now.`,
+  ];
+  return source;
+}
+
+/**
+ * Puts a fetched source in a store, dropping the oldest while it is over the cap.
+ *
+ * Re-inserted rather than updated, so a URL read again is the newest entry and
+ * not the oldest one with a new stamp.
+ *
+ * A caller's own store is capped too where it can be - the cap is about how much
+ * markup is held in memory, which is the same amount whoever holds it - but a
+ * store that reports no `size` and no `keys` is left to its owner to bound.
+ * Guessing at how to drop the oldest entry of something that does not say how
+ * many it has would be this module managing somebody else's collection.
+ *
+ * @param {Map<string, { at: number, source: Source }>} store
+ * @param {string} url
+ * @param {Source} source
+ * @param {number} now
+ */
+function cacheSource(store, url, source, now) {
+  store.delete(url);
+  store.set(url, { at: now, source: structuredClone(source) });
+  if (typeof store.size !== "number" || typeof store.keys !== "function") return;
+  while (store.size > SOURCE_CACHE_MOST) {
+    const oldest = store.keys().next();
+    if (oldest.done) break;
+    store.delete(oldest.value);
+  }
+}
+
+/**
  * A source, read.
  *
  * @typedef {object} Source
@@ -81,6 +263,7 @@ export const JSON_TITLE_FIELDS = ["title", "name", "heading", "subject"];
  * @property {number} titleAt The part the title was taken from, or `-1` where it was not taken from one.
  * @property {number} bytes The source's own length in UTF-8 bytes.
  * @property {import('./html.mjs').ReadPart[]} parts Its content, in the order it said it.
+ * @property {boolean} cached Whether it came out of the cache rather than off the network.
  * @property {string[]} findings Anything a reader gave way on.
  */
 
@@ -421,7 +604,7 @@ function named(source) {
  * | any other string | raw data, kind sniffed |
  *
  * @param {string | URL | object} source
- * @param {{ fetch?: typeof globalThis.fetch }} [options]
+ * @param {{ fetch?: typeof globalThis.fetch, cache?: boolean | object }} [options]
  * @returns {Promise<Source>}
  */
 export async function readSource(source, options = {}) {
@@ -472,7 +655,7 @@ export async function readSource(source, options = {}) {
  * later cache would be keyed by, and the one a reader of the findings needs.
  *
  * @param {string} url
- * @param {{ fetch?: typeof globalThis.fetch }} options
+ * @param {{ fetch?: typeof globalThis.fetch, cache?: boolean | object }} options
  * @returns {Promise<Source>}
  */
 export async function fetchSource(url, options = {}) {
@@ -495,6 +678,23 @@ export async function fetchSource(url, options = {}) {
         `${FETCH_SCHEMES.join(" or ")}.`
     );
   }
+  // **Both refusals above come first, cache or no cache.** They are statements
+  // about the call rather than about the work - there is no fetch, or this is
+  // not a URL a fetch would take - and a call that is refused today and
+  // answered tomorrow because something else happened to read the same page is
+  // a call whose behaviour depends on state nobody can see.
+  const store = storeFor(options.cache);
+  const now = Date.now();
+  if (store !== null) {
+    // Keyed by the URL **asked for** rather than the one the content came from.
+    // A redirect records where the content was read from on the source, which is
+    // the right field for a reader, and would be the wrong key here: a caller
+    // asking for the short URL again has to be answered for the short URL, and
+    // two URLs that redirect to one page are two entries holding one page
+    // rather than one entry answering for a URL nobody asked about.
+    const held = cachedSource(store, url, now);
+    if (held !== null) return held;
+  }
   const response = await fetching(url);
   if (!response.ok) {
     throw new Error(
@@ -510,6 +710,7 @@ export async function fetchSource(url, options = {}) {
   if (from !== url) {
     read.findings.push(`${url} redirected to ${from}, which is the URL the content was read from.`);
   }
+  if (store !== null) cacheSource(store, url, read, now);
   return read;
 }
 
@@ -555,6 +756,11 @@ async function rawSource(data, kind, mediaType, url) {
     titleAt: read.titleAt ?? -1,
     bytes: byteLength(text),
     parts: read.parts,
+    // False on the way out of here by definition: this is the reading, so
+    // anything it produced was read now. `cachedSource` is the one place it
+    // becomes true, and it is a field rather than a finding alone so a caller
+    // can branch on it without reading sentences.
+    cached: false,
     findings,
   };
 }

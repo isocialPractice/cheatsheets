@@ -106,9 +106,55 @@ repository already tests its site tooling. An explicit
 one - a caller whose own lookup came back empty is saying there is no fetch, and
 falling back there is how a suite ends up on the network by accident.</p>
 
-<p>Three things the fetch deliberately does not do: it does not cache, it does
-not retry, and it does not follow a link out of the page. One source is one
-document; a site is the scripted tool's.</p>
+<p>Two things the fetch deliberately does not do: it does not retry, and it does
+not follow a link out of the page. One source is one document; a site is the
+scripted tool's.</p>
+
+<h2>The cache, and the two things it had to state first</h2>
+
+<p>A page fetched once is held, so generating a document and then a picture from
+one source reads the page once. The cache was the last thing written here rather
+than the first, and what held it up was two questions rather than the code.</p>
+
+<p><strong>Where it lives: in memory, and nowhere else.</strong> A call writes no
+file and no folder, and that promise is worth more than a cache on disk - which
+would bring a directory to choose, bytes to clean up and a second process to race
+with, for a saving a caller can have by holding the store themselves.</p>
+
+<p><strong>How long an entry lives: five minutes, stated rather than
+forever.</strong> A cache with no lifetime is the reason this was not written
+sooner: a reference page that changed between two generations would be generated
+from the old one indefinitely, with nothing in the result saying why. Five
+minutes spans the case the cache is actually for - several generations from one
+source, seconds apart - and expires well inside the gap between two runs.</p>
+
+<p>Two things follow, and they are the whole of what a caller has to know. A
+cached read <strong>says so</strong>, on <code>source.cached</code> and in a
+finding that gives the age, so a surprising document can always be traced to a
+page read four minutes ago rather than now. And <strong>nothing is
+shared</strong>: an entry is cloned on the way out, so a caller holding a source
+cannot edit the copy the next generation will read.</p>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>What <code>cache</code> takes</caption>
+<thead>
+<tr><th>Passed</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>nothing, or <code>true</code></td><td>The helper's own store, in memory, 32 URLs, five minutes an entry</td></tr>
+<tr><td><code>false</code></td><td>No cache. Every read is a fetch</td></tr>
+<tr><td>A <code>Map</code>, or anything with <code>get</code>, <code>set</code>, <code>has</code> and <code>delete</code></td><td>Yours. Its lifetime is yours, and the entries are still stamped and still read against the five minutes</td></tr>
+<tr><td>Anything else</td><td>Refused by name, rather than quietly not caching</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Thirty-two URLs is anchored on the largest thing a batch is likely to read:
+this documentation site is fourteen pages and the committed fixture site is
+six, so the cap covers either twice over. It exists because an entry is a whole
+page, and a cache with no cap in a long-lived process is a leak with a stated
+lifetime. The oldest goes first.</p>
 
 <h2>Reading HTML without a DOM and without a parser</h2>
 
@@ -165,12 +211,23 @@ it headed nothing - which the findings say, naming it.</p>
 
 <h2>Nothing is invented, and everything given way on is said</h2>
 
+<p><strong>It composes what the source carries, and does not invent reference
+content.</strong> That is the one sentence to take from this page. Everything a
+generated sheet says, the source said first.</p>
+
 <p>A term with no description gets no description. A source with no title gets
 no document at all, because a sheet has to be called something and naming it
 would be the helper writing content. A page whose material is an image produces
 nothing rather than a sheet with an invented row on it. The precedent is the
 browser entry in <code>api/cheatsheet/site.mjs</code>, which hands back
 <code>null</code> for the same reason.</p>
+
+<p>It follows that the helper is <strong>not a writer and not an editor</strong>.
+It will not summarise a page, fill a gap in one, turn a heading into a better
+heading, or reach for a second source to finish a thin first one. A thin source
+makes a thin sheet and a finding saying so, and what to do about that is the
+caller's - which is the honest division of labour, because the helper has no way
+to know whether the page is thin or the subject is.</p>
 
 <p>The result's <code>findings</code> is the field worth reading. A page with no
 <code>&lt;main&gt;</code>, a heading with nothing under it, content left off
@@ -198,7 +255,63 @@ an output that is not an output, a URL that answered 404.</p>
 half a section reads as a sheet that is wrong rather than one that is short - and
 the finding says how many sections the sheet carries out of how many the source
 had. Prose is wrapped to the line width, on words and never inside one. A listing
-is never re-wrapped, because a listing's line breaks are its content.</p>
+is never re-wrapped, because a listing's line breaks are its content. A listing
+line still too long to draw at any size is left off the sheet instead, with a
+finding, for the same reason - breaking it in half would make the document say
+something the source did not.</p>
+
+<h2>What is refused rather than reported</h2>
+
+<p>A thin page is a finding. The faults below are throws, and they are thrown
+before anything is composed, which is the whole of what
+<code>validate.mjs</code> is for. The design language records that
+<q>a document carrying more code than the panel holds, or less than fills it, is
+a fault in the document, and the report is what says so</q> - true for a
+committed sheet, where a person reads the report, and not enough for a generated
+one, where nobody does and the next step is a picture.</p>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>Refused before anything is drawn</caption>
+<thead>
+<tr><th>Refused</th><th>On whose authority</th></tr>
+</thead>
+<tbody>
+<tr><td>A document projecting to more than 31 rows</td><td>The catalog's own top, and the last count that composes inside the measured spacing</td></tr>
+<tr><td>A row no inset and no cap can fit the panel</td><td>Measured in the composition's own width table, at the widest the panel gets and the cap floor a line may be stepped down to</td></tr>
+<tr><td>A gradient, or a <code>url()</code> paint, named as a paint</td><td><code>api/cheatsheet/brand.mjs</code>: "this drawing surface has no gradients at all"</td></tr>
+<tr><td>An effect named as a paint</td><td>The package draws filters; nothing in this design language does, and every pairing a sheet renders is measured flat against its contrast floor</td></tr>
+<tr><td>A theme or a layout the models refuse</td><td>The models' own readers, run whatever output was asked for</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>A gradient, a <code>url()</code> paint and an effect get three different
+sentences rather than one, because they are three different things to have asked
+for: naming a gradient is a design decision this language has no way to carry,
+and misspelling a hex colour is a slip. One "unreadable paint" would have said
+nothing useful to either caller.</p>
+
+<p>The last row of the table is the one worth knowing about. A theme and a
+layout used to be read only by a composition, so
+<code>output: "document"</code> - which reaches no composition - carried both
+into a successful call and read neither. That is the same silent acceptance the
+helper refuses by name for every other option, applied at last to the two that
+were exempt from it.</p>
+
+<p><strong>An elliptical arc is not checked, and that is deliberate.</strong> It
+is the third thing the package draws and this design language has none of, and
+it is the one that cannot arrive: path data is not a field of the document, the
+theme or the layout, and <code>brand</code> - the one compose option carrying
+artwork - is not an option of this helper. A check for it would be cover the
+helper does not actually give. What keeps it true is the option list and the
+test that pins it.</p>
+
+<p>A document the reduction produced is already inside every limit above, so a
+refusal means a document that came from somewhere else - <code>svgOf</code> is
+published, and a caller holding their own document composes it through the same
+door. It is refused rather than trimmed on purpose: quietly trimming a caller's
+document would make the helper a second author of it.</p>
 
 <h2>The plugin, and why there is one</h2>
 
@@ -252,9 +365,13 @@ answer for both would have told the first caller nothing.</p>
 <h2>What it does not do</h2>
 
 <ul>
-<li><strong>It writes nothing.</strong> No file, no folder, no cache. Where the
-document and the markup go is the caller's; <code>tools/cheatsheet.mjs</code> is
-the half of this repository with a destination rule.</li>
+<li><strong>It writes no file and no folder.</strong> Where the document and the
+markup go is the caller's; <code>tools/cheatsheet.mjs</code> is the half of this
+repository with a destination rule. A fetched page is held in memory for five
+minutes, which is the cache above and the one thing a call leaves behind it.</li>
+<li><strong>It does not write a page for you.</strong> It composes what the
+source carries and invents no reference content: no summary, no filled gap, no
+better heading.</li>
 <li><strong>It does not read a page's own markings.</strong> A fetched page is
 read as a reader reads it. <code>data-cheatsheet</code> belongs to the scripted
 tool and to the browser entry.</li>
@@ -262,6 +379,9 @@ tool and to the browser entry.</li>
 <code>sheet.json</code> documents have one author, and
 <a href="adding-to-the-catalog.html">adding to the catalog</a> is how a sheet
 joins it.</li>
+<li><strong>It does not repair a document it was handed.</strong> The reduction
+cuts what it produces to fit; a document handed straight to <code>svgOf</code> is
+refused rather than trimmed.</li>
 </ul>
 
 <h2>Testing it</h2>
@@ -269,12 +389,22 @@ joins it.</li>
 <pre><code>node --test tools/test-ai-helper.mjs
 node --test tools/test-ai-helper-source.mjs</code></pre>
 
-<p>The first covers the entry point, the plugin and the outputs - including the
-case that reads every module's import list and fails if anything but
-<code>plugin.mjs</code> reaches <code>api/</code>. The second covers the readers
-and the reduction, against the committed fixture site: its definition list, its
-captioned table, its indented listings and the chart whose script holds a
-<code>&lt;/div&gt;</code> in a string.</p>
+<p>The first covers the entry point, the plugin, the outputs and the validator -
+including the case that reads every module's import list and fails if anything
+but <code>plugin.mjs</code> reaches <code>api/</code>. The second covers the
+readers, the reduction, the fetch and the cache, against the committed fixture
+site: its definition list, its captioned table, its indented listings and the
+chart whose script holds a <code>&lt;/div&gt;</code> in a string.</p>
+
+<p><strong>Two fixture folders, because a page and a response are different
+things.</strong> <code>fixtures/site/</code> holds pages, which is what the
+readers are about. <code>fixtures/responses/</code> holds whole recorded
+responses - a status line, its headers, a blank line and a body - which is what
+the fetch is about. A stub that synthesises one <code>content-type</code> from a
+parameter cannot produce the two header shapes that decide the most: a vendor
+media type ending <code>+json</code>, which is JSON, and no
+<code>Content-Type</code> at all, where the kind is sniffed and nothing is
+reported because the source declared nothing to disagree with.</p>
 
 <p class="foot">Part of the <a href="index.html">cheatsheets documentation</a>.
 The repository is on

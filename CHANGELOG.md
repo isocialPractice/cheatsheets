@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 19 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 20 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,145 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.26.0]
+
+Four more items of **AI Helper API**: the validator, the cache, what the
+documentation says the helper will not do, and the fixture driven tests. A minor,
+for the reason the version before it was one - what landed is a surface rather
+than a change to one, and nothing already published moved. No document model,
+theme, layout or output format changed, `index.html` is untouched, the catalog
+still holds 65 sheets and `cheatsheets.json` regenerates byte for byte. The suite
+runs 1,767 cases, 48 of them over the helper against 35 before, 1,766 passing
+with one skipped.
+
+Two of the four were queued with a note that they might be mostly answered
+already, and the repository was checked first as that note asked. Both needed
+real work in the end, and what they needed was narrower than building them from
+nothing: the documentation carried every sentence but the item's own, and the
+tests were fixture driven but drove a fetch whose headers were synthesised.
+
+### Added
+
+- **A validator, and the sentence it exists to act on.** `validate.mjs` holds a
+  generation to what the design language and the drawing surface will actually
+  draw, before anything is composed. `language.mjs` already said the hard part -
+  *a document carrying more code than the panel holds, or less than fills it, is
+  a fault in the document, and the report is what says so* - and that is exactly
+  right for a committed `sheet.json`, where a person reads the report. It is not
+  enough for a **generated** document, where nobody reads it and the next step is
+  a picture: a source of 200 options composed at a 9.3 px line spacing against
+  the 56 px minimum the eleven were measured at, and a 400-character listing line
+  was stepped to the cap floor, reported as still overrunning, and drawn anyway.
+  So the floors stay what they are - the bound on what a **seed** may do - and
+  the validator is the bound on what a **document** may ask for.
+- **Five refusals, each on a named authority.** Over 31 rows, the catalog's own
+  top. A row no inset and no cap can fit, measured in the composition's own width
+  table at the widest the panel gets and the cap floor a line may be stepped down
+  to - which is the only overrun a validator can honestly refuse, since a row
+  that fits at one inset and not another is a seed's business. A gradient, a
+  `url()` paint and an effect named as a paint, each with its own sentence,
+  because naming a gradient is a design decision this language has no way to
+  carry and misspelling a hex colour is a slip, and one "unreadable paint" would
+  have told neither caller anything. And a theme or a layout the models refuse.
+- **A theme and a layout are read whatever output was asked for**, which is the
+  gap the validator closed rather than added. `output: "document"` reaches no
+  composition, so both were carried into a successful call and read by nothing:
+  `generateCheatsheet(src, { output: "document", theme: { colors: { ink: "#123456" } } })`
+  returned a document and never looked at the theme. That is the same silent
+  acceptance `composeSheet` refuses for a retired option and `generateCheatsheet`
+  refuses for an option nothing reads, applied at last to the two that were
+  exempt from it because something further on usually read them.
+- **A fetched source is cached by URL, in memory, for five minutes.** The item
+  was deferred on the day the readers landed, and what deferred it was two
+  questions rather than the code. **Where it lives**: in memory and nowhere else,
+  because a call writing no file is worth more than a cache on disk, which would
+  bring a directory to choose, bytes to clean up and a second process to race
+  with for a saving a caller can have by holding the store themselves. **How long
+  an entry lives**: five minutes, stated rather than forever, since a cache with
+  no lifetime generates from a page that has since changed indefinitely with
+  nothing saying why. `cache: false` turns it off, a `Map` of your own is used
+  instead of the helper's, anything that is neither is refused by name, and the
+  cap is 32 URLs - this documentation site is fourteen pages and the fixture site
+  is six, so it covers either twice over. A cached read says so on
+  `source.cached` and in a finding carrying its age, and an entry is cloned on
+  the way out, so a caller holding a source cannot edit the copy the next
+  generation will read.
+- **`measure`, a third act on the plugin.** Whether a row can be drawn at all is
+  a measurement rather than a character count, so the validator makes it with
+  `measureRun` at `sizeForCap` in `CODE_FACE` - the same three `compose.mjs` fits
+  the panel with. A width worked out from a character count would have been a
+  second answer to that measurement and would have disagreed the first time a row
+  carried a wide glyph. It sits beside `compose` and `render` rather than inside
+  `models`, because it reads and refuses nothing and the models stay closed at
+  three; `rowSlot` and `boxOf` joined the layout model with it, since how wide a
+  row may be is the box a layout keeps for its rows and not the design language's
+  panel.
+- **`fixtures/responses/`, six whole recorded responses** - a status line, its
+  headers, a blank line and a body - replayed by `responseFetch`. A page and a
+  response are different things, which is why these are not pages in
+  `fixtures/site/`: the stub that answers out of that folder synthesises one
+  `content-type` from a parameter, which is enough to drive the readers and
+  cannot produce the two header shapes that decide the most. A vendor media type
+  ending `+json` is JSON, and reading only `application/json` would have sniffed
+  it instead - the same answer here and a different one for a JSON body opening
+  with a stray brace. And no `Content-Type` at all is the case where the kind is
+  sniffed and **nothing is reported**, because the source declared nothing to
+  disagree with, which is what makes the finding on a declared
+  `application/octet-stream` mean something.
+- **Thirteen cases, 48 over the helper against 35.** The validator's three
+  refusal families, the `measure` act against the composition's own table, the
+  cache read twice and off and brought by the caller and expired and capped, a
+  recorded response per header shape, a recorded 404, and the reduction's new
+  panel fit. The cache cases count fetches rather than trusting them, because the
+  cache is the one thing in this folder that is state between calls.
+
+### Changed
+
+- **A listing line the panel can never draw is left off the sheet rather than
+  refused.** `fitToPanel` is a reduction step beside the trim, and it is a
+  finding rather than a throw for the division `helper.mjs` already states: a
+  throw is kept for something the caller can fix, and a reference page whose
+  listing carries a 400-character line is a page, so a caller handed a throw for
+  it can do nothing but stop asking. Dropped rather than re-wrapped, for the
+  reason prose is wrapped and a listing is not - its line breaks are its content.
+  A section whose own title is too wide carries its content untitled. What is
+  left is a document every row of which the composition can fit, so a refusal
+  from the validator means a document that came from somewhere other than the
+  reduction, which `svgOf` being published is the route for.
+- **`documentFrom` and `trimToSheet` take the layout the sheet will be composed
+  under**, defaulting to the recorded one. Reducing against the recorded layout
+  and composing under a narrower one would have handed the validator a document
+  the reduction believed it had already fitted.
+- `Source` carries `cached`, and the result's `source` carries it too.
+- The documentation says in the item's own words what the helper does not do -
+  **it composes what the source carries, and does not invent reference content** -
+  and draws the consequence the previous wording left implicit: it is not a
+  writer and not an editor, so it will not summarise a page, fill a gap in one,
+  turn a heading into a better heading, or reach for a second source to finish a
+  thin first one. A thin source makes a thin sheet and a finding saying so.
+  `docs/generating-from-a-source.html` carries that, the cache, and a table of
+  what is refused rather than reported; `ai-helper/cheatsheet-helper/README.md`,
+  `CHEATSHEET.md`, `docs/cheatsheet.html` and `README.md` say the same where they
+  restate it, and `README.md` is still 299 lines.
+- `CONTRIBUTING.md` records the fifth fixture folder and when to add to it - a
+  response when a case is about what a server *said*, a page when it is about
+  what a page *holds*.
+- The header of `source.mjs` no longer says the fetch does not cache, and the
+  helper's own list no longer says it writes no cache. Both were true and are the
+  kind of sentence that outlives what it described.
+
+### Fixed
+
+- **An elliptical arc is named as unreachable rather than checked for.** It is
+  the third thing the package draws and this design language has none of, and the
+  obvious reading of the item was to refuse it beside the gradient and the
+  effect. Nothing can ask for one: path data is not a field of the document, the
+  theme or the layout, and `brand` - the one compose option carrying artwork - is
+  not an option of this helper. A check for it would have been cover the helper
+  does not give, reported as cover it does, so `validate.mjs`, the README and the
+  page all say why there is none and what keeps it true, which is the option list
+  and the test that pins it.
 
 ## [1.0.0-alpha.1.25.0]
 
@@ -5728,43 +5867,3 @@ fold it in, which this is.
   - [#12](https://github.com/isocialPractice/napkin-sketch/issues/12) reports
     that the helper's `analyze-media.mjs` reads an escaped spaced family as
     `&quot`, because one pattern serves an attribute and a declaration.
-
-## [2026.10.13]
-
-### Changed
-
-- **The roadmap depends on the published napkin-sketch package rather than on
-  a copy of it.** The graphic design API this repository hand ported into
-  `api/graphic-design/` reached npm as `@isocialpractice/napkin-sketch` at
-  `1.0.0` on 2026.10.12. `TODO.md` gains **Depend on the napkin-sketch
-  Package**, six items that move the port's local changes into
-  `api/cheatsheet/` or upstream, vendor the pinned build into
-  `api/napkin-sketch/` with nothing installed, re-point every importer, delete
-  the port, and ask upstream for a composition-only entry. They are queued in
-  that order as a user override in `## Current`. No code changes yet.
-
-  Every figure the section states was measured against the `1.0.0` tarball
-  rather than carried over, and the one result its order depends on held:
-  with the three centred runs placed by the layer and the face dropped, the
-  committed sheet fixture comes out byte for byte through the port and through
-  the package alike, and so does the shape fixture.
-
-- **Port the napkin-sketch Graphic Design API is closed rather than renamed.**
-  Its prose becomes a short record of what the port was and what replaces it,
-  and the fourteen archived items that name it keep their `From:` lines. The
-  nineteen lines elsewhere in `TODO.md` that described the port as the live
-  surface are rewritten against the package, and **Create New Ideas** asks for
-  three ideas for the new section instead of four for the closed one.
-
-### Fixed
-
-- **The port's line count had gone stale, and its history had a gap.** The
-  port's section said 6,093 lines and that the figure "has moved twice since"
-  it landed at 5,899. That was the twelve browser safe modules on 2026.09.19,
-  but the figure had moved three times by then, on 09.16, 09.17 and 09.19, and
-  the arc correction on 09.20 moved it to 6,137 without the section following.
-  The closed section states 6,240, all thirteen modules with `files.mjs`, and
-  the order of the three local changes as `git log` records it. The 2026.09.20
-  entry below repeats the miscount, calling the arc refusal the second local
-  change to a ported module when it was the third; that sentence is queued as
-  a found issue rather than corrected here.
