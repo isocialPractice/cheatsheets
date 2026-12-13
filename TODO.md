@@ -17,14 +17,11 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Validate every generated document before rendering, so a malformed generation fails at the model rather than inside a renderer
-  - Validation has to know the limits the design language and the package set, or a generated document can ask for what the renderer draws wrongly: an elliptical arc in path data, which the package draws as nonsense rather than refusing, and a paint its SVG writer passes through unread. The package draws gradients and effects now and the design language allows none, so the validator refuses those on the language's authority
+- [ ] Generate a single webpage from the same document, once the media file output is settled
   - From: AI Helper API
-- [ ] Cache a fetched source by URL so repeated generations do not refetch it
+- [ ] Generate a new section for an existing website, reusing the scripted tool's insertion points rather than a second mechanism
   - From: AI Helper API
-- [ ] State in the documentation what the helper does not do: it composes what the source carries, and does not invent reference content
-  - From: AI Helper API
-- [ ] Cover the helper with tests driven by recorded fixtures rather than live network calls
+- [ ] Generate a whole new site from one source, as the largest of the four outputs
   - From: AI Helper API
 
 ### Create and Deploy GitHub Pages Override
@@ -1627,24 +1624,34 @@ until that path existed. `ai-helper/cheatsheet-helper/` is the path, and
 [Generating from a source](https://isocialpractice.github.io/cheatsheets/docs/generating-from-a-source.html)
 is what it does.
 
-**Four of the remaining seven were queued into `## Current` on 2026.12.12** -
-validation, the cache, what the documentation says the helper will not do, and
-the fixture driven tests. They are the claims about the surface, which is now
-there to make them against, and two of the four are mostly answered already: the
-documentation page carries a *What it does not do* section and a *Nothing is
-invented* one, and the 35 cases in `tools/test-ai-helper.mjs` and
-`tools/test-ai-helper-source.mjs` are driven by the committed `fixtures/site/`
-with no case on the network. A run working either should check the repository
-first and close it rather than build it again.
+**Four of the remaining seven were queued into `## Current` on 2026.12.12 and
+finished on 2026.12.13 as `1.0.0-alpha.1.26.0`** - validation, the cache, what
+the documentation says the helper will not do, and the fixture driven tests. Two
+of the four were queued with a note that they were mostly answered already, and
+the repository was checked first as that note asked; both needed real work in the
+end, and what they needed was narrower than building them from nothing. The
+documentation carried every sentence but the item's own, so the item's words went
+in verbatim with the consequence they imply - the helper is not a writer and not
+an editor. The tests were fixture driven and drove a fetch whose headers were
+synthesised, so `fixtures/responses/` holds whole recorded responses now and the
+two header shapes that decide the most are read from them.
 
-The three left below are the further outputs - a webpage, a section inserted
-into an existing site, a whole site - which are the same document taken further.
-They are held until the validator exists, because a generated page of a document
-nothing refused is worse than no page.
+`ai-helper/cheatsheet-helper/validate.mjs` is the validator, and what it acts on
+is a sentence `language.mjs` already carried: *a document carrying more code than
+the panel holds, or less than fills it, is a fault in the document, and the
+report is what says so*. True for a committed sheet, where a person reads the
+report; not enough for a generated one, where nobody does. The floors still bound
+what a **seed** may do and the validator bounds what a **document** may ask for.
+One thing the item asked for is deliberately not there: an elliptical arc is
+unreachable rather than unchecked, because path data is not a field of any of the
+three models and `brand` is not an option of this helper.
 
-- [ ] Generate a single webpage from the same document, once the media file output is settled
-- [ ] Generate a new section for an existing website, reusing the scripted tool's insertion points rather than a second mechanism
-- [ ] Generate a whole new site from one source, as the largest of the four outputs
+The three further outputs - a webpage, a section inserted into an existing site,
+a whole site - are the same document taken further, and the validator they were
+held behind now exists. They were queued into `## Current` on 2026.12.13, which
+empties this section: they are the whole of what was left in it, so the refill
+took three where the folder allows eight rather than padding with a category
+nobody asked to be next.
 
 ## Cliche Tutorial/Documentation Site to Test Cheatsheet API and Script
 
@@ -2964,6 +2971,15 @@ the same day.
   - From: AI Helper API
 - [x] Generate a composed SVG as the first supported output, the shortest path from a source to something a reader can see
   - A media file is a render of that SVG rather than a separate output, so the helper produces one thing and the export route turns it into the rest
+  - From: AI Helper API
+- [x] Validate every generated document before rendering, so a malformed generation fails at the model rather than inside a renderer
+  - Validation has to know the limits the design language and the package set, or a generated document can ask for what the renderer draws wrongly: an elliptical arc in path data, which the package draws as nonsense rather than refusing, and a paint its SVG writer passes through unread. The package draws gradients and effects now and the design language allows none, so the validator refuses those on the language's authority
+  - From: AI Helper API
+- [x] Cache a fetched source by URL so repeated generations do not refetch it
+  - From: AI Helper API
+- [x] State in the documentation what the helper does not do: it composes what the source carries, and does not invent reference content
+  - From: AI Helper API
+- [x] Cover the helper with tests driven by recorded fixtures rather than live network calls
   - From: AI Helper API
 
 </details>

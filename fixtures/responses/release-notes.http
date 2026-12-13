@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+Date: Sat, 13 Dec 2026 09:14:04 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 214
+
+# Release Notes
+
+## What changed
+
+- The report is written where --report names.
+- A folder that cannot be read is named rather than skipped.
+
+## Upgrading
+
+    demo-app migrate --from 1

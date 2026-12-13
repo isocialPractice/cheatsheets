@@ -1122,8 +1122,9 @@ workflow that drops tracked files reads as a fault to whoever meets it next.
 ## What is in `fixtures/`
 
 Two small placeholder sites, committed, existing only so the cheatsheet tooling
-has something to run against, the output a run writes against them, and the
-documents the composition shapes are held by.
+has something to run against, the output a run writes against them, the
+documents the composition shapes are held by, and the responses a fetch is
+driven with.
 
 | Folder | What it is |
 | --- | --- |
@@ -1131,11 +1132,22 @@ documents the composition shapes are held by.
 | `fixtures/site-taken/` | A second root where everything is already the site owner's - a `cheatsheets/` folder the output ladder resolves past, and a hand written menu a run refuses |
 | `fixtures/expected/` | Every file a run creates or changes in either root, committed at the path it lands at |
 | `fixtures/shapes/` | Eight sheet documents, one per composition shape on each side of the rail, which `tools/test-sheet-shapes.mjs` and `tools/test-sheet-shapes-browser.mjs` compose. Named for the shape and the side rather than `sheet.json`, so the catalog walk never reads them |
+| `fixtures/responses/` | Six whole HTTP responses - a status line, its headers, a blank line and a body - which `tools/test-ai-helper-source.mjs` replays. A page is what the readers are about and a response is what the **fetch** is about, which is why these are not pages in `fixtures/site/` |
 
 Each root has a README of its own:
 [site](fixtures/site/README.md),
-[site-taken](fixtures/site-taken/README.md), and the shape documents have
-[one too](fixtures/shapes/README.md).
+[site-taken](fixtures/site-taken/README.md), and the shape documents and the
+responses have [one](fixtures/shapes/README.md)
+[each](fixtures/responses/README.md).
+
+**A response fixture is read for its headers.** The fetch stub that answers out
+of `fixtures/site/` synthesises one `content-type` from a parameter, which is
+enough to drive the readers and cannot produce the two header shapes that decide
+the most - a vendor media type ending `+json`, and no `Content-Type` at all. Add
+a response there when a case is about what a server *said*, and a page to
+`fixtures/site/` when it is about what a page *holds*. They are written by hand
+to the shapes a server sends rather than captured, because nothing in this
+repository reaches the network.
 
 Four things about them are rules rather than details.
 

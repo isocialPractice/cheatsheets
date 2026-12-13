@@ -218,14 +218,32 @@ const { document, render, findings } = await generateCheatsheet(url, { output: "
 | --- | --- |
 | `output` | `document`, the default, or `svg` |
 | `fetch` | the fetch a URL is read with; an explicit `null` is refused, not replaced |
+| `cache` | nothing or `true` for the helper's own store, `false` for none, or a `Map` of your own |
 | `title`, `subtitle`, `seed` | head and seed the sheet rather than reading them off the source |
-| `theme`, `layout` | reach the composition, through the plugin |
+| `theme`, `layout` | reach the composition, through the plugin, and are read whatever output was asked for |
 | `plugin` | only the one plugin there is; anything else is refused by identity |
 
 The document is on the result whatever output was asked for, and is `null` where
 the source carried no sheet. Rows are held to 31 and a line to 84 characters -
 the catalog's own figures - and whatever any step gave way on is a sentence on
-`findings` rather than a throw. It writes nothing anywhere.
+`findings` rather than a throw. It composes what the source carries and invents
+no reference content.
+
+It writes no file and no folder. A fetched page is held in memory for five
+minutes, keyed by URL and capped at 32, so generating a document and then a
+picture from one source reads the page once; `source.cached` and a finding say
+when a read came from there.
+
+```js
+const again = await generateCheatsheet(url);  // inside five minutes
+again.source.cached;                          // true
+```
+
+| Refused before anything is composed | Authority |
+| --- | --- |
+| over 31 rows, or a row no inset and no cap can fit the panel | the catalog's figures, measured in the composition's own width table |
+| a gradient, a `url()` paint or an effect named as a paint | the design language, which has none of the three |
+| a theme or a layout the models refuse | the models' own readers |
 
 ## The three models
 

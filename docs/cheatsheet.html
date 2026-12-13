@@ -267,8 +267,9 @@ const { document, render, findings } = await generateCheatsheet(url, { output: "
 <tbody>
 <tr><td><code>output</code></td><td><code>document</code>, the default, or <code>svg</code></td></tr>
 <tr><td><code>fetch</code></td><td>the fetch a URL is read with; an explicit <code>null</code> is refused, not replaced</td></tr>
+<tr><td><code>cache</code></td><td>nothing or <code>true</code> for the helper's own store, <code>false</code> for none, or a <code>Map</code> of your own</td></tr>
 <tr><td><code>title</code>, <code>subtitle</code>, <code>seed</code></td><td>head and seed the sheet rather than reading them off the source</td></tr>
-<tr><td><code>theme</code>, <code>layout</code></td><td>reach the composition, through the plugin</td></tr>
+<tr><td><code>theme</code>, <code>layout</code></td><td>reach the composition, through the plugin, and are read whatever output was asked for</td></tr>
 <tr><td><code>plugin</code></td><td>only the one plugin there is; anything else is refused by identity</td></tr>
 </tbody>
 </table>
@@ -277,8 +278,29 @@ const { document, render, findings } = await generateCheatsheet(url, { output: "
 <p>The document is on the result whatever output was asked for, and is
 <code>null</code> where the source carried no sheet. Rows are held to 31 and a
 line to 84 characters - the catalog's own figures - and whatever any step gave
-way on is a sentence on <code>findings</code> rather than a throw. It writes
-nothing anywhere.</p>
+way on is a sentence on <code>findings</code> rather than a throw. It composes
+what the source carries and invents no reference content.</p>
+
+<p>It writes no file and no folder. A fetched page is held in memory for five
+minutes, keyed by URL and capped at 32, so generating a document and then a
+picture from one source reads the page once; <code>source.cached</code> and a
+finding say when a read came from there.</p>
+
+<pre><code>const again = await generateCheatsheet(url);  // inside five minutes
+again.source.cached;                          // true</code></pre>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<thead>
+<tr><th>Refused before anything is composed</th><th>Authority</th></tr>
+</thead>
+<tbody>
+<tr><td>over 31 rows, or a row no inset and no cap can fit the panel</td><td>the catalog's figures, measured in the composition's own width table</td></tr>
+<tr><td>a gradient, a <code>url()</code> paint or an effect named as a paint</td><td>the design language, which has none of the three</td></tr>
+<tr><td>a theme or a layout the models refuse</td><td>the models' own readers</td></tr>
+</tbody>
+</table>
+</div>
 
 <h2>The three models</h2>
 

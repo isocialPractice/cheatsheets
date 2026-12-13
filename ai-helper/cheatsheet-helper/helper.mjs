@@ -26,10 +26,13 @@
 //   kept for a caller's own mistake - a source that is not a source, an output
 //   that is not an output, a URL that answered 404 - because those are things
 //   the caller can fix and a thin page is not.
-// - **Nothing is written anywhere.** No file, no folder, no cache. The caller
-//   has the document and the markup, and where either goes is theirs. `images/`
-//   and `.tmp/` belong to `tools/cheatsheet.mjs`, which is the half of this
-//   repository that has a destination rule.
+// - **Nothing is written anywhere.** No file and no folder. The caller has the
+//   document and the markup, and where either goes is theirs. `images/` and
+//   `.tmp/` belong to `tools/cheatsheet.mjs`, which is the half of this
+//   repository that has a destination rule. A fetched page **is** held, in
+//   memory, for the five minutes `source.mjs` states and reports - that is the
+//   cache, and `cache: false` turns it off - and it is the one thing a call
+//   leaves behind it.
 //
 // ## What the result is for
 //
@@ -51,6 +54,7 @@ import { documentFrom } from "./reduce.mjs";
 import { outputNamed, svgOf, OUTPUTS } from "./outputs.mjs";
 import { assertPlugin, pluginFor, EXCLUSIVE_TO } from "./plugin.mjs";
 import { readSource } from "./source.mjs";
+import { assertDrawable, checkComposing } from "./validate.mjs";
 
 /** The output a call that names none asks for. */
 export const DEFAULT_OUTPUT = "document";
@@ -59,6 +63,7 @@ export const DEFAULT_OUTPUT = "document";
 export const HELPER_OPTIONS = [
   "output",
   "fetch",
+  "cache",
   "plugin",
   "title",
   "subtitle",
@@ -74,7 +79,7 @@ export const HELPER_OPTIONS = [
  * @property {object | null} document The cheatsheet document, or `null` where the source carried no sheet.
  * @property {'document' | 'svg'} output What was asked for.
  * @property {object | null} render The composed render, on `output: 'svg'` and with a document to compose.
- * @property {{ kind: string, mediaType: string, url: string | null, title: string, bytes: number, parts: number }} source What was read, and how much of it.
+ * @property {{ kind: string, mediaType: string, url: string | null, title: string, bytes: number, parts: number, cached: boolean }} source What was read, how much of it, and whether it came out of the cache.
  * @property {string} titleFrom Where the sheet's title was read from: `source`, `heading`, `url`, `caller` or `none`.
  * @property {string} plugin The plugin the models were reached through.
  * @property {string[]} findings Everything any step gave way on.
@@ -84,7 +89,7 @@ export const HELPER_OPTIONS = [
  * Generates a cheatsheet from one source.
  *
  * @param {string | URL | object} source A URL, or raw data as `{ html }`, `{ text }`, `{ json }` or `{ data, mediaType }`.
- * @param {{ output?: 'document' | 'svg', fetch?: typeof globalThis.fetch, plugin?: Readonly<object>, title?: string, subtitle?: string, seed?: string | number, theme?: object, layout?: object }} [options]
+ * @param {{ output?: 'document' | 'svg', fetch?: typeof globalThis.fetch, cache?: boolean | object, plugin?: Readonly<object>, title?: string, subtitle?: string, seed?: string | number, theme?: object, layout?: object }} [options]
  * @returns {Promise<HelperResult>}
  */
 export async function generateCheatsheet(source, options = {}) {
@@ -104,12 +109,20 @@ export async function generateCheatsheet(source, options = {}) {
   }
   const plugin = assertPlugin(options.plugin);
   const output = outputNamed(options.output ?? DEFAULT_OUTPUT);
-  const read = await readSource(source, { fetch: options.fetch });
+  // The theme and the layout are read before the source, whatever output was
+  // asked for. Until the validator landed they were read only by a composition,
+  // so `output: "document"` carried both into a successful call and read
+  // neither - which is the same silent acceptance the option loop above refuses
+  // by name, applied to the two options that were exempt from it because
+  // something further on usually read them.
+  assertDrawable(null, { plugin, theme: options.theme, layout: options.layout });
+  const read = await readSource(source, { fetch: options.fetch, cache: options.cache });
   const reduced = documentFrom(read, {
     plugin,
     title: options.title,
     subtitle: options.subtitle,
     seed: options.seed,
+    layout: options.layout,
   });
   const findings = [...read.findings, ...reduced.findings];
   /** @type {object | null} */
@@ -142,6 +155,7 @@ export async function generateCheatsheet(source, options = {}) {
       title: read.title,
       bytes: read.bytes,
       parts: read.parts.length,
+      cached: read.cached === true,
     },
     titleFrom: reduced.titleFrom,
     plugin: plugin.name,

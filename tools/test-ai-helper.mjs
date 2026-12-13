@@ -19,6 +19,13 @@
 //   4. **Is every refusal a sentence rather than a silence?** An option nothing
 //      reads, an output that is planned, an output that is not an output at all:
 //      each gets its own answer, and a planned one says what to ask for instead.
+//   5. **Is anything the surface will not draw refused before it is drawn?**
+//      `validate.mjs` holds a generation to the design language's limits, and
+//      the cases here are about the two doors a caller reaches them through: a
+//      theme or a layout, which is read whatever output was asked for, and a
+//      document handed straight to `svgOf`.
+//   6. **Does a repeated generation read the page once?** The cache is state
+//      between calls, which is the one thing in this folder that is.
 //
 // Run with: node --test tools/test-ai-helper.mjs
 import { test } from "node:test";
@@ -46,7 +53,21 @@ import {
   MODEL_NAMES,
   PLUGIN_NAME,
 } from "../ai-helper/cheatsheet-helper/plugin.mjs";
-import { RENDER_FORMATS, SHEET_LAYOUT, SHEET_THEME } from "../api/cheatsheet/index.mjs";
+import {
+  assertDrawable,
+  checkGeneration,
+  paintRefusal,
+  LANGUAGE_REFUSALS,
+} from "../ai-helper/cheatsheet-helper/validate.mjs";
+import { clearSourceCache } from "../ai-helper/cheatsheet-helper/source.mjs";
+import {
+  measureRun,
+  sizeForCap,
+  CODE_FACE,
+  RENDER_FORMATS,
+  SHEET_LAYOUT,
+  SHEET_THEME,
+} from "../api/cheatsheet/index.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -251,7 +272,17 @@ test("an option nothing reads is a typo, and is refused by name", async () => {
     () => generateCheatsheet({ text: "# T\n\na: b\n" }, { plugin: { models: {} } }),
     /not the cheatsheet-models plugin/
   );
-  assert.deepEqual(HELPER_OPTIONS, ["output", "fetch", "plugin", "title", "subtitle", "seed", "theme", "layout"]);
+  assert.deepEqual(HELPER_OPTIONS, [
+    "output",
+    "fetch",
+    "cache",
+    "plugin",
+    "title",
+    "subtitle",
+    "seed",
+    "theme",
+    "layout",
+  ]);
 });
 
 test("a caller may head and seed the sheet themselves", async () => {
@@ -277,4 +308,146 @@ test("nothing is written anywhere: the result is the whole of the output", async
   const before = readdirSync(root).sort();
   await generateCheatsheet({ text: "# Options\n\nfolder: which folder is read\n" }, { output: "svg" });
   assert.deepEqual(readdirSync(root).sort(), before, "a call left something in the repository root");
+});
+
+test("a theme or a layout nothing could read is refused whatever output was asked for", async () => {
+  const source = { text: "# Exit Codes\n\n0: every check passed\n1: a check failed\n" };
+  // **The gap this closes.** `output: "document"` reaches no composition, so
+  // until the validator landed both of these were carried into a successful call
+  // and read by nothing - which is the silent acceptance the option loop refuses
+  // by name for every option but these two.
+  for (const output of ["document", "svg"]) {
+    await assert.rejects(
+      () => generateCheatsheet(source, { output, theme: { colors: { ink: "#123456" } } }),
+      /is not a field of this palette/,
+      `a misspelt palette role was accepted for output: ${output}`
+    );
+    await assert.rejects(
+      () => generateCheatsheet(source, { output, layout: { name: "mine" } }),
+      /cheatsheet-helper: there (is one thing|are \d+ things)/,
+      `a layout with no grid was accepted for output: ${output}`
+    );
+  }
+  // A theme and a layout that read are still accepted and still reach the
+  // composition, which the case above this one measures in the markup.
+  const fine = await generateCheatsheet(source, { theme: { colors: { green: "#FF8800" } }, layout: SHEET_LAYOUT });
+  assert.equal(fine.document.title, "Exit Codes");
+});
+
+test("a gradient, a paint server and an effect are each refused by name", async () => {
+  // Three answers rather than one, which is the whole point: a gradient is a
+  // design decision this language has no way to draw, and a misspelt hex is a
+  // slip. One "unreadable paint" for both would say nothing to either caller.
+  assert.match(paintRefusal("linear-gradient(#000, #fff)"), /names a gradient.*no gradients at all/s);
+  assert.match(paintRefusal("url(#accent)"), /names a paint server.*the region draws as nothing/s);
+  assert.match(paintRefusal("drop-shadow(0 0 4px #000)"), /names an effect.*draws none/s);
+  assert.match(paintRefusal("ofwhite"), /is not a paint this layer reads/);
+  assert.equal(paintRefusal("#4DAE51"), undefined);
+  assert.equal(paintRefusal("#4dae5180"), undefined);
+  // The absences the layer's own reader passes, which are not errors.
+  for (const unpainted of ["", "none", "transparent", null, undefined]) {
+    assert.equal(paintRefusal(unpainted), undefined, `${JSON.stringify(unpainted)} was refused`);
+  }
+  assert.ok(LANGUAGE_REFUSALS.length >= 3);
+  assert.ok(LANGUAGE_REFUSALS.every((one) => Object.isFrozen(one)));
+
+  const source = { text: "# Exit Codes\n\n0: every check passed\n" };
+  await assert.rejects(
+    () => generateCheatsheet(source, { theme: { syntax: { keyword: "radial-gradient(#000, #fff)" } } }),
+    /theme.syntax.keyword: names a gradient/
+  );
+});
+
+test("a document the panel can never draw is refused before anything is composed", async () => {
+  const room = measureRun("x", { fontSize: sizeForCap(34, CODE_FACE), face: CODE_FACE });
+  assert.ok(room > 0, "the measurement the refusal is made on returned nothing");
+
+  const long = `const options = "${"y".repeat(400)}";`;
+  const wide = { title: "Too wide", seed: "wide", sections: [{ lines: [{ text: long, role: "plain" }] }] };
+  await assert.rejects(() => svgOf(wide), /no seed can fit it/);
+
+  const tall = {
+    title: "Too tall",
+    seed: "tall",
+    sections: [{ entries: Array.from({ length: 200 }, (_one, at) => ({ term: `t${at}` })) }],
+  };
+  await assert.rejects(() => svgOf(tall), /projects to \d+ rows and a sheet holds 31/);
+
+  // Every fault in one message rather than the first, for the reason
+  // `assertValid` gives: nine refusals in one go is nine fixes.
+  const both = { title: "Both", seed: "both", sections: [{ lines: [{ text: long, role: "plain" }, { text: long, role: "plain" }] }] };
+  const faults = checkGeneration(both);
+  assert.equal(faults.length, 2);
+  assert.ok(faults.every((one) => one.path.startsWith("document.sections[")));
+  try {
+    assertDrawable(both);
+    assert.fail("two faults were accepted");
+  } catch (error) {
+    assert.deepEqual(error.errors, faults, "the faults are not on the error as well as in the message");
+    assert.match(error.message, /there are 2 things this generation asks for/);
+  }
+
+  // A document the reduction produced is already inside both limits, which is
+  // why a refusal here means a document that came from somewhere else.
+  const generated = await generateCheatsheet(
+    { html: readFileSync(join(site, "docs", "reference", "exit-codes.html"), "utf8") },
+    { output: "svg" }
+  );
+  assert.deepEqual(checkGeneration(generated.document), []);
+
+  // `null` is the one document that is not refused: there is nothing to draw,
+  // and `generateCheatsheet` reports that as a finding rather than a throw.
+  assert.deepEqual(checkGeneration(null), []);
+});
+
+test("the plugin measures with the composition's own table, and nothing is a second copy", () => {
+  const plugin = pluginFor(EXCLUSIVE_TO);
+  assert.ok(Object.isFrozen(plugin.measure), "the measure act can be edited");
+  assert.equal(plugin.measure.run, measureRun);
+  assert.equal(plugin.measure.sizeForCap, sizeForCap);
+  assert.equal(plugin.measure.codeFace, CODE_FACE);
+  // Three acts beside three models, and the models stay closed at three: a
+  // measurement reads and refuses nothing, so it is not one of them.
+  assert.deepEqual(Object.keys(plugin.models).sort(), [...MODEL_NAMES].sort());
+  for (const act of ["compose", "render"]) assert.equal(typeof plugin[act], "function");
+  // The layout model is how a measurement is placed: how wide a row may be is
+  // the box the layout keeps for its rows, not the design language's panel.
+  assert.equal(typeof plugin.models.layout.rowSlot, "function");
+  assert.equal(typeof plugin.models.layout.boxOf, "function");
+  const box = plugin.models.layout.boxOf(SHEET_LAYOUT, plugin.models.layout.rowSlot(SHEET_LAYOUT));
+  assert.ok(box.width > 0 && box.height > 0);
+});
+
+test("a source fetched twice is read once, and the result says which read it was", async () => {
+  clearSourceCache();
+  let calls = 0;
+  const counting = async (url) => {
+    calls += 1;
+    const path = new URL(String(url)).pathname.replace(/^\/+/, "");
+    const body = readFileSync(join(site, path), "utf8");
+    return {
+      ok: true,
+      status: 200,
+      statusText: "OK",
+      url: String(url),
+      headers: { get: (name) => (name.toLowerCase() === "content-type" ? "text/html; charset=utf-8" : null) },
+      text: async () => body,
+    };
+  };
+  const url = "https://handbook.example.com/docs/configuration.html";
+  const once = await generateCheatsheet(url, { fetch: counting });
+  const twice = await generateCheatsheet(url, { output: "svg", fetch: counting });
+  assert.equal(calls, 1, "the second generation went to the network");
+  assert.equal(once.source.cached, false);
+  assert.equal(twice.source.cached, true);
+  assert.match(twice.findings.join(" "), /was read from the cache rather than fetched/);
+  // The same page read twice is the same document, which is what makes the
+  // cache safe to have on by default: a caller cannot tell the two apart except
+  // by the finding that says so.
+  assert.deepEqual(twice.document, once.document);
+
+  calls = 0;
+  await generateCheatsheet(url, { fetch: counting, cache: false });
+  assert.equal(calls, 1, "`cache: false` was served from the cache");
+  clearSourceCache();
 });

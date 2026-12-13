@@ -36,6 +36,7 @@
 // instead of a fact.
 
 import { assertPlugin } from "./plugin.mjs";
+import { assertDrawable } from "./validate.mjs";
 
 /** The outputs this helper builds. */
 export const OUTPUTS = ["document", "svg"];
@@ -92,12 +93,20 @@ export function outputNamed(output) {
  * that handed back the markup alone would be throwing all of that away at the
  * last step. `text` on it is the markup.
  *
+ * **The document is validated here rather than only in `helper.mjs`**, because
+ * this is the published step: a caller holding a document already has no reason
+ * to go through the entry point, and the whole point of the validator is that
+ * nothing reaches the composition that the composition would draw wrongly. A
+ * generated document has been through it twice by then, which costs one
+ * projection of a document that is already known to pass.
+ *
  * @param {object} doc A document the reduction has already validated.
  * @param {{ plugin?: Readonly<object>, theme?: object, layout?: object, seed?: string | number }} [options]
  * @returns {Promise<object>} The render.
  */
 export async function svgOf(doc, options = {}) {
   const plugin = assertPlugin(options.plugin);
+  assertDrawable(doc, { plugin, theme: options.theme, layout: options.layout });
   /** @type {object} */
   const composing = { format: "svg" };
   if (options.theme !== undefined) composing.theme = options.theme;

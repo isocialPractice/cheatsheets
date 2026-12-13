@@ -34,27 +34,39 @@
 //
 // ## What crosses the boundary
 //
-// Three models and two acts, and the split is deliberate. `models` is content
+// Three models and three acts, and the split is deliberate. `models` is content
 // and its refusals - read a document, read a theme, read a layout, and the
-// schemas each is held to. `compose` and `render` are the acts that turn a
-// model into something a reader can see, and they are here rather than
-// imported directly by the output module for the reason above: one door.
+// schemas each is held to. `compose`, `render` and `measure` are the acts that
+// turn a model into something a reader can see, or say how big it will be when
+// they do, and they are here rather than imported directly by the output module
+// for the reason above: one door.
+//
+// `measure` is the newest of the three and arrived with `validate.mjs`. A
+// validator that refuses a document the panel cannot carry has to measure the
+// document the way the composition will, in the same width table at the same
+// size, or it refuses a different sheet from the one that would have been
+// drawn.
 //
 // Everything is frozen on the way out. A plugin a caller could edit is a model
 // authority a caller could edit, which is the thing this file exists to stop.
 
 import {
+  boxOf,
   composeSheet,
   entriesOf,
   isFormalDocument,
   layoutFor,
+  measureRun,
   readDocument,
   readLayout,
   readTheme,
+  rowSlot,
   rowsFor,
   renderSheet,
+  sizeForCap,
   themeFrom,
   themeOver,
+  CODE_FACE,
   CODE_ROLES,
   COMPACT_SCHEMA,
   DOCUMENT_SCHEMA,
@@ -139,17 +151,48 @@ const themeModel = Object.freeze({
  * the same arithmetic the layout already does and would be a second answer to
  * it, which would then disagree the first time an entry drew differently.
  *
+ * `rowSlot` and `boxOf` are the other half of that question and arrived with
+ * the validator: how big a document is only means something against the box its
+ * rows are drawn in, and which box that is, is a layout's statement rather than
+ * the design language's panel. `compose.mjs` records at length that reading the
+ * panel instead was wrong for any layout keeping a slot per kind.
+ *
  * @type {Readonly<object>}
  */
 const layoutModel = Object.freeze({
   read: readLayout,
   for: layoutFor,
   rowsFor,
+  rowSlot,
+  boxOf,
   recorded: SHEET_LAYOUT,
   language: SHEET_LANGUAGE,
   sectionKinds: Object.freeze([...SECTION_KINDS]),
   slotKinds: Object.freeze([...SLOT_KINDS]),
   schema: LAYOUT_SCHEMA,
+});
+
+/**
+ * The width table a line of the example is measured in, and how a cap becomes a
+ * size in it.
+ *
+ * **The third act, and the one the validator needed.** A document is refused
+ * for a line the panel cannot carry, and whether it can is a measurement rather
+ * than a character count: the same `measureRun` at the same `sizeForCap` in the
+ * same {@link CODE_FACE} that `compose.mjs` fits the panel with. A width worked
+ * out here from a character count would be a second answer to that measurement,
+ * and would disagree the first time a line carried a wide glyph.
+ *
+ * It is a measurement and not a model, which is why it sits beside `compose` and
+ * `render` rather than inside `models`: nothing here reads or refuses content,
+ * and {@link MODEL_NAMES} stays closed at three.
+ *
+ * @type {Readonly<object>}
+ */
+const measureAct = Object.freeze({
+  run: measureRun,
+  sizeForCap,
+  codeFace: CODE_FACE,
 });
 
 /**
@@ -169,6 +212,7 @@ const PLUGIN = Object.freeze({
   formats: Object.freeze([...RENDER_FORMATS]),
   compose: composeSheet,
   render: renderSheet,
+  measure: measureAct,
 });
 
 /**

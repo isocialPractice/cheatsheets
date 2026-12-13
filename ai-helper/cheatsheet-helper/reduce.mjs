@@ -353,6 +353,133 @@ export function sectionsOf(parts) {
 }
 
 /**
+ * The most room a row of a sheet ever gets, and what it is measured in.
+ *
+ * **The most**, because this is what decides whether a row can be drawn at all
+ * rather than how it will be drawn today. The panel is at its widest at the
+ * narrowest left inset the design language records, and a row is at its
+ * smallest at the cap floor a line of the example may be stepped down to - so a
+ * row wider than this is a row no seed can fit, and one narrower will be fitted
+ * by the composition as it always is.
+ *
+ * Everything in it is read off the plugin: the box is the layout's own slot for
+ * its rows, the inset and the floor are the design language's, and the width
+ * table is the one `compose.mjs` fits the panel with. Nothing here is a second
+ * figure.
+ *
+ * @param {Readonly<object>} plugin
+ * @param {object} layout
+ * @returns {{ width: number, fontSize: number, face: object, cap: number }}
+ */
+export function panelRoom(plugin, layout) {
+  const { panelFreedom, floors } = plugin.models.layout.language;
+  const panel = plugin.models.layout.boxOf(layout, plugin.models.layout.rowSlot(layout));
+  return {
+    width: panel.width - panelFreedom.leftInset.min * 2,
+    fontSize: plugin.measure.sizeForCap(floors.codeCap, plugin.measure.codeFace),
+    face: plugin.measure.codeFace,
+    cap: floors.codeCap,
+  };
+}
+
+/**
+ * Every row of one section that is wider than the panel ever gets.
+ *
+ * The section is projected on its own, through the layout's own projection, so
+ * what is measured is the row the composition will measure rather than the text
+ * a reading of the document guesses it will build. That matters most for an
+ * entry, which is not a row: it is `// term - description` and, where it has
+ * one, a signature on a second row.
+ *
+ * @param {object} section
+ * @param {Readonly<object>} plugin
+ * @param {object} layout
+ * @param {{ width: number, fontSize: number, face: object }} room
+ * @returns {Array<{ text: string, drawn: number }>}
+ */
+export function rowsOver(section, plugin, layout, room) {
+  if (room.width <= 0) return [];
+  const rows = plugin.models.layout.rowsFor({ title: " ", sections: [section] }, layout);
+  /** @type {Array<{ text: string, drawn: number }>} */
+  const over = [];
+  for (const row of rows) {
+    const drawn = plugin.measure.run(row.text, { fontSize: room.fontSize, face: room.face });
+    if (drawn > room.width) over.push({ text: row.text, drawn });
+  }
+  return over;
+}
+
+/**
+ * Drops the content of a document that the panel can never carry.
+ *
+ * **A long listing line is the source's and not the caller's**, which is why
+ * this is a reduction step and a finding rather than a refusal. The division
+ * `helper.mjs` states is that a throw is kept for something the caller can fix;
+ * a reference page whose listing carries a 400-character line is a page, and a
+ * caller handed a throw for it can do nothing but stop asking. So the line comes
+ * off the sheet and the finding says so, which is what the trim already does
+ * for a source with more sections than the sheet holds.
+ *
+ * **Dropped rather than re-wrapped**, for the reason {@link wrapLine} is only
+ * ever applied to prose: a listing's line breaks are its content, and breaking
+ * one in half would make the document say something the source did not. An
+ * entry is dropped whole, because half an entry is a term whose description
+ * went missing with nothing saying it did.
+ *
+ * What is left is a document every row of which the composition can fit. The
+ * validator refuses one that is not, which is therefore a document that came
+ * from somewhere other than this file - `svgOf` is published, and a caller
+ * holding their own document composes it through the same door.
+ *
+ * @param {object} doc
+ * @param {Readonly<object>} plugin
+ * @param {object} layout
+ * @returns {{ document: object, findings: string[] }}
+ */
+export function fitToPanel(doc, plugin, layout) {
+  /** @type {string[]} */
+  const findings = [];
+  const room = panelRoom(plugin, layout);
+  if (room.width <= 0) return { document: doc, findings };
+  /** @type {object[]} */
+  const sections = [];
+  for (const section of doc.sections) {
+    const kind = section.entries === undefined ? "lines" : "entries";
+    const held = section[kind];
+    const kept = held.filter((one) => rowsOver({ ...section, title: undefined, [kind]: [one] }, plugin, layout, room).length === 0);
+    if (kept.length === held.length) {
+      sections.push(section);
+      continue;
+    }
+    findings.push(
+      `${held.length - kept.length} of the ${held.length} ${kind} of ` +
+        `${section.title === undefined ? "an untitled section" : JSON.stringify(section.title)} measure wider ` +
+        `than the ${Math.round(room.width)} px the code panel gives a row at the ${room.cap} px cap floor, so ` +
+        `no size the sheet can be set at would fit them. They are in the source and not on the sheet: a ` +
+        `listing's own line breaks are its content, so a line too long to draw is left off rather than ` +
+        `broken in half.`
+    );
+    if (kept.length > 0) sections.push({ ...section, [kind]: kept });
+  }
+  // A section title can be too wide on its own, which drops nothing above and
+  // would leave a sheet headed by a row running off the panel. The title comes
+  // off and its content stays, because the content is what the section is.
+  const titled = sections.map((section) => {
+    if (section.title === undefined) return section;
+    if (rowsOver({ title: section.title, [section.entries === undefined ? "lines" : "entries"]: [] }, plugin, layout, room).length === 0) {
+      return section;
+    }
+    findings.push(
+      `the section titled ${JSON.stringify(section.title)} draws a heading row wider than the ` +
+        `${Math.round(room.width)} px the panel gives one, so the sheet carries its content untitled.`
+    );
+    const { title: _dropped, ...rest } = section;
+    return rest;
+  });
+  return { document: { ...doc, sections: titled }, findings };
+}
+
+/**
  * Trims a document to the rows a sheet holds.
  *
  * Whole sections from the end, and the count read off the layout's own
@@ -368,12 +495,13 @@ export function sectionsOf(parts) {
  *
  * @param {object} doc
  * @param {Readonly<object>} plugin
+ * @param {object} [layout] The layout the sheet will be composed under; the recorded one by default.
  * @returns {{ document: object, findings: string[] }}
  */
-export function trimToSheet(doc, plugin) {
+export function trimToSheet(doc, plugin, layout = plugin.models.layout.recorded) {
   /** @type {string[]} */
   const findings = [];
-  const rows = (one) => plugin.models.layout.rowsFor(one, plugin.models.layout.recorded).length;
+  const rows = (one) => plugin.models.layout.rowsFor(one, layout).length;
   if (rows(doc) <= ROWS_MOST) return { document: doc, findings };
   const had = doc.sections.length;
   let sections = [...doc.sections];
@@ -416,11 +544,16 @@ export function trimToSheet(doc, plugin) {
  * reader.
  *
  * @param {import('./source.mjs').Source} source
- * @param {{ plugin?: Readonly<object>, title?: string, subtitle?: string, seed?: string | number }} [options]
+ * @param {{ plugin?: Readonly<object>, title?: string, subtitle?: string, seed?: string | number, layout?: object }} [options]
  * @returns {{ document: object | null, title: string, titleFrom: string, findings: string[] }}
  */
 export function documentFrom(source, options = {}) {
   const plugin = assertPlugin(options.plugin);
+  // The layout the sheet will actually be composed under, so the two steps that
+  // cut a document to size cut it to the panel it is going into. Reducing
+  // against the recorded layout and composing under a narrower one would hand
+  // the validator a document the reduction believed it had already fitted.
+  const layout = options.layout ?? plugin.models.layout.recorded;
   /** @type {string[]} */
   const findings = [];
   const named = typeof options.title === "string" && options.title.trim() !== "";
@@ -458,7 +591,20 @@ export function documentFrom(source, options = {}) {
   if (typeof options.subtitle === "string" && options.subtitle.trim() !== "") {
     doc.subtitle = options.subtitle.trim();
   }
-  const trimmed = trimToSheet(doc, plugin);
+  // Fitted before trimmed, because dropping a row the panel can never carry
+  // makes the document shorter and the trim is about how long it is. The other
+  // order would trim to the budget and then drop below it, reporting a sheet of
+  // n sections that carries fewer.
+  const fitted = fitToPanel(doc, plugin, layout);
+  findings.push(...fitted.findings);
+  if (fitted.document.sections.length === 0) {
+    findings.push(
+      "every row the source read as is wider than the code panel can ever draw one, so there is no " +
+        "document. A source whose material is one long line is a listing rather than a reference."
+    );
+    return { document: null, title, titleFrom, findings };
+  }
+  const trimmed = trimToSheet(fitted.document, plugin, layout);
   findings.push(...trimmed.findings);
   // The model's own reader, last, so nothing leaves this file that the API
   // would not take. It hands the document back unchanged on success, which is

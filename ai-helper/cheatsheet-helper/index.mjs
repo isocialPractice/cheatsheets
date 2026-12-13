@@ -22,6 +22,7 @@
 // | `html.mjs` | The HTML reader, element by element, with no DOM and no parser |
 // | `reduce.mjs` | The reduction: what a page said becomes a cheatsheet document |
 // | `plugin.mjs` | The plugin: the one door to the document, theme and layout models |
+// | `validate.mjs` | The limits: what the design language and the package will not draw |
 // | `outputs.mjs` | The outputs: `document`, and `svg` as the first with a render behind it |
 // | `helper.mjs` | The entry point: one function, and what its signature settles |
 //
@@ -48,6 +49,7 @@ export {
 } from "./helper.mjs";
 
 export {
+  clearSourceCache,
   fetchSource,
   isFetchable,
   kindOfMediaType,
@@ -55,10 +57,13 @@ export {
   readSource,
   readText,
   sniffKind,
+  sourceCache,
   FETCH_SCHEMES,
   JSON_DEPTH,
   JSON_TITLE_FIELDS,
   KIND_MEDIA_TYPES,
+  SOURCE_CACHE_LIFETIME,
+  SOURCE_CACHE_MOST,
   SOURCE_KINDS,
 } from "./source.mjs";
 
@@ -76,7 +81,10 @@ export {
 
 export {
   documentFrom,
+  fitToPanel,
   nameInUrl,
+  panelRoom,
+  rowsOver,
   sectionsOf,
   seedFor,
   titleFor,
@@ -87,6 +95,18 @@ export {
   LINE_WIDTH_MOST,
   ROWS_MOST,
 } from "./reduce.mjs";
+
+export {
+  assertDrawable,
+  checkComposing,
+  checkGeneration,
+  checkRows,
+  checkThemePaints,
+  checkWidths,
+  paintRefusal,
+  LANGUAGE_REFUSALS,
+  PAINT_FORMS,
+} from "./validate.mjs";
 
 export {
   outputNamed,

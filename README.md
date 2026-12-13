@@ -244,9 +244,9 @@ import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
 const { document, render } = await generateCheatsheet(url, { output: "svg" });
 ```
 
-Text, HTML and JSON are kinds of one source type. It returns a document of the
-three models rather than a picture, writes nothing anywhere, and whatever it
-gave way on is a sentence on `findings` rather than a throw.
+Text, HTML and JSON are kinds of one source type. It returns a document rather
+than a picture, invents no reference content, refuses what the design language
+will not draw, caches a fetched page for five minutes, and writes no file.
 
 ## [Adding to the Catalog](https://isocialpractice.github.io/cheatsheets/docs/adding-to-the-catalog.html)
 

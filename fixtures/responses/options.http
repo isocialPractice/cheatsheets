@@ -1,0 +1,13 @@
+HTTP/1.1 200 OK
+Date: Sat, 13 Dec 2026 09:14:03 GMT
+Content-Type: application/vnd.acme.options+json
+Content-Length: 268
+ETag: "9f1c-6a2"
+
+{
+  "title": "Reading a Folder",
+  "folder": "which folder demo-app reads",
+  "recurse": "whether it walks the folders inside it",
+  "report": "where the report is written",
+  "quiet": "print nothing but the exit code"
+}

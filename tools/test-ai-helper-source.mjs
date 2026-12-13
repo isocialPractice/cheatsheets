@@ -20,6 +20,14 @@
 //   4. **Does the reduction refuse to invent?** No title, no document. No
 //      readable content, no document. Nothing over the row budget, and what was
 //      left off said out loud.
+//   5. **Is a response read as a response?** The two header shapes a synthesised
+//      stub cannot produce - a vendor media type ending `+json`, and no
+//      `Content-Type` at all - decide the kind a source is read as, so
+//      `fixtures/responses/` holds whole recorded responses and
+//      {@link responseFetch} replays them headers and all.
+//   6. **Is a page fetched twice read twice?** The cache is state between calls,
+//      which is the one thing in this folder that is, so every case that touches
+//      it counts the fetches rather than trusting them.
 //
 // Run with: node --test tools/test-ai-helper-source.mjs
 import { test } from "node:test";
@@ -35,6 +43,7 @@ import {
   REGION_ELEMENTS,
 } from "../ai-helper/cheatsheet-helper/html.mjs";
 import {
+  clearSourceCache,
   fetchSource,
   isFetchable,
   kindOfMediaType,
@@ -42,11 +51,17 @@ import {
   readSource,
   readText,
   sniffKind,
+  sourceCache,
+  SOURCE_CACHE_LIFETIME,
+  SOURCE_CACHE_MOST,
   SOURCE_KINDS,
 } from "../ai-helper/cheatsheet-helper/source.mjs";
 import {
   documentFrom,
+  fitToPanel,
   nameInUrl,
+  panelRoom,
+  rowsOver,
   sectionsOf,
   seedFor,
   titleFor,
@@ -60,9 +75,58 @@ import { pluginFor, EXCLUSIVE_TO } from "../ai-helper/cheatsheet-helper/plugin.m
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const site = join(root, "fixtures", "site");
+const responses = join(root, "fixtures", "responses");
 
 /** The one plugin, held once rather than asked for in every case. */
 const plugin = pluginFor(EXCLUSIVE_TO);
+
+/**
+ * A fetch that replays a recorded response, headers and all.
+ *
+ * `fixtures/responses/` holds whole responses - a status line, its headers, a
+ * blank line and a body - and this splits one at its first blank line and hands
+ * back what a `fetch` hands back. The point is the headers: {@link fixtureFetch}
+ * below synthesises one `content-type` from a parameter, so no case driven by it
+ * reads a media type a server actually wrote, and the two shapes that decide the
+ * most - a vendor type ending `+json`, and no `Content-Type` at all - are the two
+ * it cannot produce.
+ *
+ * Counted, because the cache is the other thing this file now asserts: `calls`
+ * is how many responses were actually served, which a stub that answers from
+ * disk cannot be asked afterwards.
+ *
+ * @param {Record<string, string>} pages A URL path, against the response file to answer it with.
+ * @returns {typeof globalThis.fetch & { calls: number }}
+ */
+function responseFetch(pages) {
+  const fetching = async (url) => {
+    const asked = new URL(String(url));
+    const file = pages[asked.pathname];
+    assert.ok(file !== undefined, `no recorded response for ${asked.pathname}`);
+    const recorded = readFileSync(join(responses, file), "utf8");
+    const at = recorded.indexOf("\n\n");
+    assert.ok(at > 0, `${file} has no blank line between its headers and its body`);
+    const [status, ...written] = recorded.slice(0, at).split("\n");
+    const headers = new Map(
+      written.map((line) => {
+        const colon = line.indexOf(":");
+        return [line.slice(0, colon).trim().toLowerCase(), line.slice(colon + 1).trim()];
+      })
+    );
+    const code = Number(status.split(/\s+/)[1]);
+    fetching.calls += 1;
+    return {
+      ok: code < 400,
+      status: code,
+      statusText: status.split(/\s+/).slice(2).join(" "),
+      url: asked.href,
+      headers: { get: (name) => headers.get(String(name).toLowerCase()) ?? null },
+      text: async () => recorded.slice(at + 2),
+    };
+  };
+  fetching.calls = 0;
+  return fetching;
+}
 
 /**
  * A fetch that answers out of the committed fixture site.
@@ -141,7 +205,7 @@ test("the three kinds come back as one source type", async () => {
   for (const [kind, source] of Object.entries(read)) {
     assert.deepEqual(
       Object.keys(source).sort(),
-      ["bytes", "findings", "kind", "mediaType", "parts", "title", "titleAt", "url"],
+      ["bytes", "cached", "findings", "kind", "mediaType", "parts", "title", "titleAt", "url"],
       `the ${kind} source carries different fields from the others`
     );
     assert.equal(source.kind, kind);
@@ -588,4 +652,184 @@ test("a reduced document is the model's own, because the model's own reader hand
     plugin.models.document.entriesOf(read.document).map((one) => one.entry.term),
     ["folder"]
   );
+});
+
+test("a recorded response is read as a response, headers and all", async () => {
+  const fetching = responseFetch({
+    "/docs/reference/exit-codes.html": "exit-codes.http",
+    "/api/options": "options.http",
+    "/release-notes.txt": "release-notes.http",
+    "/docs/commands.html": "no-content-type.http",
+    "/downloads/limits.txt": "octet-stream.http",
+  });
+  const read = async (path) =>
+    fetchSource(`https://handbook.example.com${path}`, { fetch: fetching, cache: false });
+
+  // A charset on the type is a parameter and comes off before the type is read.
+  const page = await read("/docs/reference/exit-codes.html");
+  assert.equal(page.mediaType, "text/html; charset=utf-8");
+  assert.equal(page.kind, "html");
+  assert.equal(page.title, "Exit Codes - demo-app");
+  assert.deepEqual(page.findings, []);
+
+  // **The first shape the synthesised stub cannot produce.** A vendor media
+  // type ending `+json` is JSON, and reading only `application/json` would have
+  // sniffed this one instead - which happens to reach the same answer here and
+  // would not for a JSON body opening with a comment or a stray brace.
+  const api = await read("/api/options");
+  assert.equal(api.mediaType, "application/vnd.acme.options+json");
+  assert.equal(api.kind, "json");
+  assert.equal(api.title, "Reading a Folder");
+  assert.deepEqual(api.findings, [], "a declared kind is read, so there is nothing to report");
+
+  const notes = await read("/release-notes.txt");
+  assert.equal(notes.kind, "text");
+  assert.equal(notes.title, "Release Notes");
+
+  // **The second shape it cannot produce.** No `Content-Type` at all, so the
+  // kind is sniffed - and nothing is reported, because the source declared
+  // nothing for the sniff to disagree with.
+  const bare = await read("/docs/commands.html");
+  assert.equal(bare.kind, "html");
+  assert.equal(bare.mediaType, "text/html", "a source declaring nothing is reported under its kind");
+  assert.deepEqual(bare.findings, []);
+
+  // A declared type naming none of the three is the case where the sniff **is**
+  // reported, which is the pair that makes the finding mean something.
+  const download = await read("/downloads/limits.txt");
+  assert.equal(download.kind, "text");
+  assert.equal(download.mediaType, "application/octet-stream");
+  assert.equal(download.findings.length, 1);
+  assert.match(download.findings[0], /declared "application\/octet-stream".*read as text/s);
+
+  assert.equal(fetching.calls, 5, "a case read a page it did not fetch");
+});
+
+test("a recorded failure carries its status into the refusal", async () => {
+  const fetching = responseFetch({ "/docs/gone.html": "missing.http" });
+  await assert.rejects(
+    () => fetchSource("https://handbook.example.com/docs/gone.html", { fetch: fetching, cache: false }),
+    /answered 404 Not Found/
+  );
+  assert.equal(fetching.calls, 1);
+});
+
+test("a fetched source is cached by URL, and the second read says it was", async () => {
+  clearSourceCache();
+  const fetching = responseFetch({ "/api/options": "options.http" });
+  const url = "https://handbook.example.com/api/options";
+  const once = await fetchSource(url, { fetch: fetching });
+  const twice = await fetchSource(url, { fetch: fetching });
+  assert.equal(fetching.calls, 1, "the second read went to the network");
+  assert.equal(once.cached, false);
+  assert.equal(twice.cached, true);
+  assert.match(twice.findings.at(-1), /was read from the cache rather than fetched/);
+  // Everything but the one finding is the same reading, and nothing is shared:
+  // a caller holding the first source cannot edit what the second will read.
+  assert.deepEqual(twice.parts, once.parts);
+  assert.notEqual(twice.parts, once.parts);
+  assert.notEqual(sourceCache().get(url).source.parts, once.parts);
+  clearSourceCache();
+});
+
+test("the cache is off for a caller who says so, and is theirs if they bring one", async () => {
+  clearSourceCache();
+  const url = "https://handbook.example.com/api/options";
+  const off = responseFetch({ "/api/options": "options.http" });
+  await fetchSource(url, { fetch: off, cache: false });
+  await fetchSource(url, { fetch: off, cache: false });
+  assert.equal(off.calls, 2, "`cache: false` cached something");
+  assert.equal(sourceCache().size, 0, "`cache: false` wrote to the helper's own store");
+
+  const mine = new Map();
+  const own = responseFetch({ "/api/options": "options.http" });
+  await fetchSource(url, { fetch: own, cache: mine });
+  await fetchSource(url, { fetch: own, cache: mine });
+  assert.equal(own.calls, 1);
+  assert.equal(mine.size, 1, "a caller's own store was not written to");
+  assert.equal(sourceCache().size, 0, "a caller's own store did not replace the helper's");
+
+  // Neither a store nor a yes or no, which is the same refusal an option
+  // nothing reads gets: by name, rather than quietly not caching.
+  await assert.rejects(
+    () => fetchSource(url, { fetch: own, cache: 7 }),
+    /`options.cache` is neither a store nor a yes or no/
+  );
+  clearSourceCache();
+});
+
+test("an entry past its lifetime is dropped rather than read, and the cap is kept", async () => {
+  clearSourceCache();
+  const url = "https://handbook.example.com/api/options";
+  const fetching = responseFetch({ "/api/options": "options.http" });
+  await fetchSource(url, { fetch: fetching });
+  // Aged by hand rather than waited for: the lifetime is five minutes and a
+  // suite that waited it out would be a suite nobody runs.
+  sourceCache().get(url).at -= SOURCE_CACHE_LIFETIME + 1;
+  const again = await fetchSource(url, { fetch: fetching });
+  assert.equal(fetching.calls, 2, "an expired entry was read anyway");
+  assert.equal(again.cached, false);
+  assert.equal(sourceCache().size, 1, "the expired entry was left in the store");
+
+  // **The cap is kept where entries are added**, which is the only place the
+  // store grows: a cache held over its cap and only ever read stays over it,
+  // and the next thing written brings it back down. The filling is by hand
+  // because filling it by fetching would need 36 recorded pages to say the same
+  // thing.
+  for (let at = 0; at < SOURCE_CACHE_MOST + 4; at += 1) {
+    sourceCache().set(`https://handbook.example.com/filler/${at}`, { at: Date.now(), source: { findings: [] } });
+  }
+  assert.equal(sourceCache().size, SOURCE_CACHE_MOST + 5);
+  const other = await fetchSource("https://handbook.example.com/docs/reference/exit-codes.html", {
+    fetch: responseFetch({ "/docs/reference/exit-codes.html": "exit-codes.http" }),
+  });
+  assert.equal(other.cached, false);
+  assert.equal(sourceCache().size, SOURCE_CACHE_MOST, "the cap was not kept");
+  // Oldest first, which is insertion order: the page read twice above went in
+  // before every filler, so it is the first to go.
+  assert.ok(!sourceCache().has(url), "the oldest entry outlived the newer fillers");
+  assert.ok(!sourceCache().has("https://handbook.example.com/filler/0"));
+  assert.ok(sourceCache().has(`https://handbook.example.com/filler/${SOURCE_CACHE_MOST + 3}`));
+  clearSourceCache();
+});
+
+test("a row the panel can never draw is left off the sheet, and the finding says so", () => {
+  const room = panelRoom(plugin, plugin.models.layout.recorded);
+  assert.ok(room.width > 0);
+  assert.equal(room.cap, plugin.models.layout.language.floors.codeCap);
+
+  const long = `const options = "${"y".repeat(400)}";`;
+  const section = { title: "Listing", lines: [{ text: long, role: "plain" }, { text: "demo-app check", role: "plain" }] };
+  const over = rowsOver(section, plugin, plugin.models.layout.recorded, room);
+  assert.equal(over.length, 1, "the short line was measured as over, or the long one was not");
+  assert.ok(over[0].drawn > room.width);
+
+  const fitted = fitToPanel({ title: "T", sections: [section] }, plugin, plugin.models.layout.recorded);
+  assert.deepEqual(fitted.document.sections[0].lines.map((one) => one.text), ["demo-app check"]);
+  assert.equal(fitted.findings.length, 1);
+  assert.match(fitted.findings[0], /1 of the 2 lines .*left off rather than broken in half/s);
+
+  // Dropped rather than wrapped, which is the same rule `wrapLine` is held to:
+  // a listing's own line breaks are its content.
+  assert.ok(!JSON.stringify(fitted.document).includes("yyyy"), "the long line was carried in pieces");
+});
+
+test("a source whose every row is too long is no document, and says which", async () => {
+  const long = `${"y".repeat(500)}`;
+  const read = await readSource({ text: `# Limits\n\n    ${long}\n` });
+  const reduced = documentFrom(read, { plugin });
+  assert.equal(reduced.document, null);
+  assert.match(reduced.findings.at(-1), /wider than the code panel can ever draw one, so there is no document/);
+});
+
+test("a section whose own title is too wide carries its content untitled", () => {
+  const title = "Everything demo-app does with a folder it was handed and cannot read".repeat(3);
+  const fitted = fitToPanel(
+    { title: "T", sections: [{ title, entries: [{ term: "folder", description: "which folder is read" }] }] },
+    plugin,
+    plugin.models.layout.recorded
+  );
+  assert.equal(fitted.document.sections[0].title, undefined);
+  assert.deepEqual(fitted.document.sections[0].entries, [{ term: "folder", description: "which folder is read" }]);
+  assert.match(fitted.findings.at(-1), /draws a heading row wider than the .* so the sheet carries its content untitled/s);
 });

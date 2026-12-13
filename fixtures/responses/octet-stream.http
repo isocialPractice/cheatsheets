@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Date: Sat, 13 Dec 2026 09:14:06 GMT
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="limits.txt"
+Content-Length: 132
+
+# Limits
+
+folder: at most 4096 entries
+report: at most 64 MB
+retries: at most 3, and none when --quiet is set
