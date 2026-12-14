@@ -47,7 +47,8 @@
 <h1>Generating a cheatsheet from a source</h1>
 
 <p class="lead">Hand the helper a URL or raw data and it gives back a cheatsheet
-document - and, if you ask for it, the composed SVG of that document.
+document - and, if you ask for it, the composed SVG of that document, a page, a
+section for a site you already have, or a small site of its own.
 <code>ai-helper/cheatsheet-helper/</code> is where it lives.</p>
 
 <p>It is the other way in. The scripted tool on the page beside this one reads a
@@ -342,10 +343,12 @@ is the honest path.</p>
 <tr><th>Output</th><th>State</th></tr>
 </thead>
 <tbody>
-<tr><td><code>document</code></td><td>Built, and the default</td></tr>
-<tr><td><code>svg</code></td><td>Built: the composition itself, in the face the page draws</td></tr>
+<tr><td><code>document</code></td><td>The model, and the default</td></tr>
+<tr><td><code>svg</code></td><td>The composition itself, in the face the page draws</td></tr>
+<tr><td><code>page</code></td><td>One file: the sheet as a page a browser opens</td></tr>
+<tr><td><code>section</code></td><td>One edit per insertion point, for a page you already have</td></tr>
+<tr><td><code>site</code></td><td>Three files: the document as a page, a picture and itself</td></tr>
 <tr><td><code>png</code>, <code>jpeg</code>, <code>webp</code>, <code>html</code>, <code>media</code></td><td>Planned, and refused with what to ask for instead</td></tr>
-<tr><td><code>page</code>, <code>section</code>, <code>site</code></td><td>Planned, and not built</td></tr>
 </tbody>
 </table>
 </div>
@@ -354,7 +357,10 @@ is the honest path.</p>
 it: the markup is the composition. Every other format on the
 <a href="rendering-outside-the-page.html">rendering page</a> is that same markup
 taken further, which is why a media file is a render of the SVG rather than a
-second output.</p>
+second output - and that settlement is what the three outputs after it were
+waiting for. They are routes through the one composition rather than second
+composers, so a page and the index of a site cannot come to show different
+pictures of one document.</p>
 
 <p>A planned output and something that is not an output at all get different
 answers, which is the whole reason the planned ones are listed. A caller asking
@@ -362,13 +368,88 @@ for <code>png</code> is told to ask for <code>svg</code> and render it; a caller
 asking for <code>pdf</code> is told it is not an output of this helper. One
 answer for both would have told the first caller nothing.</p>
 
+<h2>A page, a section and a site</h2>
+
+<p>The three outputs after <code>svg</code> are the same document put where a
+reader will meet it. <strong>None of them writes anything.</strong> A file comes
+back as <code>{ path, text, mediaType, bytes }</code> on <code>files</code> and
+an edit as <code>{ path, inner, markup }</code> on <code>edits</code>, and the
+write is yours - which is the same rule the rest of the helper follows and the
+reason these three did not need an exception to it.</p>
+
+<pre><code>const { files } = await generateCheatsheet(url, { output: "site" });
+for (const file of files) await writeFile(join(out, file.path), file.text, "utf8");</code></pre>
+
+<p>A <strong>site</strong> is one source, so it is one document - in each of the
+three forms it has. <code>index.html</code> is the page, so the folder opens at
+the sheet; <code>&lt;slug&gt;.svg</code> is the composition as a file, which is
+the export route taken once; and <code>sheet.json</code> is the document itself,
+in the shape the catalog's own sheets are written in, so the folder can be
+composed again without this helper. Nothing is invented to make it look bigger:
+a site of one page is the honest size of a site made from one source.</p>
+
+<h2>A section goes through the scripted tool's own insertion point</h2>
+
+<p>A <strong>section</strong> is written into a page you already have, so you
+hand the markup over and get back the splice:</p>
+
+<pre><code>import { spliceSpans } from "./api/cheatsheet/index.mjs";
+
+const html = await readFile("docs/guide.html", "utf8");
+const { edits, findings } = await generateCheatsheet(url, {
+  output: "section",
+  into: { html, path: "docs/guide.html" },
+});
+await writeFile("docs/guide.html", spliceSpans(html, edits), "utf8");</code></pre>
+
+<p>Mark the place with <code>data-cheatsheet-section</code> on the element the
+section goes inside. It is the fourth of this repository's markings and the
+second that marks a place to <em>write</em> rather than material to read, and
+everything about how it works is the
+<a href="generating-from-a-site.html">scripted tool's</a>: the same scan finds
+it, the same signature comments say which generator filled it, the same
+three-way reading decides whose the content in it is, and the same splice
+applies the spans from the end of the file backwards. A second
+mechanism is how two generators come to disagree about whose markup they may
+write over, and the one that gets it wrong deletes something a person
+wrote.</p>
+
+<div class="table-scroll" tabindex="0">
+<table>
+<caption>What a marked element gets</caption>
+<thead>
+<tr><th>What is between its tags</th><th>What happens</th></tr>
+</thead>
+<tbody>
+<tr><td>Nothing</td><td>The section is written in</td></tr>
+<tr><td>A section this helper wrote</td><td>Written over, so a second run is the same page</td></tr>
+<tr><td>Markup somebody wrote</td><td>Left exactly as it is, with a finding saying so</td></tr>
+<tr><td>A menu the scripted tool filled</td><td>Another generator's, and never touched</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>A page that marked nothing is answered rather than refused.</strong>
+A site owner running the scripted tool marked their material, so they are the
+kind of person who will mark a place for a menu; somebody generating a sheet
+from a URL and putting it on their own page may well have marked nothing. So the
+section goes at the end of that page's readable region -
+<code>&lt;main&gt;</code>, else <code>&lt;article&gt;</code>, else
+<code>&lt;body&gt;</code>, which is the same ladder the reader reads a page's
+material out of, asked in the other direction - and a finding says which element
+was chosen and how to choose another. A second run finds its own signature and
+writes over it, so the unmarked route is as repeatable as the marked one; without
+that a run a day would double its own output and nothing would say so.</p>
+
 <h2>What it does not do</h2>
 
 <ul>
-<li><strong>It writes no file and no folder.</strong> Where the document and the
-markup go is the caller's; <code>tools/cheatsheet.mjs</code> is the half of this
-repository with a destination rule. A fetched page is held in memory for five
-minutes, which is the cache above and the one thing a call leaves behind it.</li>
+<li><strong>It writes no file and no folder</strong>, and that holds for the
+three outputs whose whole subject is files: <code>page</code>,
+<code>section</code> and <code>site</code> hand back what you would write.
+<code>tools/cheatsheet.mjs</code> is the half of this repository with a
+destination rule. A fetched page is held in memory for five minutes, which is
+the cache above and the one thing a call leaves behind it.</li>
 <li><strong>It does not write a page for you.</strong> It composes what the
 source carries and invents no reference content: no summary, no filled gap, no
 better heading.</li>

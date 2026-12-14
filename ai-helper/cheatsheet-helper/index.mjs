@@ -14,7 +14,7 @@
 //
 // ## The shape of it
 //
-// Six files, one step each, in the order a source moves through them:
+// Eight files, one step each, in the order a source moves through them:
 //
 // | File | What it owns |
 // | --- | --- |
@@ -23,7 +23,8 @@
 // | `reduce.mjs` | The reduction: what a page said becomes a cheatsheet document |
 // | `plugin.mjs` | The plugin: the one door to the document, theme and layout models |
 // | `validate.mjs` | The limits: what the design language and the package will not draw |
-// | `outputs.mjs` | The outputs: `document`, and `svg` as the first with a render behind it |
+// | `outputs.mjs` | The outputs: the model, the composition, and the three that put it somewhere |
+// | `pages.mjs` | A page, a section written into somebody's site, and a folder that is a site |
 // | `helper.mjs` | The entry point: one function, and what its signature settles |
 //
 // ## What is exported, and what is not
@@ -71,6 +72,7 @@ export {
   codeRoleOf,
   readMarkup,
   readableRegion,
+  regionSpan,
   COMMENT_OPENERS,
   HEADING_TAGS,
   PART_KINDS,
@@ -109,11 +111,31 @@ export {
 } from "./validate.mjs";
 
 export {
+  assertInto,
+  builtFor,
+  fragmentOf,
   outputNamed,
   svgOf,
+  FURTHER_OUTPUTS,
+  HOSTED_OUTPUT,
   OUTPUTS,
   PLANNED_OUTPUTS,
 } from "./outputs.mjs";
+
+export {
+  insertionPoints,
+  pageFile,
+  pageMarkup,
+  sectionEdits,
+  sectionMarkup,
+  siteFiles,
+  FILE_MEDIA_TYPES,
+  INSERTION_REFUSALS,
+  SECTION_LEVEL,
+  SECTION_NAME,
+  SITE_DOCUMENT,
+  SITE_INDEX,
+} from "./pages.mjs";
 
 export {
   assertPlugin,

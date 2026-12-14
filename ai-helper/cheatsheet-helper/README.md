@@ -2,7 +2,8 @@
 
 Turn something a reader already has into a cheatsheet. Hand it a URL or raw
 data, get back a cheatsheet document - and, if you ask for it, the composed SVG
-of that document.
+of that document, a page, a section for a site you already have, or a small site
+of its own.
 
 It is this repository's own helper rather than a port: `ai-helper/graphic-designer/`
 came from the sibling `napkin-sketch` repository and reads a graphic into a
@@ -17,7 +18,8 @@ ai-helper/cheatsheet-helper/
 ├── reduce.mjs      the reduction: what a page said becomes a document
 ├── plugin.mjs      the plugin: the one door to the three models
 ├── validate.mjs    the limits: what the language and the package will not draw
-└── outputs.mjs     the outputs: `document`, and `svg` as the first render
+├── outputs.mjs     the outputs: the model, the composition, and the three after
+└── pages.mjs       a page, a section for somebody's site, a folder that is a site
 ```
 
 ## Using it
@@ -68,8 +70,10 @@ read it yourself and hand the string over as `{ text }`, `{ html }` or
 ```js
 {
   document,    // the cheatsheet document, or null where the source carried no sheet
-  output,      // "document" or "svg"
-  render,      // the composed render, on output: "svg"
+  output,      // "document", "svg", "page", "section" or "site"
+  render,      // the composed render, on every output but "document"
+  files,       // what you would write, and where: { path, text, mediaType, bytes }
+  edits,       // what you would splice into a page you have: { path, inner, markup }
   source,      // kind, media type, URL, title, bytes, parts read, and whether it was cached
   titleFrom,   // "source", "heading", "url", "caller" or "none"
   plugin,      // the plugin the models were reached through
@@ -89,16 +93,72 @@ is not an output, a URL that answered 404.
 
 ## The outputs
 
-| Output | State |
+| Output | What comes back |
 | --- | --- |
-| `document` | built, and the default |
-| `svg` | built: the composition itself, in the face the page draws |
+| `document` | the model, and the default |
+| `svg` | the composition itself, in the face the page draws |
+| `page` | one file: the sheet as a page a browser opens |
+| `section` | one edit per insertion point, for a page you already have |
+| `site` | three files: the document as a page, a picture and itself |
 | `png`, `jpeg`, `webp`, `html`, `media` | planned, and refused with what to ask for instead |
-| `page`, `section`, `site` | planned, and not built |
 
 An SVG is first because it needs no renderer and no encoder behind it. Every
 other format in `api/cheatsheet/render.mjs` is that same markup taken further,
-which is why a media file is a render of the SVG rather than a second output.
+which is why a media file is a render of the SVG rather than a second output -
+and that settlement is what the three outputs after it were held behind. They
+are routes through the one composition rather than second composers, so a page
+and the index of a site cannot come to show different pictures of one document.
+
+### A page, a section and a site
+
+**None of them writes anything.** A file is `{ path, text, mediaType, bytes }`
+and an edit is `{ path, inner, markup }`, and the write is yours.
+
+```js
+import { spliceSpans } from "../../api/cheatsheet/index.mjs";
+
+// A folder: index.html, <slug>.svg and sheet.json.
+const { files } = await generateCheatsheet(url, { output: "site" });
+for (const file of files) await writeFile(join(out, file.path), file.text, "utf8");
+
+// A section, into a page you already have.
+const html = await readFile("docs/guide.html", "utf8");
+const { edits } = await generateCheatsheet(url, {
+  output: "section",
+  into: { html, path: "docs/guide.html" },
+});
+await writeFile("docs/guide.html", spliceSpans(html, edits), "utf8");
+```
+
+A **site** is one source, so it is one document in each of the three forms it
+has: `index.html` is the page, so the folder opens at the sheet;
+`<slug>.svg` is the composition as a file, which is the export route taken once;
+and `sheet.json` is the document, in the shape the catalog's own sheets are
+written in, so the folder can be composed again without this helper. Nothing is
+invented to make it look bigger - a site of one page is the honest size of a site
+made from one source.
+
+A **section** goes into an element marked `data-cheatsheet-section`, and
+everything about how that works is `tools/cheatsheet-site.mjs`'s: the same scan
+finds the marking, the same signature comments say which generator filled it, the
+same three-way reading decides whose the content is, and the same `spliceSpans`
+applies the spans from the end of the file backwards. The last three are reached
+through the plugin's `insert` act, which is where the helper takes the published
+surface from.
+
+| What is between the marked element's tags | What happens |
+| --- | --- |
+| nothing | the section is written in |
+| a section this helper wrote | written over, so a second run is the same page |
+| markup somebody wrote | left exactly as it is, with a finding saying so |
+| a menu the scripted tool filled | another generator's, and never touched |
+
+**A page that marked nothing is answered rather than refused.** The section goes
+at the end of that page's readable region - `<main>`, else `<article>`, else
+`<body>`, the same ladder the reader reads a page's material out of, asked in the
+other direction - and a finding says which element was chosen and how to choose
+another. A second run finds its own signature and writes over it, so the unmarked
+route is as repeatable as the marked one.
 
 ## The plugin
 
@@ -132,8 +192,9 @@ summarise a page, fill a gap in one, translate a heading into a better heading,
 or reach for a second source to finish a thin first one. A thin source makes a
 thin sheet and a finding saying so, and what to do about that is the caller's.
 
-- **It writes no file and no folder.** Where the document and the markup go is
-  the caller's. `tools/cheatsheet.mjs` is the half of this repository with a
+- **It writes no file and no folder**, and that holds for the three outputs
+  whose whole subject is files: `page`, `section` and `site` hand back what you
+  would write. `tools/cheatsheet.mjs` is the half of this repository with a
   destination rule.
 - **It holds a fetched page in memory for five minutes** and nothing else. That
   is the cache: `cache: false` turns it off, a store you pass is used instead of
@@ -147,7 +208,9 @@ thin sheet and a finding saying so, and what to do about that is the caller's.
   browser entry.
 - **It does not write into the catalog.** The 65 committed `sheet.json`
   documents have one author, and the conventions a committed sheet follows are
-  in `CONTRIBUTING.md`.
+  in `CONTRIBUTING.md`. The `sheet.json` a `site` carries is the document this
+  call made, as text, for a folder the caller owns - it is not a write, and it is
+  not into the catalog.
 - **It does not repair a document it was handed.** The reduction cuts what it
   produces to fit; a document handed straight to `svgOf` is refused rather than
   trimmed, because quietly trimming a caller's document would make the helper a
