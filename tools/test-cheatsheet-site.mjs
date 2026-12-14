@@ -118,6 +118,7 @@ import {
   plannedPages,
   prose,
   readManifest,
+  markedSpans,
   renderCheatsheet,
   renderMaster,
   resolveOutput,
@@ -3504,6 +3505,45 @@ test("a menu this tool wrote is written over, and the signature is what says so"
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test("the scan is one scan, and a second generator's marking reads through it", () => {
+  // `markedSpans` was `menuElements` until 2026.12.14, when
+  // `ai-helper/cheatsheet-helper/` grew a marking of its own. The point of the
+  // parameter is that the hard parts of the scan are not duplicated: a void
+  // element, a marker inside a comment, a `>` inside an attribute value and a
+  // longer attribute whose name starts the same way are all silent when a second
+  // scan gets them wrong.
+  const other = "data-cheatsheet-section";
+  const signature = { open: "<!-- other:fill -->", close: "<!-- /other:fill -->" };
+  const page = [
+    "<html><body>",
+    `  <nav ${MENU_MARKER}="page"></nav>`,
+    `  <div ${other}>${signature.open}<p>filled</p>${signature.close}</div>`,
+    `  <span ${other}-extra></span>`,
+    `  <!-- <div ${other}></div> -->`,
+    `  <img ${other}>`,
+    "</body></html>",
+  ].join("\n");
+  const spans = markedSpans(page, other, signature);
+  // The menu element is a different attribute and is not in the answer; nor is
+  // the longer name, nor the commented-out one.
+  assert.deepEqual(
+    spans.map((span) => [span.tag, span.line, span.status ?? "usable", span.holds]),
+    [
+      ["div", 3, "usable", "generated"],
+      ["img", 6, "empty", null],
+    ]
+  );
+  // The same page read for this tool's own marking answers the menu and nothing
+  // else, which is the distinction the character after the name decides.
+  assert.deepEqual(
+    menuElements(page).map((menu) => [menu.tag, menu.mode]),
+    [["nav", "page"]]
+  );
+  // And a signature is read against the generator that asked: this tool's menu
+  // signature is not that one, so the same span reads as somebody's content.
+  assert.equal(markedSpans(page, other, { open: MENU_OPEN, close: MENU_CLOSE })[0].holds, "content");
 });
 
 test("half a signature is somebody's content, and the whole span has to carry it", () => {

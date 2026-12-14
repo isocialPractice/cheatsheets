@@ -195,12 +195,29 @@ function closeOf(html, tag, after, ranges) {
 }
 
 /**
- * The markup a region holds, and which element it was taken from.
+ * Where a page's readable region sits in its markup.
+ *
+ * **The offsets rather than the markup**, which is what makes this the half
+ * {@link readableRegion} is built on rather than a second answer to it. The
+ * reading side wants the string; the writing side - `pages.mjs`, placing a
+ * cheatsheet section into a page that marked no place for one - wants the span,
+ * so that it can splice at the end of it. One scan rather than two is what keeps
+ * "where the material is" and "where a section goes" the same question asked in
+ * two directions, instead of two readings that agree until one is edited.
+ *
+ * `closed` is `false` for a region whose element never closes, where `inner`
+ * reaches the end of the markup because the depth count has nowhere else to
+ * stop. A caller writing into such a span is writing at the end of the file,
+ * which is why the state is on the record rather than inferred from the offset.
+ *
+ * The `<body>` finding is **not** here, on purpose: it says a page's navigation
+ * and footer were read as material, which is true of a reading and says nothing
+ * about a write. {@link readableRegion} adds it.
  *
  * @param {string} html
- * @returns {{ region: string, from: string, findings: string[] }}
+ * @returns {{ from: string, inner: [number, number], closed: boolean, findings: string[] }}
  */
-export function readableRegion(html) {
+export function regionSpan(html) {
   const ranges = opaqueRanges(html);
   /** @type {string[]} */
   const findings = [];
@@ -213,16 +230,28 @@ export function readableRegion(html) {
         `a <${tag}> never closes, so the page was read from it to the end of the markup. ` +
           `The content after the missing close is carried, and anything the page said outside the element is not.`
       );
-      return { region: html.slice(start.after), from: tag, findings };
+      return { from: tag, inner: [start.after, html.length], closed: false, findings };
     }
-    if (tag === "body") findings.push(WHOLE_BODY);
-    return { region: html.slice(start.after, close.innerEnd), from: tag, findings };
+    return { from: tag, inner: [start.after, close.innerEnd], closed: true, findings };
   }
   findings.push(
     `the markup carries none of <${REGION_ELEMENTS.join(">, <")}>, so the whole string was read. ` +
       `A fragment rather than a page is the ordinary reason, and it is read as one.`
   );
-  return { region: html, from: "markup", findings };
+  return { from: "markup", inner: [0, html.length], closed: true, findings };
+}
+
+/**
+ * The markup a region holds, and which element it was taken from.
+ *
+ * @param {string} html
+ * @returns {{ region: string, from: string, findings: string[] }}
+ */
+export function readableRegion(html) {
+  const span = regionSpan(html);
+  const findings = [...span.findings];
+  if (span.from === "body" && span.closed) findings.push(WHOLE_BODY);
+  return { region: html.slice(span.inner[0], span.inner[1]), from: span.from, findings };
 }
 
 /**

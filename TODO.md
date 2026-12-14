@@ -17,12 +17,16 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Generate a single webpage from the same document, once the media file output is settled
-  - From: AI Helper API
-- [ ] Generate a new section for an existing website, reusing the scripted tool's insertion points rather than a second mechanism
-  - From: AI Helper API
-- [ ] Generate a whole new site from one source, as the largest of the four outputs
-  - From: AI Helper API
+- [ ] Add the **JS Async** cheatsheet at `javascript/async/`, `kind: run`
+  - Create `4` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - The one subject the eleven groups leave a reader without: a promise, `await`, work done at the same time, and a call given up on
+  - From: New Cheatsheets `->` JavaScript
+- [ ] Add the **JS Collections** cheatsheet at `javascript/collections/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - `Map` and `Set` against the plain object and the array **JS Objects** and **Arrays** already cover, so each sheet says which to reach for rather than restating either
+  - From: New Cheatsheets `->` JavaScript
 
 ### Create and Deploy GitHub Pages Override
 
@@ -688,14 +692,16 @@ or on **JS Statements** for control flow. The master cheatsheet stays last,
 because it carries the takeaways from every sibling and now has five more to
 carry.
 
-- [ ] Add the **JS Async** cheatsheet at `javascript/async/`, `kind: run`
-  - Create `4` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - The one subject the eleven groups leave a reader without: a promise, `await`, work done at the same time, and a call given up on
-- [ ] Add the **JS Collections** cheatsheet at `javascript/collections/`, `kind: run`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - `Map` and `Set` against the plain object and the array **JS Objects** and **Arrays** already cover, so each sheet says which to reach for rather than restating either
+**JS Async and JS Collections were queued into `## Current` on 2026.12.14** as
+the third batch here and so the ninth set composition on record - seven sheets,
+which is the size of the batch before it. Two subjects rather than the five left
+because a batch is what `## Design Composition per Set` counts a set by, and both
+batches drawn here so far were two subjects: taking all five would be one set of
+fifteen sheets, which is twice anything this section has drawn at once. The three
+left - **JS Classes**, **JS Regular Expressions** and **JS Modules** - are the
+batch after, and a subject taken alongside one already drawn names the same
+composition id rather than earning a tenth.
+
 - [ ] Add the **JS Classes** cheatsheet at `javascript/classes/`, `kind: run`
   - Create `3` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
@@ -1646,12 +1652,27 @@ One thing the item asked for is deliberately not there: an elliptical arc is
 unreachable rather than unchecked, because path data is not a field of any of the
 three models and `brand` is not an option of this helper.
 
-The three further outputs - a webpage, a section inserted into an existing site,
-a whole site - are the same document taken further, and the validator they were
-held behind now exists. They were queued into `## Current` on 2026.12.13, which
-empties this section: they are the whole of what was left in it, so the refill
-took three where the folder allows eight rather than padding with a category
-nobody asked to be next.
+**The three further outputs closed on 2026.12.14 as `1.0.0-alpha.1.27.0`, which
+finishes this section** - a webpage, a section written into a site somebody else
+keeps, and a folder that is a small site. They were the same document taken
+further and were held behind the validator, which existed by then, and behind a
+media file decision that the SVG item had already settled: a media file is a
+render of that SVG rather than an output of its own, so a page was never waiting
+on a raster. What it was waiting on was a decision about what a page is that a
+fragment is not, and the answer was a head.
+
+`ai-helper/cheatsheet-helper/pages.mjs` owns the three, and the section is the
+one that earned its item's wording. *Reusing the scripted tool's insertion points
+rather than a second mechanism* meant moving `signatureFor`, `heldBy` and
+`spliceSpans` down to `api/cheatsheet/site.mjs`, where the markings already live
+for the same reason, and giving the scan its attribute and its signature as
+parameters - so `menuElements` is `markedSpans` with this tool's own marker, and
+one scan answers for both generators. The half the scripted tool never had to
+answer is where a section goes in a page that marked nothing, and that is
+`regionSpan`: the same `<main>`, else `<article>`, else `<body>` ladder the reader
+reads a page's material out of, asked in the other direction. On that route the
+signature is read out of the markup rather than off an element, which is what
+stops a run a day appending another section forever.
 
 ## Cliche Tutorial/Documentation Site to Test Cheatsheet API and Script
 
@@ -2980,6 +3001,12 @@ the same day.
 - [x] State in the documentation what the helper does not do: it composes what the source carries, and does not invent reference content
   - From: AI Helper API
 - [x] Cover the helper with tests driven by recorded fixtures rather than live network calls
+  - From: AI Helper API
+- [x] Generate a single webpage from the same document, once the media file output is settled
+  - From: AI Helper API
+- [x] Generate a new section for an existing website, reusing the scripted tool's insertion points rather than a second mechanism
+  - From: AI Helper API
+- [x] Generate a whole new site from one source, as the largest of the four outputs
   - From: AI Helper API
 
 </details>

@@ -200,12 +200,14 @@ fills no menu, because nothing here writes a folder for one to list.
 ## `ai-helper/cheatsheet-helper/`
 
 The AI helper: a URL or raw data in, a cheatsheet document out, and the composed
-SVG of it where that is asked for.
+SVG of it - or a page, a section for a site, or a small site - where that is
+asked for.
 
 ```js
 import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
 
 const { document, render, findings } = await generateCheatsheet(url, { output: "svg" });
+const { files } = await generateCheatsheet(url, { output: "site" });
 ```
 
 | Source | Read as |
@@ -216,11 +218,13 @@ const { document, render, findings } = await generateCheatsheet(url, { output: "
 
 | Option | Does |
 | --- | --- |
-| `output` | `document`, the default, or `svg` |
+| `output` | `document`, the default, `svg`, `page`, `section` or `site` |
 | `fetch` | the fetch a URL is read with; an explicit `null` is refused, not replaced |
 | `cache` | nothing or `true` for the helper's own store, `false` for none, or a `Map` of your own |
 | `title`, `subtitle`, `seed` | head and seed the sheet rather than reading them off the source |
 | `theme`, `layout` | reach the composition, through the plugin, and are read whatever output was asked for |
+| `into` | the page a `section` is written into, as `{ html, path }`; refused by every other output |
+| `level` | the heading a `section` is written under, 1 to 6; refused by every other output |
 | `plugin` | only the one plugin there is; anything else is refused by identity |
 
 The document is on the result whatever output was asked for, and is `null` where
@@ -229,7 +233,13 @@ the catalog's own figures - and whatever any step gave way on is a sentence on
 `findings` rather than a throw. It composes what the source carries and invents
 no reference content.
 
-It writes no file and no folder. A fetched page is held in memory for five
+It writes no file and no folder, which holds for the three outputs whose whole
+subject is files: `page` and `site` come back as `files`, each
+`{ path, text, mediaType, bytes }`, and `section` as `edits`, each
+`{ path, inner, markup }` for `spliceSpans` to apply. A `site` is `index.html`,
+`<slug>.svg` and `sheet.json` - the one document as a page, a picture and itself.
+
+A fetched page is held in memory for five
 minutes, keyed by URL and capped at 32, so generating a document and then a
 picture from one source reads the page once; `source.cached` and a finding say
 when a read came from there.
@@ -244,6 +254,7 @@ again.source.cached;                          // true
 | over 31 rows, or a row no inset and no cap can fit the panel | the catalog's figures, measured in the composition's own width table |
 | a gradient, a `url()` paint or an effect named as a paint | the design language, which has none of the three |
 | a theme or a layout the models refuse | the models' own readers |
+| a `section` with no page to write into, or `into` on an output that writes into none | the option list, read before the source |
 
 ## The three models
 

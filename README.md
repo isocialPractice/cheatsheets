@@ -241,7 +241,7 @@ configuration file, a page of notes - still holds a reference sheet:
 
 ```js
 import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
-const { document, render } = await generateCheatsheet(url, { output: "svg" });
+const { document, files } = await generateCheatsheet(url, { output: "site" });  // or svg, page, section
 ```
 
 Text, HTML and JSON are kinds of one source type. It returns a document rather

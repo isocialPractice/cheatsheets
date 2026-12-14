@@ -161,9 +161,9 @@ it does not take, with the page and the line it was written on.</p>
 
 <h2>The menu, and the page it points at</h2>
 
-<p>The third marking is the only one written <strong>into</strong> a page the
-site owner keeps rather than read out of it. <code>data-cheatsheet-menu</code>
-says where the menu goes, and its value says which of the two:</p>
+<p>The third marking is written <strong>into</strong> a page the site owner
+keeps rather than read out of it. <code>data-cheatsheet-menu</code> says where
+the menu goes, and its value says which of the two:</p>
 
 <pre><code>&lt;div data-cheatsheet-menu="page"&gt;&lt;/div&gt;       a link to the page carrying every cheatsheet
 &lt;div data-cheatsheet-menu="dropdown"&gt;&lt;/div&gt;   an entry per page in the generated folder</code></pre>
@@ -193,6 +193,16 @@ signature is filled again, and one carrying anything else is left exactly as it
 was. The signature is what makes the refusal possible at all - a menu element
 is not empty on the second run either, so a refusal that read emptiness would
 fill once and never again.</p>
+
+<p><strong>This tool is not the only generator that fills a marked
+element.</strong> The helper on the page beside this one writes a composed
+cheatsheet into a <code>data-cheatsheet-section</code>, and it does it through
+the same scan, the same signature, the same reading of whose the content is and
+the same splice - the generator's own name is what is in the comment, so neither
+tool writes over the other's fill. A second mechanism would be two readings of
+what a marking is, over a void element, over a <code>&gt;</code> inside an
+attribute value, over a marker inside a commented-out block, and the one that
+got it wrong would delete something a person wrote.</p>
 
 <p>Five things are refused rather than written: a value naming neither menu or
 no value at all, since an attribute carries no default here and guessing writes

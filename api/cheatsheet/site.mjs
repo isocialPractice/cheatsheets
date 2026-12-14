@@ -48,6 +48,22 @@
 // is what lets it load from a page with no stylesheet, no bundler and no
 // network beyond the page itself.
 //
+// ## The insertion point, which is neither route's and is used by both
+//
+// {@link signatureFor}, {@link heldBy} and {@link spliceSpans} are at the foot
+// of this file and have nothing to do with a live document. They are here for
+// the reason {@link CHEATSHEET_MENU_MARKER} is: they are the **vocabulary of
+// writing into somebody else's page**, and more than one generator writes into
+// one. The scripted tool fills a menu, `ai-helper/cheatsheet-helper/` fills a
+// cheatsheet section, and a page may carry both - so what marks a place, how a
+// run recognises a fill as its own, and in what order spans are spliced are one
+// answer rather than one per tool. Declaring them twice is how two generators
+// come to disagree about whose markup they are allowed to write over, and that
+// disagreement deletes something a person wrote.
+//
+// None of the three touches a disk, which is what keeps them in a module a page
+// loads: a splice is a string, and writing the string back is the caller's.
+//
 // ## How it is held
 //
 // Two ways, and neither needs a browser. `tools/test-sheet-render.mjs` walks
@@ -73,6 +89,24 @@ export const CHEATSHEET_MARKER = "data-cheatsheet";
  * reported, this route having no generated folder for a menu to point at.
  */
 export const CHEATSHEET_MENU_MARKER = "data-cheatsheet-menu";
+
+/**
+ * The attribute a site marks the place a generated cheatsheet section goes with.
+ *
+ * The fourth of the names here and the only one no route in this repository
+ * *reads as material*: it marks a place to **write**, the way
+ * {@link CHEATSHEET_MENU_MARKER} does, and the thing written into it is a
+ * composed sheet rather than a link. `ai-helper/cheatsheet-helper/` is what
+ * fills one, from a source the marked page never mentioned.
+ *
+ * It is named here, beside the other three, for the reason the menu marker is:
+ * three readers would otherwise each carry their own idea of what the markings
+ * are. The distinction between the four is a whole attribute name, which a
+ * selector gets for free and a file scan has to test the character after -
+ * `carriesAttribute` in `tools/cheatsheet-site.mjs` is where that test is, and
+ * it already told the first three apart, so a fourth name costs it nothing.
+ */
+export const CHEATSHEET_SECTION_MARKER = "data-cheatsheet-section";
 
 /** The attribute naming the element one collected block came off. */
 export const CHEATSHEET_BLOCK = "data-cheatsheet-block";
@@ -454,4 +488,84 @@ export function cheatsheetSection(root, options = {}) {
     section.append(main);
   }
   return { element: section, heading: collected.heading, source: collected.source, findings: collected.findings };
+}
+
+/**
+ * The pair of comments a generator wraps its own fill in.
+ *
+ * **The one mechanism a run has for recognising its own work in somebody
+ * else's file**, and the reason it is a function rather than two constants per
+ * generator: a signature is read by the run after the one that wrote it, so the
+ * shape of it has to be one answer. `tools/cheatsheet-site.mjs` takes
+ * `signatureFor("cheatsheet-site", "menu")` and the helper takes its own name
+ * and `section`, and neither invents the comment syntax.
+ *
+ * The generator's name is in it because a page may carry fills from more than
+ * one, and the name is what says which run may write over which span.
+ *
+ * @param {string} generator The tool's own name.
+ * @param {string} name What it fills - `menu`, `section`.
+ * @returns {Readonly<{ open: string, close: string }>}
+ */
+export function signatureFor(generator, name) {
+  const of = `${generator}:${name}`;
+  return Object.freeze({ open: `<!-- ${of} -->`, close: `<!-- /${of} -->` });
+}
+
+/**
+ * Whose the content between an insertion point's tags is.
+ *
+ * Three answers, and the middle one is the reason this exists. A marked element
+ * is **not empty** on the second run over a page - it holds what the first run
+ * wrote - so "is there anything in there" cannot be the question a refusal turns
+ * on. What can be asked is whose the content is, and {@link signatureFor} is how
+ * a run says so for the benefit of the next one.
+ *
+ * | Answer | What is between the tags |
+ * | --- | --- |
+ * | `nothing` | Whitespace, or an element written `<nav></nav>` |
+ * | `generated` | A fill this generator wrote, wrapped in its signature |
+ * | `content` | Markup somebody wrote, which is never written over |
+ *
+ * **The signature has to wrap the whole span**, not merely appear in it. A page
+ * holding a hand written menu beside a generated one has content the run did
+ * not write, and the trailing half of a pair proves only that something was once
+ * filled here. Reading it loosely is how a fallback menu disappears on the
+ * strength of a comment somebody pasted.
+ *
+ * @param {string} inner The markup between the start and closing tags.
+ * @param {{ open: string, close: string }} signature What {@link signatureFor} answered.
+ * @returns {'nothing' | 'generated' | 'content'}
+ */
+export function heldBy(inner, signature) {
+  const held = String(inner).trim();
+  if (held === "") return "nothing";
+  if (held.startsWith(signature.open) && held.endsWith(signature.close)) return "generated";
+  return "content";
+}
+
+/**
+ * A file with every planned fill spliced into it.
+ *
+ * **The spans are applied from the end backwards**, which is the whole of what
+ * this function is for: applying them forwards moves the offsets of every span
+ * after the first by the difference between what was there and what was
+ * written, so the second fill lands in the wrong place and nothing says it did.
+ *
+ * **Nothing outside the spans is touched.** The text is spliced rather than
+ * rebuilt, so its indentation, its line endings and anything the generator does
+ * not understand come back exactly as they went in - which is what lets a
+ * generator write into somebody else's page without a parser, and the same
+ * reason it cannot grow one.
+ *
+ * @param {string} text The file as it was read.
+ * @param {Array<{ inner: [number, number], markup: string }>} spans
+ * @returns {string}
+ */
+export function spliceSpans(text, spans) {
+  let out = String(text);
+  for (const span of [...spans].sort((one, two) => two.inner[0] - one.inner[0])) {
+    out = out.slice(0, span.inner[0]) + span.markup + out.slice(span.inner[1]);
+  }
+  return out;
 }

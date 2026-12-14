@@ -34,12 +34,13 @@
 //
 // ## What crosses the boundary
 //
-// Three models and three acts, and the split is deliberate. `models` is content
+// Three models and four acts, and the split is deliberate. `models` is content
 // and its refusals - read a document, read a theme, read a layout, and the
-// schemas each is held to. `compose`, `render` and `measure` are the acts that
-// turn a model into something a reader can see, or say how big it will be when
-// they do, and they are here rather than imported directly by the output module
-// for the reason above: one door.
+// schemas each is held to. `compose`, `render`, `measure` and `insert` are the
+// acts that turn a model into something a reader can see, say how big it will be
+// when they do, or put it into a page somebody else keeps, and they are here
+// rather than imported directly by the output module for the reason above: one
+// door.
 //
 // `measure` is the newest of the three and arrived with `validate.mjs`. A
 // validator that refuses a document the panel cannot carry has to measure the
@@ -54,6 +55,7 @@ import {
   boxOf,
   composeSheet,
   entriesOf,
+  heldBy,
   isFormalDocument,
   layoutFor,
   measureRun,
@@ -63,9 +65,13 @@ import {
   rowSlot,
   rowsFor,
   renderSheet,
+  signatureFor,
   sizeForCap,
+  slugFor,
+  spliceSpans,
   themeFrom,
   themeOver,
+  CHEATSHEET_SECTION_MARKER,
   CODE_FACE,
   CODE_ROLES,
   COMPACT_SCHEMA,
@@ -73,6 +79,7 @@ import {
   LAYOUT_SCHEMA,
   PALETTE_ROLES,
   RENDER_FORMATS,
+  SECTION_CLASS,
   SECTION_KINDS,
   SHEET_LANGUAGE,
   SHEET_LAYOUT,
@@ -196,6 +203,37 @@ const measureAct = Object.freeze({
 });
 
 /**
+ * How a generated sheet gets into a page somebody else keeps.
+ *
+ * **The fourth act, and the one the three further outputs needed.** A page, a
+ * section and a site are the same document taken further, and the section is the
+ * one that writes into a file this repository did not make - so what marks the
+ * place, how a run recognises its own earlier fill, and in what order spans are
+ * spliced all have to be the answers `tools/cheatsheet-site.mjs` already uses.
+ * They are: `signatureFor`, `heldBy` and `spliceSpans` are the surface's, that
+ * tool reads the same three for its menus, and neither declares its own.
+ *
+ * `generator` is the name that goes in the signature, which is what keeps one
+ * tool's fill out of the other's span: the helper writes
+ * `<!-- cheatsheet-helper:section -->` and never writes over a
+ * `<!-- cheatsheet-site:menu -->`.
+ *
+ * It is an act rather than a model for the reason `measure` is - nothing here
+ * reads or refuses content, so {@link MODEL_NAMES} stays closed at three.
+ *
+ * @type {Readonly<object>}
+ */
+const insertAct = Object.freeze({
+  generator: EXCLUSIVE_TO,
+  marker: CHEATSHEET_SECTION_MARKER,
+  sectionClass: SECTION_CLASS,
+  signatureFor,
+  heldBy,
+  spliceSpans,
+  slug: slugFor,
+});
+
+/**
  * The plugin itself, made once.
  *
  * One object rather than a factory, because a plugin that could be made twice
@@ -213,6 +251,7 @@ const PLUGIN = Object.freeze({
   compose: composeSheet,
   render: renderSheet,
   measure: measureAct,
+  insert: insertAct,
 });
 
 /**

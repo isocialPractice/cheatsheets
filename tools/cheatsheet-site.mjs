@@ -331,9 +331,12 @@ import { basename, extname, isAbsolute, join, relative, resolve, sep } from "nod
 import { pathToFileURL } from "node:url";
 
 import {
+  heldBy,
   prose,
   renderFragment,
+  signatureFor,
   slugFor,
+  spliceSpans,
   BREAKING_ELEMENTS,
   CHEATSHEET_BLOCK,
   CHEATSHEET_MARKER,
@@ -581,11 +584,23 @@ export const BLOCK_STYLE = [
  * Recognised as a pair wrapping the whole span, per {@link heldBy}. Half a
  * pair is somebody's content, because the one thing worse than refusing to
  * fill is filling over markup on the strength of a word.
+ *
+ * **Built by the published surface rather than written out here**, since
+ * 2026.12.14, for the reason {@link MARKER} is re-exported from it: this is no
+ * longer the only generator that writes into a page somebody else keeps.
+ * `ai-helper/cheatsheet-helper/` fills a cheatsheet section through the same
+ * `signatureFor`, `heldBy` and `spliceSpans`, so the comment syntax, the strict
+ * reading of a pair and the order spans are applied in are one answer. The
+ * bytes are unchanged - the generator's own name is still in the comment, which
+ * is what keeps one tool's fill out of the other's span.
  */
-export const MENU_OPEN = `<!-- ${GENERATOR}:menu -->`;
+export const MENU_SIGNATURE = signatureFor(GENERATOR, "menu");
+
+/** The open of the pair, as the fill and the reading both read it. */
+export const MENU_OPEN = MENU_SIGNATURE.open;
 
 /** The close of the pair {@link MENU_OPEN} opens. */
-export const MENU_CLOSE = `<!-- /${GENERATOR}:menu -->`;
+export const MENU_CLOSE = MENU_SIGNATURE.close;
 
 /** The file a generated folder records its own location and contents in. */
 export const MANIFEST_NAME = "cheatsheet-site.json";
@@ -1397,16 +1412,30 @@ function carriesAttribute(startTag, name) {
 }
 
 /**
- * Every place a page has marked for a cheatsheet menu, in source order.
+ * Every place a page has marked for a generator to fill, in source order.
  *
  * The scan {@link attributeCandidates} is for {@link MARKER}, with the same
  * three answers to markup it cannot use - a void element encloses nothing, an
  * element never closed has no end to write up to, and a marker inside a comment
- * or a script is not a marker. What it adds is the one case only this attribute
- * has: an element carrying **both** markings is a page asking for its material
- * to be collected out of the element and a menu to be written into it, which
- * are the same bytes read and then replaced. That is reported and nothing is
- * written, per {@link menuProblem}.
+ * or a script is not a marker. What it adds is the one case only a fill marker
+ * has: an element carrying **both** that marker and {@link MARKER} is a page
+ * asking for its material to be collected out of the element and something to
+ * be written into it, which are the same bytes read and then replaced. That is
+ * reported and nothing is written, per {@link menuProblem}.
+ *
+ * **The attribute is a parameter, since 2026.12.14, because this tool is no
+ * longer the only generator that fills a marked element.**
+ * `ai-helper/cheatsheet-helper/` writes a composed cheatsheet into a
+ * `data-cheatsheet-section`, and the question it has to answer about that
+ * element is the one this function already answered about a
+ * `data-cheatsheet-menu`: where the span is, whether there is a usable one, and
+ * whose the content in it is. A second scan is how two generators come to
+ * disagree about what a marking is - over a void element, over a `>` inside an
+ * attribute value, over a marker inside a commented-out block - and the one that
+ * gets it wrong writes over a person's markup.
+ *
+ * `value` is the attribute's own value, whatever it means to the caller; a menu
+ * reads it as the mode.
  *
  * `inner` is the span the element's content occupies, which is what a fill
  * replaces. It is `null` wherever there is no usable span, so a caller that
@@ -1415,23 +1444,27 @@ function carriesAttribute(startTag, name) {
  * `holds` is whose that content is, per {@link heldBy}, and it is read here
  * rather than where the fill happens because this is the one reading of the
  * file: an element that already carries somebody's markup is refused, and an
- * element carrying this tool's own previous fill is filled again. `null`
- * wherever `inner` is.
+ * element carrying the generator's own previous fill is filled again. `null`
+ * wherever `inner` is. **The signature is the asking generator's**, which is
+ * what keeps one tool from reading another's fill as its own and writing over
+ * it.
  *
  * @param {string} html
- * @returns {Array<{ tag: string, mode: string | null, at: number, line: number, indent: string, inner: [number, number] | null, holds: 'nothing' | 'generated' | 'content' | null, status?: string }>}
+ * @param {string} attribute The marking, lower cased.
+ * @param {{ open: string, close: string }} signature What `signatureFor` answered for the asking generator.
+ * @returns {Array<{ tag: string, value: string | null, at: number, line: number, indent: string, inner: [number, number] | null, holds: 'nothing' | 'generated' | 'content' | null, status?: string }>}
  */
-export function menuElements(html) {
+export function markedSpans(html, attribute, signature) {
   const ranges = opaqueRanges(html);
   const found = [];
   const lower = html.toLowerCase();
   let search = 0;
   while (search < html.length) {
-    const marker = lower.indexOf(MENU_MARKER, search);
+    const marker = lower.indexOf(attribute, search);
     if (marker === -1) break;
-    search = marker + MENU_MARKER.length;
+    search = marker + attribute.length;
     if (inside(marker, ranges)) continue;
-    const after = html[marker + MENU_MARKER.length];
+    const after = html[marker + attribute.length];
     if (after !== undefined && !/[\s=>/]/.test(after)) continue;
     const scanned = startTagAround(html, marker);
     if (scanned === null) continue;
@@ -1440,7 +1473,7 @@ export function menuElements(html) {
     if (tag === "") continue;
     const element = {
       tag,
-      mode: attributeValue(startTag, MENU_MARKER),
+      value: attributeValue(startTag, attribute),
       at: start,
       line: lineAt(html, start),
       indent: indentAt(html, start),
@@ -1461,40 +1494,26 @@ export function menuElements(html) {
       continue;
     }
     const inner = [tagEnd + 1, end.start];
-    found.push({ ...element, inner, holds: heldBy(html.slice(inner[0], inner[1])) });
+    found.push({ ...element, inner, holds: heldBy(html.slice(inner[0], inner[1]), signature) });
   }
   return found;
 }
 
 /**
- * What a menu element already has between its tags.
+ * Every place a page has marked for a cheatsheet menu, in source order.
  *
- * Three answers, and the middle one is the reason this function exists. A menu
- * element is **not empty** on the second run over a site - it holds the menu
- * the first run wrote - so "is there anything in there" cannot be the question
- * a refusal turns on. What can be asked is whose the content is, and
- * {@link MENU_OPEN} is how a run says so for the benefit of the next one.
+ * {@link markedSpans} with this tool's marker and this tool's signature, and
+ * the attribute's value read as the mode - which is what a menu's value means
+ * and what every caller here calls it.
  *
- * | Answer | What is between the tags |
- * | --- | --- |
- * | `nothing` | Whitespace, or an element written `<nav></nav>` |
- * | `generated` | A fill this tool wrote, wrapped in the signature |
- * | `content` | Markup somebody wrote, which is never written over |
- *
- * **The signature has to wrap the whole span**, not merely appear in it. A
- * page holding a hand written menu beside a generated one has content this
- * tool did not write, and the trailing half of a pair proves only that
- * something was once filled here. Reading it loosely is how a fallback menu
- * disappears on the strength of a comment somebody pasted.
- *
- * @param {string} inner The markup between the start and closing tags.
- * @returns {'nothing' | 'generated' | 'content'}
+ * @param {string} html
+ * @returns {Array<{ tag: string, mode: string | null, at: number, line: number, indent: string, inner: [number, number] | null, holds: 'nothing' | 'generated' | 'content' | null, status?: string }>}
  */
-function heldBy(inner) {
-  const held = inner.trim();
-  if (held === "") return "nothing";
-  if (held.startsWith(MENU_OPEN) && held.endsWith(MENU_CLOSE)) return "generated";
-  return "content";
+export function menuElements(html) {
+  return markedSpans(html, MENU_MARKER, MENU_SIGNATURE).map(({ value, ...span }) => ({
+    ...span,
+    mode: value,
+  }));
 }
 
 /**
@@ -2737,10 +2756,14 @@ function sheetFigure(sheet) {
 /**
  * The five characters that have to be escaped in text going into markup.
  *
+ * Exported since 2026.12.14, for the reason {@link markedSpans} takes its
+ * attribute as a parameter: `ai-helper/cheatsheet-helper/` writes markup into a
+ * page too, and two escapes are one escape that misses a character later.
+ *
  * @param {string} text
  * @returns {string}
  */
-function escapeHtml(text) {
+export function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -3866,17 +3889,14 @@ export function plannedMenus(pages, manifest, where) {
  * The one place this tool writes to a file it did not create, which is what
  * makes the two rules below rules rather than details.
  *
- * **A page is read, spliced and written once**, however many menus it marked,
- * and the splices are applied from the end of the file backwards so that the
- * offsets of the earlier ones are still true when the later ones have been
- * cut. Applying them forwards moves every offset after the first menu by the
- * difference between what was there and what was written.
- *
- * **Nothing outside the marked spans is touched.** The page is spliced rather
- * than rebuilt, so its indentation, its line endings and anything this tool
- * does not understand come back exactly as they went in - which is the whole
- * reason the collector never needed a parser and the same reason this cannot
- * grow one.
+ * **A page is read, spliced and written once**, however many menus it marked.
+ * The splice itself is {@link spliceSpans} on the published surface, which is
+ * where both rules it holds to are now stated: the spans are applied from the
+ * end of the file backwards, and nothing outside them is touched. They were
+ * stated here until 2026.12.14 and moved for the reason the signature did -
+ * `ai-helper/cheatsheet-helper/` splices a cheatsheet section into a page the
+ * same way, and two copies of "apply them backwards" is one copy that gets it
+ * wrong later.
  *
  * @param {Array<{ page: string, path: string, mode: string, line: number, entries: number, inner: [number, number], markup: string }>} menus
  * @returns {Promise<Array<{ page: string, mode: string, line: number, entries: number }>>}
@@ -3891,11 +3911,7 @@ export async function writeMenus(menus) {
   }
   const filled = [];
   for (const [path, held] of byPage) {
-    let html = await readFile(path, "utf8");
-    for (const menu of [...held].sort((one, two) => two.inner[0] - one.inner[0])) {
-      html = html.slice(0, menu.inner[0]) + menu.markup + html.slice(menu.inner[1]);
-    }
-    await writeFile(path, html, "utf8");
+    await writeFile(path, spliceSpans(await readFile(path, "utf8"), held), "utf8");
     for (const menu of held) {
       filled.push({ page: menu.page, mode: menu.mode, line: menu.line, entries: menu.entries });
     }

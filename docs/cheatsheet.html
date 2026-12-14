@@ -240,11 +240,13 @@ fills no menu, because nothing here writes a folder for one to list.</p>
 <h2><code>ai-helper/cheatsheet-helper/</code></h2>
 
 <p>The AI helper: a URL or raw data in, a cheatsheet document out, and the
-composed SVG of it where that is asked for.</p>
+composed SVG of it - or a page, a section for a site, or a small site - where
+that is asked for.</p>
 
 <pre><code>import { generateCheatsheet } from "./ai-helper/cheatsheet-helper/index.mjs";
 
-const { document, render, findings } = await generateCheatsheet(url, { output: "svg" });</code></pre>
+const { document, render, findings } = await generateCheatsheet(url, { output: "svg" });
+const { files } = await generateCheatsheet(url, { output: "site" });</code></pre>
 
 <div class="table-scroll" tabindex="0">
 <table>
@@ -265,11 +267,13 @@ const { document, render, findings } = await generateCheatsheet(url, { output: "
 <tr><th>Option</th><th>Does</th></tr>
 </thead>
 <tbody>
-<tr><td><code>output</code></td><td><code>document</code>, the default, or <code>svg</code></td></tr>
+<tr><td><code>output</code></td><td><code>document</code>, the default, <code>svg</code>, <code>page</code>, <code>section</code> or <code>site</code></td></tr>
 <tr><td><code>fetch</code></td><td>the fetch a URL is read with; an explicit <code>null</code> is refused, not replaced</td></tr>
 <tr><td><code>cache</code></td><td>nothing or <code>true</code> for the helper's own store, <code>false</code> for none, or a <code>Map</code> of your own</td></tr>
 <tr><td><code>title</code>, <code>subtitle</code>, <code>seed</code></td><td>head and seed the sheet rather than reading them off the source</td></tr>
 <tr><td><code>theme</code>, <code>layout</code></td><td>reach the composition, through the plugin, and are read whatever output was asked for</td></tr>
+<tr><td><code>into</code></td><td>the page a <code>section</code> is written into, as <code>{ html, path }</code>; refused by every other output</td></tr>
+<tr><td><code>level</code></td><td>the heading a <code>section</code> is written under, 1 to 6; refused by every other output</td></tr>
 <tr><td><code>plugin</code></td><td>only the one plugin there is; anything else is refused by identity</td></tr>
 </tbody>
 </table>
@@ -281,7 +285,15 @@ line to 84 characters - the catalog's own figures - and whatever any step gave
 way on is a sentence on <code>findings</code> rather than a throw. It composes
 what the source carries and invents no reference content.</p>
 
-<p>It writes no file and no folder. A fetched page is held in memory for five
+<p>It writes no file and no folder, which holds for the three outputs whose
+whole subject is files: <code>page</code> and <code>site</code> come back as
+<code>files</code>, each <code>{ path, text, mediaType, bytes }</code>, and
+<code>section</code> as <code>edits</code>, each
+<code>{ path, inner, markup }</code> for <code>spliceSpans</code> to apply. A
+<code>site</code> is <code>index.html</code>, <code>&lt;slug&gt;.svg</code> and
+<code>sheet.json</code> - the one document as a page, a picture and itself.</p>
+
+<p>A fetched page is held in memory for five
 minutes, keyed by URL and capped at 32, so generating a document and then a
 picture from one source reads the page once; <code>source.cached</code> and a
 finding say when a read came from there.</p>
@@ -298,6 +310,7 @@ again.source.cached;                          // true</code></pre>
 <tr><td>over 31 rows, or a row no inset and no cap can fit the panel</td><td>the catalog's figures, measured in the composition's own width table</td></tr>
 <tr><td>a gradient, a <code>url()</code> paint or an effect named as a paint</td><td>the design language, which has none of the three</td></tr>
 <tr><td>a theme or a layout the models refuse</td><td>the models' own readers</td></tr>
+<tr><td>a <code>section</code> with no page to write into, or <code>into</code> on an output that writes into none</td><td>the option list, read before the source</td></tr>
 </tbody>
 </table>
 </div>
