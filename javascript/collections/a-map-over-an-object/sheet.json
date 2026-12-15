@@ -1,0 +1,94 @@
+{
+  "title": "A Map over an Object",
+  "subtitle": "Keys that are not strings",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "a-map-over-an-object",
+  "composition": "javascript-async",
+  "code": [
+    {
+      "text": "// An object key is always a string, so two different keys can collide",
+      "role": "comment"
+    },
+    {
+      "text": "const asObject = {};",
+      "role": "identifier"
+    },
+    {
+      "text": "asObject[1] = \"number one\";",
+      "role": "identifier"
+    },
+    {
+      "text": "asObject[\"1\"] = \"string one\";",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(Object.keys(asObject).length, asObject[1]); // 1 string one",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A Map keeps the key you gave it, whatever kind of value that was",
+      "role": "comment"
+    },
+    {
+      "text": "const lookup = new Map();",
+      "role": "identifier"
+    },
+    {
+      "text": "lookup.set(1, \"number one\").set(\"1\", \"string one\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(lookup.size, lookup.get(1)); // 2 number one",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Any value at all can be a key, an object included",
+      "role": "comment"
+    },
+    {
+      "text": "const owner = { name: \"jane\" };",
+      "role": "identifier"
+    },
+    {
+      "text": "lookup.set(owner, \"the owner\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(lookup.get(owner), lookup.get({ name: \"jane\" })); // the owner undefined",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Size and membership are answered directly, and insertion order is kept",
+      "role": "comment"
+    },
+    {
+      "text": "const counts = new Map([[\"a\", 1], [\"b\", 2]]);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(counts.size, counts.has(\"c\"), [...counts.keys()].join(\" \")); // 2 false a b",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// And a plain object comes back out when something else needs one",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(Object.fromEntries(counts)); // {a: 1, b: 2}",
+      "role": "identifier"
+    }
+  ]
+}

@@ -147,6 +147,20 @@ test("the examples are offered in the order they are taught", () => {
       // rather than a description.
       "ES2015 and What It Replaced",
       "Yearly Additions",
+      // Then JS Async, ordered tenth, and JS Collections, ordered eleventh.
+      // Those seven are the next batch and so the next set, drawn in the ninth
+      // set composition, and all seven run: a promise and a collection are both
+      // read by watching what a console receives and when, which is the one
+      // thing a still graphic cannot show. The four async sheets are also the
+      // first examples in the catalog that log from a microtask rather than
+      // from the script's own run - see `tools/test-example-comments.mjs`.
+      "Making a Promise",
+      "Awaiting a Value",
+      "Work at the Same Time",
+      "Giving Up on a Call",
+      "A Map over an Object",
+      "A Set over an Array",
+      "Choosing a Collection",
     ],
     "html-css": [
       // General HTML Overview, which `meta.json` orders first in the category.

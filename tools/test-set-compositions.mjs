@@ -115,6 +115,7 @@ const SET_SIZE = {
   "javascript-dom": 6,
   "markdown-writing": 4,
   "javascript-versions": 2,
+  "javascript-async": 7,
 };
 
 /**
@@ -180,6 +181,26 @@ const TREATMENT = {
       [14, 14, 14],
       "and the four are evenly spaced, an eighth of the anchor apart at every step"
     );
+  },
+  "javascript-async": (scale) => {
+    assert.equal(
+      scale.title.cap,
+      scale.masthead.cap,
+      "the title and the wordmark share one cap, which no composition before this one does"
+    );
+    assert.ok(scale.masthead.cap > scale.followLine.cap, "and the follow line is third");
+    assert.ok(scale.followLine.cap > scale.leadIn.cap, "which is still a display run and not body type");
+    // The tie is the treatment, so the case is not finished until it is the
+    // only one: a second composition that happened to level two runs would make
+    // this one's claim false while every figure in its table stayed right.
+    for (const other of COMPOSED.filter((id) => id !== "javascript-async")) {
+      const theirs = compositionNamed(other).theme.scale;
+      assert.notEqual(
+        theirs.title.cap,
+        theirs.masthead.cap,
+        `${other} levels its title with its wordmark too, so the tie is no longer this set's`
+      );
+    }
   },
   "markdown-writing": (scale) => {
     assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the scale");
@@ -1211,5 +1232,5 @@ test("every JavaScript set and every set since alternates its rail in catalog or
     });
   }
   assert.deepEqual(wrong, []);
-  assert.equal(right, 22, "20 of the 44 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
+  assert.equal(right, 25, "23 of the 51 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
 });

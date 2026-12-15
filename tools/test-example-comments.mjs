@@ -117,10 +117,26 @@ export function render(value, depth) {
  * path, so the frame match below cannot be confused by a repository checked
  * out somewhere whose own path holds the example's name.
  *
+ * **It waits for the microtask queue before it answers, and that is what makes
+ * an async example checkable at all.** `runInContext` returns when the script's
+ * synchronous run ends, and a `then` callback or the body after an `await` has
+ * not run by then - so until 2026.12.15 a line that logged from one was absent
+ * from this map, its trailing comment was compared against nothing, and the
+ * file passed having checked it. The **JS Async** sheets are four examples
+ * whose whole subject is what happens after that point, so the claim they most
+ * need held is exactly the one that was being skipped.
+ *
+ * One `setImmediate` is the whole of the wait. It is a macrotask, so it runs
+ * after the queue the script left behind has drained completely, chains of
+ * awaits included; nothing here waits on a timer, because the context carries
+ * no `setTimeout` for an example to reach - it has `console` and the language's
+ * own built-ins and nothing else, which is the same reason a browser global in
+ * an example reads as a failure rather than as a skip.
+ *
  * @param {string} source
- * @returns {Map<number, string[]>} Source line to the renderings it produced.
+ * @returns {Promise<Map<number, string[]>>} Source line to the renderings it produced.
  */
-export function runExample(source) {
+export async function runExample(source) {
   /** @type {Map<number, string[]>} */
   const logged = new Map();
   const at = (stack) => {
@@ -145,6 +161,7 @@ export function runExample(source) {
     filename: "example-under-test.js",
     lineOffset: -1,
   }).runInContext(sandbox);
+  await new Promise((resolve) => setImmediate(resolve));
   return logged;
 }
 
@@ -180,10 +197,10 @@ test("the catalog offers runnable examples to check at all", () => {
 });
 
 for (const { id, payload } of examples) {
-  test(`${id} logs what its comments say it logs`, () => {
+  test(`${id} logs what its comments say it logs`, async () => {
     const source = readFileSync(join(root, payload), "utf8");
     const lines = source.split(/\r?\n/);
-    const logged = runExample(source);
+    const logged = await runExample(source);
 
     /** @type {string[]} */
     const wrong = [];
@@ -214,7 +231,7 @@ for (const { id, payload } of examples) {
   });
 }
 
-test("every runnable example has at least one output claim to check", () => {
+test("every runnable example has at least one output claim to check", async () => {
   // A file whose comments were all stripped would pass its own case above by
   // having nothing to compare, so the count is asserted rather than assumed.
   /** @type {string[]} */
@@ -222,7 +239,7 @@ test("every runnable example has at least one output claim to check", () => {
   for (const { payload } of examples) {
     const source = readFileSync(join(root, payload), "utf8");
     const lines = source.split(/\r?\n/);
-    const claims = [...runExample(source).keys()].filter((line) => {
+    const claims = [...(await runExample(source)).keys()].filter((line) => {
       const claim = claimOn(lines[line - 1] ?? "");
       return claim !== null && !REMARK.test(claim);
     });

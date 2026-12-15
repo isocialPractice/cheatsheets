@@ -1,0 +1,94 @@
+{
+  "title": "Making a Promise",
+  "subtitle": "A value that is not there yet",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "making-a-promise",
+  "composition": "javascript-async",
+  "code": [
+    {
+      "text": "// A promise is an object you hold now for a value that settles later",
+      "role": "comment"
+    },
+    {
+      "text": "const ready = Promise.resolve(\"done\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(typeof ready, ready instanceof Promise); // object true",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// The executor runs at once, so the work starts before anyone waits on it",
+      "role": "comment"
+    },
+    {
+      "text": "let started = false;",
+      "role": "identifier"
+    },
+    {
+      "text": "const counted = new Promise((resolve) => { started = true; resolve(2); });",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(started); // true",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Settling is once and for all: the first call wins and the rest do nothing",
+      "role": "comment"
+    },
+    {
+      "text": "const once = new Promise((resolve) => { resolve(\"first\"); resolve(\"second\"); });",
+      "role": "identifier"
+    },
+    {
+      "text": "once.then((value) => console.log(value)); // first",
+      "role": "identifier"
+    },
+    {
+      "text": "once.then((value) => console.log(value === \"second\")); // false",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A handler is queued, never run on the spot, which is the whole model",
+      "role": "comment"
+    },
+    {
+      "text": "const seen = [];",
+      "role": "identifier"
+    },
+    {
+      "text": "counted.then((value) => seen.push(value));",
+      "role": "identifier"
+    },
+    {
+      "text": "seen.push(0);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(seen.join(\" \"), seen.length); // 0 1",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// The queue drains once this script has, so the handler lands after it",
+      "role": "comment"
+    },
+    {
+      "text": "counted.then(() => console.log(seen.join(\" \"))); // 0 2",
+      "role": "identifier"
+    }
+  ]
+}

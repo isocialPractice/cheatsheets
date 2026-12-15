@@ -17,16 +17,28 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Add the **JS Async** cheatsheet at `javascript/async/`, `kind: run`
-  - Create `4` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - The one subject the eleven groups leave a reader without: a promise, `await`, work done at the same time, and a call given up on
-  - From: New Cheatsheets `->` JavaScript
-- [ ] Add the **JS Collections** cheatsheet at `javascript/collections/`, `kind: run`
+- [ ] Add the **JS Classes** cheatsheet at `javascript/classes/`, `kind: run`
   - Create `3` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
-  - `Map` and `Set` against the plain object and the array **JS Objects** and **Arrays** already cover, so each sheet says which to reach for rather than restating either
+  - Fields, private members and `static` on one sheet, `extends` and `super` on another, and what `instanceof` answers on the third. **JS Objects** holds the object model, so nothing here repeats a descriptor
   - From: New Cheatsheets `->` JavaScript
+- [ ] Add the **JS Regular Expressions** cheatsheet at `javascript/regular-expressions/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Every example logs what it matched, so `tools/test-example-comments.mjs` holds the claim a pattern makes
+  - From: New Cheatsheets `->` JavaScript
+- [ ] Add the **JS Modules** cheatsheet at `javascript/modules/`, `kind: read`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - `import` and `export` cannot run in the page's sandbox, so these read as **JS Versions** does: a declared `"kind": "read"` over a `.js` payload the page shows
+  - From: New Cheatsheets `->` JavaScript
+
+### Code Review Override - the multi-phase review level audit outlived its limit
+
+- [ ] Decide what becomes of the audit of whether `## Code Reviews` predicts a multi-phase turn's review level
+  - **Issue**: `.claude/agent-note.md` carried a check, written 11.14.2026, asking whether this repository's `## Code Reviews` block lets a person derive the level a turn occupying two or more phases is reviewed at. It could only be answered by a turn whose code review report named more than one phase, and in 31 days two turns came close and neither settled it: 11-14-26 was recorded as the baseline, before the automation tool's own documentation was corrected, and 11-28-26 named two phases that were alternatives for one phase rather than two the turn occupied, which the note itself says is not the pass. `Attempts` stood at 0 throughout, because the check never failed, it simply never got an answer. `node notes.mjs --stale .` named it on 12-15-26 at 31 days, past the tool's 30-day agent-note limit, so this run closed the section without carrying out its check, as a stale section is closed, and deleted it from `.claude/agent-note.md`
+  - **Goal**: The operator decides between three endings, since a run may not edit `.claude/constants.md` and the thing being audited is in the automation tool rather than here. Close it as answered, on the ground that the documentation fix of 11-14-26 landed and the mechanic held on both turns that read it. Or re-open it as a fresh agent note with a weaker pass condition, one a turn of the 11-28-26 shape would satisfy, so it can close inside 30 days. Or leave it closed and name the `User Notes` phase in `## Code Reviews` instead, which is the one step that would make every phase's level derivable without an audit at all; that step is queued in the automation tool's own `TODO.md` and is the operator's
+  - From: version.control = null
 
 ### Create and Deploy GitHub Pages Override
 
@@ -175,6 +187,17 @@ a `read` payload may rely on beside what a demo may, and
 it holds the other two's, plus the one case neither of them can satisfy: that
 the page shows something for `read` which it shows for neither `run` nor
 `embed`. Nothing is outstanding here.
+
+- [ ] `interactive-html`: Let a cheatsheet of any kind carry controls a reader can operate
+  - **Issue**: Only an `embed` cheatsheet gets interactive HTML. `tools/build-manifest.mjs` records `demoEntry` for any folder holding `demo/index.html`, and `detectPayload` deliberately allows a `run` folder to carry one, but `index.html` frames a demo only where the manifest `kind` is `embed`, so a runnable or readable sheet can ship controls that the page never shows. Choosing `embed` to get them gives up the payload: `buildSheets` sets `payload` to `demo/index.html` for `embed` and to the script or source file only for `run` and `read`, so a sheet is interactive or runnable and never both. Each of the fifteen demos is also hand written, repeating the site palette in its own `:root` block rather than taking the ground, accent and syntax inks of the set composition its sheet is drawn in.
+  - **Goal**: The page frames `demo/index.html` whenever the manifest carries `demoEntry`, whatever the kind, so a `run` sheet shows its console output and its controls and a `read` sheet shows its source and its controls, with the existing `sandbox="allow-scripts allow-forms"` grant and the existing teardown unchanged. A demo takes its colours from its sheet's set composition rather than hard coding them, so controls read as part of the sheet they illustrate. `tools/build-manifest.mjs` stops treating a `demo/` folder as proof of `embed` and lets a declared `run` or `read` stand beside one, the way a declared `read` already stands over a `.js` payload.
+  - **Done when**: `tools/test-example-selection.mjs` carries a case for a `run` sheet with a demo folder that asserts both the injected payload and the framed demo, and `tools/test-demo-pages-browser.mjs` presses that demo's controls through the frame as it does the fifteen already there.
+  - **Evidence**: `.user-feedback/img/interactive-html.png` (local only; a worked example of the shape wanted, a panel of sliders and a select beside a figure that changes as they move, with a button that reports what the figure now is)
+- [ ] `interactive-composition-with-dynamic-chart`: Let a chart beside a cheatsheet's controls redraw as the reader moves them
+  - **Issue**: Nothing composed by the API ever changes after it is drawn. `composeSheet` returns one SVG for one document, and the page inserts it once per selection, so a figure that illustrates a concept can only show one state of it. A demo framed under the sheet has no way to reach the composed graphic either: the frame is sandboxed with no origin of its own, and the page's only contract with it is the grant it was inserted under.
+  - **Goal**: A cheatsheet may place a composed chart next to its controls, and moving a control redraws the chart from the values the control now holds, so a reader sees the concept and the data at once. The chart is a composed element drawn through the API's own builders, so it carries the sheet's set composition, and the page passes the demo's values to it over a narrow, named channel rather than by giving the frame access to the document. The channel carries values only, so a demo still cannot reach the page.
+  - **Done when**: A sheet carrying a chart and controls redraws the chart when a control is pressed, held by a browser case in `tools/test-demo-pages-browser.mjs` that reads a plotted point's position before and after moving a slider, and `tools/test-example-selection.mjs` asserts the channel is torn down with the frame on the next selection.
+  - **Evidence**: `.user-feedback/gif/interactive-composition-with-dynamic-chart.gif` (local only; a scatter chart on the left and two sliders on the right, the plotted point moving across the chart as each slider is dragged, and a reset returning both; frames under `.user-feedback/frames/interactive-composition-with-dynamic-chart/`)
 
 ### Catalog Cleanup
 
@@ -692,28 +715,51 @@ or on **JS Statements** for control flow. The master cheatsheet stays last,
 because it carries the takeaways from every sibling and now has five more to
 carry.
 
-**JS Async and JS Collections were queued into `## Current` on 2026.12.14** as
-the third batch here and so the ninth set composition on record - seven sheets,
-which is the size of the batch before it. Two subjects rather than the five left
-because a batch is what `## Design Composition per Set` counts a set by, and both
-batches drawn here so far were two subjects: taking all five would be one set of
-fifteen sheets, which is twice anything this section has drawn at once. The three
-left - **JS Classes**, **JS Regular Expressions** and **JS Modules** - are the
-batch after, and a subject taken alongside one already drawn names the same
-composition id rather than earning a tenth.
+**Its next two subjects landed together on 2026.12.15** - **JS Async** as four
+cheatsheets and **JS Collections** as three - the sixth batch here and so the
+ninth set composition on record. Two subjects rather than the five left because a
+batch is what `## Design Composition per Set` counts a set by: taking all five
+would be one set of fifteen sheets, which is twice anything this section has
+drawn at once. Their composition is `javascript-async`, rose on teal with the
+title set level with the wordmark, and three further things they settled hold for
+every item left in this section.
 
-- [ ] Add the **JS Classes** cheatsheet at `javascript/classes/`, `kind: run`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - Fields, private members and `static` on one sheet, `extends` and `super` on another, and what `instanceof` answers on the third. **JS Objects** holds the object model, so nothing here repeats a descriptor
-- [ ] Add the **JS Regular Expressions** cheatsheet at `javascript/regular-expressions/`, `kind: run`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - Every example logs what it matched, so `tools/test-example-comments.mjs` holds the claim a pattern makes
-- [ ] Add the **JS Modules** cheatsheet at `javascript/modules/`, `kind: read`
-  - Create `2` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - `import` and `export` cannot run in the page's sandbox, so these read as **JS Versions** does: a declared `"kind": "read"` over a `.js` payload the page shows
+**A tie in the type scale is a treatment, and the pair of runs it is drawn
+across is what makes it one.** The seventh composition already levels two runs,
+its masthead and its follow line, so a tie was not new; what is new here is which
+two. At 154 each the title and the wordmark are the two runs a reader meets at
+the top of a sheet, so the head reads as one line of type rather than as a
+ladder, and the item that earns that treatment is one whose sheets are
+comparisons - the title is the claim the sheet makes. The window is 19 to 26
+rows, against the eighth set's 24 and the fifth's 22, and all seven of these are
+written at 22.
+
+**A `run` example is held to the microtask queue now, and it was not before.**
+`tools/test-example-comments.mjs` compared a trailing comment only against what
+a line logged during the script's own synchronous run, so a claim on a line
+logging from a `then` handler or after an `await` was skipped in silence and the
+file passed having checked it. These four async sheets are the first examples
+whose whole subject is what happens after that point, so the harness now waits
+for the queue before it compares. An item here writing an async example gets the
+same gate every other example has had.
+
+**The sandbox the suite runs an example in has no host at all**, which decides
+what an async sheet may teach. `setTimeout`, `AbortController` and
+`queueMicrotask` are all absent - it carries `console` and the language's own
+built-ins and nothing else - so asynchrony in an example is promises and
+microtasks, a cancellation is a promise somebody else rejects rather than an
+`AbortController`, and top-level `await` is a syntax error because the suite
+compiles a payload as a script where the page injects it as a module. **What a
+`kind: run` payload may rely on** in `CONTRIBUTING.md` is the brief, and it
+carries the 93 character line width this set's panel allows alongside it.
+
+The three left - **JS Classes**, **JS Regular Expressions** and **JS Modules** -
+are the batch after, and a subject taken alongside one already drawn names the
+same composition id rather than earning a tenth. All three were queued into
+`## Current` on 2026.12.15 as one batch, so the only item this section still
+holds directly is the master cheatsheet below, which stays last because it
+carries the takeaways from every sibling and three of them do not exist yet.
+
 - [ ] Add the **Master Cheatsheet: JavaScript** at `javascript/master/`, `kind: none`, carrying the imperative takeaways from every sibling in this section
   - Graphic: `sheet.json` required, composed through the API
 
@@ -1252,6 +1298,22 @@ composition expressed differently. A bad model is refused with the path to the
 field - `document.sections[2].entries[1].term` - and every offending field at
 once. `tools/cheatsheet.mjs --layout` is satisfied, and `--script` is still
 refused by name.
+
+- [ ] `card-graphics-and-essential-data`: Compose a row of cards, each a small drawn graphic over a term and a short line
+  - **Issue**: A composed sheet can only say something two ways. `SLOT_KINDS` in `api/cheatsheet/layout.mjs` offers entries, which draw a term, a signature and a description as rows down one panel, and `listing`, which draws code lines. Neither draws a short idea as a unit a reader takes in at a glance, so a subject whose shape is four parallel ideas rather than one sequence has to be written as a listing and read line by line.
+  - **Goal**: A new slot kind composes a row of cards across the panel, each card a drawn graphic over a heading and one or two lines of text, sized from the theme's step so three or four fit the panel's width. The graphic is composed through the API's own element builders rather than loaded, which is the rule every sheet here follows: no folder commits a raster. A document says what the cards hold and the layout decides how they divide the panel, so the same document composes at any set's measure.
+  - **Done when**: A sheet document naming the new kind composes through `node tools/cheatsheet.mjs --generate`, `tools/test-sheet-composition.mjs` holds the card row's divisions and gaps against the theme's step, and `tools/test-contrast.mjs` measures each card's ink on its own ground.
+  - **Evidence**: `.user-feedback/img/card-graphics-and-essential-data.png` (local only; four cards in a row, each a small diagram over a bold term and one sentence, with the cards sharing a tinted ground against the page)
+- [ ] `categories-in-a-subject`: Compose a sheet out of nested compositions, one per category of its subject
+  - **Issue**: A sheet composes as one panel over one grid. `composeSheet` in `api/cheatsheet/compose.mjs` draws the document's sections down a single code panel, and `layoutFor` divides the canvas into the nine structural rectangles once, so there is no way to draw a subject as several self contained blocks, each with a heading and content of its own. A subject that divides into categories is written today as one listing with comment lines standing in for the divisions, which says the divisions are remarks rather than structure.
+  - **Goal**: A document may nest a composition inside a slot, so a panel carries two, three or four blocks laid out on the parent's grid, each block composing its own heading and its own content through the same code path the whole sheet uses. The nested block inherits the parent's theme, so one sheet reads as one design, and the layout decides how the panel divides rather than the document naming pixels.
+  - **Done when**: A document carrying nested compositions composes through `node tools/cheatsheet.mjs --generate`, each block's regions tile the parent slot with no overlap in `tools/test-sheet-composition.mjs`, and `tools/test-sheet-render.mjs` finds the nested text as `text` elements in the markup as it does the top level runs.
+  - **Evidence**: `.user-feedback/img/categories-in-a-subject.png` (local only; four blocks in a row, each a small drawn mark over a category name, a sentence defining it and a bolded example line, the four together covering one subject)
+- [ ] `difference-between-two-area-of-subject`: Draw two matched blocks side by side so a sheet can contrast two areas of one field
+  - **Issue**: Nothing in the composition model pairs two blocks and holds them to the same measure. A sheet drawn to contrast two approaches has to repeat the structure by hand in one listing, so the two halves drift apart in length and in treatment and a reader cannot line up what each says against the other. `layoutFor` divides the canvas into one column of content, so there is no slot that is one of a matched pair.
+  - **Goal**: A document may name two blocks as a pair, and the layout draws them as equal halves of the panel on a shared baseline grid, with each half carrying its own heading, its own list of points and its own closing line. Matched means measured: both halves take the same type scale, the same inner padding and the same row positions, so the first point of one sits level with the first point of the other. It builds on the nested composition of `categories-in-a-subject` rather than repeating it, the pair being two nested blocks held to one measure.
+  - **Done when**: A paired document composes through `node tools/cheatsheet.mjs --generate`, and `tools/test-sheet-composition.mjs` asserts the two halves share their row baselines and their inner padding to the pixel.
+  - **Evidence**: `.user-feedback/img/difference-between-two-area-of-subject.png` (local only; two blocks side by side, each a drawn mark over a heading, a boxed list of three points and two closing lines, the two halves level row for row)
 
 ### Configuration
 
@@ -3008,5 +3070,15 @@ the same day.
   - From: AI Helper API
 - [x] Generate a whole new site from one source, as the largest of the four outputs
   - From: AI Helper API
+- [x] Add the **JS Async** cheatsheet at `javascript/async/`, `kind: run`
+  - Create `4` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - The one subject the eleven groups leave a reader without: a promise, `await`, work done at the same time, and a call given up on
+  - From: New Cheatsheets `->` JavaScript
+- [x] Add the **JS Collections** cheatsheet at `javascript/collections/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - `Map` and `Set` against the plain object and the array **JS Objects** and **Arrays** already cover, so each sheet says which to reach for rather than restating either
+  - From: New Cheatsheets `->` JavaScript
 
 </details>

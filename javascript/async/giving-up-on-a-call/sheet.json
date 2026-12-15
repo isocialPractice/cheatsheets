@@ -1,0 +1,95 @@
+{
+  "title": "Giving Up on a Call",
+  "subtitle": "Stopping work already started",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "giving-up-on-a-call",
+  "composition": "javascript-async",
+  "rail": "right",
+  "code": [
+    {
+      "text": "// Nothing in the language stops work once it has started, so you stop waiting",
+      "role": "comment"
+    },
+    {
+      "text": "let calls = 0;",
+      "role": "identifier"
+    },
+    {
+      "text": "async function slow(value) { calls += 1; return value; }",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A token is a promise somebody else can reject when they decide to stop",
+      "role": "comment"
+    },
+    {
+      "text": "function token() {",
+      "role": "keyword"
+    },
+    {
+      "text": "  let stop = () => {};",
+      "role": "identifier"
+    },
+    {
+      "text": "  const wait = new Promise((resolve, reject) => { stop = reject; });",
+      "role": "identifier"
+    },
+    {
+      "text": "  return { stop, wait };",
+      "role": "keyword"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// race the work against the token: whichever settles first is the answer",
+      "role": "comment"
+    },
+    {
+      "text": "const kept = token();",
+      "role": "identifier"
+    },
+    {
+      "text": "Promise.race([slow(\"kept\"), kept.wait]).then((won) => console.log(won)); // kept",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Give up before the work settles and the race rejects in its place",
+      "role": "comment"
+    },
+    {
+      "text": "const quit = token();",
+      "role": "identifier"
+    },
+    {
+      "text": "quit.stop(new Error(\"quit\"));",
+      "role": "identifier"
+    },
+    {
+      "text": "Promise.race([quit.wait, slow(\"lost\")]).catch((bad) => console.log(bad.message)); // quit",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// The abandoned call still ran: the waiting stopped, not the work",
+      "role": "comment"
+    },
+    {
+      "text": "Promise.resolve().then(() => console.log(calls)); // 2",
+      "role": "identifier"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "title": "Choosing a Collection",
+  "subtitle": "Which one to reach for",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "choosing-a-collection",
+  "composition": "javascript-async",
+  "code": [
+    {
+      "text": "// Four containers, and the question is what you will ask of them most",
+      "role": "comment"
+    },
+    {
+      "text": "const list = [\"a\", \"b\", \"a\"];",
+      "role": "identifier"
+    },
+    {
+      "text": "const plain = { a: 1, b: 2 };",
+      "role": "identifier"
+    },
+    {
+      "text": "const unique = new Set(list);",
+      "role": "identifier"
+    },
+    {
+      "text": "const keyed = new Map([[\"a\", 1], [\"b\", 2]]);",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Position: only the array answers by index, and the object by name",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(list[1], typeof plain[1], plain.b); // b undefined 2",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Uniqueness: the Set is the only one that enforces it on the way in",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(list.length, unique.size); // 3 2",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Size: three of the four answer it without anything having to count",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(unique.size, keyed.size, Object.keys(plain).length); // 2 2 2",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Keys that are not strings: only the Map keeps them as they were given",
+      "role": "comment"
+    },
+    {
+      "text": "keyed.set(2, \"two\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(keyed.get(2), keyed.get(\"2\")); // two undefined",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Serialising to JSON: only the array and the plain object survive it",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(JSON.stringify(list), JSON.stringify(keyed)); // [\"a\",\"b\",\"a\"] {}",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(JSON.stringify([...keyed])); // [[\"a\",1],[\"b\",2],[2,\"two\"]]",
+      "role": "identifier"
+    }
+  ]
+}

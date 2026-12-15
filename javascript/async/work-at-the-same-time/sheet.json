@@ -1,0 +1,94 @@
+{
+  "title": "Work at the Same Time",
+  "subtitle": "Several calls, one wait",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "work-at-the-same-time",
+  "composition": "javascript-async",
+  "code": [
+    {
+      "text": "// Starting every call first and waiting once is what runs them together",
+      "role": "comment"
+    },
+    {
+      "text": "async function sized(name) { return name.length; }",
+      "role": "keyword"
+    },
+    {
+      "text": "const names = [\"alpha\", \"beta\", \"gamma\"];",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Promise.all waits for all of them and keeps the order you asked in",
+      "role": "comment"
+    },
+    {
+      "text": "Promise.all(names.map(sized)).then((all) => console.log(all)); // (3) [5, 4, 5]",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// One rejection settles the whole call, and the others are abandoned",
+      "role": "comment"
+    },
+    {
+      "text": "async function orFail(name) {",
+      "role": "keyword"
+    },
+    {
+      "text": "  if (name === \"beta\") throw new Error(\"beta is out\");",
+      "role": "keyword"
+    },
+    {
+      "text": "  return name.length;",
+      "role": "keyword"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "Promise.all(names.map(orFail)).catch((bad) => console.log(bad.message)); // beta is out",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// allSettled keeps every outcome instead, one entry per call",
+      "role": "comment"
+    },
+    {
+      "text": "Promise.allSettled(names.map(orFail)).then((all) => {",
+      "role": "identifier"
+    },
+    {
+      "text": "  console.log(all.map((one) => one.status).join(\" \")); // fulfilled rejected fulfilled",
+      "role": "identifier"
+    },
+    {
+      "text": "});",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// race takes the first to settle either way, any the first to succeed",
+      "role": "comment"
+    },
+    {
+      "text": "Promise.race(names.map(sized)).then((won) => console.log(won)); // 5",
+      "role": "identifier"
+    },
+    {
+      "text": "Promise.any(names.map(orFail)).then((won) => console.log(won)); // 5",
+      "role": "identifier"
+    }
+  ]
+}

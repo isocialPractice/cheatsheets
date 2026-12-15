@@ -1,0 +1,96 @@
+{
+  "title": "Awaiting a Value",
+  "subtitle": "Reading a promise as a statement",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "awaiting-a-value",
+  "composition": "javascript-async",
+  "rail": "right",
+  "code": [
+    {
+      "text": "// An async function hands back a promise whatever it returns inside",
+      "role": "comment"
+    },
+    {
+      "text": "async function total(a, b) { return a + b; }",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// await unwraps one, and reads like the assignment it stands in for",
+      "role": "comment"
+    },
+    {
+      "text": "async function report() {",
+      "role": "keyword"
+    },
+    {
+      "text": "  const sum = await total(2, 3);",
+      "role": "identifier"
+    },
+    {
+      "text": "  return \"sum \" + sum;",
+      "role": "keyword"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "report().then((text) => console.log(text)); // sum 5",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Everything after the call runs before the await comes back",
+      "role": "comment"
+    },
+    {
+      "text": "const steps = [];",
+      "role": "identifier"
+    },
+    {
+      "text": "report().then(() => steps.push(\"awaited\"));",
+      "role": "identifier"
+    },
+    {
+      "text": "steps.push(\"called\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(steps.join(\" \")); // called",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// try and catch reach a rejection the way they reach a throw",
+      "role": "comment"
+    },
+    {
+      "text": "async function safely() {",
+      "role": "keyword"
+    },
+    {
+      "text": "  try { return await Promise.reject(new Error(\"no disk\")); }",
+      "role": "keyword"
+    },
+    {
+      "text": "  catch (caught) { return \"caught \" + caught.message; }",
+      "role": "keyword"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "safely().then((text) => console.log(text)); // caught no disk",
+      "role": "identifier"
+    }
+  ]
+}

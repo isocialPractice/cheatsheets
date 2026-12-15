@@ -1,0 +1,94 @@
+{
+  "title": "A Set over an Array",
+  "subtitle": "Membership without a scan",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "a-set-over-an-array",
+  "composition": "javascript-async",
+  "rail": "right",
+  "code": [
+    {
+      "text": "// An array answers membership by walking it, which costs more as it grows",
+      "role": "comment"
+    },
+    {
+      "text": "const seats = [\"a1\", \"b2\", \"c3\", \"b2\"];",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(seats.indexOf(\"c3\"), seats.includes(\"d4\")); // 2 false",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A Set answers the same question directly, and holds each value once",
+      "role": "comment"
+    },
+    {
+      "text": "const taken = new Set(seats);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(taken.size, seats.length); // 3 4",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(taken.has(\"b2\"), taken.has(\"d4\")); // true false",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Adding a value it already holds changes nothing, so no guard is needed",
+      "role": "comment"
+    },
+    {
+      "text": "taken.add(\"b2\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(taken.size); // 3",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Insertion order is kept, so a Set reads back the way it was filled",
+      "role": "comment"
+    },
+    {
+      "text": "console.log([...taken].join(\" \")); // a1 b2 c3",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Deduplicating a list is a round trip through one and nothing else",
+      "role": "comment"
+    },
+    {
+      "text": "const letters = [\"x\", \"y\", \"x\", \"z\", \"y\"];",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log([...new Set(letters)].join(\"\")); // xyz",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// What a Set cannot do is index, which is when the array is still right",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(typeof taken[0], seats[0]); // undefined a1",
+      "role": "identifier"
+    }
+  ]
+}
