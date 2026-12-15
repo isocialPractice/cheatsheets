@@ -2089,6 +2089,322 @@ const EIGHTH_LANGUAGE = {
   floors: { ...FLOORS },
 };
 /**
+ * The factor each role of the ninth composition's scale takes the anchor at.
+ *
+ * **The title and the wordmark share one cap, which no composition before this
+ * one does.** Five of the six orderings of the display runs had been drawn
+ * and one tie had - the seventh sets its masthead and its follow line together
+ * - so what was left to take was a tie across the two runs a reader actually
+ * reads at the top of a sheet. At 154 each, the sheet's own name is set as
+ * large as the brand's, and the head is one line of type rather than a ladder.
+ *
+ * The set is why. Seven sheets about work that finishes later and about the two
+ * collections a reader reaches for instead of an object or an array: every one
+ * of them is a comparison, so the title is the claim the sheet makes and has no
+ * business being set smaller than the wordmark above it.
+ *
+ * The scale spans 112 to 154, the eighth's span, and sits at 112, 126, 154 and
+ * 154 - the only scale here with two runs on one step and the only one whose
+ * steps are uneven by design: an eighth of the anchor from the lead-in to the
+ * follow line, then two eighths to the pair above.
+ */
+const NINTH_FACTORS = { leadIn: 1, followLine: 1.125, title: 1.375, masthead: 1.375 };
+
+/**
+ * The ninth composition's type scale: the anchor at the four factors above.
+ *
+ * Derived exactly as {@link THIRD_SCALE} and the five scales after it are, for
+ * the reason each of them gives: a cap written down beside a factor is a second
+ * claim that can disagree with the first.
+ */
+const NINTH_SCALE = Object.fromEntries(
+  Object.entries(NINTH_FACTORS).map(([role, factor]) => {
+    const cap = ANCHOR_CAP * factor;
+    return [
+      role,
+      {
+        cap,
+        stem: Math.round(cap * TYPE_ROLES[role].stemShare),
+        stemShare: TYPE_ROLES[role].stemShare,
+        fontWeight: TYPE_ROLES[role].fontWeight,
+      },
+    ];
+  })
+);
+
+/**
+ * The heading band of the ninth composition.
+ *
+ * **Thirteen steps, and the one step of the grid this composition moves.** A
+ * title at 154 is 13 px taller in cap than the artwork's, so the obvious
+ * reading is that the band has to grow; the arithmetic says the opposite. The
+ * two runs under the title are at the anchor, and every gap in the stack is a
+ * share of the cap above it, so what the band has to hold is 564.92 px of ink
+ * and descender from the title's ink top. Three quarters of a step in, that
+ * ends at 1128.92 against a band foot at 1152, clearing by 23.08 px - roomier
+ * than the third composition's 16.95 and tighter than the eighth's 31.16.
+ *
+ * The step goes to the code field, which is the only place a step taken here
+ * has ever gone.
+ */
+const NINTH_HEADING = { y: STEP * 11, height: STEP * 13 };
+
+/**
+ * Where the ninth composition's masthead lockup starts.
+ *
+ * **Three steps, which centres the lockup to within 2 px in a band this
+ * composition does not move.** The band is the artwork's own eleven steps, 528
+ * px, and the lockup is 242 px tall, so there are 286 px of paper to divide:
+ * 144 above leaves 142 below. The eighth composition centres its lockup in a
+ * band it shortened; this one centres it in the band the artwork drew, which it
+ * can do because the wordmark came down from 220 to 154 and the lockup's height
+ * is the logo slot's rather than the cap's.
+ */
+const NINTH_LOCKUP_TOP = STEP * 3;
+
+/**
+ * The three display runs of the ninth composition's heading band.
+ *
+ * The same stack {@link STACK} builds, placed three quarters of a step into the
+ * band. That inset is the composition's own: at half a step the upper bar would
+ * land on the band's top edge, as the eighth's does, where it reads as the
+ * masthead's lower lip rather than as the title's bracket; at a full step the
+ * stack clears the band's foot by 11.08 px, which is tighter than any
+ * composition here draws. Three quarters puts the bar 12 px inside the band and
+ * leaves 23.08 px under the stack.
+ */
+const NINTH_STACK = (() => {
+  const titleInkTop = NINTH_HEADING.y + STEP * 0.75;
+  const titleBaseline = titleInkTop + NINTH_SCALE.title.cap;
+  const subtitleInkTop = titleBaseline + GAP_BELOW(NINTH_SCALE.title.cap);
+  const subtitleBaseline = subtitleInkTop + ANCHOR_CAP;
+  const leadInInkTop = subtitleBaseline + GAP_BELOW(ANCHOR_CAP);
+  return {
+    titleInkTop,
+    titleBaseline,
+    subtitleInkTop,
+    subtitleBaseline,
+    leadInInkTop,
+    leadInBaseline: leadInInkTop + ANCHOR_CAP,
+  };
+})();
+
+/**
+ * The bars flanking the ninth composition's title: the first true direction.
+ *
+ * **The bars flanking the title, and what a pair has to differ by** in
+ * `DESIGN_LANGUAGE.md` settles that a pair has to differ by 12 px before a
+ * record may call it a direction, because a drawn row at the narrowest width
+ * the page draws is 10.11 sheet px. Every pair before this one is inside that:
+ * the third's and the fourth's are matched, the fifth's and the sixth's and the
+ * eighth's differ by 4 px, and only the artwork's own 45 over 20 clears it.
+ *
+ * This pair is `FLOORS.accentOnPaper` over three quarters of a step, 20 over
+ * 36, a difference of 16 px. So it is the first composed set to draw a pair a
+ * reader can see the direction of - the seventh carries the artwork's own 45
+ * over 20 unchanged, which clears the 12 px without having chosen to - and the
+ * direction here is thin over thick, the artwork's own inverted, which is a
+ * claim this record may make and the eighth's could not.
+ *
+ * Six steps long, against the artwork's nine and the eighth's eight. The
+ * measure is the canvas less a bar and a gutter either side, so a shorter bar
+ * is a longer measure: this one leaves 2832 px, which is 18.39 times the 154 px
+ * cap where the artwork's 2544 is 18.04 times its 141. A title 13 px above the
+ * artwork's own reads in very nearly the artwork's measure, and that is what
+ * the short bar buys.
+ */
+const NINTH_BAR = { width: STEP * 6, gutter: STEP * 2 };
+
+/**
+ * The ninth composition's footer slot, derived the way the four before it are.
+ *
+ * It comes out at the recorded 3312 px. The derivation is kept rather than the
+ * figure, for the reason {@link FOOTER_SLOT} gives at length: the mark sits
+ * flush on the trim only while the slot is no wider in aspect than the strip,
+ * and that is a property of the strip.
+ */
+const NINTH_FOOTER_SLOT = (() => {
+  const height = STEP * 7;
+  const aspect = FOOTER_LINKS.width / FOOTER_LINKS.height;
+  return { x: 0, y: STEP * 68, width: Math.floor((aspect * height) / STEP) * STEP, height };
+})();
+
+/**
+ * The ninth composition's design language record.
+ *
+ * A delta over `SHEET_LANGUAGE`, as the six composed records before it are,
+ * and the one that moves fewest steps of any composition that moves one at all.
+ *
+ * | Moved | Recorded | Here | Where the steps went |
+ * | --- | --- | --- | --- |
+ * | Heading band | 14 steps | 13 | one to the code field |
+ * | Code band | 42 steps | 43 | the one the heading band gave |
+ *
+ * Every column is the artwork's own, so the rail, the panel and the right
+ * margin sit where they have always sat, and the masthead, the divider and the
+ * footer bands do too. The total holds at 75 steps either way.
+ *
+ * **One step is the whole of the grid's claim, and that is deliberate.** This
+ * composition is told apart by its colour, by a head set at one cap and by the
+ * first bar pair wide enough to read as a direction. A grid rearranged on top
+ * of those would be a fourth change competing with the three, and the seventh
+ * composition already settled that a set may move no step at all and still be
+ * its own.
+ */
+const NINTH_LANGUAGE = {
+  ...SHEET_LANGUAGE,
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`, as every composed set's is, and measured by
+  // `assertReadable` before a sheet composes; the ratios are in
+  // `DESIGN_LANGUAGE.md` under this composition's record. The catalog's first
+  // teal ground, in the one hue family none of the eight before it uses: at a
+  // hue of 194 it sits between the pine of the seventh at 150 and the slate of
+  // the fourth at 227, and it is 14.8 by CIE76 from the pine, which is the
+  // nearest ground drawn. That figure is the closest any two grounds here
+  // stand, and it is stated rather than smoothed over: eight dark grounds in a
+  // band twelve L* units wide is a crowded space, and the honest reading is
+  // that the hue is new and the distance is modest.
+  //
+  // **It is a colour and not a neutral**, at a chroma of 17.5 - level with the
+  // umber's 17.1, which **Neutral or colour, and the figure that decides it**
+  // records as this catalog's first warm colour, and well clear of the
+  // graphite's 7.4. It is also the lightest ground the catalog draws, at L*
+  // 20.9 against the pine's 14.9, which is what buys the distance from it.
+  //
+  // The accent is a rose at a hue of 14, which is the teal's own complement to
+  // within a degree, so the 60-30-10 split the guide asks for is a cool ground,
+  // a white panel and a complementary hot accent exactly as it describes it.
+  // The guide bars bright pinks from an accent and this is not one: at a chroma
+  // of 38.6 it is the second least saturated accent the catalog has, after the
+  // sixth's azure at 36.1, and it is 22.9 from the nearest accent drawn, the
+  // fifth's coral. The display ink on paper takes the ground's cast.
+  colors: {
+    navy: "#003938",
+    white: "#FFFFFF",
+    green: "#E98A96",
+    heading: "#1E2E2E",
+    // The substitution, live here as it is in all six palettes before it: the
+    // accent reaches 2.46:1 on the paper, under both floors, so on white it
+    // carries fills and nothing a reader has to read. This is the same rose
+    // darkened until it clears the text floor, at 5.29:1, and it keeps the
+    // accent's own chroma to within four points rather than turning into a
+    // crimson on the way down.
+    greenOnWhite: "#AC4D5B",
+  },
+  // The six inks of the code panel, each measured on the teal. Plain and
+  // comment are the ground's own hue, one lightened to near-paper and one to
+  // the middle, so the panel still reads as one surface; plain is not
+  // `#FFFFFF`, for the reason no composed set's is - a long listing set in pure
+  // white on a dark ground haloes.
+  //
+  // The four coloured roles are built away from the accent, as the eighth's
+  // are and for the same reason read the other way: the accent here is a rose,
+  // and the guide keeps pink out of anything a reader has to read, so no ink
+  // is drawn anywhere near it. They are a sky, a marigold, a lime and a lilac,
+  // which puts the two pairs a reader tells apart most often - identifier
+  // against keyword, string against number - on opposite sides of the wheel.
+  // They spread over 5.54 to 11.40:1, and the closest pair of the six is
+  // comment against identifier at 25.5 by CIE76.
+  syntax: {
+    plain: "#EAF4F2",
+    comment: "#95B0AD",
+    identifier: "#8ECBF2",
+    keyword: "#F3C070",
+    string: "#B5E68C",
+    number: "#CDB6F5",
+  },
+  // The bands: the heading band gives one step and the code field takes it.
+  // The masthead, the divider and the footer are the artwork's own.
+  bands: {
+    masthead: { y: 0, height: STEP * 11, steps: 11 },
+    heading: { y: NINTH_HEADING.y, height: NINTH_HEADING.height, steps: 13 },
+    code: { y: STEP * 24, height: STEP * 43, steps: 43 },
+    divider: { y: STEP * 67, height: STEP, steps: 1 },
+    footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
+  },
+  // The columns are the artwork's own, every one of them.
+  divisions: { ...SHEET_LANGUAGE.divisions },
+  rules: {
+    width: NINTH_BAR.width,
+    gap: STEP,
+    // Thin over thick, 20 over 36, bracketing the title half a step above its
+    // ink and half a step below its baseline, so both move with the title the
+    // way the stack under it does. {@link NINTH_BAR} says why this is the first
+    // composed pair a record may call a direction.
+    upper: { height: FLOORS.accentOnPaper, y: NINTH_STACK.titleInkTop - STEP / 2 },
+    lower: { height: STEP * 0.75, y: NINTH_STACK.titleBaseline + STEP / 2 },
+    gutter: NINTH_BAR.gutter,
+    measure: SHEET_LANGUAGE.canvas - 2 * (NINTH_BAR.width + NINTH_BAR.gutter),
+  },
+  // The five fixed runs. The lockup is placed from its own top, as the third
+  // composition's and the three after it are, and here that lands it centred in
+  // a band nothing moved. The follow line keeps the artwork's baseline and its
+  // inset: at 126 it is 28 px under the cap the artwork draws it at, so the run
+  // fits the region the artwork leaves and no inset has to move for it.
+  runs: {
+    wordmark: {
+      inkTop: NINTH_LOCKUP_TOP,
+      cap: NINTH_SCALE.masthead.cap,
+      baseline: NINTH_LOCKUP_TOP + NINTH_SCALE.masthead.cap,
+      left: SHEET_LANGUAGE.runs.wordmark.left,
+      width: SHEET_LANGUAGE.runs.wordmark.width,
+    },
+    title: {
+      inkTop: NINTH_STACK.titleInkTop,
+      cap: NINTH_SCALE.title.cap,
+      baseline: NINTH_STACK.titleBaseline,
+      width: SHEET_LANGUAGE.runs.title.width,
+    },
+    subtitle: {
+      inkTop: NINTH_STACK.subtitleInkTop,
+      cap: ANCHOR_CAP,
+      baseline: NINTH_STACK.subtitleBaseline,
+    },
+    leadIn: {
+      inkTop: NINTH_STACK.leadInInkTop,
+      cap: ANCHOR_CAP,
+      baseline: NINTH_STACK.leadInBaseline,
+      left: SHEET_LANGUAGE.divisions.spine.x + SHEET_LANGUAGE.divisions.spine.width + INSETS.leadInFromSpine,
+      width: SHEET_LANGUAGE.runs.leadIn.width,
+    },
+    followLine: {
+      inkTop: SHEET_LANGUAGE.runs.followLine.inkTop,
+      cap: NINTH_SCALE.followLine.cap,
+      baseline: SHEET_LANGUAGE.runs.followLine.baseline,
+      left: MARK_SQUARE.width + INSETS.followLineFromMark,
+      width: SHEET_LANGUAGE.runs.followLine.width,
+    },
+  },
+  // The artwork's own square, and the artwork's own insets beside it.
+  markSquare: { ...MARK_SQUARE },
+  brandSlots: {
+    logo: { ...SHEET_LANGUAGE.brandSlots.logo, top: NINTH_LOCKUP_TOP },
+    footer: NINTH_FOOTER_SLOT,
+  },
+  // No inset moves, which is the first composed record that can say so since
+  // the seventh: the follow line is set under the artwork's own cap rather than
+  // at it, so the run has room where it stands.
+  insets: { ...INSETS },
+  // The panel's own freedom, narrowed as the six before it are and to bounds of
+  // its own. **The top padding starts at a step and a half**, which only
+  // `javascript-statements` also does - three of the other five start at a step
+  // and two above it - and the code field is why: at 43 steps it is a step taller
+  // than the artwork's, so a short listing floats without the padding having to
+  // reach the artwork's floor.
+  //
+  // The left inset is the artwork's own two steps to two and a half, measured
+  // from the panel's left edge, and the line spacing is every other composed
+  // set's, which is not a choice: the recorded range is 56 to 116 px, so the
+  // only bounds that are whole half steps inside it are 1.5 and 2.
+  panelFreedom: {
+    topPadding: { min: STEP * 1.5, max: STEP * 2 },
+    leftInset: { min: STEP * 2, max: STEP * 2.5 },
+    lineSpacing: { min: STEP * 1.5, max: STEP * 2 },
+  },
+  // Not moved, and the header says why.
+  floors: { ...FLOORS },
+};
+/**
  * A composition entry whose theme and layout are derived from its record.
  *
  * @param {{ id: string, title: string, set: string, drawn: string, language: typeof SHEET_LANGUAGE, scale?: Record<string, { cap: number, stem: number, fontWeight: number }> }} entry
@@ -2178,6 +2494,14 @@ export const SET_COMPOSITIONS = {
     drawn: "2026.12.07",
     language: EIGHTH_LANGUAGE,
     scale: EIGHTH_SCALE,
+  }),
+  "javascript-async": derived({
+    id: "javascript-async",
+    title: "Rose on teal, the title level with the wordmark",
+    set: "The seven JS Async and JS Collections sheets",
+    drawn: "2026.12.15",
+    language: NINTH_LANGUAGE,
+    scale: NINTH_SCALE,
   }),
 };
 

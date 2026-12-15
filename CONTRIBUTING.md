@@ -949,6 +949,56 @@ axes leaves the document the height and the width it was, which is the claim
 the caps are for. The last two were read by hand on 2026.12.08 and nothing in
 the suite held them, and a cap nothing measures is a cap that stops being true.
 
+### What a `kind: run` payload may rely on
+
+A `run` payload is injected by the page as a module and is also **executed by
+the suite**, which is the half an author forgets: `tools/test-example-comments.mjs`
+runs every one of them and compares the trailing `//` comment on each line that
+logs against what that line actually logged. So a comment on a `console.log` is
+a claim under test, and a wrong one fails the suite rather than teaching the
+wrong thing quietly. A comment opening `NOTE`, `IMPORTANT`, `WILL BE` or
+`WOULD BE` is a remark and is compared against nothing.
+
+The context the suite runs it in is narrower than the page's, and that
+narrowness is the contract:
+
+| | What is there | What is not |
+| --- | --- | --- |
+| Globals | `console`, and the language's own built-ins - `Promise`, `Map`, `Set`, `JSON`, `Object`, `Math`, `Date` | `setTimeout`, `fetch`, `document`, `window`, `AbortController`, `queueMicrotask`, `structuredClone` |
+
+A browser global reads as a failure rather than as a skip, which is deliberate:
+an example nobody can run is an example nobody can check.
+
+Four things follow for an author, and the **JS Async** sheets are what found
+each of them:
+
+- **Asynchronous output is held exactly as synchronous output is**, since
+  2026.12.15. `runExample` waits for the microtask queue before it compares, so
+  a line that logs from a `then` handler or from the body after an `await`
+  carries a claim that is checked. Before that it carried one that was skipped
+  in silence, and the file still passed.
+- **Nothing waits on a timer, because nothing can.** The context has no
+  `setTimeout`, so asynchrony in an example is promises and microtasks and
+  nothing else. An example that wanted a delay would be unrunnable here, and
+  that is the right answer rather than a gap: a sheet teaches the model, and a
+  timer teaches the host.
+- **Top-level `await` is a syntax error.** The page injects the payload as a
+  module, where it would be legal; the suite compiles it as a script with a
+  `"use strict";` prologue, where it is not. Put the `await` inside an `async`
+  function and call it, which is what a reader would write anyway.
+- **Every promise has to be handled.** An unhandled rejection in the context is
+  charged to whichever case was running when `runExample` awaited the queue, so
+  it fails that sheet's case with the rejection as the error and the rest of the
+  run carries on. A rejected promise written to be shown as rejected needs the
+  `catch` or the `race` that reads it in the same synchronous turn it was made
+  in.
+
+One more thing the sheet owes rather than the payload: the `code` array and the
+payload carry the same text, so a line written to fit the panel is a line
+written into the example. The ninth set's record in `DESIGN_LANGUAGE.md` names
+the figure that batch worked to - 93 characters, past which the panel steps the
+example's cap down and the set no longer composes clean.
+
 ## Adding a new category
 
 A category is a folder at the repository root, and the work that is easy to

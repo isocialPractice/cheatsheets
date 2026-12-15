@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 21 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 22 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,91 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.28.0]
+
+The next two subjects of **New Cheatsheets** `->` **JavaScript**: **JS Async**
+as four sheets and **JS Collections** as three, taken as one batch and so as one
+set, drawn in a ninth set composition. A minor on both counts that move - a new
+entry in the public `SET_COMPOSITIONS` record, and a harness that now holds a
+claim it used to skip - and no document model, theme, layout or output format
+changed. The catalog grows from 65 sheets to 72 and the `javascript` category
+gains its tenth and eleventh groups. The suite runs 1,855 cases against 1,784,
+1,854 passing with one skipped.
+
+The batch is what it is because of a rule rather than a preference: five
+subjects were left in the section and `## Design Composition per Set` counts a
+set by the batch, so taking all five would have been one composition over fifteen
+sheets, twice anything this section has drawn at once. **JS Classes**, **JS
+Regular Expressions** and **JS Modules** are the batch after.
+
+### Added
+
+- **The JS Async cheatsheets, at `javascript/async/`**, as four `run` sheets:
+  **Making a Promise**, which shows that the executor runs at once and the
+  handler never does; **Awaiting a Value**, which puts `await` beside the
+  assignment it stands in for and the `try`/`catch` beside the `throw`; **Work
+  at the Same Time**, which sets `all`, `allSettled`, `race` and `any` against
+  one list of three calls; and **Giving Up on a Call**, which races the work
+  against a token somebody else rejects and then shows that the abandoned call
+  ran anyway.
+- **The JS Collections cheatsheets, at `javascript/collections/`**, as three
+  `run` sheets: **A Map over an Object**, which starts from the key collision an
+  object cannot avoid; **A Set over an Array**, which answers membership without
+  a scan and deduplicates in a round trip; and **Choosing a Collection**, which
+  asks the four containers the five questions that tell them apart. Neither
+  subject restates **JS Objects** or **Arrays**: each sheet says which to reach
+  for instead.
+- **`javascript-async`, the ninth set composition** - rose on teal, with the
+  title set level with the wordmark. Its full record is under **Set
+  compositions** in `DESIGN_LANGUAGE.md`: the palette and every ratio, the
+  scale, the grid, the display stack and the panel's window, each figure read
+  back by `tools/test-set-compositions.mjs`. Three things in it are the
+  catalog's first. The ground is a teal, the one hue family none of the eight
+  before it uses, and at L\* 20.9 it is the lightest ground drawn; its distance
+  from the nearest ground is 14.8 by CIE76, which is the closest any two grounds
+  here stand and is recorded as such rather than smoothed over. The accent is
+  the ground's own complement to within a degree, which is the guide's
+  60-30-10 split read literally. And the bars flanking the title are 20 over 36,
+  a difference of 16 px, so this is the first composed set to draw a pair that
+  clears the 12 px a record needs before it may call a pair a direction - the
+  seventh clears it on the artwork's own 45 over 20, which it kept rather than
+  chose.
+- **A tie across the top of a type scale, between the title and the wordmark.**
+  Five of the six orderings of the three display runs had been drawn and one tie
+  had - the seventh levels its masthead with its follow line - so what was left
+  was a tie across the two runs a reader meets first. At 154 each the head is one
+  line of type rather than a ladder, and the title is 13 px above the artwork's
+  own 141. `tools/test-set-compositions.mjs` holds the tie as this set's own: it
+  fails if a second composition ever levels the same pair.
+
+### Fixed
+
+- **An async example's output claims were compared against nothing, and the file
+  passed having checked them.** `runExample` in
+  `tools/test-example-comments.mjs` returned as soon as the script's synchronous
+  run ended, so a line logging from a `then` handler or from the body after an
+  `await` had not logged yet, was absent from the map the comparison walks, and
+  its trailing comment was skipped in silence. No example in the catalog logged
+  that way before this batch, which is why nothing noticed; four of these seven
+  do, and the claim they most need held was exactly the one being dropped.
+  `runExample` now waits one `setImmediate` before it answers, which is a
+  macrotask and so drains the whole queue the script left behind, chains of
+  awaits included. The 32 examples that were already synchronous are unaffected,
+  and the file now holds 35 claims over these seven sheets alongside them.
+
+### Changed
+
+- **The `kind: run` contract is written down**, as **What a `kind: run` payload
+  may rely on** in `CONTRIBUTING.md`, beside the two sections that already did
+  the same for `embed` and `read`. It names the one thing an author cannot see
+  from the page: the suite runs every `run` payload in a context carrying
+  `console` and the language's own built-ins and nothing else, so `setTimeout`,
+  `AbortController` and `queueMicrotask` are absent, top-level `await` is a
+  syntax error because a payload is compiled as a script where the page injects
+  it as a module, and an unhandled rejection fails the case it was left in rather
+  than warning. Each of the four was found by writing these sheets rather than by
+  reading the harness.
 
 ## [1.0.0-alpha.1.27.0]
 
@@ -5687,100 +5772,3 @@ fold it in, which this is.
   being trusted, and `getComputedStyle` is read for the step's `list-item`
   rather than the inline property, because an inline assignment cannot tell a
   rendered marker from a string.
-
-## [2026.10.15]
-
-### Fixed
-
-- **The footer mark no longer meets the sheet's trim.** The artwork's footer
-  is a navy block flush to the bottom left corner, filling the band, with the
-  mark set 192 px into it - so what reaches the edge is a ground, and the mark
-  is held off it. `assets/footer.png` was a tight 752 by 51 crop that began at
-  the mark itself, so a placed strip put the green bar at x 0 against page
-  white: the one element on a sheet whose own ink touched the trim, and at the
-  page's 900 px render it met the frame's own border.
-
-  The asset now carries that ground - the same lockup, inset 46 columns into a
-  navy plate, on a 799 by 81 frame. Scanned at the 3600 square against
-  `javaScriptArrays/SplicingArrays.jpg`, the composed green bar now starts at
-  **x 191** against the artwork's 192, the plate reaches x 0 and both band
-  edges, and the follow line starts at **x 602** against the artwork's 604.
-  Before the change the strip began at x 0 and its follow line at 437.
-
-  **The inset is the asset's and not the slot's**, which is why the fix is an
-  image rather than a figure. `BRAND_SLOTS.footer.x` is 0 before it and after
-  it: only the asset knows where its own mark ends - 93 of its 799 columns, a
-  proportion no constant could derive - so a plate drawn by `compose.mjs`
-  would have to guess that edge and would notch visibly wherever it guessed
-  wrong. The 799 by 81 is also what keeps the plate flush. It is a shade wider
-  than the slot's own 3312 by 336 ratio, so `contain` fits to the width and
-  leaves no half-pixel of page white down the trim, which an exactly
-  proportioned frame did leave.
-
-  `tools/test-sheet-brand.mjs` pins it by reading pixels back out of the
-  rasterizer rather than by asserting a constant, because no constant moved.
-  Put the old asset back and it fails on the trim column being white.
-
-- **Six source lines no longer name the deleted graphic-design port as
-  something a reader can still go and look at.** The port became the pinned
-  `@isocialpractice/napkin-sketch` copy on 2026.10.14, and that turn's
-  verification grep passed only because it could not see them: four sat in
-  files that were still untracked, and two wrote `port's`, which
-  `-w "the port"` does not match. One of the two is split across a line break,
-  so no line-based grep could have found it at all.
-
-  `api/cheatsheet/brand.mjs` now restates `BrandSource` from the vendored
-  surface and points at `api/napkin-sketch/`; `tools/test-sheet-brand.mjs` and
-  `tools/test-sheet-raster.mjs` name the surface where they named the port.
-  The two scope-marker comments in `tools/vendor-napkin-sketch.mjs` and
-  `tools/test-vendor-napkin-sketch.mjs` keep their decision and lose their
-  reason, which cited `tools/test-graphic-design-port.mjs` - a file the same
-  turn deleted. They now state it on its own terms: a marker belongs with the
-  copy it scopes, and one at `api/package.json` would reach every sibling and
-  declare this repository's own source a module as a side effect of vendoring
-  somebody else's.
-
-  Two further lines in `tools/vendor-napkin-sketch.mjs` were outside the six
-  and had to go for the verification to pass - one calling the constraints the
-  port's, one pointing at the port's own `files.mjs` for a boundary the
-  package draws itself. The grep now returns only `TODO.md`, `CHANGELOG.md`
-  and lines about the design language helper, which stays ported.
-
-- **`brand.mjs` no longer sends a reader to `raster.mjs` for a guard that is
-  not in it.** The comment on `dataUrlFrom` explained its `btoa`/`Buffer` pair
-  as "the same guard `raster.mjs` carries for the decode side", and
-  `tools/test-sheet-brand.mjs` repeated it. No `raster.mjs` in the tree holds
-  either global - the one that did was `api/graphic-design/raster.mjs`,
-  deleted in the same turn those comments were written, so a reader was being
-  sent to the only `raster.mjs` there is to find something that was never in
-  it. Both now explain the pair on its own terms and name where the decode
-  side actually lives: the vendored surface's own rasterizer, which reaches
-  for `atob` and falls back to `globalThis.Buffer`.
-
-### Measured
-
-- **The `Buffer` arm in `dataUrlFrom` is a branch nothing reaches.** Measured
-  while the comment above was being rewritten, because it decided how much of
-  it survived: `btoa` has been a Node global since 16, the vendored package
-  declares `node >=22.12`, and `.github/workflows/pages.yml` pins 22. The arm
-  is kept - it costs a line, and the arm never taken is the cheap half of the
-  pair - but the comment now says it is a fallback rather than implying both
-  halves are live.
-
-- **The footer strip's text sets at a 149 px cap**, against the 154 the follow
-  line measures, and the strip is 3 per cent short of the artwork rather than
-  3 per cent over as it was. `DESIGN_LANGUAGE.md` and `language.mjs` both
-  carried the round 154 as though the asset produced it; neither did, before
-  or after. The figures recorded now are the measured ones.
-
-### Verified
-
-- **The published site composes a sheet through the vendored package** - the
-  half of the 2026.10.14 deploy that no run could check from inside the turn
-  that pushed it, since the build runs on the server minutes afterwards.
-  Driven against <https://isocialpractice.github.io/cheatsheets/>: the catalog
-  reaches `ready`, selecting an example draws `#curCheatSheet > svg` with 65
-  descendants, and `api/napkin-sketch/api/index.js` with its four chunks all
-  answer 200 as `application/javascript`. No request failed, and the console
-  carried only the example's own output. The media type ruled out beforehand
-  was not the risk it looked like: both extensions serve as JavaScript.
