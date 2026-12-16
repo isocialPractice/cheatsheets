@@ -33,13 +33,6 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
   - `import` and `export` cannot run in the page's sandbox, so these read as **JS Versions** does: a declared `"kind": "read"` over a `.js` payload the page shows
   - From: New Cheatsheets `->` JavaScript
 
-### Code Review Override - the multi-phase review level audit outlived its limit
-
-- [ ] Decide what becomes of the audit of whether `## Code Reviews` predicts a multi-phase turn's review level
-  - **Issue**: `.claude/agent-note.md` carried a check, written 11.14.2026, asking whether this repository's `## Code Reviews` block lets a person derive the level a turn occupying two or more phases is reviewed at. It could only be answered by a turn whose code review report named more than one phase, and in 31 days two turns came close and neither settled it: 11-14-26 was recorded as the baseline, before the automation tool's own documentation was corrected, and 11-28-26 named two phases that were alternatives for one phase rather than two the turn occupied, which the note itself says is not the pass. `Attempts` stood at 0 throughout, because the check never failed, it simply never got an answer. `node notes.mjs --stale .` named it on 12-15-26 at 31 days, past the tool's 30-day agent-note limit, so this run closed the section without carrying out its check, as a stale section is closed, and deleted it from `.claude/agent-note.md`
-  - **Goal**: The operator decides between three endings, since a run may not edit `.claude/constants.md` and the thing being audited is in the automation tool rather than here. Close it as answered, on the ground that the documentation fix of 11-14-26 landed and the mechanic held on both turns that read it. Or re-open it as a fresh agent note with a weaker pass condition, one a turn of the 11-28-26 shape would satisfy, so it can close inside 30 days. Or leave it closed and name the `User Notes` phase in `## Code Reviews` instead, which is the one step that would make every phase's level derivable without an audit at all; that step is queued in the automation tool's own `TODO.md` and is the operator's
-  - From: version.control = null
-
 ### Create and Deploy GitHub Pages Override
 
 ## GitHub Pages Deployment
@@ -369,6 +362,38 @@ so the next run renders a new sheet. Its Instagram caption carries six
 hashtags, one inline and the recipe's line of five, where the global
 `social-media-manager` skill allows five; the eleven earlier Instagram posts
 carried the same six, and the recipe changes only by the operator's hand.
+
+Recorded 2026.12.16: the audit of whether `## Code Reviews` predicts the review
+level of a turn occupying two or more phases is closed as answered, which is the
+first of the three endings the 2026.12.15 code review left for it. Two readings
+settle it, and both are in the tree rather than in the note's own account. The
+automation tool's `agents/code-review.agent.md` now carries the derivation in
+writing - "More than one phase applies, or you cannot tell which did: take the
+strictest of them", and "A rule that names some phases but not others: the
+unnamed ones are `strict`" - so the level of any combination of phases follows
+from this repository's three named levels without anyone having to watch a turn
+produce one. And the turn the audit was waiting for does not happen here: the 25
+code review reports on record, 2026.11.16 to 2026.12.15, each name exactly one
+phase. The nearest miss, 2026.11.28, named two as alternatives for a phase it
+could not place, derived `light` as the stricter of `Review: none` and `Review:
+light`, and applied `light` - derived and applied agreeing on the one reading
+there has been. That base rate of zero is structural rather than accidental: an
+override header makes a run ignore the regular queue, so a turn is an override
+run or a queue run and never both, and the remaining route into two phases is a
+user note beside either, which this repository's note has not carried since the
+audit opened. So re-opening the check on a weaker condition - the second ending -
+would re-open a question whose weak form has already been answered once with
+agreement and whose strong form the automation's own rules prevent.
+
+Two things the closure does not reach, both outside this repository. The third
+ending's one step - naming the `Applying User Notes` phase in `## Code Reviews`,
+which would make every phase's level readable from the block alone instead of
+from the block plus the unnamed-phase rule - is the operator's, because a run
+never edits a constants file; it is queued in the automation tool's own
+`TODO.md`. And `agents/code-review.agent.md` still cites this repository's
+`.claude/agent-note.md` as carrying "a check on how many phases a report names",
+which was true until the section was closed at the tool's 30-day limit on
+2026.12.15 and is stale now. Neither is a file a run here may write.
 
 - [ ] Get the drawing commit's `Co-Authored-By` trailer actually written
   - **Issue**: measured 2026.11.24, and it is the one half of **What "collaborator" means here** nothing closed. That section settles the text - `Co-Authored-By: graphic-designer <noreply@anthropic.com>` - and says whoever writes the commit adds it, "a contributor committing by hand, or the automation that commits on a run's behalf". `git log --grep=graphic-designer -i` returns **0 commits**, which is the same figure the section was written to fix on 2026.11.02: the commit that created the nine `javascript-general` sheets on 2026.11.21 carries no trailer, and neither will the one carrying the seven of `javascript-elements`. So 44 sheet documents have been drawn and credited nowhere
@@ -3080,5 +3105,10 @@ the same day.
   - Graphic: `sheet.json` required, composed through the API
   - `Map` and `Set` against the plain object and the array **JS Objects** and **Arrays** already cover, so each sheet says which to reach for rather than restating either
   - From: New Cheatsheets `->` JavaScript
+- [x] Decide what becomes of the audit of whether `## Code Reviews` predicts a multi-phase turn's review level
+  - **Issue**: `.claude/agent-note.md` carried a check, written 11.14.2026, asking whether this repository's `## Code Reviews` block lets a person derive the level a turn occupying two or more phases is reviewed at. It could only be answered by a turn whose code review report named more than one phase, and in 31 days two turns came close and neither settled it: 11-14-26 was recorded as the baseline, before the automation tool's own documentation was corrected, and 11-28-26 named two phases that were alternatives for one phase rather than two the turn occupied, which the note itself says is not the pass. `Attempts` stood at 0 throughout, because the check never failed, it simply never got an answer. `node notes.mjs --stale .` named it on 12-15-26 at 31 days, past the tool's 30-day agent-note limit, so this run closed the section without carrying out its check, as a stale section is closed, and deleted it from `.claude/agent-note.md`
+  - **Goal**: The operator decides between three endings, since a run may not edit `.claude/constants.md` and the thing being audited is in the automation tool rather than here. Close it as answered, on the ground that the documentation fix of 11-14-26 landed and the mechanic held on both turns that read it. Or re-open it as a fresh agent note with a weaker pass condition, one a turn of the 11-28-26 shape would satisfy, so it can close inside 30 days. Or leave it closed and name the `User Notes` phase in `## Code Reviews` instead, which is the one step that would make every phase's level derivable without an audit at all; that step is queued in the automation tool's own `TODO.md` and is the operator's
+  - **Ending**: the first - closed as answered, on 2026.12.16, and recorded under `## Repository Records`. The mechanic is derivable without an observation, and the observation the audit waited for had a base rate of zero across the 25 reviews on record. The third ending's one step stays the operator's, because a run never edits a constants file
+  - From: version.control = null
 
 </details>
