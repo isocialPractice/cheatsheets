@@ -612,8 +612,9 @@ has a consequence a contributor meets:
   looking mis-set. A sheet written for a set should therefore be written to the
   line count that fills the set's panel - 20 to 26 lines for
   `javascript-general`, 19 to 24 for `javascript-elements`, 19 to 26 for
-  `javascript-statements`, 20 to 28 for `javascript-dom` and for
-  `javascript-versions`, and 13 to 17 for `markdown-writing`, whose panel shape
+  `javascript-statements` and for `javascript-async`, 20 to 28 for
+  `javascript-dom` and for `javascript-versions`, 19 to 25 for
+  `javascript-classes`, and 13 to 17 for `markdown-writing`, whose panel shape
   C shortens - rather than to
   whatever length the example came out at. **Each set has its own window and
   the window is its top padding's doing**: the two bounds are where the fill
@@ -627,8 +628,11 @@ has a consequence a contributor meets:
   the title, `javascript-elements` with nothing much, `javascript-statements`
   with the brand again and the title promoted to second behind it,
   `javascript-dom` with the title over a follow line that leaves the wordmark
-  last of the three, and `javascript-versions` with the follow line itself,
-  which leaves the title last - and the two checks below
+  last of the three, `javascript-versions` with the follow line itself,
+  which leaves the title last, `javascript-async` with the title and the
+  wordmark level at one cap, and `javascript-classes` with the follow line over
+  the title, which leaves the wordmark last and is the sixth and final ordering
+  of the three - and the two checks below
   read the ordering off the set's own scale rather than holding every set to
   one. `tools/test-set-compositions.mjs` carries a `TREATMENT` entry per
   composed set naming the claim its factors are chosen to make, and a new set
@@ -995,9 +999,32 @@ each of them:
 
 One more thing the sheet owes rather than the payload: the `code` array and the
 payload carry the same text, so a line written to fit the panel is a line
-written into the example. The ninth set's record in `DESIGN_LANGUAGE.md` names
-the figure that batch worked to - 93 characters, past which the panel steps the
-example's cap down and the set no longer composes clean.
+written into the example. Past the length its set allows, the panel steps the
+example's cap down, `variation.notes` says so, and the set no longer composes
+clean - which `tools/test-set-compositions.mjs` fails.
+
+**The length a set allows is a width, and a character count is a shorthand for
+it.** Each set's record names the figure that batch worked to - 93 characters
+for the ninth, 75 for the tenth - and the two differ for two reasons an author
+has to keep apart:
+
+- **The panel's own measure**, which is the set's. It is the panel column less
+  twice the leftmost line's inset, so a composition that sets its code further
+  in has less room for it: the ninth's deepest inset leaves 2832 px and the
+  tenth's leaves 2736.
+- **The glyphs the line is made of**, which are the author's. A line of
+  repeated letters is the widest a line of its length can be and a line of
+  ordinary JavaScript is nowhere near it: measured at a 53 px cap, 75 repeated
+  letters are 3073.90 px where 74 characters of
+  `const counted = new Promise(...)` are 2368.00 px. A third of real code is
+  punctuation and spaces, so a set whose stated budget is 75 characters takes a
+  written line into the low eighties - the widest the tenth set holds is 80
+  characters at 2628.10 px.
+
+So **write to the stated figure and measure the long lines rather than
+counting them.** `composeSheet` reports the step-down in `variation.notes` and
+`drawnWidth` from `api/cheatsheet/faces.mjs` answers the width of one line at a
+cap, which is the two-line probe worth keeping beside a batch in progress.
 
 ## Adding a new category
 

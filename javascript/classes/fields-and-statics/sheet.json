@@ -1,0 +1,92 @@
+{
+  "title": "Fields and Statics",
+  "subtitle": "What a class declares about itself",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "fields-and-statics",
+  "composition": "javascript-classes",
+  "code": [
+    {
+      "text": "// A class body declares fields, so an instance carries them with no constructor",
+      "role": "comment"
+    },
+    {
+      "text": "class Dial {",
+      "role": "keyword"
+    },
+    {
+      "text": "  step = 1;",
+      "role": "identifier"
+    },
+    {
+      "text": "  #angle = 0;",
+      "role": "identifier"
+    },
+    {
+      "text": "  static made = 0;",
+      "role": "identifier"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "console.log(new Dial().step, Dial.made); // 1 0",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A private field is reachable inside the class body and nowhere else",
+      "role": "comment"
+    },
+    {
+      "text": "class Gauge {",
+      "role": "keyword"
+    },
+    {
+      "text": "  #total = 0;",
+      "role": "identifier"
+    },
+    {
+      "text": "  add(n) { this.#total += n; return this; }",
+      "role": "identifier"
+    },
+    {
+      "text": "  get total() { return this.#total; }",
+      "role": "identifier"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "const gauge = new Gauge().add(2).add(3);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(gauge.total, \"#total\" in gauge); // 5 false",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A static member belongs to the class, so every instance reads one copy",
+      "role": "comment"
+    },
+    {
+      "text": "class Seat { static taken = 0; constructor() { Seat.taken += 1; } }",
+      "role": "keyword"
+    },
+    {
+      "text": "new Seat(); new Seat();",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(Seat.taken, Object.hasOwn(Seat, \"taken\")); // 2 true",
+      "role": "identifier"
+    }
+  ]
+}

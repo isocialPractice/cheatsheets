@@ -1,0 +1,93 @@
+{
+  "title": "Extending a Class",
+  "subtitle": "Where a call to super goes",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "extending-a-class",
+  "rail": "right",
+  "composition": "javascript-classes",
+  "code": [
+    {
+      "text": "// A subclass gets the parent fields and methods without restating them",
+      "role": "comment"
+    },
+    {
+      "text": "class Shape {",
+      "role": "keyword"
+    },
+    {
+      "text": "  sides = 0;",
+      "role": "identifier"
+    },
+    {
+      "text": "  describe() { return this.sides + \" sides\"; }",
+      "role": "identifier"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "class Square extends Shape { sides = 4; }",
+      "role": "keyword"
+    },
+    {
+      "text": "console.log(new Square().describe()); // 4 sides",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// super() runs the parent constructor, and this is unusable before it",
+      "role": "comment"
+    },
+    {
+      "text": "class Box { constructor(size) { this.size = size; } }",
+      "role": "keyword"
+    },
+    {
+      "text": "class Crate extends Box {",
+      "role": "keyword"
+    },
+    {
+      "text": "  constructor(size) { super(size * 2); this.packed = true; }",
+      "role": "identifier"
+    },
+    {
+      "text": "}",
+      "role": "keyword"
+    },
+    {
+      "text": "const crate = new Crate(3);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(crate.size, crate.packed); // 6 true",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// An override hides the parent method, and the parent keeps its own copy",
+      "role": "comment"
+    },
+    {
+      "text": "class Base { label() { return \"base\"; } }",
+      "role": "keyword"
+    },
+    {
+      "text": "class Loud extends Base { label() { return \"loud\"; } }",
+      "role": "keyword"
+    },
+    {
+      "text": "const loud = new Loud();",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(loud.label(), Base.prototype.label.call(loud)); // loud base",
+      "role": "identifier"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "title": "Replacing a Match",
+  "subtitle": "Writing the match back out",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "replacing-a-match",
+  "rail": "right",
+  "composition": "javascript-classes",
+  "code": [
+    {
+      "text": "// replace changes the first hit and replaceAll changes every one",
+      "role": "comment"
+    },
+    {
+      "text": "const spaced = \"a  b  c\";",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(spaced.replace(/ +/, \"-\")); // a-b  c",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(spaced.replaceAll(/ +/g, \"-\")); // a-b-c",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"x\".replace(\"x\", \"$&$&\")); // xx",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// $1 puts a captured group back, and $& puts the whole match back",
+      "role": "comment"
+    },
+    {
+      "text": "const swap = \"Doe, Jane\".replace(/(\\w+), (\\w+)/, \"$2 $1\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(swap); // Jane Doe",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"cost 40\".replace(/\\d+/, \"[$&]\")); // cost [40]",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A named group is written back as $<name>",
+      "role": "comment"
+    },
+    {
+      "text": "const iso = \"12/31\".replace(/(?<m>\\d+)\\/(?<d>\\d+)/, \"$<d>-$<m>\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(iso); // 31-12",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"12/31\".replace(/(\\d+)\\/(\\d+)/, \"$2-$1\")); // 31-12",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A function replacer is handed the match and each group, so it can compute",
+      "role": "comment"
+    },
+    {
+      "text": "const raised = \"2 and 3\".replace(/\\d/g, (hit) => Number(hit) * 10);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(raised); // 20 and 30",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"a1\".replace(/(\\w)(\\d)/, (all, a, b) => b + a)); // 1a",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"ab\".replace(/b/, (hit, at) => at)); // a1",
+      "role": "identifier"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "title": "Exporting from a Module",
+  "subtitle": "What a file offers the rest",
+  "kind": "read",
+  "language": "javascript",
+  "seed": "exporting-from-a-module",
+  "composition": "javascript-classes",
+  "code": [
+    {
+      "text": "// Read rather than run: these keywords are a syntax error in the page's sandbox",
+      "role": "comment"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A named export is the declaration with export in front of it",
+      "role": "comment"
+    },
+    {
+      "text": "export const VERSION = \"1.4.0\";",
+      "role": "keyword"
+    },
+    {
+      "text": "export function parse(text) { return text.trim(); }",
+      "role": "keyword"
+    },
+    {
+      "text": "export class Reader {}",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Or the names collected at the foot, which keeps the declarations plain",
+      "role": "comment"
+    },
+    {
+      "text": "const HOME = \"/data\";",
+      "role": "identifier"
+    },
+    {
+      "text": "function load(path) { return path; }",
+      "role": "keyword"
+    },
+    {
+      "text": "export { HOME, load };",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// as renames at the boundary, so the file keeps its own name inside",
+      "role": "comment"
+    },
+    {
+      "text": "const internalCount = 3;",
+      "role": "identifier"
+    },
+    {
+      "text": "export { internalCount as count };",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// One default per module, and it carries no name of its own",
+      "role": "comment"
+    },
+    {
+      "text": "export default function build(parts) { return parts.join(\"/\"); }",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A re-export forwards another module's name without importing it here",
+      "role": "comment"
+    },
+    {
+      "text": "export { parse as parseText } from \"./reader.js\";",
+      "role": "keyword"
+    }
+  ]
+}

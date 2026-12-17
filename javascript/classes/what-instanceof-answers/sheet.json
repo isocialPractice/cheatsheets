@@ -1,0 +1,91 @@
+{
+  "title": "What instanceof Answers",
+  "subtitle": "A question about the chain",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "what-instanceof-answers",
+  "composition": "javascript-classes",
+  "code": [
+    {
+      "text": "// instanceof walks the prototype chain, so it answers for a parent as well",
+      "role": "comment"
+    },
+    {
+      "text": "class Gadget {}",
+      "role": "keyword"
+    },
+    {
+      "text": "class Drill extends Gadget {}",
+      "role": "keyword"
+    },
+    {
+      "text": "const drill = new Drill();",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(drill instanceof Drill, drill instanceof Gadget); // true true",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// It asks about the chain and not about the constructor that made the object",
+      "role": "comment"
+    },
+    {
+      "text": "console.log(drill.constructor === Drill, drill instanceof Object); // true true",
+      "role": "identifier"
+    },
+    {
+      "text": "const bare = Object.create(null);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(bare instanceof Object); // false",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A plain function is a constructor too, so the same question works on one",
+      "role": "comment"
+    },
+    {
+      "text": "function Pen(ink) { this.ink = ink; }",
+      "role": "keyword"
+    },
+    {
+      "text": "const pen = new Pen(\"blue\");",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(pen instanceof Pen, typeof Pen); // true function",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(Pen.prototype.isPrototypeOf(pen)); // true",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Swap the prototype and the answer swaps with it, which is the whole rule",
+      "role": "comment"
+    },
+    {
+      "text": "Object.setPrototypeOf(pen, Drill.prototype);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(pen instanceof Pen, pen instanceof Drill); // false true",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(Object.getPrototypeOf(pen) === Drill.prototype); // true",
+      "role": "identifier"
+    }
+  ]
+}

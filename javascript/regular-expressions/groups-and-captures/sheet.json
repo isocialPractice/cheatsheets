@@ -1,0 +1,91 @@
+{
+  "title": "Groups and Captures",
+  "subtitle": "Reading the parts of a match",
+  "kind": "run",
+  "language": "javascript",
+  "seed": "groups-and-captures",
+  "composition": "javascript-classes",
+  "code": [
+    {
+      "text": "// A group in parentheses captures, and the match lists them after the whole",
+      "role": "comment"
+    },
+    {
+      "text": "const date = /(\\d{4})-(\\d{2})/;",
+      "role": "identifier"
+    },
+    {
+      "text": "const found = \"due 2026-12 soon\".match(date);",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(found[0], found[1], found[2]); // 2026-12 2026 12",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(found.index, found.length); // 4 3",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(found.input.length, typeof found.index); // 16 number",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// A named group lands in groups as well, which reads better than a number",
+      "role": "comment"
+    },
+    {
+      "text": "const pair = /(?<name>\\w+)=(?<text>\\w+)/;",
+      "role": "identifier"
+    },
+    {
+      "text": "const parts = \"mode=dark\".match(pair).groups;",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(parts.name, parts.text); // mode dark",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// (?: ) groups without capturing, so the numbering skips over it",
+      "role": "comment"
+    },
+    {
+      "text": "const skip = /(?:ab)+(c)/;",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"ababc\".match(skip)[1]); // c",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(\"ababc\".match(skip).length, \"ababc\".match(skip)[0]); // 2 ababc",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// matchAll walks every hit and keeps the groups the g flag drops",
+      "role": "comment"
+    },
+    {
+      "text": "const all = [...\"a=1 b=2\".matchAll(/(\\w)=(\\d)/g)];",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(all.length, all[0][1], all[1][2]); // 2 a 2",
+      "role": "identifier"
+    },
+    {
+      "text": "console.log(all.map((hit) => hit[0]).join(\",\")); // a=1,b=2",
+      "role": "identifier"
+    }
+  ]
+}

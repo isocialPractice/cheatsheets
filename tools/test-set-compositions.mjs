@@ -116,6 +116,7 @@ const SET_SIZE = {
   "markdown-writing": 4,
   "javascript-versions": 2,
   "javascript-async": 7,
+  "javascript-classes": 8,
 };
 
 /**
@@ -199,6 +200,38 @@ const TREATMENT = {
         theirs.title.cap,
         theirs.masthead.cap,
         `${other} levels its title with its wordmark too, so the tie is no longer this set's`
+      );
+    }
+  },
+  "javascript-classes": (scale) => {
+    assert.ok(scale.followLine.cap > scale.title.cap, "the follow line leads the scale");
+    assert.ok(
+      scale.title.cap > scale.masthead.cap,
+      "and the title is second in it, which puts the wordmark last of the three - the sixth " +
+        "and last ordering of them, and the one the ninth composition's record named as unused"
+    );
+    assert.ok(scale.masthead.cap > scale.leadIn.cap, "the wordmark is still a display run and not body type");
+    assert.equal(
+      scale.followLine.cap,
+      TYPE_ROLES.followLine.cap,
+      "the run that leads is at the artwork's own cap, which is the one figure of this scale that does not move"
+    );
+    const caps = [scale.leadIn, scale.masthead, scale.title, scale.followLine].map((role) => role.cap);
+    assert.deepEqual(
+      caps.slice(1).map((cap, index) => cap - caps[index]),
+      [14, 14, 14],
+      "and the four are evenly spaced, an eighth of the anchor apart at every step"
+    );
+    // The ordering is the treatment, and the eighth composition takes the same
+    // four caps in a different order - so the case is not finished until the two
+    // are shown apart. A second composition that put the wordmark last under a
+    // leading follow line would make this one's claim false while every figure
+    // in its table stayed right.
+    for (const other of COMPOSED.filter((id) => id !== "javascript-classes")) {
+      const theirs = compositionNamed(other).theme.scale;
+      assert.ok(
+        !(theirs.followLine.cap > theirs.title.cap && theirs.title.cap > theirs.masthead.cap),
+        `${other} draws the same ordering, so it is no longer this set's`
       );
     }
   },
@@ -1232,5 +1265,5 @@ test("every JavaScript set and every set since alternates its rail in catalog or
     });
   }
   assert.deepEqual(wrong, []);
-  assert.equal(right, 25, "23 of the 51 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
+  assert.equal(right, 29, "27 of the 59 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
 });
