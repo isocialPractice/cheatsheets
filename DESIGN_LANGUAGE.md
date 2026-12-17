@@ -1508,11 +1508,12 @@ second on the right, the third on the left, and so on, so a set laid out on a
 profile grid varies within itself as well as against the sets beside it. Each
 composition therefore has two sides, its record and that record with the three
 divisions reflected, as **Composition regions** describes, and every other
-figure of the composition is the same on both. All seven JavaScript sets
-alternate, the eleven `javaScriptArrays` sheets included, which puts 23 of the
-51 on the right: 5 of the arrays set, 4 of `javascript-general`, 3 of
+figure of the composition is the same on both. All eight JavaScript sets
+alternate, the eleven `javaScriptArrays` sheets included, which puts 27 of the
+59 on the right: 5 of the arrays set, 4 of `javascript-general`, 3 of
 `javascript-elements`, 4 of `javascript-statements`, 3 of `javascript-dom`, 1
-of `javascript-versions` and 3 of `javascript-async`. The four
+of `javascript-versions`, 3 of `javascript-async` and 4 of
+`javascript-classes`. The four
 `markdown-writing` sheets alternate too, so 2 of them are on the right. The
 seventeen `html-css` sheets name no side and keep the left.
 
@@ -1544,6 +1545,7 @@ that names one.
 | `markdown-writing` | The four **Writing Markdown** sheets | 2026.12.02 | Citron on pine, set in Markdown |
 | `javascript-versions` | The two **JS Versions** sheets | 2026.12.07 | Periwinkle on umber, the follow line leading |
 | `javascript-async` | The seven **JS Async** and **JS Collections** sheets | 2026.12.15 | Rose on teal, the title level with the wordmark |
+| `javascript-classes` | The eight **JS Classes**, **JS Regular Expressions** and **JS Modules** sheets | 2026.12.17 | Tangerine on cerulean, the follow line over the title |
 
 **The heading counts nothing on purpose.** It read *The three* until 2026.11.24,
 when a fourth set made it wrong - and the heading is what
@@ -1592,9 +1594,9 @@ at 126 and the subtitle and lead-in at 112, and `follow-line` is absent from the
 DOM of both sheets; the foot of the sheet is `footer-lockup`, a 3312 x 336
 raster in a fixed slot that no cap and no inset reaches.
 
-That is a property of the brand rather than of any one composition. All nine
-record a `followLine` cap - 154, 154, 140, 154, 126, 140, 126, 154 and 126, in
-the order the sets were drawn - and none of the nine draws one while the strip
+That is a property of the brand rather than of any one composition. All ten
+record a `followLine` cap - 154, 154, 140, 154, 126, 140, 126, 154, 126 and 154,
+in the order the sets were drawn - and none of the ten draws one while the strip
 is placeable. So the cap governs exactly three cases, each of them real:
 
 | When the follow line is drawn | Why |
@@ -2946,6 +2948,7 @@ is the plainest reading of *how far from grey is this*.
 | `markdown-writing` | `#0F2B18` | 14.9 | 18.5 | 150 | 18.53 |
 | `javascript-versions` | `#30220B` | 14.4 | 17.1 | 78 | 17.08 |
 | `javascript-async` | `#003938` | 20.9 | 17.5 | 194 | 17.47 |
+| `javascript-classes` | `#003C54` | 23.2 | 20.7 | 249 | 20.73 |
 
 Read the chroma column and the old sentence does not survive it. The umber is
 at **17.1**, which is **2.30 times** the graphite `#1B1F29`'s 7.4 - the lowest
@@ -3140,18 +3143,25 @@ this one is centred because no other half step is as close.
 | Its cap | 154 | 154 |
 | What the tagline measures there | 2797.27 | 2797.27 |
 
-**The one inset of the eight that moves, and the follow line leading the scale
-is the whole of why.** At the artwork's own six steps the run would start at 576
+**The only inset this composition moves, and the follow line leading the scale
+is the whole of why.** It read *the one inset of the eight that moves* until
+2026.12.17, which was never true: the fourth composition moved this same inset
+to four steps for the same reason, and its own record says so two sections
+above. At the artwork's own six steps the run would start at 576
 px - the mark square's 288 plus the inset - and its region would be the canvas
 less that and the right margin, 2736 px. The tagline measures 2797.27 px at 154,
 so the composer would step the run down to 150, where it measures 2724.62. A
 composed set has to compose with nothing stepped down, so the figure the scale
 names has to be the figure drawn.
 
-Four steps is the widest inset that draws it. Five leaves the run 2784 px, which
-is 13.27 short; four leaves 2832 px and 34.73 px of slack. The fourth
-composition bought room for its follow line by moving this same inset outward,
-and this is the same trade read the other way.
+Four steps is the widest **whole** step that draws it. Five leaves the run 2784
+px, which is 13.27 short; four leaves 2832 px and 34.73 px of slack. The
+qualifier was missing until 2026.12.17, when the tenth composition took four and
+a half: that leaves 2808 px and 10.73 px of slack, so the half step is the
+finest division of the grid that still clears this run, and the sentence as it
+stood would have refused a figure the catalog now draws. The fourth composition
+bought room for its follow line by moving this same inset outward, and this is
+the same trade read the other way.
 
 The recorded composition does step this run down, from 154 to 150, and so does
 every sheet drawn in it - which is on record rather than a defect: those sheets
@@ -3307,8 +3317,9 @@ and the eighth 21.0, so this is the closest any two grounds in this catalog
 stand - the pine is the one it is nearest. Eight dark grounds inside a band
 twelve L\* units wide is a crowded space, and the honest reading is that the
 hue is new and the distance is modest. What buys even that much is lightness:
-at L\* 20.9 this is the lightest ground the catalog draws, against the pine's
-14.9, and the two would be nearer still at one lightness.
+at L\* 20.9 this was the lightest ground the catalog drew until the tenth's
+cerulean reached 23.2, against the pine's 14.9, and the two would be nearer
+still at one lightness.
 
 It is a colour and not a neutral, at a chroma of 17.5 - level with the umber's
 17.1 and well clear of the graphite's 7.4. **Neutral or colour, and the figure
@@ -3485,6 +3496,264 @@ already states for the kerning shapes.
 Measured on 2026.12.15, the seven compose at 81.38 to 87.87 px of spacing, a
 span of 6.49 px against the half step the set-wide check allows, and 0.852 to
 0.920 of fill, with every title at 154, every subtitle at 112, and no display
+run stepped down.
+
+### javascript-classes: tangerine on cerulean, the follow line over the title
+
+The three **JS Classes**, three **JS Regular Expressions** and two **JS Modules**
+sheets of the `javascript` category, taken as one batch and so as one set - the
+tenth, and the first here to be drawn for three subjects at once. What the three
+have in common is a declaration somebody else's code has to fit: a class says
+what its instances carry, a pattern says what a string must look like, and a
+module says what is visible outside it. That is what the composition is drawn
+around. A sheet about a declaration is one of a series before it is a claim of
+its own, so the series' own line leads the type scale and the sheet's name is set
+under it.
+
+#### The palette, and the ratio each pairing is drawn at
+
+Chosen with the `html-css-style-color-guide` skill alongside
+`graphic-designer`, against the published site's tokens and the nine sets
+already drawn, and measured by `assertReadable` before a sheet composes.
+
+| Role | Colour | On | Reaches |
+| --- | --- | --- | --- |
+| `navy`, the ground and the ink on paper | `#003C54` | `#FFFFFF` | 11.84:1 |
+| `white`, the paper | `#FFFFFF` | `#003C54` | 11.84:1 |
+| `green`, the accent | `#E87828` | `#FFFFFF` | 2.94:1 |
+| `greenOnWhite`, the substitution | `#C05400` | `#FFFFFF` | 4.66:1 |
+| `heading`, display type on paper | `#1E2A32` | `#FFFFFF` | 14.66:1 |
+
+**The first ground in the fifty-two degrees between the slate of the fourth and
+the graphite of the fifth.** At a hue of 249 the cerulean sits in the widest arc
+of the cool half this catalog leaves unoccupied - the other nine grounds are at
+78, 150, 194, 227, 279, 281, 296, 296 and 297, so the arc runs from the fourth's
+227 to the fifth's 279 and the sixth's midnight at 281 closes nothing - and the
+guide's background rule allows it without argument, so nothing here is held down
+the way the eighth's umber is.
+
+**Its distance from the nearest ground drawn is 17.8 by CIE76**, the sixth's
+midnight at 17.77 with the fourth's slate the same figure at 17.80, which is
+roomier than four of the seven nearest-neighbour distances already on record and
+tighter than three. The ninth's teal is the third nearest at 18.0, and there the
+separation is the hue's rather than the lightness's: at L\* 23.2 this is the
+lightest ground the catalog draws, against the ninth's 20.9, and with those 2.3
+taken out the two still stand 17.8 apart on chroma and hue. It is a colour and not a neutral, at a chroma of 20.7 -
+above every ground but the indigo the first two sets share and the navy of the
+third - and **Neutral or colour, and the figure that decides it** above carries
+its row, measured rather than described.
+
+**The accent is a tangerine twelve degrees off the ground's exact complement
+rather than on it.** The complement of a 249 degree cerulean is a 69 degree
+amber and the third composition already draws one at 77, so the accent is taken
+round to 57 instead, which is the middle of the one gap the catalog's four hot
+accents leave - they sit at 14, 41, 77 and 98. At 28.1 from the nearest accent
+drawn, the fifth's coral, it sits sixth of the eight accents this catalog can
+rank that way.
+
+**At a chroma of 71.0 it is also the most saturated accent here**, above the
+arrays set's own green at 61.6 and the seventh's citron at 59.7, and the figure is
+stated rather than left to be measured because it is the one place this palette
+sits at an extreme. The guide keeps a bright pink and a neon out of an accent
+and an orange at full chroma is neither. The tangerine rail is the one coloured
+column of each sheet, and the tangerine divider and the pair of bars flanking
+the title carry it across. The display ink on paper takes the ground's cast.
+
+**The substitution is live here as in every palette before it.** The tangerine
+reaches 2.94:1 on the paper, under both floors, so on white it carries fills and
+nothing a reader has to read. `#C05400` is the same tangerine darkened until it
+clears the text floor, at 4.66:1, and it is darkened rather than re-chosen: at a
+chroma of 70.9 it keeps the accent's own saturation to a tenth of a point
+instead of arriving as a brown.
+
+The six inks of the code panel, each measured on the `#003C54` ground:
+
+| Role | Colour | Reaches |
+| --- | --- | --- |
+| `plain` | `#EAF1F6` | 10.38:1 |
+| `comment` | `#9CAFB8` | 5.21:1 |
+| `identifier` | `#F6BC8E` | 7.05:1 |
+| `keyword` | `#7CC8F7` | 6.46:1 |
+| `string` | `#A6E084` | 7.67:1 |
+| `number` | `#CBB2F6` | 6.33:1 |
+
+`plain` and `comment` are the ground's own hue, lightened to near paper and to
+the middle, so the panel reads as one surface; `plain` is not `#FFFFFF`, for the
+reason no composed set's is.
+
+The identifier is the accent's own light tint, as the eighth's is, and the other
+three are a sky, a lime and a lilac. **What that buys is the one thing a six ink
+panel is for, and no palette here has had it for both pairs at once**: the two
+roles a reader confuses most often are `identifier` against `keyword` and
+`string` against `number`, and both pairs stand 174 degrees apart, which is six
+degrees off a half turn of the wheel. The reason it is available at all is the accent: an orange tint
+is a warm ink, so the three built away from it have the whole cool half to
+spread over, where a palette with a cool accent has to put its warm roles in the
+narrow band the guide leaves between a yellow and a pink. They spread over 5.21
+to 10.38:1, and the closest pair of the six is `plain` against `comment` at 24.9
+by CIE76.
+
+#### The type scale, and the last ordering of its three display runs
+
+| Role | Factor | Cap | Recorded cap | Stem share | Stem | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| `leadIn` | 1 | 112 | 112 | 0.125 | 14 | 400 |
+| `masthead` | 1.125 | 126 | 220 | 0.086 | 11 | 300 |
+| `title` | 1.25 | 140 | 141 | 0.128 | 18 | 400 |
+| `followLine` | 1.375 | 154 | 154 | 0.123 | 19 | 400 |
+
+**The follow line over the title over the wordmark, which is the sixth and last
+of the orderings.** The ninth composition's record named this one as the only
+one left unused, and this is it. Five had been drawn and two ties had - the
+seventh levels its masthead with its follow line, the ninth its title with its
+wordmark - so what remained was the follow line leading with the sheet's own
+name under it rather than the brand's.
+
+The scale spans 112 to 154, which the eighth and the ninth also span, and the
+four sit at 112, 126, 140 and 154: evenly spaced, an eighth of the anchor apart
+at every step, which only the eighth also is. That is deliberate rather than
+unimaginative. Two compositions now lead with the follow line, they take the
+same four caps, and which of the title and the wordmark sits under it is the
+whole of what tells them apart - so the scale is held still and the ordering is
+left to carry the difference.
+
+The title at 140 is a single pixel under the artwork's own 141 - the cap
+`javascript-elements` and `markdown-writing` also draw, and the nearest to the
+artwork's any composed set takes - and all eight titles are drawn at it. The
+longest, `What instanceof Answers`, measures 2186.06 px in the 2736 px the bars
+leave, and the longest subtitle, `What a class declares about itself`, measures
+2320.22 px at 112.
+
+#### The grid, and the steps it conserves
+
+| Moved | Recorded | Here | Where the steps went |
+| --- | --- | --- | --- |
+| Masthead band | 11 steps | 10 | one to the code field |
+| Heading band | 14 steps | 14 | unmoved |
+| Code band | 42 steps | 43 | the one the masthead gave |
+| Divider band | 1 step | 1 | unmoved |
+| Footer band | 7 steps | 7 | unmoved |
+| Spine column | 5 steps | 5 | unmoved |
+| Panel column | 64 steps | 64 | unmoved |
+| Right margin | 6 steps | 6 | unmoved |
+
+**The band that can spare a step is the one whose run came down furthest, and
+here that is not the heading band.** This title is a pixel under the artwork's
+own, so the band that held the artwork's stack still holds it and has nothing to
+spare. The wordmark is the run that moved: at
+126 against the artwork's 220 the masthead band is carrying 94 px of cap it no
+longer draws, and one step of that goes to the code field. The sixth
+composition reads the same way at three times the size - three steps out of the
+masthead, the heading band left alone - and this is the smallest move of that
+shape the catalog makes.
+
+Every column is the artwork's own. That is the third record here that moves no
+column at all, after the seventh's and the ninth's, and the reason is the same
+one the ninth gives: this composition is told apart by its colour, by an
+ordering nothing else has drawn and by a bar pair wide enough to read as a
+direction, and a grid rearranged on top of those would be a fourth change
+competing with the three.
+
+The bars flanking the title are seven steps long, which no composition here
+draws - the artwork's own is nine, the eighth's eight and the ninth's six - and
+**the pair is thick over thin, which is the ninth's inverted and the artwork's
+own restored**. **The bars flanking the title, and what a pair has to differ
+by** above fixes the floor at 12 px, because a drawn row at the narrowest width
+the page draws is 10.11 sheet px; this pair is three quarters of a step over
+`FLOORS.accentOnPaper`, 36 over 20, a difference of 16 px. A longer bar is a
+shorter measure, so the seven steps leave 2736 px - 19.54 times the 140 px cap,
+where the artwork's 2544 is 18.04 times its 141.
+
+#### The display stack, and the descender each gap clears
+
+The stack is placed two whole steps into the band, which is the deepest inset
+any composition here draws and the bar above the title is what asks for it. A
+bar of three quarters of a step set a step clear of the title's ink needs 48 px
+of band above that ink before it is drawn at all, and the record's own advice
+under **The bars flanking the title** is to leave a half step of paper over it
+so that it reads as the title's bracket rather than as the masthead's lower
+lip. Two steps leaves a whole step of paper there, and 12 px between the bar's
+underside and the ink.
+
+| Run | Ink top | Cap | Baseline | Gap below |
+| --- | --- | --- | --- | --- |
+| Title | 576 | 140 | 716 | 80.43 |
+| Subtitle | 796.43 | 112 | 908.43 | 64.34 |
+| Lead-in | 972.77 | 112 | 1084.77 | - |
+
+The lead-in's own descender reaches 1118.88 against a band foot at 1152, so the
+clearance is 33.12 px - the figure `javascript-elements` leaves, and roomier than
+the ninth composition's 23.08. That is what a band left at the artwork's own
+fourteen steps buys for a title a pixel under the artwork's own: the stack can be
+set two steps in and still clear the foot by two thirds of a step.
+
+The masthead lockup starts two and a half steps down, which centres it to within
+2 px in a band this composition shortened by one: 480 px of band, a 242 px
+lockup, 120 above and 118 below. The ninth centres its lockup in a band it did
+not move; this one takes the single step a 126 px wordmark can spare and still
+centres what is left.
+
+**One inset moves, and this is the third composition to move it** - the fourth
+brought it to four steps for its own follow line and the eighth to four steps
+for a leading one. A display run may lead the scale only if the room for it is
+found, which is the lesson the eighth's record sets out at length: at the
+artwork's own six steps from the mark square the follow line is set in 2736 px
+and measures 2797.27 px at a 154 px cap, so the composer steps it down and the
+set fails the clean
+compose every composed set has to pass. The eighth brought the inset to four
+steps, which leaves the run 2832 px. This one brings it to four and a half,
+which leaves 2808 px and 10.73 px of slack - the only inset the catalog draws at
+a half step, and the smallest slack it draws one at. The reason to take it
+rather than the eighth's four is that two compositions leading with this run
+should not share the figure that lets them: four steps is the room a 154 px
+follow line needs, and four and a half is the room it fits in.
+
+#### The panel's freedom, narrowed
+
+| What varies | Recorded range | Here | In steps |
+| --- | --- | --- | --- |
+| The code panel's top padding | 37 to 152 px | 96 to 144 | 2 to 3 |
+| The leftmost code line's inset | 85 to 414 px | 120 to 168 | 2.5 to 3.5 |
+| The code line spacing | 56 to 116 px | 72 to 96 | 1.5 to 2 |
+
+**This is the only composition to leave both the padding and the inset a whole
+step of freedom**, and the eight sheets are why: three subjects rather than one
+or two, so a class body, a pattern listing and a module's export list are
+composed by the same set and do not want the same figure. The eighth leaves its
+padding a whole step and its inset a half; the third leaves its inset a whole
+step and its padding a half. The top padding runs from two steps to three,
+reaching the three steps that only `javascript-elements` also reaches; the left
+inset runs from two and a half to three and a half, measured from the panel's
+left edge, reaching the three and a half `javascript-dom` also reaches from half
+a step shallower, and it is the inset that the width budget below pays for. The
+line spacing is every other
+composed set's, which is not a choice: the recorded range is 56 to 116 px, so
+the only bounds that are whole half steps inside it are 1.5 and 2.
+
+Measured by composing a probe document at every length from sixteen rows to
+thirty and reading `variation.notes`, the window is 19 to 25 rows: at eighteen
+the 85% fill floor stops being reachable, and at twenty-six the lines fall under
+the 72 px spacing floor. The set is written in the middle of it, and every one
+of the eight is 21 rows, against the ninth's 22.
+
+**A code line here is held to a width rather than to a character count**, and
+the width is what the deep inset costs. The panel leaves 3072 px less twice the
+leftmost line's inset, so a line is set in 2736 px at the inset's far end and
+2832 px at its near one, against the ninth set's 2832 and 2880. Write to the far
+end, because a seed chooses the inset.
+
+A character count is a shorthand for that width, and the shorthand depends on
+the glyphs a line is made of. Measured at this set's 53 px cap: 75 repeated
+letters are 3073.90 px and far over; a dense line of code crosses 2784 px at 76
+characters; and the widest line these eight sheets hold is an 80 character
+comment at 2628.10 px, well inside. **75 is the figure to write to and the width
+is the figure to measure**, which is what the eight were - `drawnWidth` in
+`api/cheatsheet/faces.mjs` answers one line at one cap, and `variation.notes`
+says so afterwards if a line went over.
+
+Measured on 2026.12.17, the eight compose at 85.27 to 88.63 px of spacing, a
+span of 3.36 px against the half step the set-wide check allows, and 0.851 to
+0.885 of fill, with every title at 140, every subtitle at 112, and no display
 run stepped down.
 
 ### Composition shapes

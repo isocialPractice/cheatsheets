@@ -2268,8 +2268,9 @@ const NINTH_LANGUAGE = {
   // **It is a colour and not a neutral**, at a chroma of 17.5 - level with the
   // umber's 17.1, which **Neutral or colour, and the figure that decides it**
   // records as this catalog's first warm colour, and well clear of the
-  // graphite's 7.4. It is also the lightest ground the catalog draws, at L*
-  // 20.9 against the pine's 14.9, which is what buys the distance from it.
+  // graphite's 7.4. It was the lightest ground the catalog drew until the
+  // tenth's cerulean reached 23.2, at L* 20.9 against the pine's 14.9, which is
+  // what buys the distance from it.
   //
   // The accent is a rose at a hue of 14, which is the teal's own complement to
   // within a degree, so the 60-30-10 split the guide asks for is a cool ground,
@@ -2405,6 +2406,349 @@ const NINTH_LANGUAGE = {
   floors: { ...FLOORS },
 };
 /**
+ * The factor each role of the tenth composition's scale takes the anchor at.
+ *
+ * **The follow line over the title over the wordmark, which is the last of the
+ * six orderings of the three display runs.** The ninth composition's record
+ * named it as the one left unused, and this is it: the eighth leads with the
+ * follow line and puts the wordmark second, so what was never drawn is the
+ * follow line leading with the title under it.
+ *
+ * The set is why. Three subjects - **JS Classes**, **JS Regular Expressions**
+ * and **JS Modules** - whose common subject is a declaration somebody else's
+ * code has to fit: a class says what its instances carry, a pattern says what a
+ * string must look like, a module says what is visible outside it. A sheet
+ * about a declaration is one of a series before it is a claim of its own, so
+ * the series' own line leads and the sheet's name sits under it.
+ *
+ * The scale spans 112 to 154, which the eighth and the ninth also span, and the
+ * four sit at 112, 126, 140 and 154 - evenly spaced, an eighth of the anchor
+ * apart at every step, which only the eighth is as well. That is deliberate:
+ * two compositions lead with the follow line, they take the same four caps, and
+ * which of the title and the wordmark sits under it is the whole of what tells
+ * them apart.
+ */
+const TENTH_FACTORS = { leadIn: 1, masthead: 1.125, title: 1.25, followLine: 1.375 };
+
+/**
+ * The tenth composition's type scale: the anchor at the four factors above.
+ *
+ * Derived exactly as {@link THIRD_SCALE} and the six scales after it are, for
+ * the reason each of them gives: a cap written down beside a factor is a second
+ * claim that can disagree with the first.
+ */
+const TENTH_SCALE = Object.fromEntries(
+  Object.entries(TENTH_FACTORS).map(([role, factor]) => {
+    const cap = ANCHOR_CAP * factor;
+    return [
+      role,
+      {
+        cap,
+        stem: Math.round(cap * TYPE_ROLES[role].stemShare),
+        stemShare: TYPE_ROLES[role].stemShare,
+        fontWeight: TYPE_ROLES[role].fontWeight,
+      },
+    ];
+  })
+);
+
+/**
+ * The heading band of the tenth composition: the artwork's own fourteen steps.
+ *
+ * **Nothing here needed a step.** The title is set at 140, a single pixel under
+ * the artwork's own 141, so the stack this band has to hold is the artwork's
+ * stack to within a pixel and the band that held it still holds it. The step
+ * this composition moves comes out of the masthead instead, where a wordmark at
+ * 126 against the artwork's 220 leaves room that nothing is using.
+ */
+const TENTH_HEADING = { y: STEP * 10, height: STEP * 14 };
+
+/**
+ * Where the tenth composition's masthead lockup starts.
+ *
+ * **Two and a half steps, which centres the lockup to within 2 px in a band one
+ * step shorter than the artwork's.** The band is 480 px and the lockup is 242
+ * px tall, so there are 238 px of paper to divide: 120 above leaves 118 below.
+ * The eighth composition centres its lockup in a band it shortened by two steps
+ * and the ninth centres its in a band it did not move at all; this one takes the
+ * single step a 126 px wordmark can spare and still centres what is left.
+ */
+const TENTH_LOCKUP_TOP = STEP * 2.5;
+
+/**
+ * The three display runs of the tenth composition's heading band.
+ *
+ * The same stack {@link STACK} builds, placed two whole steps into the band.
+ * That inset is the deepest any composition here draws, and it is the bar above
+ * the title that asks for it: a bar of three quarters of a step, set a step
+ * clear of the title's ink, needs 48 px of band above the ink top before it is
+ * drawn at all, and **The bars flanking the title, and what a pair has to
+ * differ by** in `DESIGN_LANGUAGE.md` asks for a half step of paper over it so
+ * that it reads as the title's bracket rather than as the masthead's lower lip.
+ * Two steps leaves a whole step of paper there and 33.12 px under the stack.
+ */
+const TENTH_STACK = (() => {
+  const titleInkTop = TENTH_HEADING.y + STEP * 2;
+  const titleBaseline = titleInkTop + TENTH_SCALE.title.cap;
+  const subtitleInkTop = titleBaseline + GAP_BELOW(TENTH_SCALE.title.cap);
+  const subtitleBaseline = subtitleInkTop + ANCHOR_CAP;
+  const leadInInkTop = subtitleBaseline + GAP_BELOW(ANCHOR_CAP);
+  return {
+    titleInkTop,
+    titleBaseline,
+    subtitleInkTop,
+    subtitleBaseline,
+    leadInInkTop,
+    leadInBaseline: leadInInkTop + ANCHOR_CAP,
+  };
+})();
+
+/**
+ * The bars flanking the tenth composition's title: the ninth's direction
+ * inverted, and the artwork's own restored.
+ *
+ * The ninth composition is the first composed set to draw a pair a record may
+ * call a direction, at `FLOORS.accentOnPaper` over three quarters of a step -
+ * thin over thick, which is the artwork's own 45 over 20 the other way round.
+ * This pair is 36 over 20, a difference of 16 px, so it clears the same 12 px
+ * floor and reads the artwork's way: thick over thin.
+ *
+ * Seven steps long, which no composition here draws - the artwork's own is nine,
+ * the eighth's eight and the ninth's six. The measure is the canvas less a bar
+ * and a gutter either side, so a longer bar is a shorter measure: this one
+ * leaves 2736 px, which is 19.54 times the 140 px cap where the artwork's 2544
+ * is 18.04 times its 141. A title a pixel under the artwork's own is therefore
+ * set in a measure four steps longer, and that is what the shorter bar buys.
+ */
+const TENTH_BAR = { width: STEP * 7, gutter: STEP * 2 };
+
+/**
+ * The inset the tenth composition's follow line is drawn from the mark square
+ * at, and the third time a composition moves this one.
+ *
+ * **A display run may lead the scale only if the room for it is found**, which
+ * is the lesson the eighth composition's record states at length: at the
+ * artwork's own six steps the tagline is set in 2736 px and measures 2797.27 px
+ * at a 154 px cap, so the composer steps it down and the set fails the clean
+ * compose every composed set has to pass. The eighth brought the inset to four
+ * steps, which leaves the run 2832 px.
+ *
+ * This composition leads with the same cap and brings the inset in to four and a
+ * half steps instead, which leaves 2808 px - 10.73 px of slack over the run's
+ * own measure. It is the only inset the catalog draws at a half step and the
+ * smallest slack it draws one at, and the reason to take it rather than the
+ * eighth's four is
+ * that the two compositions that lead with this run should not share the figure
+ * that lets them: the eighth's four steps is the room a 154 px tagline needs,
+ * and four and a half is the room it fits in.
+ */
+const TENTH_FOLLOW_LINE_INSET = STEP * 4.5;
+
+/**
+ * The tenth composition's footer slot, derived the way the five before it are.
+ *
+ * It comes out at the recorded 3312 px, because this composition keeps the
+ * artwork's six step right margin. The derivation is kept rather than the
+ * figure, for the reason {@link FOOTER_SLOT} gives at length: the mark sits
+ * flush on the trim only while the slot is no wider in aspect than the strip,
+ * and that is a property of the strip.
+ */
+const TENTH_FOOTER_SLOT = (() => {
+  const height = STEP * 7;
+  const aspect = FOOTER_LINKS.width / FOOTER_LINKS.height;
+  return { x: 0, y: STEP * 68, width: Math.floor((aspect * height) / STEP) * STEP, height };
+})();
+
+/**
+ * The tenth composition's design language record.
+ *
+ * A delta over `SHEET_LANGUAGE`, as the seven composed records before it are.
+ *
+ * | Moved | Recorded | Here | Where the steps went |
+ * | --- | --- | --- | --- |
+ * | Masthead band | 11 steps | 10 | one to the code field |
+ * | Code band | 42 steps | 43 | the one the masthead gave |
+ *
+ * **The one band that can spare a step is the one whose run came down
+ * furthest.** The wordmark is at 126 against the artwork's 220, so the masthead
+ * band is holding 94 px of cap it no longer carries; the heading band is holding
+ * a title a single pixel under the artwork's own and cannot spare anything. The
+ * sixth composition reads the same way at three times the size - it takes three
+ * steps out of the masthead and leaves the heading band alone - and this is the
+ * smallest move of that shape the catalog makes.
+ *
+ * Every column is the artwork's own, which the seventh and the ninth can also
+ * say. The total holds at 75 steps either way.
+ */
+const TENTH_LANGUAGE = {
+  ...SHEET_LANGUAGE,
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`, as every composed set's is, and measured by
+  // `assertReadable` before a sheet composes; the ratios are in
+  // `DESIGN_LANGUAGE.md` under this composition's record.
+  //
+  // **The first ground in the fifty-two degrees between the slate of the fourth
+  // and the graphite of the fifth**, at a hue of 249, which is the widest arc
+  // of the cool half the catalog leaves unoccupied - the sixth's midnight at
+  // 281 sits two degrees past the graphite and closes nothing. It is 17.8 by
+  // CIE76 from the nearest ground drawn, the sixth's midnight at 17.77, with
+  // the fourth's slate the same figure at 17.80, which is roomier than four of
+  // the seven nearest-neighbour distances already on record and tighter than
+  // three.
+  //
+  // It is also **the lightest ground the catalog draws**, at L* 23.2 against
+  // the ninth's 20.9, and the ninth's teal is the third nearest at 18.0, where
+  // the lightness is not what buys the distance: with the 2.3 of L* between
+  // them taken out the two still stand 17.8 apart on chroma and hue, so the
+  // separation there is the hue's. A cerulean
+  // is a cool colour and the guide's background rule allows it without
+  // argument, so nothing here is held down the way the eighth's umber is.
+  //
+  // The accent is a tangerine at a hue of 57, twelve degrees off the ground's
+  // exact complement rather than on it - the complement is a 69 degree amber
+  // and the third composition already draws one at 77. At 28.1 from the nearest
+  // accent drawn, the fifth's coral, it is sixth of the eight accents the
+  // catalog can rank that way, and at a chroma of
+  // 71.0 it is the most saturated of them all - above the arrays set's own
+  // green at 61.6 and the seventh's citron at 59.7: the guide keeps a bright
+  // pink and a neon out
+  // of an accent and an orange at full chroma is neither, but the figure is
+  // stated here rather than left to be measured, because it is the one place
+  // this palette sits at an extreme of the catalog. The display ink on paper
+  // takes the ground's cast.
+  colors: {
+    navy: "#003C54",
+    white: "#FFFFFF",
+    green: "#E87828",
+    heading: "#1E2A32",
+    // The substitution, live here as it is in all seven palettes before it: the
+    // accent reaches 2.94:1 on the paper, under both floors, so on white it
+    // carries fills and nothing a reader has to read. This is the same tangerine
+    // darkened until it clears the text floor, at 4.66:1, and it keeps the
+    // accent's own chroma to a tenth of a point rather than arriving as a brown.
+    greenOnWhite: "#C05400",
+  },
+  // The six inks of the code panel, each measured on the cerulean. Plain and
+  // comment are the ground's own hue, one lightened to near-paper and one to the
+  // middle, so the panel still reads as one surface; plain is not `#FFFFFF`, for
+  // the reason no composed set's is - a long listing set in pure white on a dark
+  // ground haloes.
+  //
+  // The identifier is the accent's own light tint, as the eighth's is, and the
+  // other three are a sky, a lime and a lilac. What that buys is the one thing
+  // a six ink panel is for: identifier against keyword stands 174 degrees from
+  // it and string against number the same 174, so both of the pairs a reader
+  // tells apart most often are six degrees off a half turn of the wheel, which
+  // no palette here has managed for both at once. They spread over 5.21 to
+  // 10.38:1, and the closest pair of the six is plain against comment at 24.9
+  // by CIE76.
+  syntax: {
+    plain: "#EAF1F6",
+    comment: "#9CAFB8",
+    identifier: "#F6BC8E",
+    keyword: "#7CC8F7",
+    string: "#A6E084",
+    number: "#CBB2F6",
+  },
+  // The bands: the masthead gives one step and the code field takes it. The
+  // heading, the divider and the footer are the artwork's own.
+  bands: {
+    masthead: { y: 0, height: STEP * 10, steps: 10 },
+    heading: { y: TENTH_HEADING.y, height: TENTH_HEADING.height, steps: 14 },
+    code: { y: STEP * 24, height: STEP * 43, steps: 43 },
+    divider: { y: STEP * 67, height: STEP, steps: 1 },
+    footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
+  },
+  // The columns are the artwork's own, every one of them.
+  divisions: { ...SHEET_LANGUAGE.divisions },
+  rules: {
+    width: TENTH_BAR.width,
+    gap: STEP,
+    // Thick over thin, 36 over 20, which is the ninth's pair the other way round
+    // and the artwork's own direction restored. The upper bar is set a whole
+    // step above the title's ink top, so a 36 px bar still leaves 12 px of paper
+    // between its underside and the ink; the lower sits half a step under the
+    // baseline, as every composed pair but the third's and the seventh's does -
+    // those two leave it above the baseline, the seventh by keeping the
+    // artwork's own figure. {@link TENTH_BAR} says why the pair is a direction
+    // and what the seven steps cost.
+    upper: { height: STEP * 0.75, y: TENTH_STACK.titleInkTop - STEP },
+    lower: { height: FLOORS.accentOnPaper, y: TENTH_STACK.titleBaseline + STEP / 2 },
+    gutter: TENTH_BAR.gutter,
+    measure: SHEET_LANGUAGE.canvas - 2 * (TENTH_BAR.width + TENTH_BAR.gutter),
+  },
+  // The five fixed runs. The lockup is placed from its own top, as the five
+  // compositions before it are, and here that lands it centred in a band one
+  // step shorter than the artwork's. The follow line keeps the artwork's
+  // baseline and the artwork's cap - the one figure of this scale that does not
+  // move - and the inset below is brought in so that it is drawn at it.
+  runs: {
+    wordmark: {
+      inkTop: TENTH_LOCKUP_TOP,
+      cap: TENTH_SCALE.masthead.cap,
+      baseline: TENTH_LOCKUP_TOP + TENTH_SCALE.masthead.cap,
+      left: SHEET_LANGUAGE.runs.wordmark.left,
+      width: SHEET_LANGUAGE.runs.wordmark.width,
+    },
+    title: {
+      inkTop: TENTH_STACK.titleInkTop,
+      cap: TENTH_SCALE.title.cap,
+      baseline: TENTH_STACK.titleBaseline,
+      width: SHEET_LANGUAGE.runs.title.width,
+    },
+    subtitle: {
+      inkTop: TENTH_STACK.subtitleInkTop,
+      cap: ANCHOR_CAP,
+      baseline: TENTH_STACK.subtitleBaseline,
+    },
+    leadIn: {
+      inkTop: TENTH_STACK.leadInInkTop,
+      cap: ANCHOR_CAP,
+      baseline: TENTH_STACK.leadInBaseline,
+      left: SHEET_LANGUAGE.divisions.spine.x + SHEET_LANGUAGE.divisions.spine.width + INSETS.leadInFromSpine,
+      width: SHEET_LANGUAGE.runs.leadIn.width,
+    },
+    followLine: {
+      inkTop: SHEET_LANGUAGE.runs.followLine.inkTop,
+      cap: TENTH_SCALE.followLine.cap,
+      baseline: SHEET_LANGUAGE.runs.followLine.baseline,
+      left: MARK_SQUARE.width + TENTH_FOLLOW_LINE_INSET,
+      width: SHEET_LANGUAGE.runs.followLine.width,
+    },
+  },
+  // The artwork's own square, and the inset beside it brought in a step and a
+  // half.
+  markSquare: { ...MARK_SQUARE },
+  brandSlots: {
+    logo: { ...SHEET_LANGUAGE.brandSlots.logo, top: TENTH_LOCKUP_TOP },
+    footer: TENTH_FOOTER_SLOT,
+  },
+  // One inset moved, and {@link TENTH_FOLLOW_LINE_INSET} is the whole of why.
+  insets: { ...INSETS, followLineFromMark: TENTH_FOLLOW_LINE_INSET },
+  // The panel's own freedom, narrowed as the seven before it are and to bounds
+  // of its own. **This is the only composition to leave both the padding and the
+  // inset a whole step of freedom**, and the eight sheets of the set are why:
+  // three subjects rather than one, so a pattern listing and a module's export
+  // list are composed by the same set and do not want the same figure. The
+  // eighth leaves its padding a whole step and its inset a half; the third
+  // leaves its inset a whole step and its padding a half.
+  //
+  // The top padding runs from two steps to three, reaching the three steps that
+  // only `javascript-elements` also reaches; the left inset runs from two and a
+  // half to three and a half, measured from the panel's left edge, reaching the
+  // three and a half `javascript-dom` also reaches from half a step shallower.
+  // The line spacing is every other
+  // composed set's, which is not a choice: the recorded range is 56 to 116 px,
+  // so the only bounds that are whole half steps inside it are 1.5 and 2.
+  panelFreedom: {
+    topPadding: { min: STEP * 2, max: STEP * 3 },
+    leftInset: { min: STEP * 2.5, max: STEP * 3.5 },
+    lineSpacing: { min: STEP * 1.5, max: STEP * 2 },
+  },
+  // Not moved, and the header says why.
+  floors: { ...FLOORS },
+};
+/**
  * A composition entry whose theme and layout are derived from its record.
  *
  * @param {{ id: string, title: string, set: string, drawn: string, language: typeof SHEET_LANGUAGE, scale?: Record<string, { cap: number, stem: number, fontWeight: number }> }} entry
@@ -2502,6 +2846,14 @@ export const SET_COMPOSITIONS = {
     drawn: "2026.12.15",
     language: NINTH_LANGUAGE,
     scale: NINTH_SCALE,
+  }),
+  "javascript-classes": derived({
+    id: "javascript-classes",
+    title: "Tangerine on cerulean, the follow line over the title",
+    set: "The eight JS Classes, JS Regular Expressions and JS Modules sheets",
+    drawn: "2026.12.17",
+    language: TENTH_LANGUAGE,
+    scale: TENTH_SCALE,
   }),
 };
 

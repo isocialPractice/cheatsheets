@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 23 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 24 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -39,12 +39,82 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
-## [Unreleased]
+## [1.0.0-alpha.1.29.0]
 
-No version, because nothing here changes what the project does: the whole diff is
-`TODO.md`. The run was an override run whose one item was a decision, and the
-decision is recorded where the repository keeps its prose records rather than in
-code.
+The next three subjects of **New Cheatsheets** `->` **JavaScript**: **JS
+Classes** as three sheets, **JS Regular Expressions** as three and **JS
+Modules** as two, taken as one batch and so as one set, drawn in a tenth set
+composition. A minor on the one count that moves - a new entry in the public
+`SET_COMPOSITIONS` record - and no document model, theme, layout or output
+format changed. The catalog grows from 72 sheets to 80 and the `javascript`
+category gains its twelfth, thirteenth and fourteenth groups. The suite runs
+1,930 cases against 1,855, 1,929 passing with one skipped.
+
+Three subjects at once is the most this section has taken in one batch, and the
+batch is still one set: `## Design Composition per Set` counts a set by the
+batch, which is what the section's own text meant in saying that a subject taken
+alongside one already drawn names the same composition id rather than earning
+one of its own. Eight sheets, against the seven of the batch before it. **JS
+Classes**, **JS Regular Expressions** and **JS Modules** were the last three
+subjects the section held beyond its master cheatsheet, so the only item under
+**JavaScript** that is not now drawn is the master itself.
+
+### Added
+
+- **The JS Classes cheatsheets, at `javascript/classes/`**, as three `run`
+  sheets: **Fields and Statics**, which shows a field arriving without a
+  constructor, a `#private` that `in` cannot see and a `static` every instance
+  reads one copy of; **Extending a Class**, which puts `super()` beside the
+  parent constructor it runs and reaches past an override through
+  `Base.prototype.label.call(...)`, because `super.<name>` is the kerning shape
+  below that no rewrite can pay for;
+  and **What instanceof Answers**, which swaps a prototype and watches the
+  answer swap with it. Nothing in them restates **JS Objects**, which holds the
+  object model and every descriptor.
+- **The JS Regular Expressions cheatsheets, at
+  `javascript/regular-expressions/`**, as three `run` sheets: **Matching and
+  Testing**, which sets `test` against `match` and then shows a `g` pattern
+  carrying `lastIndex` from call to call; **Groups and Captures**, which reads a
+  match by number, by name and through `matchAll`; and **Replacing a Match**,
+  which writes one back with `$1`, with `$&`, with `$<name>` and with a function
+  that is handed the match and its offset. Every output claim in all six is
+  compared against what the line actually logs, by
+  `tools/test-example-comments.mjs`.
+- **The JS Modules cheatsheets, at `javascript/modules/`**, as two `read`
+  sheets: **Exporting from a Module**, which runs from a named export to a
+  default to a re-export; and **Importing into a Module**, which names the same
+  binding three ways and closes on `import()`. They are the second `read`
+  subject the `javascript` category carries, after **JS Versions**, and for the
+  same reason: `import` and `export` are a syntax error in the page's sandbox,
+  so each payload opens by saying it is read rather than run and the page shows
+  its source.
+- **`javascript-classes`, the tenth set composition** - tangerine on cerulean,
+  with the follow line over the title. Its full record is under **Set
+  compositions** in `DESIGN_LANGUAGE.md`: the palette and every ratio, the
+  scale, the grid, the display stack and the panel's window, each figure read
+  back by `tools/test-set-compositions.mjs`. The ground is the first in the
+  fifty-two degrees between the slate of the fourth composition and the graphite
+  of the fifth, at a hue of 249, and at L\* 23.2 it is the lightest the catalog
+  draws, which retires that claim from the ninth's record. It stands 17.8 by
+  CIE76 from the nearest ground, the sixth's midnight, and 18.0 from the ninth's
+  teal, where the separation is the hue's rather than the lightness's - with the
+  2.3 of L\* between those two taken out the figure is still 17.8. The accent is a
+  tangerine taken twelve degrees off the ground's exact complement, because the
+  complement is an amber and the third composition already draws one, and at a
+  chroma of 71.0 it is the most saturated accent here. And the six panel inks
+  put **both** of the pairs a reader confuses most often 174 degrees apart -
+  `identifier` against `keyword` and `string` against `number`, six degrees off
+  a half turn of the wheel each - which no palette here had managed for both at
+  once.
+- **The last of the six orderings of the three display runs.** The ninth set's
+  record named the follow line over the title over the wordmark as the one left
+  unused, and this is it: at 112, 126, 140 and 154 the scale is the eighth's
+  four caps with the title and the wordmark swapped, so two compositions now
+  lead with the follow line and which run sits under it is the whole of what
+  tells them apart. `tools/test-set-compositions.mjs` holds that as this set's
+  own and fails if a second composition ever draws the same ranking. The
+  orderings are now used up, and `TODO.md` records what is left to a later set:
+  the third tie, all three at one cap, or a treatment that is not the ordering.
 
 ### Changed
 
@@ -62,6 +132,53 @@ code.
   regular queue and a turn is therefore one kind or the other. The record names
   the two things the closure cannot reach, both in files a run here may not
   write.
+- **A code line's budget is recorded as a width, where it was recorded as a
+  character count.** **What a `kind: run` payload may rely on** in
+  `CONTRIBUTING.md` named the ninth set's 93 characters as *the* figure; this
+  set's is 75, and the two differ for two reasons that were not written down.
+  The panel's measure is the composition's - the column less twice the leftmost
+  line's inset, so 2832 px at the ninth's deepest inset against 2736 px at this
+  one's - and the glyph mix is the author's, since 75 repeated letters are
+  3073.90 px at a 53 px cap where 74 characters of ordinary JavaScript are
+  2368.00 and the widest line the new set holds is 80 characters at 2628.10. The
+  section now carries both, with `drawnWidth` named as the probe, so an author
+  measures a long line instead of counting it.
+- **`CONTRIBUTING.md`'s two per-set lists name every set again.** The line-count
+  window list and the treatment list both stopped at `javascript-versions`, so
+  `javascript-async` had been missing from each since 2026.12.15; both now run
+  to `javascript-classes`.
+- **Two sentences in the eighth composition's record are corrected where this
+  set contradicted them.** It called its follow line's inset *the one inset of
+  the eight that moves*, and the fourth composition had moved the same inset to
+  four steps for the same reason two sections above it; the tenth is the third
+  to move it, and the sentence now says so. And it said four steps was the
+  widest inset that draws a leading follow line, where it meant four whole
+  steps: the tenth takes
+  four and a half, which leaves the run 2808 px against the 2797.27 px the
+  tagline measures at 154 - 10.73 px of slack where four steps leave 34.73 - so
+  a half step is the finest division of the grid that still clears it. The
+  sentence as it stood would have refused a figure the catalog now draws, and it
+  now carries the qualifier and the arithmetic for both. Neither correction
+  moves a colour, a cap or a step: both are sentences the record got wrong about
+  figures that were already right.
+- **The ninth composition's record stops calling its teal the lightest ground
+  the catalog draws.** That was true of the nine, at L\* 20.9 against the
+  seventh's pine at 14.9; this set's cerulean is at 23.2, so the superlative now
+  names the tenth and the ninth's record says which set took it. The figure in
+  the released `1.0.0-alpha.1.28.0` entry stands as the reading of its own day.
+- **A third kerning shape is recorded, and it is the first one no rewrite can
+  avoid.** The **JS DOM** batch recorded two pairs that a run boundary separates
+  and the composer's per-run arithmetic cannot kern - an identifier beginning
+  `A`, `T` or `Y` after a space, and a property access on an identifier ending
+  `y` or `r` - and both were written around. `super.<name>` is the third, and it
+  cannot be: the highlighter makes `super` a keyword run, so the dot after it is
+  always a boundary and the `"r."` pair always costs 3.98 sheet px at this set's
+  53 px cap, which an engine draws as 1.012 page px against a one page pixel
+  floor. **Extending a Class** therefore teaches `super` as `super(...)` in a
+  constructor, where the pair is `"r("` and costs nothing, and reaches past an
+  override through `Base.prototype.label.call(...)`. The reading is in `TODO.md`
+  under **New Cheatsheets** `->` **JavaScript**, with the figure a later set
+  would have to bring its code cap under to draw the call at all.
 
 ## [1.0.0-alpha.1.28.0]
 
@@ -5679,33 +5796,3 @@ fold it in, which this is.
   measurement under "an arrival with no fragment writes nothing to the address
   bar", including the note that no test can tell the two versions apart, so
   the code was the only one of the two statements out of step.
-
-## [2026.10.17]
-
-### Fixed
-
-- **A dead fragment is cleared where it is refused, not where it happens to be
-  noticed.** `applyFragment()` returned `false` and left the address bar alone;
-  the slug was wiped afterwards by `selectCheatsheet()`, which the start up
-  block calls only when the fragment failed **and** the catalog holds exactly
-  one category. That second condition is the whole catalog today, so the
-  behaviour read as correct - and `#javascript/arrays/no-such-sheet` against a
-  two category catalog arrived with nothing selected, nothing drawn, and the
-  refused slug still in the address bar for the reader to copy and pass on. The
-  refusal now clears it itself, guarded on `location.hash` so an arrival with
-  no fragment still writes no history entry at all. A malformed escape reaches
-  the same branch, which is correct: it is a fragment naming nothing by another
-  route.
-
-  The regression is pinned against the suite's existing two category fixture
-  rather than the committed one, because the committed catalog passes this
-  either way - the preselection covers for it, and would go on doing so until
-  the first run that adds a category.
-
-- **The first instruction on the page is spelled the way its own label is.**
-  "Select Cheatsheat from dropdown." sat four lines above
-  `<label for="category">Select Cheatsheet</label>`, naming the same control
-  two different ways, at the top of the instructions panel and on screen from
-  the moment the page opens. The pair is now pinned to each other in
-  `tools/test-page-structure.mjs`, so a later rewording of one that leaves the
-  other behind is caught in the suite instead of on screen.
