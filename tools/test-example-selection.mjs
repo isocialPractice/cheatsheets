@@ -161,6 +161,21 @@ test("the examples are offered in the order they are taught", () => {
       "A Map over an Object",
       "A Set over an Array",
       "Choosing a Collection",
+      // Then JS Classes, ordered twelfth, JS Regular Expressions thirteenth and
+      // JS Modules fourteenth. Those eight are the next batch and so the next
+      // set, drawn in the tenth set composition. The six class and pattern
+      // sheets run, because a class and a pattern are both read by watching
+      // what a console receives; the two module sheets are `kind: read`, since
+      // `import` and `export` are a syntax error in the page's sandbox, so the
+      // page shows their source the way it shows the two **JS Versions** sheets.
+      "Fields and Statics",
+      "Extending a Class",
+      "What instanceof Answers",
+      "Matching and Testing",
+      "Groups and Captures",
+      "Replacing a Match",
+      "Exporting from a Module",
+      "Importing into a Module",
     ],
     "html-css": [
       // General HTML Overview, which `meta.json` orders first in the category.
@@ -1742,6 +1757,77 @@ test("a committed read cheatsheet lists the payload the manifest records for it"
       !box.html.includes("<") || box.html.includes("&lt;"),
       `${sheet.id} listed its payload as markup rather than as text`
     );
+  }
+});
+
+/**
+ * The `read` cheatsheets the walk above cannot reach, and why they need their
+ * own.
+ *
+ * `readable` is `html-css` alone, so every payload it lists is `.html` or
+ * `.css` - a file the page's `run` branch could only ever refuse. The four
+ * `read` payloads written in the language that branch *accepts* are all in
+ * `javascript`: the two **JS Versions** sheets and, from 2026.12.17, the two
+ * **JS Modules** sheets. For those four the kind is the only thing standing
+ * between listing a file and injecting it, and nothing asserted that it stood.
+ *
+ * A `.js` payload injected as the module the `run` branch makes would not fail
+ * quietly either. `exporting-from-a-module.js` ends on a re-export from
+ * `./reader.js` and `importing-into-a-module.js` opens on an import of it;
+ * neither file exists, so the reader gets a failed module fetch in the console
+ * of a sheet whose own note says nothing is written to the console. The
+ * markdown sheets are swept in with them because the same kind decides them.
+ */
+const readElsewhere = manifest.categories
+  .filter((category) => category.id !== "html-css")
+  .flatMap((category) =>
+    category.cheatsheets
+      .filter((sheet) => sheet.kind === "read")
+      .map((sheet) => ({ ...sheet, category: category.id }))
+  );
+
+test("a read payload is listed and never injected, in every category the catalog has", { skip }, async () => {
+  assert.ok(readElsewhere.length > 0, "no read cheatsheet outside html-css, so this proves nothing");
+  const { page, logged } = await openPage();
+
+  const seen = [];
+  for (const sheet of readElsewhere) {
+    logged.length = 0;
+    await chooseCategory(page, sheet.category);
+    await page.selectOption("#example", sheet.id);
+    await waitForSheet(page, sheet.title);
+    await page.waitForFunction(
+      () => document.getElementById("sheetSourceCode").textContent !== ""
+    );
+    seen.push({
+      box: await page.evaluate(readSourceBox),
+      guidance: await page.evaluate(readConsoleGuidance),
+      // Every script the page is carrying, so "the payload was not injected"
+      // is read off the document rather than inferred from its silence.
+      injected: await page.evaluate(() =>
+        [...document.querySelectorAll("script[src]")].map((node) => node.getAttribute("src"))
+      ),
+      logged: [...logged],
+    });
+  }
+  await page.close();
+
+  for (const [index, sheet] of readElsewhere.entries()) {
+    const { box, guidance, injected, logged: wrote } = seen[index];
+    assert.equal(box.text, readFileSync(join(root, sheet.payload), "utf8"), `${sheet.id} listed other bytes`);
+    assert.equal(box.error, false, `${sheet.id} reported its own payload unreadable`);
+    assert.equal(box.link, sheet.payload, `${sheet.id} offered the wrong file`);
+    assert.deepEqual(
+      guidance,
+      { intro: false, step: false, footnote: false },
+      `${sheet.id} is read rather than run and asked for the console anyway`
+    );
+    assert.deepEqual(
+      injected.filter((src) => src.startsWith(sheet.payload)),
+      [],
+      `${sheet.id} was injected as well as listed`
+    );
+    assert.deepEqual(wrote, [], `${sheet.id} wrote to the console, so something ran`);
   }
 });
 
