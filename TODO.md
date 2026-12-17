@@ -17,23 +17,36 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Add the **JS Classes** cheatsheet at `javascript/classes/`, `kind: run`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
+- [ ] Add the **Master Cheatsheet: JavaScript** at `javascript/master/`, `kind: none`, carrying the imperative takeaways from every sibling in this section
   - Graphic: `sheet.json` required, composed through the API
-  - Fields, private members and `static` on one sheet, `extends` and `super` on another, and what `instanceof` answers on the third. **JS Objects** holds the object model, so nothing here repeats a descriptor
   - From: New Cheatsheets `->` JavaScript
-- [ ] Add the **JS Regular Expressions** cheatsheet at `javascript/regular-expressions/`, `kind: run`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - Every example logs what it matched, so `tools/test-example-comments.mjs` holds the claim a pattern makes
-  - From: New Cheatsheets `->` JavaScript
-- [ ] Add the **JS Modules** cheatsheet at `javascript/modules/`, `kind: read`
-  - Create `2` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - `import` and `export` cannot run in the page's sandbox, so these read as **JS Versions** does: a declared `"kind": "read"` over a `.js` payload the page shows
-  - From: New Cheatsheets `->` JavaScript
+- [ ] `interactive-html`: Let a cheatsheet of any kind carry controls a reader can operate
+  - **Issue**: Only an `embed` cheatsheet gets interactive HTML. `tools/build-manifest.mjs` records `demoEntry` for any folder holding `demo/index.html`, and `detectPayload` deliberately allows a `run` folder to carry one, but `index.html` frames a demo only where the manifest `kind` is `embed`, so a runnable or readable sheet can ship controls that the page never shows. Choosing `embed` to get them gives up the payload: `buildSheets` sets `payload` to `demo/index.html` for `embed` and to the script or source file only for `run` and `read`, so a sheet is interactive or runnable and never both. Each of the fifteen demos is also hand written, repeating the site palette in its own `:root` block rather than taking the ground, accent and syntax inks of the set composition its sheet is drawn in.
+  - **Goal**: The page frames `demo/index.html` whenever the manifest carries `demoEntry`, whatever the kind, so a `run` sheet shows its console output and its controls and a `read` sheet shows its source and its controls, with the existing `sandbox="allow-scripts allow-forms"` grant and the existing teardown unchanged. A demo takes its colours from its sheet's set composition rather than hard coding them, so controls read as part of the sheet they illustrate. `tools/build-manifest.mjs` stops treating a `demo/` folder as proof of `embed` and lets a declared `run` or `read` stand beside one, the way a declared `read` already stands over a `.js` payload.
+  - **Done when**: `tools/test-example-selection.mjs` carries a case for a `run` sheet with a demo folder that asserts both the injected payload and the framed demo, and `tools/test-demo-pages-browser.mjs` presses that demo's controls through the frame as it does the fifteen already there.
+  - **Evidence**: `.user-feedback/img/interactive-html.png` (local only; a worked example of the shape wanted, a panel of sliders and a select beside a figure that changes as they move, with a button that reports what the figure now is)
+  - From: Cheatsheet Catalog `->` What the Page Does With a Payload
+- [ ] `interactive-composition-with-dynamic-chart`: Let a chart beside a cheatsheet's controls redraw as the reader moves them
+  - **Issue**: Nothing composed by the API ever changes after it is drawn. `composeSheet` returns one SVG for one document, and the page inserts it once per selection, so a figure that illustrates a concept can only show one state of it. A demo framed under the sheet has no way to reach the composed graphic either: the frame is sandboxed with no origin of its own, and the page's only contract with it is the grant it was inserted under.
+  - **Goal**: A cheatsheet may place a composed chart next to its controls, and moving a control redraws the chart from the values the control now holds, so a reader sees the concept and the data at once. The chart is a composed element drawn through the API's own builders, so it carries the sheet's set composition, and the page passes the demo's values to it over a narrow, named channel rather than by giving the frame access to the document. The channel carries values only, so a demo still cannot reach the page.
+  - **Done when**: A sheet carrying a chart and controls redraws the chart when a control is pressed, held by a browser case in `tools/test-demo-pages-browser.mjs` that reads a plotted point's position before and after moving a slider, and `tools/test-example-selection.mjs` asserts the channel is torn down with the frame on the next selection.
+  - **Evidence**: `.user-feedback/gif/interactive-composition-with-dynamic-chart.gif` (local only; a scatter chart on the left and two sliders on the right, the plotted point moving across the chart as each slider is dragged, and a reset returning both; frames under `.user-feedback/frames/interactive-composition-with-dynamic-chart/`)
+  - From: Cheatsheet Catalog `->` What the Page Does With a Payload
 
 ### Create and Deploy GitHub Pages Override
+
+### UI/UX Override - the tenth set on the page
+
+#### Found Issues
+
+- [ ] The example list offers the catalog's fourteen JavaScript groups as one flat run of 59 options
+  - **Issue**: `buildDropdowns` in `index.html` makes one `optgroup` per **category** and appends every sheet of it as a plain `option`, so the only heading `#example` ever shows a reader is the category's own title. Read off the served page at 1400x1000 and at 390x844 on 2026.12.17: three groups, `JavaScript` with 59 options, `HTML/CSS` with 17 and `Writing Markdown` with 4, and nothing at all between `Choosing a Collection` and `Fields and Statics` where the twelfth group starts. The catalog records the grouping and the page drops it - `tools/build-manifest.mjs:700` writes a `groupTitle` on every entry, 76 of the 80 carry one and they name 17 distinct groups, 14 of them in JavaScript - and `index.html` reads `groupTitle` zero times. Nothing else reads it either: the only other mention in the repository is `tools/test-build-manifest.mjs:226`, asserting the builder wrote it. What survives is the option *order*, which `a category's groups are offered whole, one after another` in `tools/test-example-selection.mjs` holds, so a reader can tell where one group ends only by recognizing the titles. This predates the tenth set - the eleven JavaScript groups before it were as invisible - so nothing regressed; what changed is the depth, 51 options to 59, and the list takes a new group every release or two
+  - **Goal**: Draw the groups the catalog already records. `optgroup` does not nest, so the per-category group becomes one `optgroup` per group, labelled from `groupTitle` and keeping `dataset.category` so `selectCheatsheet` hides by category exactly as it does now. The four `markdown` entries carry no `group` at all, so they need one in their `meta.json` first or that category draws an `optgroup` labelled `undefined` - `tools/build-manifest.mjs:700` falls back to `sheet.group`, which is absent there too. Pin it in `tools/test-example-selection.mjs` beside the ordering case: every option is offered under the `groupTitle` its manifest entry names, and the number of groups drawn for a category equals the number of distinct `groupTitle`s it holds, 14 for JavaScript and 3 for HTML/CSS
+  - From: UI/UX Override - the tenth set on the page
+- [ ] Nothing holds a composition's upper bar clear of the masthead band, so the tenth set's whole step of paper is unpinned
+  - **Issue**: **The bars flanking the title, and what a pair has to differ by** in `DESIGN_LANGUAGE.md` records that a bar flush on the dark band reads as that band's lower lip rather than as the title's upper bracket, names `javascript-statements`, `javascript-dom` and `javascript-versions` as the three sets that draw it that way deliberately, and closes by saying the next composition to place a title half a step in will meet it again. `javascript-classes` is the composition that answered it: it insets the stack two whole steps and leaves 48 px of paper over the upper bar, measured on 2026.12.17 as 11 unbroken rows of `#FFFFFF` across the bar's own columns at the page's 898 px rendering and 4 at the phone's 356 px. No case asserts any of it. `tools/test-set-composition-bands-browser.mjs` holds every pair to the 12 px weight floor and to its record's wording, and the case above it in the same file holds the masthead lockup's ink inside the band - so the band's bottom edge is read and the bar's top edge is read, and the gap between the two is the one figure nothing reads. Measured across the catalog it is a figure per set and not a constant: the recorded composition leaves 4 px, `javascript-general` and `javascript-elements` a half step, `javascript-async` a quarter, the three named above nothing, `javascript-classes` a whole step, and `markdown-writing` draws no upper bar. So a later edit to `TENTH_HEADING.y` or to the stack's inset would move this set into the flush group and leave its record saying the opposite, with nothing failing
+  - **Goal**: Add a case to `tools/test-set-composition-bands-browser.mjs` asserting each set's clearance between the masthead band's bottom and the upper bar's top against a table of the figures above, the way `the plate meets the spine above it with no paper between` in `tools/test-sheet-footer-browser.mjs` asserts the footer's own seam. A set whose record claims paper over the bar is read in the raster as well as in the arithmetic - every row between the two edges white across the bar's columns, counted between `Math.ceil` of the band's exact bottom and `Math.floor` of the bar's exact top, since rounding either to the nearest row starts the scan on the blend and reports a zero that belongs to the scan. A working implementation of that scan, and the readings above, are in `test-results/ui-ux-tester.agent/`, stamped `ui-ux-tester.2026.12.17-`
+  - From: UI/UX Override - the tenth set on the page
 
 ## GitHub Pages Deployment
 
@@ -179,18 +192,13 @@ a `read` payload may rely on beside what a demo may, and
 `tools/test-example-selection.mjs` holds this kind's destination and teardown as
 it holds the other two's, plus the one case neither of them can satisfy: that
 the page shows something for `read` which it shows for neither `run` nor
-`embed`. Nothing is outstanding here.
+`embed`.
 
-- [ ] `interactive-html`: Let a cheatsheet of any kind carry controls a reader can operate
-  - **Issue**: Only an `embed` cheatsheet gets interactive HTML. `tools/build-manifest.mjs` records `demoEntry` for any folder holding `demo/index.html`, and `detectPayload` deliberately allows a `run` folder to carry one, but `index.html` frames a demo only where the manifest `kind` is `embed`, so a runnable or readable sheet can ship controls that the page never shows. Choosing `embed` to get them gives up the payload: `buildSheets` sets `payload` to `demo/index.html` for `embed` and to the script or source file only for `run` and `read`, so a sheet is interactive or runnable and never both. Each of the fifteen demos is also hand written, repeating the site palette in its own `:root` block rather than taking the ground, accent and syntax inks of the set composition its sheet is drawn in.
-  - **Goal**: The page frames `demo/index.html` whenever the manifest carries `demoEntry`, whatever the kind, so a `run` sheet shows its console output and its controls and a `read` sheet shows its source and its controls, with the existing `sandbox="allow-scripts allow-forms"` grant and the existing teardown unchanged. A demo takes its colours from its sheet's set composition rather than hard coding them, so controls read as part of the sheet they illustrate. `tools/build-manifest.mjs` stops treating a `demo/` folder as proof of `embed` and lets a declared `run` or `read` stand beside one, the way a declared `read` already stands over a `.js` payload.
-  - **Done when**: `tools/test-example-selection.mjs` carries a case for a `run` sheet with a demo folder that asserts both the injected payload and the framed demo, and `tools/test-demo-pages-browser.mjs` presses that demo's controls through the frame as it does the fifteen already there.
-  - **Evidence**: `.user-feedback/img/interactive-html.png` (local only; a worked example of the shape wanted, a panel of sliders and a select beside a figure that changes as they move, with a button that reports what the figure now is)
-- [ ] `interactive-composition-with-dynamic-chart`: Let a chart beside a cheatsheet's controls redraw as the reader moves them
-  - **Issue**: Nothing composed by the API ever changes after it is drawn. `composeSheet` returns one SVG for one document, and the page inserts it once per selection, so a figure that illustrates a concept can only show one state of it. A demo framed under the sheet has no way to reach the composed graphic either: the frame is sandboxed with no origin of its own, and the page's only contract with it is the grant it was inserted under.
-  - **Goal**: A cheatsheet may place a composed chart next to its controls, and moving a control redraws the chart from the values the control now holds, so a reader sees the concept and the data at once. The chart is a composed element drawn through the API's own builders, so it carries the sheet's set composition, and the page passes the demo's values to it over a narrow, named channel rather than by giving the frame access to the document. The channel carries values only, so a demo still cannot reach the page.
-  - **Done when**: A sheet carrying a chart and controls redraws the chart when a control is pressed, held by a browser case in `tools/test-demo-pages-browser.mjs` that reads a plotted point's position before and after moving a slider, and `tools/test-example-selection.mjs` asserts the channel is torn down with the frame on the next selection.
-  - **Evidence**: `.user-feedback/gif/interactive-composition-with-dynamic-chart.gif` (local only; a scatter chart on the left and two sliders on the right, the plotted point moving across the chart as each slider is dragged, and a reset returning both; frames under `.user-feedback/frames/interactive-composition-with-dynamic-chart/`)
+Two items the feedback inbox added on 2026.12.15 were queued into `## Current`
+on 2026.12.17: `interactive-html`, which asks the page to frame a demo folder
+whatever the sheet's kind, and `interactive-composition-with-dynamic-chart`,
+which asks a composed chart to redraw from a demo's controls. Nothing else is
+outstanding here.
 
 ### Catalog Cleanup
 
@@ -686,6 +694,18 @@ both rather than measuring afterwards:
 Both were rewritten rather than excused, which is the rule the record states:
 the floor is a page pixel because a page pixel is what a reader can see.
 
+**A third shape was met on 2026.12.17, and it is the one that cannot be written
+around: `super.<name>`.** The highlighter makes `super` a keyword run, so the
+dot after it is always a run boundary and the `"r."` pair is always paid - 3.98
+sheet px at the tenth set's 53 px cap, which the engine measured as 1.012 page
+px and the floor refuses. There is no spelling of the call that avoids it, so
+**JS Classes** teaches `super` as `super(...)` in a constructor, where the pair
+is `"r("` and costs nothing, and teaches reaching past an override through
+`Base.prototype.<name>.call(...)` instead. An item here that wants
+`super.<name>` on a sheet needs a set whose code cap is small enough to bring
+the pair under a page pixel, and that is a figure to measure before the
+examples are written rather than after.
+
 **An `embed` demo is measured against the frame's two heights before it is
 committed.** **Fit the frame** in `CONTRIBUTING.md` fixes them at 672 px on the
 wide layout and 832 px below the breakpoint, and two of these six were over the
@@ -778,15 +798,57 @@ compiles a payload as a script where the page injects it as a module. **What a
 `kind: run` payload may rely on** in `CONTRIBUTING.md` is the brief, and it
 carries the 93 character line width this set's panel allows alongside it.
 
-The three left - **JS Classes**, **JS Regular Expressions** and **JS Modules** -
-are the batch after, and a subject taken alongside one already drawn names the
-same composition id rather than earning a tenth. All three were queued into
-`## Current` on 2026.12.15 as one batch, so the only item this section still
-holds directly is the master cheatsheet below, which stays last because it
-carries the takeaways from every sibling and three of them do not exist yet.
+**Its next three subjects landed together on 2026.12.17** - **JS Classes** as
+three cheatsheets, **JS Regular Expressions** as three and **JS Modules** as two
+- the seventh batch here and so the tenth set composition on record. Three
+subjects at once is the most this section has taken in one batch and is still
+one composition, which is what the paragraph this one replaces meant: a subject
+taken alongside one already drawn names the same id rather than earning one of
+its own, and what the batch as a whole earns is the next id in the record.
+Theirs is `javascript-classes`, tangerine on cerulean with the follow line over
+the title, and three further things they settled hold for every item left in
+this section.
 
-- [ ] Add the **Master Cheatsheet: JavaScript** at `javascript/master/`, `kind: none`, carrying the imperative takeaways from every sibling in this section
-  - Graphic: `sheet.json` required, composed through the API
+**The orderings of the three display runs are used up, so a later set here has
+to be told apart by something else.** There are six ways of ranking the
+masthead, the title and the follow line and all six are now drawn - this batch
+took the last, the follow line over the title over the wordmark, which the
+ninth set's record named as the one left - and two of the three ties have been
+drawn as well, the seventh's masthead with its follow line and the ninth's
+title with its wordmark. What is left to a new set is the third tie, the title
+level with the follow line, or all three at one cap, or a treatment that is not
+the ordering at all: the eighth is told apart by an inset it had to move, this
+one by a bar pair and a padding window as much as by its scale. An item here
+that reaches for *which run leads* will find the answer taken.
+
+**A code line's budget is a width, and the character figure every record states
+is a shorthand for it.** The ninth set's panel allows 93 characters and this
+one's allows 75, and the two differ for two reasons that have to be kept apart:
+the panel's own measure, which is the column less twice the leftmost line's
+inset and so is the composition's, and the glyph mix, which is the author's. At
+a 53 px cap, 75 repeated letters measure 3073.90 px where 74 characters of
+ordinary JavaScript measure 2368.00, because a third of real code is punctuation
+and spaces - the widest line the tenth set holds is 80 characters at 2628.10 px.
+So an item here writes to the stated figure and measures its long
+lines rather than counting them - **What a `kind: run` payload may rely on** in
+`CONTRIBUTING.md` carries the arithmetic and the two-line probe for it.
+
+**The rail alternates across the set and not within a group, which is visible
+for the first time here.** Every batch before this one divided into groups whose
+first sheet fell on an odd place in the set, so a fresh left and the set's own
+turn were the same side and nothing told them apart. This set is three, three
+and two, so `javascript/regular-expressions`'s first sheet is the fourth of the
+set and draws on the **right** - where a group starting over would have put it
+on the left. `tools/test-set-compositions.mjs` reads the catalog in order and
+fails a sheet whose side is not its turn, so an item here that adds a group to
+an existing set takes the next turn in the set's order rather than starting
+again.
+
+Every subject this section named is now drawn, and the master cheatsheet that
+carries the takeaways from all of them was queued into `## Current` on
+2026.12.17 - the last item the section held directly, and the one that was
+waiting for its siblings to exist. Nothing is left here until the master lands
+and a reader of the category asks for more.
 
 ### Miscellaneous
 
@@ -3110,5 +3172,20 @@ the same day.
   - **Goal**: The operator decides between three endings, since a run may not edit `.claude/constants.md` and the thing being audited is in the automation tool rather than here. Close it as answered, on the ground that the documentation fix of 11-14-26 landed and the mechanic held on both turns that read it. Or re-open it as a fresh agent note with a weaker pass condition, one a turn of the 11-28-26 shape would satisfy, so it can close inside 30 days. Or leave it closed and name the `User Notes` phase in `## Code Reviews` instead, which is the one step that would make every phase's level derivable without an audit at all; that step is queued in the automation tool's own `TODO.md` and is the operator's
   - **Ending**: the first - closed as answered, on 2026.12.16, and recorded under `## Repository Records`. The mechanic is derivable without an observation, and the observation the audit waited for had a base rate of zero across the 25 reviews on record. The third ending's one step stays the operator's, because a run never edits a constants file
   - From: version.control = null
+- [x] Add the **JS Classes** cheatsheet at `javascript/classes/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Fields, private members and `static` on one sheet, `extends` and `super` on another, and what `instanceof` answers on the third. **JS Objects** holds the object model, so nothing here repeats a descriptor
+  - From: New Cheatsheets `->` JavaScript
+- [x] Add the **JS Regular Expressions** cheatsheet at `javascript/regular-expressions/`, `kind: run`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Every example logs what it matched, so `tools/test-example-comments.mjs` holds the claim a pattern makes
+  - From: New Cheatsheets `->` JavaScript
+- [x] Add the **JS Modules** cheatsheet at `javascript/modules/`, `kind: read`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - `import` and `export` cannot run in the page's sandbox, so these read as **JS Versions** does: a declared `"kind": "read"` over a `.js` payload the page shows
+  - From: New Cheatsheets `->` JavaScript
 
 </details>
