@@ -698,6 +698,51 @@ async function openPage(path = "") {
   return { page, logged };
 }
 
+/**
+ * The groups a category is drawn as, in order: one per run of `groupTitle`.
+ *
+ * The page draws a heading per group rather than per category, so the expected
+ * shape is a function of the manifest rather than of its category list. An
+ * entry carrying no `groupTitle` takes the category's own title, which is what
+ * a category with no group folders and no declared group falls back to.
+ */
+function groupsOf(category) {
+  const runs = [];
+  for (const sheet of category.cheatsheets) {
+    const label = sheet.groupTitle ?? category.title;
+    const option = { value: sheet.id, label: sheet.title };
+    const open = runs[runs.length - 1];
+    if (open && open.label === label) open.options.push(option);
+    else runs.push({ category: category.id, label, options: [option] });
+  }
+  return runs;
+}
+
+/** Every `optgroup`'s category and whether it is being shown, in page order. */
+function readShown() {
+  return [...document.getElementById("example").getElementsByTagName("optgroup")].map((group) => ({
+    category: group.dataset.category,
+    display: group.style.display,
+  }));
+}
+
+/**
+ * What `readShown` has to come back as once `chosen` is the category.
+ *
+ * Written against the served catalog rather than as a literal list, because
+ * the number of groups a category draws is the number of groups it holds: the
+ * committed catalog draws 18 of them across three categories, and a case
+ * counting `["block", "none"]` was counting categories.
+ */
+function expectShown(served, chosen) {
+  return served.categories.flatMap((category) =>
+    groupsOf(category).map(() => ({
+      category: category.id,
+      display: category.id === chosen ? "block" : "none",
+    }))
+  );
+}
+
 /** What the two dropdowns are offering right now. */
 function readDropdowns() {
   const categories = [...document.getElementById("category").options].map((option) => ({
@@ -732,15 +777,187 @@ test("both dropdowns are built from the manifest", { skip }, async () => {
     expected.map((category) => ({ value: category.id, label: category.title }))
   );
 
-  assert.equal(groups.length, expected.length);
+  // One `optgroup` per group the catalog records, labelled from `groupTitle`,
+  // carrying the sheets of that group in the catalog's own order.
+  const wanted = expected.flatMap(groupsOf);
+  assert.equal(groups.length, wanted.length);
   for (const [index, group] of groups.entries()) {
-    assert.equal(group.category, expected[index].id);
-    assert.equal(group.label, expected[index].title);
+    assert.equal(group.category, wanted[index].category);
+    assert.equal(group.label, wanted[index].label);
+    assert.deepEqual(group.options, wanted[index].options);
+  }
+});
+
+test("every option is offered under the group its manifest entry names", { skip }, async () => {
+  // The fault this closes, found on the served page on 2026.12.17: the page
+  // built one `optgroup` per category and read `groupTitle` nowhere, so the
+  // fourteen JavaScript groups arrived as one run of 59 options under a single
+  // `JavaScript` heading. The catalog had recorded the grouping all along.
+  const { page } = await openPage();
+  const { groups } = await page.evaluate(readDropdowns);
+  await page.close();
+
+  const where = new Map();
+  for (const group of groups) {
+    for (const option of group.options) where.set(option.value, group.label);
+  }
+  for (const category of manifest.categories) {
+    for (const sheet of category.cheatsheets) {
+      assert.equal(
+        where.get(sheet.id),
+        sheet.groupTitle ?? category.title,
+        `${sheet.id} is offered under the wrong heading`
+      );
+    }
+    // And a category draws as many headings as it holds distinct group titles:
+    // 14 for JavaScript, 3 for HTML/CSS, 1 for Writing Markdown.
+    const titles = new Set(category.cheatsheets.map((sheet) => sheet.groupTitle ?? category.title));
+    const drawn = groups.filter((group) => group.category === category.id);
+    assert.equal(
+      drawn.length,
+      titles.size,
+      `${category.id} draws ${drawn.length} headings for ${titles.size} groups`
+    );
+    assert.deepEqual(new Set(drawn.map((group) => group.label)), titles);
+  }
+});
+
+test("every one of a category's groups comes down when that category is left", { skip }, async () => {
+  // The committed catalog rather than a two category fixture, because the
+  // number of groups left behind is what a per-group drawing put at risk and a
+  // fixture drawing one group per category cannot show it. The catalog draws
+  // 18 across three categories, so a category left behind strands up to 14.
+  //
+  // This is the October fault read at the scale the drawing now has: a group
+  // set to "block" and never set back showed the previous category's examples
+  // under the next category's heading.
+  const { page } = await openPage();
+  for (const chosen of ["javascript", "html-css", "markdown", "javascript"]) {
+    await chooseCategory(page, chosen);
+    const shown = await page.evaluate(readShown);
+    assert.equal(shown.length, manifest.categories.flatMap(groupsOf).length);
     assert.deepEqual(
-      group.options,
-      expected[index].cheatsheets.map((sheet) => ({ value: sheet.id, label: sheet.title }))
+      shown,
+      expectShown(manifest, chosen),
+      `with ${chosen} chosen, a group of another category is still shown`
     );
   }
+  await page.close();
+});
+
+test("the example control is reached and operated by keyboard", { skip }, async () => {
+  // An `optgroup` is a heading and is never selectable, so a drawing that put
+  // 18 of them in a control the keyboard walks could have left the arrow keys
+  // landing on one. Reachable by Tab is the other half: the control is the
+  // page's second step and a step a keyboard cannot reach is not a step.
+  const { page } = await openPage();
+  await page.evaluate(() => document.body.focus());
+  let reached = false;
+  for (let press = 0; press < 25 && !reached; press += 1) {
+    await page.keyboard.press("Tab");
+    reached = await page.evaluate(() => document.activeElement?.id === "category");
+  }
+  assert.ok(reached, "#category is not reachable by Tab");
+
+  // Chromium moves a closed select's value with the arrow keys, so the value
+  // changing is the control answering the keyboard rather than the popup.
+  await page.keyboard.press("ArrowDown");
+  assert.notEqual(
+    await page.evaluate(() => document.getElementById("category").value),
+    "",
+    "ArrowDown moved the category nowhere"
+  );
+
+  // The category is named rather than left at whatever ArrowDown reached, so
+  // the walk below is read against a known set of shown groups.
+  await chooseCategory(page, "html-css");
+  await page.evaluate(() => document.getElementById("example").focus());
+
+  // Eight presses, which is more than the first group holds: the walk has to
+  // cross a heading, and crossing one is the half of this that 18 hidden
+  // groups put at risk. A hidden `optgroup` is skipped by the arrow keys
+  // rather than entered, so a reader who never leaves the keyboard cannot
+  // select a cheatsheet from a category they did not choose - which, with one
+  // group per category, no walk could have reached in the first place.
+  const walk = [];
+  for (let press = 0; press < 8; press += 1) {
+    await page.keyboard.press("ArrowDown");
+    walk.push(
+      await page.evaluate(() => {
+        const select = document.getElementById("example");
+        const group = select.selectedOptions[0]?.parentElement;
+        return {
+          value: select.value,
+          tag: group?.tagName ?? null,
+          label: group?.label ?? null,
+          category: group?.dataset?.category ?? null,
+          display: group?.style?.display ?? null,
+        };
+      })
+    );
+  }
+  await page.close();
+
+  for (const [press, step] of walk.entries()) {
+    assert.notEqual(step.value, "", `press ${press + 1} chose no example`);
+    // The keyboard walked into a group rather than onto one: a heading is
+    // never itself selectable.
+    assert.equal(step.tag, "OPTGROUP", `press ${press + 1} landed outside a group`);
+    assert.equal(
+      step.category,
+      "html-css",
+      `press ${press + 1} reached ${step.label}, which is not in the chosen category`
+    );
+    assert.equal(step.display, "block", `press ${press + 1} reached the hidden group ${step.label}`);
+  }
+  // And it crossed a heading rather than stopping at the first group's end.
+  assert.ok(
+    new Set(walk.map((step) => step.label)).size > 1,
+    "the walk never left the first group, so crossing a heading is unproven"
+  );
+});
+
+test("the opened example list leaves the page no wider than a phone's viewport", { skip }, async () => {
+  // A native popup is drawn by the engine outside the document, so opening it
+  // could not widen the page whatever the headings said. `size` is what puts
+  // the headings and their options in the page's own layout, and that is the
+  // only form in which the longest of them - *General JavaScript Overview*,
+  // longer than any option it heads - could push the page sideways at 390.
+  const { page } = await openPage();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await chooseCategory(page, "javascript");
+  const reading = await page.evaluate(() => {
+    const select = document.getElementById("example");
+    select.size = 12;
+    // Read back a layout property so the size is resolved before measuring.
+    void select.offsetHeight;
+    return {
+      pageWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      selectRight: Math.round(select.getBoundingClientRect().right * 100) / 100,
+    };
+  });
+  await page.close();
+
+  assert.equal(reading.clientWidth, 390);
+  assert.ok(
+    reading.pageWidth <= reading.clientWidth,
+    `the opened list scrolls the page ${reading.pageWidth - reading.clientWidth}px sideways at 390`
+  );
+  assert.ok(
+    reading.selectRight <= 390,
+    `the opened list reaches ${reading.selectRight}px, past the 390px viewport`
+  );
+});
+
+test("a category with no group of its own is labelled from itself, never from undefined", () => {
+  // The fallback rather than the field read straight. Every entry in the
+  // committed catalog carries a `groupTitle` - the four `markdown` sheets took
+  // one on 2026.12.18, from the `group` their category declares - so the
+  // fallback is the next category's to use, and a source text case is what
+  // holds it while nothing exercises it.
+  assert.match(script, /const title = entry\.groupTitle \?\? category\.title;/);
+  assert.match(script, /group\.label = title;/);
 });
 
 test("an option's value is the slug, which no label could be turned into", { skip }, async () => {
@@ -760,15 +977,17 @@ test("the only category is selected on arrival, and its group is shown", { skip 
   const state = await page.evaluate(() => ({
     category: document.getElementById("category").value,
     step: document.getElementById("selectExample").style.display,
+    // Inline rather than a call to `readShown`: the arrow is serialized into
+    // the page, where nothing this file declares is in scope.
     shown: [...document.getElementById("example").getElementsByTagName("optgroup")].map(
-      (group) => group.style.display
+      (group) => ({ category: group.dataset.category, display: group.style.display })
     ),
   }));
   await page.close();
 
   assert.equal(state.category, "javascript");
   assert.notEqual(state.step, "none");
-  assert.deepEqual(state.shown, ["block"]);
+  assert.deepEqual(state.shown, expectShown(oneCategory(), "javascript"));
 });
 
 test("with two categories, neither is chosen for the reader", { skip }, async () => {
@@ -776,36 +995,36 @@ test("with two categories, neither is chosen for the reader", { skip }, async ()
   const state = await page.evaluate(() => ({
     category: document.getElementById("category").value,
     step: document.getElementById("selectExample").style.display,
+    // Inline rather than a call to `readShown`: the arrow is serialized into
+    // the page, where nothing this file declares is in scope.
     shown: [...document.getElementById("example").getElementsByTagName("optgroup")].map(
-      (group) => group.style.display
+      (group) => ({ category: group.dataset.category, display: group.style.display })
     ),
   }));
   await page.close();
 
   assert.equal(state.category, "");
   assert.equal(state.step, "none");
-  assert.deepEqual(state.shown, ["none", "none"]);
+  assert.deepEqual(state.shown, expectShown(twoCategories(), null));
 });
 
 test("changing the category hides the group that was shown before", { skip }, async () => {
   const { page } = await openPage("two/");
-  const shown = () =>
-    page.evaluate(() =>
-      [...document.getElementById("example").getElementsByTagName("optgroup")].map(
-        (group) => group.style.display
-      )
-    );
+  const served = twoCategories();
+  const shown = () => page.evaluate(readShown);
 
   await page.selectOption("#category", "javascript");
-  assert.deepEqual(await shown(), ["block", "none"]);
+  assert.deepEqual(await shown(), expectShown(served, "javascript"));
 
   // The fault this closes: one group was set to block and none was ever set
-  // back, so the second category's examples appeared under the first's.
+  // back, so the second category's examples appeared under the first's. It is
+  // every group of the category now rather than the one it used to have, which
+  // is the half a literal list of two stopped being able to say.
   await page.selectOption("#category", "second");
-  assert.deepEqual(await shown(), ["none", "block"]);
+  assert.deepEqual(await shown(), expectShown(served, "second"));
 
   await page.selectOption("#category", "javascript");
-  assert.deepEqual(await shown(), ["block", "none"]);
+  assert.deepEqual(await shown(), expectShown(served, "javascript"));
   await page.close();
 });
 
@@ -1097,16 +1316,12 @@ test("a fragment resolves against the category it belongs to, not the first one"
   const { page } = await openPage(`two/#${slug}`);
   await waitForSheet(page, entry.title);
   const state = await page.evaluate(readSelection);
-  const shown = await page.evaluate(() =>
-    [...document.getElementById("example").getElementsByTagName("optgroup")].map(
-      (group) => group.style.display
-    )
-  );
+  const shown = await page.evaluate(readShown);
   await page.close();
 
   assert.equal(state.category, "second");
   assert.equal(state.example, slug);
-  assert.deepEqual(shown, ["none", "block"]);
+  assert.deepEqual(shown, expectShown(twoCategories(), "second"));
 });
 
 test("a fragment naming nothing in the catalog arrives as if it were absent", { skip }, async () => {
