@@ -51,6 +51,12 @@ at <code>&lt;category&gt;/&lt;sheet&gt;/</code> or
 <code>&lt;category&gt;/&lt;group&gt;/&lt;sheet&gt;/</code>, with the human
 readable titles in a <code>meta.json</code> at each level.</p>
 
+<p>The example page lists a category's cheatsheets under the group each belongs
+to, so a group folder's <code>meta.json</code> title is a heading a reader sees.
+A category whose sheets sit directly under it has no such folder, and names the
+one group they belong to in its own <code>meta.json</code> instead, as
+<code>&quot;group&quot;</code> and <code>&quot;groupTitle&quot;</code>.</p>
+
 <p><code>node tools/build-manifest.mjs</code> walks that tree and writes
 <a href="https://github.com/isocialPractice/cheatsheets/blob/main/cheatsheets.json">cheatsheets.json</a>,
 which is committed rather than built when the site deploys, so a local

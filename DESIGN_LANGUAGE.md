@@ -1679,6 +1679,51 @@ paper, and the next composition to place a title half a step in will meet this
 again. `tools/test-set-composition-bands-browser.mjs` holds every set's pair to
 the 12 px floor and to the record's own wording.
 
+#### The paper over the upper bar, set by set
+
+`javascript-classes` is the composition that answered the paragraph above: it
+insets the stack two whole steps and leaves a whole step of paper over the upper
+bar. That made the gap worth recording, because it is **a figure per set rather
+than a constant**, and until 2026.12.18 it was the one figure in the head
+nothing read - the band's bottom edge was held and the bar's top edge was held,
+and the distance between them was not, so a later edit to a heading's `y` or to
+a stack's inset could move a set into the flush group and leave its record
+saying the opposite.
+
+| Set | Paper over the upper bar |
+| --- | --- |
+| `javascript-arrays`, the recorded head | 4 px |
+| `html-css`, which draws the recorded head | 4 px |
+| `javascript-general` | a half step |
+| `javascript-elements` | a half step |
+| `javascript-statements` | flush |
+| `javascript-dom` | flush |
+| `markdown-writing` | 4 px, on the one upper bar shape C draws |
+| `javascript-versions` | flush |
+| `javascript-async` | a quarter step |
+| `javascript-classes` | a whole step |
+
+**How much of a figure a reader is shown is the width's to say**, the way a bar
+pair's direction is. A sheet pixel is 0.2494 of a device row at the wide
+layout's 898 px column and 0.0989 at the phone's 356, and the paper is counted
+between the exact edges - from `Math.ceil` of the band's bottom to `Math.floor`
+of the bar's top, because the row the two meet on is part band and part paper
+and is white by no threshold. Measured on 2026.12.18:
+
+| Paper | At 898 px | At 356 px |
+| --- | --- | --- |
+| 4 px | 0 rows | 0 rows |
+| a quarter step | 2 rows | 0 rows |
+| a half step | 5 rows | 1 row |
+| a whole step | 11 rows | 4 rows |
+
+So **the recorded head reads as flush even though it is not**: 4 px survives
+neither width as a whole row. A quarter step is the first figure a reader is
+shown at the wide layout, and a half step the first at the phone - which is the
+figure the paragraph above already asks a composition for, now with the reading
+that settles it. The case holds the raster to those two floors and the
+arithmetic to the table at every width.
+
 ### javascript-general: amber on navy, titled
 
 #### The palette, and the ratio each pairing is drawn at

@@ -1,4 +1,6 @@
 {
   "title": "Writing Markdown",
-  "order": 3
+  "order": 3,
+  "group": "markdown-basics",
+  "groupTitle": "Markdown Basics"
 }

@@ -125,6 +125,81 @@ const RASTER_SLACK = 2;
 const SUBPIXEL_OFFSETS = 20;
 const ACCENT_DRIFT = 2.3;
 
+/**
+ * The paper each composition leaves between the masthead band and the upper bar.
+ *
+ * **The bars flanking the title, and what a pair has to differ by** in
+ * `DESIGN_LANGUAGE.md` records that a bar flush on the dark band reads as that
+ * band's lower lip rather than as the title's upper bracket, names the three
+ * sets that draw it that way deliberately, and closes by saying the next
+ * composition to place a title half a step in would meet it again. What nothing
+ * read until 2026.12.18 is the gap itself: the case above holds the band's
+ * bottom edge and the one below it holds the bar's weight and top edge, and the
+ * distance between the two was the one figure in the head no case named. So a
+ * later edit to a heading's `y` or to a stack's inset could move a set into the
+ * flush group and leave its record saying the opposite, with nothing failing.
+ *
+ * It is a figure per set rather than a constant, which is why it is a table. In
+ * sheet pixels, and in grid steps of 48:
+ *
+ * | Set | Paper | In steps |
+ * | --- | --- | --- |
+ * | `javascript-arrays`, the recorded composition | 4 px | - |
+ * | `html-css`, which draws the recorded head | 4 px | - |
+ * | `javascript-general` | 24 px | a half |
+ * | `javascript-elements` | 24 px | a half |
+ * | `javascript-statements` | 0 | flush |
+ * | `javascript-dom` | 0 | flush |
+ * | `markdown-writing` | 4 px | - |
+ * | `javascript-versions` | 0 | flush |
+ * | `javascript-async` | 12 px | a quarter |
+ * | `javascript-classes` | 48 px | a whole step |
+ *
+ * The first two rows are the recorded head, which no document names: `SETS` is
+ * built from the sheets that name a composition, so the eleven array sheets and
+ * the seventeen HTML/CSS ones fall to the default and this case does not reach
+ * them. The figures are here for the day a document does name one of the two.
+ *
+ * `markdown-writing` draws one upper bar rather than two - shape C runs its
+ * list the height of the sheet, so the near pair is not drawn and the column
+ * frames the band on that side - and the bar it does draw is the recorded one,
+ * on the recorded 4 px. The request that queued this case read it as drawing no
+ * upper bar at all; it draws one, on the far trim.
+ *
+ * **4 px is arithmetic paper rather than paper a reader is given**, and how
+ * much of a figure survives is the width's to say. The page draws a 3600 px
+ * sheet in a column, 898 px wide at the wide layout and 356 at the phone, so a
+ * sheet pixel is 0.2494 and 0.0989 of a device row. Measured between the exact
+ * edges on 2026.12.18, each set's own:
+ *
+ * | Paper | At 898 px | At 356 px |
+ * | --- | --- | --- |
+ * | 4 px | 0 rows | 0 rows |
+ * | a quarter step | 2 rows | 0 rows |
+ * | a half step | 5 rows | 1 row |
+ * | a whole step | 11 rows | 4 rows |
+ *
+ * So the recorded head reads as flush even though it is not, and a quarter step
+ * is the first figure a reader is shown at the wide layout while a half step is
+ * the first at the phone. Those are the two floors the case holds the raster
+ * to; below them the arithmetic is still held and the row count is reported.
+ */
+const CLEARANCE = {
+  "javascript-arrays": 4,
+  "html-css": 4,
+  "javascript-general": 24,
+  "javascript-elements": 24,
+  "javascript-statements": 0,
+  "javascript-dom": 0,
+  "markdown-writing": 4,
+  "javascript-versions": 0,
+  "javascript-async": 12,
+  "javascript-classes": 48,
+};
+
+/** The paper a whole drawn row survives at, per width the page draws a sheet. */
+const VISIBLE_CLEARANCE = { wide: STEP / 4, narrow: STEP / 2 };
+
 /** Every sheet of the catalog that names a set composition, by the one it names. */
 function setsOfTheCatalog() {
   const manifest = JSON.parse(readFileSync(join(root, "cheatsheets.json"), "utf8"));
@@ -367,6 +442,87 @@ const INK_OF = async ({ run, base, top, height, canvas }) => {
   };
 };
 
+/**
+ * The paper over each upper bar, read off the sheet as the page renders it.
+ *
+ * Rastered at the width the column gives the sheet rather than at the canvas,
+ * because the clearance this answers is the one a reader is shown: a figure
+ * that is a fraction of a device row at that width is paper the arithmetic has
+ * and the screen does not.
+ *
+ * **The bounds are the exact edges.** The masthead's bottom falls at 131.74 px
+ * of an 898 px rendering of the recorded head, so the row at 131 is part band
+ * and part paper and is white by no threshold. Rounding either edge to the
+ * nearest row starts the scan on that blend and reports a zero belonging to the
+ * scan rather than to the sheet, so the scan runs from `Math.ceil` of the band's
+ * bottom to `Math.floor` of the bar's top, which is the paper and only the
+ * paper.
+ */
+const PAPER_OVER_BARS = async () => {
+  const svg = document.querySelector("#curCheatSheet svg");
+  const drawn = svg.getBoundingClientRect().width;
+  const box = svg.viewBox.baseVal;
+  const scale = drawn / box.width;
+  const side = Math.max(1, Math.round(drawn));
+  const image = new Image();
+  await new Promise((resolve, reject) => {
+    image.onload = resolve;
+    image.onerror = () => reject(new Error("the composed svg did not raster"));
+    image.src =
+      "data:image/svg+xml;charset=utf-8," +
+      encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  });
+  const surface = document.createElement("canvas");
+  surface.width = side;
+  surface.height = side;
+  const ctx = surface.getContext("2d", { willReadFrequently: true });
+  // Neither paper nor any ink a composition draws, so an unpainted pixel
+  // cannot pass for paper.
+  ctx.fillStyle = "#FF00FF";
+  ctx.fillRect(0, 0, side, side);
+  ctx.drawImage(image, 0, 0, side, side);
+  const data = ctx.getImageData(0, 0, side, side).data;
+  const white = (x, y) => {
+    const i = (y * side + x) * 4;
+    return data[i] >= 250 && data[i + 1] >= 250 && data[i + 2] >= 250 && data[i + 3] >= 250;
+  };
+  const number = (el, a) => Number(el.getAttribute(a) ?? 0);
+  const band = svg.querySelector('rect[data-name="masthead"]');
+  const bandBottom = (number(band, "y") + number(band, "height")) * scale;
+  const bars = [];
+  for (const el of svg.querySelectorAll('rect[data-name^="rule-upper-"]')) {
+    const left = number(el, "x") * scale;
+    const right = (number(el, "x") + number(el, "width")) * scale;
+    const top = number(el, "y") * scale;
+    const first = Math.ceil(bandBottom);
+    const last = Math.floor(top);
+    let rows = 0;
+    let dirtyAt = null;
+    for (let y = first; y < last && dirtyAt === null; y += 1) {
+      let clean = true;
+      for (let x = Math.ceil(left); x < Math.floor(right); x += 1) {
+        if (!white(x, y)) {
+          clean = false;
+          break;
+        }
+      }
+      if (clean) rows += 1;
+      else dirtyAt = y;
+    }
+    bars.push({
+      name: el.getAttribute("data-name"),
+      rows,
+      dirtyAt,
+      // What the exact edges predict, so a row count is read against the
+      // geometry rather than against a figure typed beside it.
+      predicted: Math.max(0, last - first),
+      barTop: Math.round(top * 100) / 100,
+      bandBottom: Math.round(bandBottom * 100) / 100,
+    });
+  }
+  return { drawn: Math.round(drawn * 100) / 100, bars };
+};
+
 const runtime = await loadChromium();
 const skip = runtime.chromium ? false : runtime.reason;
 let browser;
@@ -588,6 +744,89 @@ for (const set of SETS) {
     }
     console.log(`  ${set.id}: ${[...seen].join(" | ")}`);
     assert.equal(seen.size, 1, `${set.id}: the set does not draw one pair of hairlines`);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  test(`${set.id}: the upper bar sits off the masthead band by the paper the record gives it`, { skip }, async () => {
+    // The two cases above read the band's bottom edge and the bar's top edge.
+    // This one reads the distance between them, which is what decides whether a
+    // reader meets a bracket over the title or the dark band's lower lip, and
+    // which was the one figure in the head nothing held.
+    const wanted = CLEARANCE[set.id];
+    assert.notEqual(
+      wanted,
+      undefined,
+      `${set.id}: no clearance is recorded for this set - add it to CLEARANCE with the figure its record claims`
+    );
+    // The arithmetic first, off the composition itself, so a record that moved
+    // fails here rather than in a raster that is harder to read.
+    assert.equal(
+      rules.upper.y - bands.masthead.height,
+      wanted,
+      `${set.id}: the record leaves ${rules.upper.y - bands.masthead.height} px over the upper bar, not ${wanted}`
+    );
+
+    const { context, page, errors } = await openPage();
+    const lines = [];
+    for (const width of ["wide", "narrow"]) {
+      if (width === "narrow") await page.setViewportSize(NARROW_VIEWPORT);
+      for (const sheet of set.sheets) {
+        await choose(page, sheet.category, sheet.slug);
+        const m = await page.evaluate(MEASURE);
+        const upper = [m.ruleUpperLeft, m.ruleUpperRight].filter(Boolean);
+        assert.ok(upper.length > 0, `${sheet.slug}: the set draws no upper bar for this case to read`);
+        // Every upper bar the set draws is on the same row, whichever trims it
+        // draws them on, so one figure answers for the set.
+        for (const bar of upper) {
+          assert.equal(
+            bar.y - m.masthead.bottom,
+            wanted,
+            `${sheet.slug}: the drawn bar leaves ${bar.y - m.masthead.bottom} px over it, not ${wanted}`
+          );
+        }
+
+        const read = await page.evaluate(PAPER_OVER_BARS);
+        assert.equal(read.bars.length, upper.length, `${sheet.slug}: the raster found a different number of upper bars`);
+        for (const bar of read.bars) {
+          assert.equal(
+            bar.dirtyAt,
+            null,
+            `${sheet.slug} at ${read.drawn}px: ${bar.name} carries ink at row ${bar.dirtyAt}, between the band's ` +
+              `${bar.bandBottom} and the bar's ${bar.barTop}`
+          );
+          assert.equal(
+            bar.rows,
+            bar.predicted,
+            `${sheet.slug} at ${read.drawn}px: ${bar.rows} rows of paper over ${bar.name} where the exact edges ` +
+              `leave room for ${bar.predicted}`
+          );
+          // A set whose record claims paper over the bar is read in the raster
+          // as well as in the arithmetic. Below a quarter step there is no whole
+          // row to read at either width, which is the point of the floor.
+          if (wanted >= VISIBLE_CLEARANCE[width]) {
+            assert.ok(
+              bar.rows >= 1,
+              `${sheet.slug} at ${read.drawn}px: ${bar.name} is given ${wanted} px of paper and draws ${bar.rows} ` +
+                `rows of it, so the bar reads as the band's lower lip`
+            );
+          }
+          if (wanted === 0) {
+            assert.equal(
+              bar.predicted,
+              0,
+              `${sheet.slug} at ${read.drawn}px: ${bar.name} is recorded flush and the edges leave ` +
+                `${bar.predicted} rows between them`
+            );
+          }
+        }
+        lines.push(
+          `  ${sheet.slug} at ${read.drawn}px: ` +
+            read.bars.map((bar) => `${bar.name} ${bar.rows} row(s) of paper`).join(", ")
+        );
+      }
+    }
+    for (const line of lines) console.log(line);
     assert.deepEqual(errors, []);
     await context.close();
   });

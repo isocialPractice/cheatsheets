@@ -1093,6 +1093,36 @@ That is the builder's job and not yours; what it means for a contributor is
 that a group's `meta.json` needs an `order` of its own, and that two groups may
 number their sheets from 1 without colliding.
 
+### A category with no group folders names its one group
+
+The example page lists a category's cheatsheets under the group each belongs
+to, one heading per group, because `optgroup` does not nest and the category is
+already named by the control beside it. A sheet under a group folder takes the
+group from its path and the heading from that folder's `meta.json` title.
+
+A sheet sitting directly under its category has no such folder, so the
+**category's** `meta.json` names the one group its sheets belong to:
+
+```json
+{
+  "title": "Writing Markdown",
+  "order": 3,
+  "group": "markdown-basics",
+  "groupTitle": "Markdown Basics"
+}
+```
+
+`group` is the id, lower case kebab like a path segment would be; `groupTitle`
+is the heading. Naming the pair on the category puts the title in one file
+rather than in every sheet that belongs to it, which is where a group folder
+already keeps it. A group folder's own title wins where a path has one, so the
+pair is read only by the sheets a path leaves ungrouped, and a category that
+names a `group` and no `groupTitle` is headed with the id.
+
+A category that names neither is headed with its own title. That is a fallback
+rather than a layout: a category worth more than one heading should say what its
+groups are.
+
 ## A commit that draws gets a collaborator
 
 A composed sheet is drawn rather than captured, so creating a `sheet.json` or

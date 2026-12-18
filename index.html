@@ -729,7 +729,29 @@ let selections = 0;
 // await checks this before it touches the frame.
 let current = 0;
 
-/** Builds both dropdowns from the manifest. */
+/**
+ * Builds both dropdowns from the manifest.
+ *
+ * One `optgroup` per **group** rather than one per category, because the
+ * category is already named by the control beside this one and the group is
+ * not named anywhere else. The catalog has recorded a `groupTitle` on every
+ * grouped entry since the manifest pipeline landed and the page read it
+ * nowhere, so a reader met the fourteen JavaScript groups as one run of 59
+ * options and could tell where one ended only by recognizing the titles.
+ *
+ * `optgroup` does not nest, which is why this is the group's heading and not a
+ * second one under the category's. `dataset.category` still carries the
+ * category, so `selectCheatsheet` hides by category exactly as it did when
+ * there was one group per category.
+ *
+ * A run of entries sharing a `groupTitle` is one group. The manifest orders a
+ * category's sheets by the chain from the category down, so a group's sheets
+ * are always contiguous - *a category's groups are offered whole, one after
+ * another* in `tools/test-example-selection.mjs` is what holds that - and a
+ * title that came back after being left would draw a second group rather than
+ * reopening the first, which is the honest drawing of a catalog that broke its
+ * own order.
+ */
 function buildDropdowns(catalog) {
  for (const category of catalog.categories) {
   const option = document.createElement("option");
@@ -737,10 +759,8 @@ function buildDropdowns(catalog) {
   option.textContent = category.title;
   categorySelect.appendChild(option);
 
-  const group = document.createElement("optgroup");
-  group.dataset.category = category.id;
-  group.label = category.title;
-  group.style.display = "none";
+  let group = null;
+  let label = null;
   for (const entry of category.cheatsheets) {
    // The category travels with the entry so a link's fragment can select it
    // without reading it off the front of the slug. The slug is a path that
@@ -749,12 +769,24 @@ function buildDropdowns(catalog) {
    // end: a renamed folder would then move a cheatsheet into a category that
    // does not exist, quietly, and only on an arrival by link.
    cheatsheets.set(entry.id, { ...entry, category: category.id });
+   // A category whose sheets sit directly under it can name the one group they
+   // belong to in its own `meta.json`, and one that names none is labelled
+   // from itself - never from `undefined`, which is what reading the field
+   // straight would draw for an entry that carries no group.
+   const title = entry.groupTitle ?? category.title;
+   if (group === null || title !== label) {
+    group = document.createElement("optgroup");
+    group.dataset.category = category.id;
+    group.label = title;
+    group.style.display = "none";
+    exampleSelect.appendChild(group);
+    label = title;
+   }
    const item = document.createElement("option");
    item.value = entry.id;
    item.textContent = entry.title;
    group.appendChild(item);
   }
-  exampleSelect.appendChild(group);
  }
 }
 

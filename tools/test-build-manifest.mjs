@@ -230,6 +230,71 @@ test("a title is never derived from a path", async () => {
   }
 });
 
+test("a category with no group folders names the group its sheets belong to", async () => {
+  // The four `markdown` sheets sit directly under their category, so no folder
+  // carries their group and the page had nothing to label their heading with.
+  // The category declares both, once, rather than every sheet repeating the
+  // title.
+  const dir = tree({
+    "markdown/meta.json": {
+      title: "Writing Markdown",
+      order: 1,
+      group: "markdown-basics",
+      groupTitle: "Markdown Basics",
+    },
+    "markdown/headings-and-emphasis/meta.json": { title: "Headings and Emphasis", order: 1 },
+    "markdown/headings-and-emphasis/sheet.json": { ...SHEET, kind: "read" },
+    "markdown/headings-and-emphasis/headings-and-emphasis.md": "# demo\n",
+  });
+  try {
+    const { generated, errors } = await inspect(dir);
+    const sheet = JSON.parse(generated).categories[0].cheatsheets[0];
+    assert.equal(sheet.group, "markdown-basics");
+    assert.equal(sheet.groupTitle, "Markdown Basics");
+    // And no rule objects to a group that has no folder of its own.
+    assert.deepEqual(errors, []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a declared group falls back to its own id when the category titles none", async () => {
+  // A label a reader can still read, which is why the chain ends at the id
+  // rather than at `undefined`.
+  const dir = tree({
+    "markdown/meta.json": { title: "Writing Markdown", order: 1, group: "markdown-basics" },
+    "markdown/headings-and-emphasis/meta.json": { title: "Headings and Emphasis", order: 1 },
+    "markdown/headings-and-emphasis/sheet.json": { ...SHEET, kind: "read" },
+    "markdown/headings-and-emphasis/headings-and-emphasis.md": "# demo\n",
+  });
+  try {
+    const { generated } = await inspect(dir);
+    const sheet = JSON.parse(generated).categories[0].cheatsheets[0];
+    assert.equal(sheet.groupTitle, "markdown-basics");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a group folder's title outranks a group the category declares", async () => {
+  const dir = goodTree({
+    "javascript/meta.json": {
+      title: "JavaScript",
+      order: 1,
+      group: "everything-else",
+      groupTitle: "Everything Else",
+    },
+  });
+  try {
+    const { generated } = await inspect(dir);
+    const sheet = JSON.parse(generated).categories[0].cheatsheets[0];
+    assert.equal(sheet.group, "arrays");
+    assert.equal(sheet.groupTitle, "Arrays");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("the payload is recorded as a path the page can fetch", async () => {
   const dir = goodTree();
   try {

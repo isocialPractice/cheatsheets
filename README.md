@@ -24,7 +24,8 @@ examples; a local server is for working on the page that draws them. Nobody
 needs both.
 
 1. **The published site.** Follow the link under the title, pick a cheatsheet
-   from the first dropdown and an example from the second. The address bar
+   from the first dropdown and an example from the second, where a category's
+   cheatsheets are listed under the group each belongs to. The address bar
    follows the selection, so a cheatsheet can be linked to directly, as in
    `index.html#javascript/arrays/splicing-arrays`.
 2. **A local server.** For anyone changing the page, the catalog or a sheet.

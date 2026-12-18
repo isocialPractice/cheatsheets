@@ -7,9 +7,9 @@ is on the
 ## See a sheet
 
 Open [the example page](https://isocialpractice.github.io/cheatsheets/index.html),
-pick a cheatsheet from the first dropdown and an example from the second. The
-sheet is composed in the browser. Nothing is downloaded and nothing is
-installed.
+pick a cheatsheet from the first dropdown and an example from the second, where
+a category's cheatsheets are listed under the group each belongs to. The sheet
+is composed in the browser. Nothing is downloaded and nothing is installed.
 
 ## Serve it locally
 

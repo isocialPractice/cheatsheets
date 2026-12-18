@@ -205,6 +205,8 @@ export const NOT_CATALOG = new Set(["api", "tools", "examples", "test-results", 
  * @property {string} [error]
  * @property {string} [title]
  * @property {number} [order]
+ * @property {string} [group] On a category, the one group its ungrouped sheets belong to.
+ * @property {string} [groupTitle] The title that group is listed under.
  */
 
 /** Joins path segments the way the manifest records them. */
@@ -254,17 +256,28 @@ async function listing(dir) {
 /**
  * Reads a level's `meta.json`, whatever kind of folder it is.
  *
+ * `group` and `groupTitle` are read on every level and mean something on one:
+ * a **category** whose sheets sit directly under it, with no group folder to
+ * take a group from. The dropdown lists a category's sheets under the group
+ * each belongs to, so a category that declares none is a category the page can
+ * only label from itself. Naming the pair here puts the group's title in one
+ * file rather than in every sheet that belongs to it, which is where a group
+ * folder's own `meta.json` already keeps it.
+ *
  * @param {string} dir
  * @returns {Promise<Level>}
  */
 async function readLevel(dir) {
   const meta = await readJson(join(dir, META_NAME));
   const value = meta.value && typeof meta.value === "object" && !Array.isArray(meta.value) ? meta.value : {};
+  const text = (field) => (typeof value[field] === "string" && value[field].length > 0 ? value[field] : undefined);
   return {
     found: meta.found,
     error: meta.error,
-    title: typeof value.title === "string" && value.title.length > 0 ? value.title : undefined,
+    title: text("title"),
     order: typeof value.order === "number" ? value.order : undefined,
+    group: text("group"),
+    groupTitle: text("groupTitle"),
   };
 }
 
@@ -573,7 +586,13 @@ export async function readCatalog(from) {
       width: composed.composition.width,
       height: composed.composition.height,
     };
+    // The group is the path's where the path has one. Where it has not, the
+    // category may name the single group its sheets belong to, so a category
+    // with no group folders is still listed under a group rather than under
+    // its own title: the dropdown's only heading is the group's.
+    const declaredGroup = levels.get(folder.segments[0])?.group;
     if (folder.segments.length === MAX_DEPTH) sheet.group = folder.segments[1];
+    else if (declaredGroup !== undefined) sheet.group = declaredGroup;
     if (doc.seed !== undefined) sheet.seed = doc.seed;
     // Carried for the same reason the seed is: it is a property of the document
     // that decides what the picture looks like, so a reader of the catalog can
@@ -667,10 +686,11 @@ const byOrderPath = (levels) => (a, b) => {
 /**
  * Shapes the catalog into the manifest the page fetches.
  *
- * Grouped by category, because the page builds one `optgroup` per category and
- * a flat list would make it derive the grouping itself. A sheet under a group
- * folder records the group on its own entry rather than nesting a third level:
- * the group is a path nicety, and the dropdown has two levels, not three.
+ * Grouped by category, because a flat list would make the page derive the
+ * grouping itself. A sheet under a group folder records the group on its own
+ * entry rather than nesting a third level: `optgroup` does not nest, so the
+ * page draws one per group inside the category the reader already chose, and
+ * `groupTitle` is the label it draws.
  *
  * @param {Sheet[]} sheets
  * @param {Map<string, Level>} levels
@@ -697,7 +717,11 @@ export function buildManifest(sheets, levels) {
           const entry = { id: sheet.id, path: sheet.path, title: sheet.title, kind: sheet.kind };
           if (sheet.group !== undefined) {
             entry.group = sheet.group;
-            entry.groupTitle = levels.get(`${sheet.category}/${sheet.group}`)?.title ?? sheet.group;
+            // The group folder's own title, then the category's declared one
+            // for a group that has no folder, then the id. The last is a label
+            // a reader can still read, which is the point of ending there.
+            entry.groupTitle =
+              levels.get(`${sheet.category}/${sheet.group}`)?.title ?? level?.groupTitle ?? sheet.group;
           }
           entry.payload = sheet.payload;
           entry.width = sheet.width;

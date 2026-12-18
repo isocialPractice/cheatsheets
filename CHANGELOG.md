@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 24 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 25 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,80 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.30.0]
+
+The two findings the tenth set's UI/UX review left under **UI/UX Override - the
+tenth set on the page**, both of them about a thing the repository already knew
+and nothing read. The example list drops the grouping the catalog records, and
+no case reads the paper between a composition's masthead band and the bar over
+its title. A minor on the one count that moves - a category's `meta.json` gains
+a pair of fields the builder reads and a manifest entry gains a `groupTitle`
+where it had none - and no document model, theme, layout or output format
+changed. The suite runs 1,943 cases against 1,930, 1,942 passing with one
+skipped.
+
+Neither finding is a regression. The page has read `groupTitle` zero times since
+the manifest pipeline started writing it, so the eleven JavaScript groups before
+the tenth set were as invisible as the fourteen are; what changed is the depth,
+51 options to 59, and the list takes a new group every release or two. The
+clearance was a figure per set from the first composition and the record stated
+only the flush case, so `javascript-classes` leaving a whole step of paper is
+what made the rest of the table worth writing down.
+
+### Added
+
+- **A category may name the one group its sheets belong to**, as `group` and
+  `groupTitle` in its own `meta.json`. A sheet under a group folder takes the
+  group from its path and the heading from that folder's title; a sheet sitting
+  directly under its category has no such folder, which is why the four
+  `markdown` sheets carried no group at all and the page had nothing to head
+  them with. Naming the pair on the category keeps the title in one file rather
+  than in every sheet that belongs to it. A group folder's own title still wins
+  where a path has one, and a category naming a `group` and no `groupTitle` is
+  headed with the id - a label a reader can still read, which is why the chain
+  ends there and not at `undefined`.
+- **`markdown` declares `markdown-basics`, titled Markdown Basics**, so its four
+  sheets are offered under a group like every other sheet in the catalog. It is
+  the category's only group, and the name leaves room for a second.
+- **The paper over a composition's upper bar is held, set by set**, by a case in
+  `tools/test-set-composition-bands-browser.mjs`. The band's bottom edge was
+  already read and the bar's top edge was already read; the distance between
+  them was the one figure in the head nothing named, so an edit to a heading's
+  `y` or to a stack's inset could have moved a set into the flush group and left
+  its record saying the opposite. The case holds the arithmetic off the
+  composition and the raster off the page at both widths, counting rows of paper
+  across the bar's own columns between `Math.ceil` of the band's exact bottom
+  and `Math.floor` of the bar's exact top - rounding either to the nearest row
+  starts the scan on the blend the two make and reports a zero belonging to the
+  scan.
+
+### Fixed
+
+- **The example list draws the groups the catalog records.** `buildDropdowns`
+  built one `optgroup` per category and appended every sheet of it as a plain
+  option, so the only heading a reader ever saw was the category's own and the
+  fourteen JavaScript groups arrived as one run of 59 options. It now draws one
+  per run of `groupTitle`, keeping `dataset.category` so `selectCheatsheet`
+  hides by category exactly as before. `optgroup` does not nest, so the group is
+  the heading rather than a second level under the category's - the category is
+  named by the control beside it. 18 headings across the three categories where
+  there were 3.
+
+### Changed
+
+- **`DESIGN_LANGUAGE.md` records the clearance per set**, under **The bars
+  flanking the title, and what a pair has to differ by**, with what each figure
+  survives as at the two widths the page draws a sheet. The recorded head's 4 px
+  is 1.0 and 0.4 of a device row, so it reads as flush even though it is not; a
+  quarter step is the first figure a reader is shown at the wide layout and a
+  half step the first at the phone, which is the figure the record already asks
+  a composition for.
+- The request that queued the second finding read `markdown-writing` as drawing
+  no upper bar. It draws one, on the far trim - shape C runs its list the height
+  of the sheet, so the near pair is not drawn and the column frames the band on
+  that side - and that bar sits on the recorded 4 px like the head it inherits.
+  The table records it as such.
 
 ## [1.0.0-alpha.1.29.0]
 
@@ -5774,25 +5848,3 @@ fold it in, which this is.
   eleven array examples are migrated". They migrated on 2026.09.24. It now says
   what the check actually walks, which is seventeen documents in two
   categories.
-
-## [2026.10.18]
-
-### Fixed
-
-- **The refusal's hash guard is credited with what it actually saves.** The
-  comment above `if (location.hash) writeFragment("")` in `applyFragment()`
-  gave the guard's reason as keeping an ordinary arrival from writing "no
-  history entry at all", and the 2026.10.17 entry below repeats that wording.
-  `writeFragment` records through `history.replaceState`, which replaces the
-  current entry and never pushes one, so there was never an entry for the
-  guard to prevent: serving the page with the clearing made unconditional
-  takes `history.length` from 1 to 2 exactly as the committed version does,
-  leaves the address bar with no fragment, and lands on `about:blank` after
-  one press of back. The guard stays, because skipping a `replaceState` that
-  has nothing to clear is still worth the branch, and the comment now claims
-  the saved call rather than the entry.
-
-  No test changed. `tools/test-example-selection.mjs` already recorded the
-  measurement under "an arrival with no fragment writes nothing to the address
-  bar", including the note that no test can tell the two versions apart, so
-  the code was the only one of the two statements out of step.
