@@ -26,7 +26,7 @@ A cheatsheet folder holds, at most:
 | `sheet.json` | The document. Required |
 | `meta.json` | The order among its siblings, and a title when the document carries none |
 | one readable or runnable file | The payload, named after the folder |
-| `demo/index.html` | The payload instead, for a `kind: embed` sheet |
+| `demo/index.html` | A demo the page frames under the sheet, of any kind but `none` - and the payload itself where the folder holds no other |
 | `sheet.webp`, `sheet.png`, `sheet.jpg`, `sheet.svg` | A render, written on demand and never committed |
 
 `sheet.*` is reserved for the document and for renders, so a payload is never
@@ -494,14 +494,19 @@ that floor works out at 1200 px on this canvas.
    the example is written in, a `seed`, the `composition` its set is drawn in,
    `"rail": "right"` when it is its set's turn for the right, and the `code`
    lines.
-4. Regenerate the catalog and gate it:
+4. Write `demo/index.html` where the sheet has controls to offer, of whatever
+   kind it is, and a `chart` beside it where a control moves a figure - see
+   **A demo belongs to the folder, not to the kind** and **A chart a control
+   moves** below. Both are additions to a sheet and neither replaces anything
+   it already has.
+5. Regenerate the catalog and gate it:
 
    ```bash
    node tools/build-manifest.mjs
    node tools/build-manifest.mjs --check
    ```
 
-5. Run the suite with `node --test`.
+6. Run the suite with `node --test`.
 
 Four things about the `code` lines are worth stating, because each has cost a
 run:
@@ -611,7 +616,8 @@ has a consequence a contributor meets:
   composition narrows them so its own sheets sit beside each other without one
   looking mis-set. A sheet written for a set should therefore be written to the
   line count that fills the set's panel - 20 to 26 lines for
-  `javascript-general`, 19 to 24 for `javascript-elements`, 19 to 26 for
+  `javascript-general` and for `javascript-master`, 19 to 24 for
+  `javascript-elements`, 19 to 26 for
   `javascript-statements` and for `javascript-async`, 20 to 28 for
   `javascript-dom` and for `javascript-versions`, 19 to 25 for
   `javascript-classes`, and 13 to 17 for `markdown-writing`, whose panel shape
@@ -630,9 +636,10 @@ has a consequence a contributor meets:
   `javascript-dom` with the title over a follow line that leaves the wordmark
   last of the three, `javascript-versions` with the follow line itself,
   which leaves the title last, `javascript-async` with the title and the
-  wordmark level at one cap, and `javascript-classes` with the follow line over
+  wordmark level at one cap, `javascript-classes` with the follow line over
   the title, which leaves the wordmark last and is the sixth and final ordering
-  of the three - and the two checks below
+  of the three, and `javascript-master` with the title and the follow line level
+  at one cap, which is the third and last of the ties - and the two checks below
   read the ordering off the set's own scale rather than holding every set to
   one. `tools/test-set-compositions.mjs` carries a `TREATMENT` entry per
   composed set naming the claim its factors are chosen to make, and a new set
@@ -665,9 +672,57 @@ has a consequence a contributor meets:
   finds out whether its type collides at the cap it chose and whether its brand
   slots have the aspect their rasters need.
 
-### What a `kind: embed` demo may rely on
+### A demo belongs to the folder, not to the kind
 
-An `embed` sheet's `demo/index.html` is loaded by the page into an `iframe`
+**Any cheatsheet but a `none` one may carry a `demo/index.html`**, and the page
+frames it beside whatever the sheet's kind already puts under the sheet: a `run`
+sheet shows its console output *and* its controls, a `read` sheet its source
+*and* its controls, and an `embed` the controls alone. Added 2026.12.19.
+
+A declared `kind: none` is the one kind that may not carry one, and that did not
+change: the gate refuses a `demo/` folder beside it with `kind is "none" but a
+demo/ folder is present`, so `node tools/build-manifest.mjs --check` fails and
+the Pages deploy with it. The page would frame such a demo - the builder records
+`demoEntry` for the folder whatever the kind - which is exactly why the gate is
+where the refusal lives. Nothing is lost by it either, because a folder holding
+a demo and nothing else is an `embed`: the controls alone is a kind rather than
+the absence of one.
+
+Until then a demo and a kind were one fact. `tools/build-manifest.mjs` read a
+`demo/` folder as proof of `embed`, so a folder holding a script and a demo
+became an `embed`: its script was never injected, the three console lines were
+hidden on a sheet whose payload still logged, and choosing `embed` to get
+controls meant giving up the payload. The catalog now records `demoEntry` apart
+from the kind, and the page frames whatever it finds there.
+
+So **the payload decides the kind and the folder decides the frame**. An
+`embed` is what a folder whose only payload is its demo detects as, which is
+every `embed` in the catalog; `tools/test-build-manifest.mjs` holds both
+readings.
+
+**A demo takes its sheet's colours when the page frames it.** The page sends
+the set composition's ground, its near-paper ink, its accent and its middle
+tone over a named channel, and the demo applies them to the four custom
+properties its own `:root` declares - so controls read as part of the sheet they
+illustrate rather than as a second design beside it. A fifth value, `--report`,
+is what a report line is set in: it is the accent where the accent clears the
+text floor on that set's own ground, and the panel's string ink where it does
+not, because reporting is text and `javascript-classes` draws its tangerine at
+4.03:1 on its cerulean. Opened in its own tab a demo receives nothing and keeps
+the site's dark theme, which is what its `:root` block holds - so write the
+defaults as the dark table in `DESIGN_LANGUAGE.md` gives them and let the
+message be an addition.
+
+The channel is `cheatsheet-demo`, and it carries values in both directions and
+nothing else. A demo may send the numbers its controls now hold, which is what
+moves a chart the sheet declares - see **A chart a control moves** below. The
+frame has no origin of its own, so neither end can reach the other's document:
+the page accepts a message only from the window of the frame it currently has,
+and a demo only from `parent`.
+
+### What a framed demo may rely on
+
+A `demo/index.html` is loaded by the page into an `iframe`
 carrying `sandbox="allow-scripts allow-forms"`, and nothing else. Settled on
 2026.10.27, once for the catalog rather than per sheet, so a demo is written
 against one answer; `allow-forms` was added on 2026.10.28, for the reason the
@@ -849,10 +904,78 @@ root is right**; read it as saying the crossing, the drawing, the figures and th
 fit are.
 
 `node --test tools/test-example-selection.mjs` holds all of it: the grant, that
-the markup ships no frame for a `src` to be rewritten on, that an `embed` sheet
-frames the payload the manifest records and every other kind frames nothing,
-that the frame comes down on the next selection and on a category change, and
-that the demo inside it answers its own controls.
+the markup ships no frame for a `src` to be rewritten on, that a sheet whose
+folder holds a demo frames the document the manifest records and one whose
+folder holds none frames nothing, that a `run` sheet with a demo gets both its
+injected payload and its frame, that the frame comes down on the next selection
+and on a category change, and that the demo inside it answers its own controls.
+
+### A chart a control moves
+
+A cheatsheet whose folder holds a demo may also declare a **chart** in its
+`sheet.json`, and the page draws it in the row beside the frame. Added
+2026.12.19, and it is the first thing this layer composes that changes after it
+is drawn.
+
+```json
+"chart": {
+  "label": "Digits in base ** exponent",
+  "x": { "label": "exponent", "min": 0, "max": 10 },
+  "y": { "label": "log10 of the result", "min": 0, "max": 10 },
+  "point": { "x": 1, "y": 0.3 }
+}
+```
+
+**A document declares a figure and never a picture.** Two axes, a name and
+where the point starts is the whole of it: no colour, no size and no position,
+because `composeChart` in `api/cheatsheet/chart.mjs` draws it in the set
+composition the sheet names and the page scales it to whatever the row leaves.
+A chart drawn in the site's palette beside a sheet drawn in its set's would read
+as a second thing on the page, which is the reason the figure is composed
+through the API rather than written as markup in `index.html`.
+
+**One point on two axes is the model and will stay the model.** That is what a
+pair of controls can say - two sliders are two numbers - and a second series, a
+legend or a line of best fit would each be a feature with no caller. A value off
+the end of an axis is clamped to the edge it ran off rather than refused: a
+reading that grew past the top is the thing a reader most wants to see, and the
+line under the chart still names the number.
+
+**The demo sends values and the page draws them.** On every `input` the demo
+posts `{ channel: "cheatsheet-demo", type: "values", values: { x, y } }` to
+`parent`, and the page redraws from it. Listen for `input` rather than `change`:
+`change` fires when a handle is let go, so a figure wired to it follows the
+gesture only once the gesture is over. The page takes two finite numbers and
+drops everything else - a string, an object, a function - because what arrives
+from a sandboxed document is not trusted to be a coordinate, and it accepts a
+message only from the window of the frame the current selection put in the
+document. The channel comes down with that frame: `clearDemo` nulls it, so a
+message from a frame the reader has moved on from is dropped by the first line
+of the handler.
+
+**A chart halves the frame, so measure the demo at that width too.** The two sit
+in one row that splits at a 320px basis, so above the page's phone query a
+charted sheet gives its demo half the column it would have had alone. Measured
+on 2026.12.19 at a 1400px viewport, the frame is **638px** across where **Fit
+the frame** above measures 734px, with the chart 638 by 479 beside it; below the
+767px edge the two stack and the frame keeps its 358px, with the chart under it
+rather than beside it. The frame's two heights do not change, so a demo that
+reflows taller at the halved width scrolls inside it - the same honest fallback
+a demo too tall for the wide box already has.
+
+**Powers and Logs** has room at both of them. Measured the same day, its
+document reaches 457px in the 670px the halved frame leaves and 584px in the
+830px the stacked one leaves, so neither scrolls. A demo written for a charted
+sheet is measured in a 638px frame rather than in the 734px box the figures
+above are read at, and the heights it is held to are still those two.
+
+`node --test tools/test-example-selection.mjs` holds the channel - what it
+carries, where it carries it from, and that it and the figure come down
+together - and `node --test tools/test-demo-pages-browser.mjs` holds the thing
+a reader does: it moves each slider to its top through the frame, reads the
+drawn point before and after, and presses the reset to see both come back. That
+one case reaches `index.html` rather than the framed harness, because a chart
+is the page's element and the harness has no page to draw one in.
 
 **Say only what the page did.** A demo teaches through the lines it writes into
 its log panel, so a line that reads fluently and is not true of the document is

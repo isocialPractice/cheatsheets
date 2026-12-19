@@ -263,6 +263,41 @@
  /* The frame's own ground is the mark's navy, which is the page's ground in
     dark mode too, so the border is doing the same job here as it does under
     the sheet: without it the reader cannot see where the demo stops. */
+
+ /* The frame and the chart a sheet may declare beside it, laid as one row.
+
+    A row rather than a stack because the two are read together: a control is
+    moved on the right and the figure answers on the left, and a reader who has
+    to scroll between them is reading two things. `flex-wrap` is what makes that
+    a desktop claim only - below the basis the two stack, which is the same
+    answer the page's own row gives at its measure.
+
+    The basis is 320px, the narrow width every demo in the catalog is already
+    measured at, so the row splits before either half is narrower than a demo
+    has ever been drawn. `min-width: 0` on both, because a flex item's default
+    `min-width: auto` is its content's and an SVG's content is its viewBox - the
+    chart would otherwise refuse to shrink below 640px and push the frame off
+    the measure.
+
+    The chart's own box carries no height: the markup it holds has its width and
+    height attributes taken off and its `viewBox` kept, as the sheet's does, so
+    it scales to whatever the column leaves and keeps its four by three. */
+ div.demo .demo-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-start;
+ }
+ div.demo .demo-pair > * {
+  flex: 1 1 320px;
+  min-width: 0;
+ }
+ div.demo .demo-pair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+ }
  p.demo-note {
   margin: var(--space-1) 0 0;
   color: var(--text-secondary);
@@ -567,7 +602,14 @@
      all of them is the missing origin, so that is what it says. -->
 <div class="demo" id="sheetDemo" style="display:none">
  <h3>Live demo</h3>
- <div id="sheetDemoFrame"></div>
+ <!-- The frame, and the chart a sheet may declare beside it. The chart is the
+      page's own element and never the frame's: the frame has no origin, so it
+      cannot reach this document and nothing here hands it one. What crosses
+      between them is numbers, over the channel named in the script below. -->
+ <div class="demo-pair">
+  <div id="sheetDemoFrame"></div>
+  <div id="sheetDemoChart" style="display:none" role="img" aria-label=""></div>
+ </div>
  <p class="demo-note">This demo runs in a sandboxed frame with no origin of its own, so anything
   that needs one is refused inside it - it reports that rather than failing quietly, which is
   itself worth seeing. <a id="sheetDemoLink" href="" target="_blank" rel="noopener">Open the demo in its own tab</a>
@@ -616,13 +658,18 @@
 // to be served: `import` and `fetch` are both refused a `file://` document
 // under the same CORS rule, so `php -S localhost:8000` stops being optional.
 import {
+ composeChart,
  composeSheet,
+ compositionOf,
+ contrastRatio,
  fetchSheetBrand,
  fragmentFor,
  linkLayerFor,
  prepareAccents,
  withLinks,
  withoutLinks,
+ CONTRAST,
+ SHEET_THEME,
 } from "./api/cheatsheet/index.mjs";
 
 // The catalog, by relative path so it resolves under the `/cheatsheets/`
@@ -649,6 +696,7 @@ const consoleStep = document.getElementById("consoleStep");
 const catalogError = document.getElementById("catalogError");
 const demoBox = document.getElementById("sheetDemo");
 const demoFrameBox = document.getElementById("sheetDemoFrame");
+const demoChartBox = document.getElementById("sheetDemoChart");
 const demoLink = document.getElementById("sheetDemoLink");
 const sourceBox = document.getElementById("sheetSource");
 const sourcePre = document.getElementById("sheetSourcePre");
@@ -713,6 +761,118 @@ const DEMO_SANDBOX = "allow-scripts allow-forms";
 // script element that has already run is inert, while a frame left in place
 // keeps a live document in it, with its observers and its timers still going.
 let framed = null;
+
+/**
+ * The name both ends of the demo channel put on every message.
+ *
+ * **The channel carries values and nothing else, in both directions.** The page
+ * sends the set composition's colours so a demo's controls are drawn in the ink
+ * of the sheet they illustrate; the demo sends the numbers its controls now
+ * hold so the page can redraw the chart beside it. Neither end is given a
+ * reference to the other's document, which is the whole point: the frame is
+ * sandboxed with no origin, so `parent.document` is unreachable from inside it
+ * and this is what replaces reaching for it.
+ *
+ * `targetOrigin` is `"*"` on both sides and has to be. A frame with an opaque
+ * origin cannot be addressed by origin and cannot learn the page's, so the
+ * check that matters is identity rather than origin: the page accepts a message
+ * only from the window of the frame it currently has, and a demo accepts one
+ * only from `parent`. A message from anything else is dropped unread.
+ */
+const DEMO_CHANNEL = "cheatsheet-demo";
+
+// Whether the framed document has finished loading, so the palette is sent once
+// there is something in the frame to receive it. A `load` listener rather than
+// a guess: the document is fetched while the sheet's own document is, and which
+// of the two answers first is the network's business.
+let framedLoaded = false;
+
+// The palette this selection's demo is to be drawn in, held until the frame has
+// loaded. Known only once the sheet's document is in hand, because the set
+// composition is the document's and not the manifest's.
+let framePalette = null;
+
+// The chart this selection declares, the point it is drawn at, and the element
+// holding it. `chartPoint` is the last reading the demo sent, or the document's
+// own starting point; a reading that arrives before the document does is kept
+// here and drawn when the chart exists.
+let chart = null;
+let chartPoint = null;
+
+/**
+ * The colours a demo is drawn in, from the set composition its sheet names.
+ *
+ * Five values, four of which map a palette role onto a custom property the
+ * demos already declare. The fifth is the one that is measured rather than
+ * mapped: a demo reports in its accent and reporting is **text**, so where a
+ * set's accent misses the text floor on the set's own ground the report takes
+ * the panel's string ink instead - `javascript-classes` draws its tangerine at
+ * 4.03:1 on its cerulean, which is a fill and not a reading. A demo opened in
+ * its own tab receives nothing and keeps the site's dark theme, which is what
+ * its own `:root` block holds.
+ *
+ * @param {{ composition?: string }} doc The sheet document, for the id it names.
+ */
+function paletteFor(doc) {
+ const theme = compositionOf(doc)?.theme ?? SHEET_THEME;
+ const { colors, syntax } = theme;
+ const reads = contrastRatio(colors.green, colors.navy) >= CONTRAST.text;
+ return {
+  ground: colors.navy,
+  ink: syntax.plain,
+  accent: colors.green,
+  edge: syntax.comment,
+  report: reads ? colors.green : syntax.string,
+ };
+}
+
+/** Sends the palette, once there is a loaded frame and a palette to send. */
+function sendPalette() {
+ if (!framed || !framedLoaded || !framePalette) return;
+ framed.contentWindow?.postMessage(
+  { channel: DEMO_CHANNEL, type: "palette", palette: framePalette },
+  "*"
+ );
+}
+
+/**
+ * A reading from the demo, read as two numbers and nothing else.
+ *
+ * Everything that is not a finite number is dropped, so a demo cannot put a
+ * string, an object or a function where a coordinate goes - the page draws
+ * numbers, and what arrives over a channel from a sandboxed document is not
+ * trusted to be one.
+ *
+ * @param {unknown} values
+ * @returns {{ x: number, y: number } | null}
+ */
+function readingFrom(values) {
+ if (!values || typeof values !== "object") return null;
+ const { x, y } = values;
+ // `typeof` before `Number.isFinite`, because `Number()` is a coercion and not
+ // a check: it reads `"9"` as 9, and `""`, `null`, `true` and `[]` as 0 and 1,
+ // so a channel guarded by coercion alone accepts exactly the values the
+ // paragraph above says it refuses and draws a point for them.
+ if (typeof x !== "number" || typeof y !== "number") return null;
+ if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+ return { x, y };
+}
+
+// The page's end of the channel. One listener for the document rather than one
+// per selection, guarded on the frame this selection has: `clearDemo` sets
+// `framed` to null, so a message from a frame that has been taken out is
+// dropped by the first line of this handler and the channel is closed with the
+// frame it belonged to.
+addEventListener("message", (event) => {
+ if (!framed || event.source !== framed.contentWindow) return;
+ const note = event.data;
+ if (!note || typeof note !== "object" || note.channel !== DEMO_CHANNEL) return;
+ if (note.type !== "values") return;
+ const reading = readingFrom(note.values);
+ if (!reading) return;
+ chartPoint = reading;
+ drawChart();
+});
 
 // How many selections have run. It is part of the injected module's URL, and
 // that is not cosmetic: a module is registered once per URL per document, so
@@ -958,12 +1118,31 @@ function clearDemo() {
   framed.remove();
   framed = null;
  }
+ // The channel goes with the frame. `framed` is what the message handler reads
+ // to decide whether a message is this selection's, so nulling it above is the
+ // teardown; everything here is the state that would otherwise be drawn into
+ // the next selection's chart.
+ framedLoaded = false;
+ framePalette = null;
+ chart = null;
+ chartPoint = null;
+ demoChartBox.replaceChildren();
+ demoChartBox.style.display = "none";
+ demoChartBox.setAttribute("aria-label", "");
  demoBox.style.display = "none";
  demoLink.removeAttribute("href");
 }
 
 /**
- * Frames an `embed` cheatsheet's demo under the sheet.
+ * Frames a cheatsheet's demo under the sheet.
+ *
+ * **Whatever kind the cheatsheet is.** Until 2026.12.19 this was reached only
+ * for `kind === "embed"`, which made a demo and a kind one fact: a `run` sheet
+ * that grew controls had to give up its injected payload to show them, and a
+ * `read` sheet could not have them at all. The catalog records `demoEntry`
+ * apart from the kind, so what decides the frame is whether the folder holds a
+ * demo - and a `run` sheet shows its console output and its controls, a `read`
+ * sheet its source and its controls.
  *
  * A new `iframe` each time rather than a new `src` on the one before: see the
  * comment on the container in the markup. The title is set from the entry
@@ -974,12 +1153,51 @@ function showDemo(entry) {
  const frame = document.createElement("iframe");
  frame.sandbox = DEMO_SANDBOX;
  frame.title = `${entry.title} live demo`;
- frame.src = entry.payload;
+ // The palette waits for this: a document that has not parsed has nothing
+ // listening, and a message sent to it is dropped rather than queued.
+ frame.addEventListener("load", () => {
+  if (frame !== framed) return;
+  framedLoaded = true;
+  sendPalette();
+ });
+ frame.src = entry.demoEntry;
  demoFrameBox.replaceChildren(frame);
  framed = frame;
- demoLink.href = entry.payload;
+ framedLoaded = false;
+ demoLink.href = entry.demoEntry;
  demoLink.textContent = `Open the ${entry.title} demo in its own tab`;
  demoBox.style.display = "block";
+}
+
+/**
+ * Draws the chart this selection declares, at the point it now stands at.
+ *
+ * Called when the document arrives and again on every reading the demo sends,
+ * so the figure follows the control. One composition per reading rather than a
+ * transform over the one before: a composed element is the only kind of drawing
+ * this layer makes, and 640 by 480 units of it costs less than the frame it
+ * sits beside.
+ */
+function drawChart() {
+ if (!chart) return;
+ const { composition, point } = composeChart(chart, {
+  composition: onScreen?.doc?.composition,
+  point: chartPoint ?? undefined,
+ });
+ const markup = fragmentFor(composition.toSVG(), { wrap: false, id: "cheatsheetChart" });
+ const parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
+ demoChartBox.replaceChildren(document.importNode(parsed.documentElement, true));
+ // The box is the picture's name, as the sheet's own box is: everything inside
+ // an element with `role="img"` is presentational, so the reading has to be
+ // said here or it is said nowhere. The figures are rounded the way the chart
+ // draws them: a demo computing a log sends fifteen decimal places, and a
+ // screen reader saying all of them is saying nothing.
+ const said = (value) => (Number.isInteger(value) ? String(value) : value.toFixed(2));
+ demoChartBox.setAttribute(
+  "aria-label",
+  `${chart.label}: ${chart.x.label} ${said(point.x)}, ${chart.y.label} ${said(point.y)}`
+ );
+ demoChartBox.style.display = "block";
 }
 
 /**
@@ -1123,6 +1341,18 @@ function drawSheet(entry, doc) {
  // 3600px and its footer links work there too.
  offerFullSize(markup);
  onScreen = { entry, doc };
+
+ // The demo's two halves, both of which need the document rather than the
+ // manifest entry: the palette is the set composition's and the chart is the
+ // document's own declaration.
+ if (framed) {
+  framePalette = paletteFor(doc);
+  sendPalette();
+ }
+ if (doc.chart) {
+  chart = doc.chart;
+  drawChart();
+ }
 }
 
 /**
@@ -1185,7 +1415,10 @@ async function selectExample() {
   document.body.appendChild(script);
  }
 
- if (entry.kind === "embed" && entry.payload) showDemo(entry);
+ // The frame follows the folder rather than the kind, per `showDemo`: a sheet
+ // of any kind that records a demo gets one, beside whatever its kind already
+ // puts under the sheet.
+ if (entry.demoEntry) showDemo(entry);
 
  // The third kind, and the one the page had nothing for until 2026.12.08. Not
  // awaited, for the reason `showSource` gives: the sheet is what the selection

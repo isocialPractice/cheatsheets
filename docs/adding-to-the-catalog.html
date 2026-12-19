@@ -51,11 +51,37 @@
 is the record of how a cheatsheet and a whole category are added, written from
 what was done rather than from the rule.</p>
 
-<p>It carries what a cheatsheet folder may hold, what a sandboxed
-<code>embed</code> demo may rely on and what a <code>read</code> payload may
-rely on instead, the three commands a category's design language is derived
-with, where the generated skill goes and why it is not committed, and the
-checks to run before committing.</p>
+<p>It carries what a cheatsheet folder may hold, what a sandboxed demo may rely
+on and what a <code>read</code> payload may rely on instead, the three commands
+a category's design language is derived with, where the generated skill goes and
+why it is not committed, and the checks to run before committing.</p>
+
+<h2>A demo belongs to the folder</h2>
+
+<p><strong>Any cheatsheet but a <code>none</code> one may carry a
+<code>demo/index.html</code></strong>, and the page frames it beside whatever
+the sheet's kind already puts under the sheet: a <code>run</code> sheet shows
+its console output and its controls, a <code>read</code> sheet its source and
+its controls, and an <code>embed</code> the controls alone. Until 2026.12.19 a
+<code>demo/</code> folder was read as proof of <code>embed</code>, so a folder
+holding a script and a demo lost the script; the catalog records the demo apart
+from the kind now, and the page frames whatever it finds there. A declared
+<code>kind: none</code> still may not carry one - the gate refuses a
+<code>demo/</code> folder beside it - because a folder holding a demo and
+nothing else is an <code>embed</code>.</p>
+
+<p><strong>A framed demo takes its sheet's colours.</strong> The page sends the
+set composition's ground, ink, accent and middle tone over a channel named
+<code>cheatsheet-demo</code>, so a demo's controls read as part of the sheet
+they illustrate. Opened in its own tab it receives nothing and keeps the site's
+dark theme, which is what its own stylesheet holds.</p>
+
+<p><strong>A chart is a figure a control moves.</strong> A sheet may declare
+one - two axes, a name and where the point starts - and the page draws it in the
+row beside the frame, in the set composition the sheet names. The demo posts the
+numbers its controls now hold and the page redraws, so a reader sees the concept
+and a reading of it at once. The frame has no origin of its own: what crosses
+between the two is numbers, and neither end can reach the other's document.</p>
 
 <h2>A new set names a composition</h2>
 

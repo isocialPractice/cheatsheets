@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 25 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 26 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,119 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.31.0]
+
+The last item **New Cheatsheets** held directly, and the two the feedback inbox
+added on 2026.12.15. The `javascript` category's master cheatsheet lands, with
+the eleventh set composition drawn for it; a demo stops being the same fact as a
+kind, so any cheatsheet may carry one; and a document may declare a chart a
+demo's controls move, which is the first thing this layer composes that changes
+after it is drawn. A minor on three counts that move - the document model gains
+a `chart` field, `api/cheatsheet/` gains `composeChart`, and a manifest entry
+gains `demoEntry` where it had none. An eleventh set composition is added
+beside the ten; no composition already on record moves a figure, and no output
+format changed. The suite runs 1,984 cases against 1,946, 1,983 passing with
+one skipped.
+
+**One reading ends here and it is worth naming.** `detectPayload` read a
+`demo/` folder as proof of `embed` from the day demos landed, which was right
+while a demo *was* a payload and stopped being right the moment a sheet wanted
+controls beside something else: a folder holding a script and a demo became an
+`embed`, so its script was never injected and the three console lines were
+hidden on a sheet whose payload still logged. Nothing caught it, because the
+catalog held no such folder - choosing `embed` to get controls was the only way
+to have them, and it cost the payload.
+
+### Added
+
+- **The Master Cheatsheet: JavaScript**, at `javascript/master/`, titled
+  `The JavaScript Master Sheet`. It carries one imperative from each of the
+  fourteen groups above it over 24 rows, and it is the first `kind: none` sheet
+  in the catalog - no payload at all, so the page draws the graphic and nothing
+  else. It is also the one cheatsheet sitting directly under its category rather
+  than in a group, which is why its `meta.json` orders it 15 against the groups'
+  1 to 14 and why the page offers it under the category's own heading.
+- **The eleventh set composition, `javascript-master`** - teal on plum, the
+  title level with the follow line. A batch of one is a set of one, so the
+  master earned a design of its own like every batch before it. The tie is the
+  third and last of the three the ninth and the tenth compositions left: the
+  seventh levels its masthead with its follow line and the ninth its title with
+  its wordmark, and this levels the title with the follow line, at 154 each over
+  a 140 px wordmark. **A tie a reader meets is two runs at one cap in one
+  measure**, which no composition before it draws: the bars leave the title 2880
+  px and the follow line's inset is brought to three steps so that it is set in
+  2880 px too, to the pixel. The ground is the first in the 141 degrees between
+  the indigo of the first set and the umber of the eighth - the widest arc the
+  grounds leave, and the only one that crosses the red - and the accent is the
+  least saturated in the catalog at a chroma of 26.0, which is what a sheet
+  summarising fifty-nine others is drawn as. Its record is in
+  `DESIGN_LANGUAGE.md` with the other ten.
+- **A cheatsheet of any kind but `none` may carry a `demo/index.html`**, and the
+  page frames it beside whatever the kind already puts under the sheet: a `run`
+  sheet shows its console output and its controls, a `read` sheet its source and
+  its controls, and an `embed` the controls alone, which is what a folder whose
+  only payload is its demo detects as. A declared `kind: none` is the one that
+  may not carry one, and that did not change: the gate still refuses a `demo/`
+  folder beside it, because a folder holding a demo and nothing else is an
+  `embed`. The grant is unchanged -
+  `sandbox="allow-scripts allow-forms"`, settled once for the catalog - and so
+  is the teardown.
+- **A manifest entry records `demoEntry`**, the path of the document the frame
+  loads, apart from the `kind` and apart from the `payload`. An `embed` records
+  the same path twice, which is the honest shape: the payload is what the page
+  does with the folder and the entry is the document the frame loads.
+- **Two `run` cheatsheets gain demos**, which are the first written under the
+  new reading: **Rounding and Precision** takes a value slider and a digits
+  select and asks the four rounding calls what they make of them, and **Powers
+  and Logs** takes a base and an exponent and reports what the pair comes to.
+  Both still inject their payloads and still ask for a console.
+- **A framed demo is drawn in its sheet's own colours.** The page sends the set
+  composition's ground, its near-paper ink, its accent and its middle tone over
+  a channel named `cheatsheet-demo`, and every demo applies them to the four
+  custom properties its `:root` already declared. A fifth value, `--report`, is
+  what a report line is set in: the accent where the accent clears the text floor
+  on that set's own ground, and the panel's string ink where it does not, because
+  reporting is text and `javascript-classes` draws its tangerine at 4.03:1 on its
+  cerulean. A demo opened in its own tab receives nothing and keeps the site's
+  dark theme, so the seventeen `:root` blocks are defaults rather than
+  duplication.
+- **A document may declare a `chart`** - a name, two axes and where its one point
+  starts - and `composeChart` in the new `api/cheatsheet/chart.mjs` draws it, in
+  the set composition the sheet names, 640 by 480 units with its width and height
+  attributes taken off so it scales to the column the row leaves it. **Powers and
+  Logs** declares the first: the exponent against the number of digits the result
+  has, which is what a base ten log counts.
+- **The page draws that chart beside the demo frame and redraws it from the
+  demo's own controls.** The demo posts `{ x, y }` on every `input` and the page
+  composes the figure again, so a reader moves a slider and the point follows.
+  The channel carries two finite numbers and drops anything else - a string, an
+  object, a function - because what arrives from a sandboxed document is not
+  trusted to be a coordinate, and the page accepts a message only from the window
+  of the frame the current selection put in the document. It comes down with that
+  frame: `clearDemo` nulls it, so a message from a frame the reader has moved on
+  from is dropped by the first line of the handler.
+
+### Changed
+
+- **`detectPayload` reads the payload as what decides a kind**, and a `demo/`
+  folder decides it only where there is no payload. A folder whose only payload
+  is its demo is still an `embed`, which is every `embed` in the catalog; a
+  folder holding a script and a demo is a `run` sheet with controls, which is
+  what it always should have been.
+- **`tools/test-demo-pages-browser.mjs` enumerates demos off `demoEntry`**
+  rather than off `kind === "embed"`, so the ten claims a demo answers reach
+  every demo in the catalog whatever its sheet's kind. The two new ones answer
+  all ten, at both of the frame's widths, without a figure in **Fit the frame**
+  moving.
+- **The example page lays the frame and the chart as one row**, splitting at
+  320px so neither half is ever narrower than a demo has been measured at. A
+  sheet declaring no chart gets the frame alone, exactly as before.
+
+### Fixed
+
+- **The sheet count in `docs/generating-from-a-source.html`**, which read 65 and
+  is 81.
 
 ## [1.0.0-alpha.1.30.0]
 
@@ -5692,159 +5805,3 @@ fold it in, which this is.
   `vendor-napkin-sketch`.
 - **`api/napkin-sketch/PIN.json`**, replaced by the `VENDOR.json` the vendor
   command writes.
-
-## [2026.10.19]
-
-### Added
-
-- **The `html-css` category, and with it the second category the catalog has
-  ever held.** Six cheatsheets under a **General HTML Overview** group at
-  `html-css/general-html-overview/`, every one `kind: read`: document
-  structure, text content, links and navigation, images and media, forms and
-  inputs, and tables and data. Each folder holds a `sheet.json`, a `meta.json`
-  for its order, and one readable `.html` payload the page renders as source
-  text. No folder commits a raster; the graphic is composed in the browser
-  through `api/cheatsheet/`, as every sheet in the catalog is.
-
-  The sheet count is the subject's own, from the conventions under **New
-  Cheatsheets**: a subject becomes between one and eight cheatsheets, each
-  taking a different area of focus, so `general-html-overview` is the group and
-  the six areas are the cheatsheets. `node tools/build-manifest.mjs --check`
-  passes on the result, which is seventeen documents across two categories, and
-  every one of them is composed rather than taken on trust.
-
-- **A design language for the category, derived rather than invented.**
-  [DESIGN_LANGUAGE-html-css.md](DESIGN_LANGUAGE-html-css.md) records the
-  palette by reference share and by area, the four measured type sizes, the one
-  named brand slot and the 60-30-10 the category's work is held against. Every
-  figure in it came off an asset `tools/compose-language-asset.mjs` composed
-  out of `DESIGN_LANGUAGE.md`, because a category drawn in the browser has no
-  artwork to measure and the way out is to compose the record rather than relax
-  the helper's refusal to invent a value. Measured at full size the asset puts
-  navy at 61.8% of the page against the recorded 60.97%, white at 28.6%, green
-  at 5.7%, and the three ink colours within 0.2 points of their shares.
-
-  It also fixes the one thing the global record could not: how a `sheet.json`
-  carries markup. A document gives one role per **line**, not one per token, so
-  the category's rule is read in that order - a comment is `comment`, a wrapped
-  attribute line is `string`, a line carrying an attribute is `identifier`, a
-  line that is nothing but tags is `keyword`, and a line of prose is plain.
-  `number` is recorded as unused rather than forced onto a line that does not
-  mean it.
-
-  The generated skill is at `.claude/skills/html-css/`, which is ignored:
-  it is derived from the committed record, so the record is what is kept.
-
-- **`tools/test-example-comments.mjs`, which holds every example's commented
-  output to what the example actually logs.** Twenty four cases. Each payload
-  runs in a `vm` context with a `"use strict";` prologue and `lineOffset: -1`
-  so the strictness is the module's the page injects and a stack frame still
-  names the line the committed file holds; the `console.log` replacement reads
-  that line off the frame and renders each argument at the call, before
-  anything can mutate it. The rendering is the browser console's own notation,
-  stated in the file rather than borrowed from a Chrome release no test on this
-  machine can observe.
-
-  A trailing comment opening `NOTE`, `IMPORTANT`, `WILL BE` or `WOULD BE` is a
-  remark and is not compared, which is the examples' own convention rather than
-  a new one: some lines have nothing to claim, like a value that is random
-  every run. A line hit more than once joins its outputs with `", "`, which is
-  how the one looping example already wrote its claim.
-
-- **A `/one/` route in `tools/test-example-selection.mjs`**, serving the
-  committed catalog's first category on its own. The fixtures have inverted:
-  `/two/` existed because the real catalog held one category, and the single
-  category arrival - which is the only arrival the page's preselection is about
-  - is now the shape that needs one.
-
-- **Two cases pinning what this run added.** A committed `read` cheatsheet
-  draws, has no script element injected for it and asks for no console, which
-  until today could only be asserted against `/drawn/` and a manifest a test
-  rewrote in memory. And every category after the first carries its own
-  `DESIGN_LANGUAGE-<category>.md`, with nothing recorded for a category the
-  catalog no longer holds, so the next category added without its language
-  fails rather than being drawn to one nobody wrote down.
-
-### Fixed
-
-- **The eleven examples' commented output, 48 of whose 87 claims were wrong.**
-  Measured by running the checker above against the committed files: 22 were
-  substantively wrong, and the other 26 differed from the console by a
-  character nobody can see. What it found:
-
-  - `sorting-arrays.js` carried eight claims written for an array the file does
-    not hold. `ONE[0]` is `[20, 0, 1, 1000]` and the comment said
-    `[2, 0, 10, 3]`; sorted it is `[0, 1, 1000, 20]` and the comment said
-    `[0, 1, 10, 2]`, twice. Five more gave a four element array a count of
-    three.
-  - `shift-and-unshift.js` said `appple` where the console writes `apple`, and
-    gave three array logs as bare comma lists rather than as what the console
-    shows.
-  - `changing-elements.js` showed a string inside an array unquoted.
-  - `random-sort-array.js` claimed `r, a, n, s, e, q` for a randomly shuffled
-    array. It is a remark now, saying the order is random and different every
-    run, because no comment can pin that one.
-  - `max-and-min-function-and-sort-object.js` wrote three object literals out
-    by hand where the console shows `(3) [{...}, {...}, {...}]`. The detail is
-    not lost: the loop below it logs the three, and its claim moved onto the
-    line that makes it.
-  - `sort-numbers-array.js` left four array logs without their element count,
-    and one log with no comment at all.
-  - `splicing-arrays.js` ended a claim with a semicolon that is not in the
-    output.
-  - **Thirty six lines across six files carried a character that is not
-    ASCII**: 34 non-breaking spaces, almost all of them sitting between the
-    `(n)` count and the bracket where the console writes an ordinary space, and
-    16 curly quotes over five lines. Either is exactly as wrong as a miscounted
-    element and neither is visible to a reader; between them they account for
-    26 of the 48 wrong claims. All eleven files are plain ASCII now, and a case
-    per file holds them there.
-
-  The one correction outside a comment is in `shift-and-unshift.js`, where
-  `bannana` was a data value the comments were faithfully reproducing. Spelling
-  it correctly in the comment alone would have made the comment wrong, so the
-  array element is `banana` and the claims follow it. `sheet.json` for that
-  cheatsheet carries the same correction, because the drawn sheet shows the
-  same code.
-
-- **The `// JavaScript Document` header is gone from the five files that had
-  it.** The queued item offered the choice of giving all eleven the same header
-  or dropping it from all, and dropping is what the header is worth: it is an
-  editor artifact, it says nothing the file name does not, six of the eleven
-  never had it, and the `sheet.json` documents that mirror these files already
-  omitted it. All eleven now open with the example's own first line.
-
-- **Four browser tests assumed a catalog with one category, and the page
-  deliberately behaves differently with two.** `index.html` preselects a
-  category only while `categorySelect.options.length === 2`, so
-  `#selectExample` ships hidden the moment a second lands and a
-  `selectOption("#example", ...)` with no category named first waits out
-  Playwright's timeout. Forty one cases failed on that, across
-  `test-example-selection.mjs`, `test-page-structure-browser.mjs`,
-  `test-sheet-footer-browser.mjs` and `test-theme-rendering-browser.mjs`. The
-  page is right and the tests were measuring the old catalog: each now names
-  the category, as a reader does, and the three cases that were about the
-  preselection itself go to `/one/`.
-
-  Two of them needed more than a selection. `test-sheet-footer-browser.mjs`
-  took its example by `{ index: 1 }`, which counts the options of every
-  category rather than the shown one, so it stopped meaning "the first sheet
-  offered" as soon as a category was added; it names the sheet now. And
-  `test-theme-rendering-browser.mjs` reads a native control's face by comparing
-  its intrinsic width against a serif, which needs the two faces to disagree -
-  with `JavaScript` and `HTML/CSS` both on offer the serif's widest option was
-  not the stack's widest, the two maxima landed 2px apart, and the case failed
-  for having nothing left to read. It measures a probe option now, one string
-  in both faces, which cannot reorder.
-
-- **`Fix the CONGIF misspelling in the index.html configuration comment` closed
-  by verification, as its own text asked.** Re-measured today: `CONGIF` appears
-  nowhere in the repository outside `TODO.md` and the roadmap plan that record
-  the item, and `index.html` holds no configuration comment to carry it - that
-  block went out with `testEnvironment` on 2026.09.24. Nothing was written.
-
-- **A stale comment in `tools/test-build-manifest.mjs`.** "the repository's own
-  tree passes the check" described itself as holding an empty tree "until the
-  eleven array examples are migrated". They migrated on 2026.09.24. It now says
-  what the check actually walks, which is seventeen documents in two
-  categories.
