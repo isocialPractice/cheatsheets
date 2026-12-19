@@ -1,0 +1,102 @@
+{
+  "title": "The JavaScript Master Sheet",
+  "subtitle": "Fourteen subjects, one rule each",
+  "kind": "none",
+  "language": "javascript",
+  "seed": "javascript-master",
+  "composition": "javascript-master",
+  "code": [
+    {
+      "text": "// Fourteen subjects, one rule each: the whole category in one panel.",
+      "role": "comment"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Values, statements, dates, numbers - what a declaration promises",
+      "role": "comment"
+    },
+    {
+      "text": "const ranked = [...scores].sort((a, b) => b - a); // copy before sorting",
+      "role": "identifier"
+    },
+    {
+      "text": "const same = left === right;                      // compare, never coerce",
+      "role": "identifier"
+    },
+    {
+      "text": "let carried = 0;                                  // let only where reassigned",
+      "role": "identifier"
+    },
+    {
+      "text": "const due = new Date(2026, 11, 19);               // build a date from parts",
+      "role": "identifier"
+    },
+    {
+      "text": "const shown = (total / count).toFixed(2);         // round for the reader",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Objects, maps, sets, classes, modules - shapes other code has to fit",
+      "role": "comment"
+    },
+    {
+      "text": "const copy = { ...row, score };                   // spread copies one level",
+      "role": "identifier"
+    },
+    {
+      "text": "const byId = new Map([[row.id, row]]);            // a Map keys on anything",
+      "role": "identifier"
+    },
+    {
+      "text": "const seen = new Set(ranked.map((row) => row.id)); // a Set answers membership",
+      "role": "identifier"
+    },
+    {
+      "text": "class Board extends Table { static of(rows) { return new Board(rows); } }",
+      "role": "keyword"
+    },
+    {
+      "text": "export { ranked, report };                        // export only what is used",
+      "role": "keyword"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Promises, patterns, versions - the work that finishes after the line",
+      "role": "comment"
+    },
+    {
+      "text": "const [top, next] = await Promise.all([first(), second()]);",
+      "role": "identifier"
+    },
+    {
+      "text": "const found = /(?<name>[a-z]+)-(?<rank>\\d+)/u.exec(slug);",
+      "role": "identifier"
+    },
+    {
+      "text": "const has = Object.hasOwn(row, \"score\");          // write the newest syntax",
+      "role": "identifier"
+    },
+    {
+      "text": ""
+    },
+    {
+      "text": "// Elements and the DOM - create once, insert once, listen above",
+      "role": "comment"
+    },
+    {
+      "text": "list.append(...ranked.map((row) => render(row)));",
+      "role": "identifier"
+    },
+    {
+      "text": "list.addEventListener(\"click\", (event) => report(event.target.dataset.id));",
+      "role": "identifier"
+    }
+  ]
+}

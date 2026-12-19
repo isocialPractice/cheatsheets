@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powers and Logs</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ .set { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+ label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ input[type="range"] { accent-color: var(--accent); width: 9rem; }
+ /* Every control the Tab order reaches draws a ring of its own, which is one
+    rule rather than one per element: a slider is as much in that order as a
+    button is. */
+ button:focus-visible,
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ output { font: 0.875rem/1.6 ui-monospace, monospace; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 7rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Powers and Logs</h1>
+<p>
+ Move the base and the exponent. Framed under its cheatsheet, the chart beside
+ this demo plots the exponent against the number of digits the result has, which
+ is what a base ten log counts - so the curve is the sheet's last panel, drawn
+ rather than printed.
+</p>
+<div class="set">
+ <label for="base">Base <input id="base" type="range" min="2" max="10" step="1" value="2"></label>
+ <label for="power">Exponent <input id="power" type="range" min="0" max="10" step="1" value="1"></label>
+ <output id="reading" for="base power">2 ** 1 = 2</output>
+</div>
+<div class="row">
+ <button id="report">Report the reading</button>
+ <button id="roots">Take it back by a root</button>
+ <button id="reset">Reset both</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const base = document.querySelector("#base");
+ const power = document.querySelector("#power");
+ const reading = document.querySelector("#reading");
+
+ /** Where both sliders start, so the reset has one statement of it. */
+ const START = { base: "2", power: "1" };
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * The span is built and filled with `textContent` rather than interpolated
+  * into markup, as every demo in this catalog does it.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** What the two sliders now hold, and what the pair comes to. */
+ function chosen() {
+  const b = Number(base.value);
+  const e = Number(power.value);
+  return { b, e, value: b ** e };
+ }
+
+ /**
+  * Sends the reading to the page framing this demo, as two numbers.
+  *
+  * **Only when there is a page.** Opened in its own tab `parent` is this window
+  * and the post would be a message to itself, which is noise rather than a
+  * reading; the chart belongs to the page and a demo on its own has none.
+  *
+  * The origin is `"*"` because there is no other value it could take: this
+  * document is framed with an opaque origin and cannot learn the page's. What
+  * makes that safe is what the message carries - two finite numbers, which the
+  * page reads as numbers and draws, and nothing it could read as anything else.
+  */
+ function send() {
+  if (parent === window) return;
+  const { e, value } = chosen();
+  parent.postMessage(
+   { channel: "cheatsheet-demo", type: "values", values: { x: e, y: Math.log10(value) } },
+   "*"
+  );
+ }
+
+ /** The readout beside the controls, and the reading the page draws. */
+ function show() {
+  const { b, e, value } = chosen();
+  reading.textContent = `${b} ** ${e} = ${value}`;
+  send();
+ }
+
+ base.addEventListener("input", show);
+ power.addEventListener("input", show);
+ show();
+
+ document.querySelector("#report").addEventListener("click", () => {
+  log.textContent = "";
+  const { b, e, value } = chosen();
+  report(`${b} ** ${e} = ${value}`);
+  // log10 of a power counts its digits, and log of the same power over log of
+  // the base counts the exponent back out - the ratio the sheet's panel ends
+  // on, and the one that does not land exactly.
+  report(`Math.log10: ${Math.log10(value)}`);
+  const back = Math.log(value) / Math.log(b);
+  if (back === e) {
+   report(`log(value) / log(base) is ${back}, the exponent exactly`);
+  } else {
+   warn(`log(value) / log(base) is ${back}, not ${e}: a ratio of logs is approximate`);
+  }
+ });
+
+ document.querySelector("#roots").addEventListener("click", () => {
+  log.textContent = "";
+  const { b, e, value } = chosen();
+  report(`value: ${value}`);
+  report(`sqrt: ${Math.sqrt(value)}, cbrt: ${Math.cbrt(value)}`);
+  // The root of a negative is NaN rather than a throw, which is the sheet's
+  // own trap and is reachable here by rooting the negated value.
+  const negated = Math.sqrt(-value);
+  if (Number.isNaN(negated)) {
+   warn(`sqrt(-value) is NaN rather than a throw, with the value at ${value}`);
+  } else {
+   report(`sqrt(-value) is ${negated}, which only happens at zero`);
+  }
+  report(`hypot of the pair: ${Math.hypot(b, e)}`);
+ });
+
+ document.querySelector("#reset").addEventListener("click", () => {
+  log.textContent = "";
+  base.value = START.base;
+  power.value = START.power;
+  show();
+  report(`both sliders are back at the start: ${START.base} ** ${START.power}`);
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>

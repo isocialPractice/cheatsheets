@@ -429,14 +429,28 @@ test("meta.json and a render are never mistaken for the payload", () => {
   assert.equal(found.payload, "splicing.js");
 });
 
-test("a demo folder and a script are both reported, not collapsed", () => {
+test("a demo folder and a script are both reported, and the script is the kind", () => {
   // Reporting only the folder would tell a document declaring `run` that it
   // had nothing to inject, which is not what is wrong with a folder holding
-  // both.
+  // both - and until 2026.12.19 the folder was also what the kind was read
+  // off, so a sheet that gained controls became an `embed` and its script
+  // became unreachable. The payload decides the kind; the demo is a surface
+  // the page shows beside whatever that kind puts under the sheet.
   const found = detectPayload({ files: ["sheet.json", "demo.js"], dirs: ["demo"] });
-  assert.equal(found.kind, "embed");
+  assert.equal(found.kind, "run");
   assert.equal(found.payload, "demo.js");
   assert.equal(found.demo, true);
+  // And a folder whose only payload *is* its demo is still an embed, which is
+  // the case the reading above has to leave standing.
+  const only = detectPayload({ files: ["sheet.json"], dirs: ["demo"] });
+  assert.equal(only.kind, "embed");
+  assert.equal(only.payload, null);
+  assert.equal(only.demo, true);
+  // A readable payload beside a demo reads as `read` for the same reason a
+  // runnable one reads as `run`.
+  const listed = detectPayload({ files: ["sheet.json", "notes.css"], dirs: ["demo"] });
+  assert.equal(listed.kind, "read");
+  assert.equal(listed.payload, "notes.css");
 });
 
 /* --- Rule 1: the document ------------------------------------------------ */

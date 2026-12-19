@@ -117,6 +117,7 @@ const SET_SIZE = {
   "javascript-versions": 2,
   "javascript-async": 7,
   "javascript-classes": 8,
+  "javascript-master": 1,
 };
 
 /**
@@ -234,6 +235,31 @@ const TREATMENT = {
         `${other} draws the same ordering, so it is no longer this set's`
       );
     }
+  },
+  "javascript-master": (scale) => {
+    assert.equal(
+      scale.title.cap,
+      scale.followLine.cap,
+      "the title and the follow line share one cap, which is the third and last of the ties"
+    );
+    assert.ok(scale.title.cap > scale.masthead.cap, "and the wordmark is third of the three display runs");
+    assert.ok(scale.masthead.cap > scale.leadIn.cap, "which is still a display run and not body type");
+    // The tie is the treatment, so the case is not finished until it is the
+    // only one: the ninth levels its title with its wordmark and the seventh
+    // its wordmark with its follow line, and a third composition that happened
+    // to level these two would make this one's claim false while every figure
+    // in its table stayed right.
+    for (const other of COMPOSED.filter((id) => id !== "javascript-master")) {
+      const theirs = compositionNamed(other).theme.scale;
+      assert.notEqual(
+        theirs.title.cap,
+        theirs.followLine.cap,
+        `${other} levels its title with its follow line too, so the tie is no longer this set's`
+      );
+    }
+    // And it is the one scale here drawn at three caps rather than four, which
+    // is what a tie between two of the three display runs leaves.
+    assert.equal(new Set(Object.values(scale).map((role) => role.cap)).size, 3, "the scale draws three caps");
   },
   "markdown-writing": (scale) => {
     assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the scale");
@@ -1064,7 +1090,19 @@ test("the record names each composition's own accent where it says what the acce
  * its id - *the third set's*, *the fourth's* - so the ordinal is an index into
  * the same order that table is asserted to be in above.
  */
-const ORDINALS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"];
+const ORDINALS = [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
+  "tenth",
+  "eleventh",
+];
 
 /**
  * The row counts every set's own documents hold, keyed by set id.
@@ -1121,7 +1159,7 @@ test("the record's row counts are the counts the sets' own documents hold", () =
   const ownCount = /(\d+) rows? each\b|every one of the [a-z]+ is (\d+) rows?\b/g;
   // Another set named by the order it was drawn in, with its count: `the third
   // set's run 25 to 26 and the fourth's 24`.
-  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
+  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
   const wrong = [];
   const stated = new Set();
   let compared = 0;
@@ -1265,5 +1303,5 @@ test("every JavaScript set and every set since alternates its rail in catalog or
     });
   }
   assert.deepEqual(wrong, []);
-  assert.equal(right, 29, "27 of the 59 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
+  assert.equal(right, 29, "27 of the 60 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
 });

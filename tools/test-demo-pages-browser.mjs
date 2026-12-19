@@ -1,5 +1,5 @@
-// Opens the `demo/index.html` of every `embed` cheatsheet in a real engine and
-// presses everything on it.
+// Opens the `demo/index.html` of every cheatsheet the catalog records one for,
+// in a real engine, and presses everything on it.
 //
 // **The first file in this repository that opens a demo at all.** Five of them
 // landed on 2026.10.26 as the `html-apis` group, and every committed test
@@ -12,8 +12,10 @@
 //
 // ## What a demo is held to
 //
-// Ten claims, none of them about a particular demo, so the next `embed` sheet
-// is covered by writing its folder rather than by editing this file:
+// Ten claims, none of them about a particular demo, so the next sheet to carry
+// one is covered by writing its folder rather than by editing this file - and
+// of any kind, since 2026.12.19, because the catalog records a demo apart from
+// the kind and this file reads it there:
 //
 // - **Every control answers.** Pressing a control either writes a line into the
 //   log panel or opens a dialog whose close writes one. A control that does
@@ -324,15 +326,30 @@ const DARK = {
 const REPORTED = "rgb(76, 174, 80)";
 const REFUSED = "rgb(253, 200, 58)";
 
-/** Every `embed` cheatsheet in the committed catalog, with its payload. */
-function embedDemos() {
+/**
+ * Every demo the committed catalog records, with the document the frame loads.
+ *
+ * **Read off `demoEntry` rather than off the kind.** Until 2026.12.19 a demo
+ * and an `embed` were one fact, so this filtered on the kind and was right to;
+ * the catalog now records the demo apart from it, because the page frames one
+ * beside whatever a sheet's kind already puts under the sheet. A `run` sheet
+ * that grew controls would otherwise have gained a page a reader reaches and
+ * no case in this file reads - which is the exact state the five `html-apis`
+ * demos were in on the day this file was written.
+ *
+ * `payload` is the name every case below uses for the document it opens, and it
+ * is the demo's entry rather than the sheet's payload: on an `embed` the two
+ * are the same path, and on a `run` sheet the payload is the script the page
+ * injects and has no page to open.
+ */
+function catalogDemos() {
   return manifest.categories
     .flatMap((category) => category.cheatsheets)
-    .filter((entry) => entry.kind === "embed")
-    .map((entry) => ({ id: entry.id, title: entry.title, payload: entry.payload }));
+    .filter((entry) => typeof entry.demoEntry === "string")
+    .map((entry) => ({ id: entry.id, title: entry.title, kind: entry.kind, payload: entry.demoEntry }));
 }
 
-const demos = embedDemos();
+const demos = catalogDemos();
 const runtime = await loadChromium();
 const skip = runtime.chromium ? false : runtime.reason;
 
@@ -1826,3 +1843,122 @@ test(
     );
   }
 );
+
+// ## The chart a control moves, which is the page's half of a demo
+//
+// **One case here reaches `index.html` rather than this file's own harness**,
+// and the division of labour at the head of the framed walk is why it has to.
+// A chart belongs to the page: the frame is sandboxed with no origin, so it
+// cannot draw into the document and nothing hands it the chance - what crosses
+// is two numbers over the channel `index.html` names. The harness frames a demo
+// and draws nothing beside it, so the only place a slider and the figure it
+// moves are in one document is the published page.
+//
+// What is read is the drawn point, before and after. `tools/test-example-selection.mjs`
+// holds the channel itself - what it carries, where it carries it from, and
+// that it comes down with the frame - and this holds the thing a reader
+// actually does: move a control and watch the figure follow.
+
+/** The first cheatsheet whose document declares a chart, with the document's own. */
+const charted = (() => {
+  for (const category of manifest.categories) {
+    for (const entry of category.cheatsheets) {
+      const doc = JSON.parse(readFileSync(join(root, ...entry.path.split("/"), "sheet.json"), "utf8"));
+      if (doc.chart) return { entry, category: category.id, chart: doc.chart };
+    }
+  }
+  return null;
+})();
+
+test("a slider in a demo moves the chart the page draws beside it", { skip }, async () => {
+  assert.ok(charted, "no cheatsheet document declares a chart, so this proves nothing");
+  assert.ok(
+    charted.entry.demoEntry,
+    `${charted.entry.id} declares a chart and carries no demo, so nothing can move it`
+  );
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(`${error.name}: ${error.message}`));
+  await page.goto(`${site.base}index.html`, { waitUntil: "load" });
+  await page.waitForFunction(() => document.getElementById("example").options.length > 1);
+  await page.selectOption("#category", charted.category);
+  await page.selectOption("#example", charted.entry.id);
+  await page.waitForSelector("#sheetDemoChart svg");
+
+  /** The drawn point, in the chart's own units, or null where none is drawn. */
+  const pointAt = () =>
+    page.evaluate(() => {
+      const point = document.querySelector('#sheetDemoChart [data-name="point"]');
+      return point
+        ? { cx: Number(point.getAttribute("cx")), cy: Number(point.getAttribute("cy")) }
+        : null;
+    });
+
+  const element = await page.waitForSelector("#sheetDemoFrame > iframe");
+  const frame = await element.contentFrame();
+  await frame.waitForLoadState("load");
+  const sliders = await frame.evaluate(() =>
+    [...document.querySelectorAll('input[type="range"]')].map((input) => ({
+      id: input.id,
+      value: input.value,
+      max: input.max,
+    }))
+  );
+  assert.ok(sliders.length > 0, `${charted.entry.id}'s demo offers no slider to move the figure with`);
+
+  const start = await pointAt();
+  assert.ok(start, "the charted sheet drew no point");
+
+  // Each slider in turn, taken to its own top. `input` is the event a drag
+  // raises and the one the demo listens for - `change` fires when the control
+  // is let go, which a reader dragging a handle has not done yet, so a demo
+  // listening for it would redraw the figure only once the gesture was over.
+  const moves = [];
+  for (const slider of sliders) {
+    await frame.evaluate((id) => {
+      const input = document.getElementById(id);
+      input.value = input.max;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }, slider.id);
+    await page.waitForTimeout(120);
+    moves.push({ id: slider.id, at: await pointAt() });
+  }
+
+  const ended = moves[moves.length - 1].at;
+  assert.notDeepEqual(
+    ended,
+    start,
+    `taking every slider to its top left the point at ${JSON.stringify(start)}`
+  );
+  // Both sliders in this demo raise the reading, and the chart's y runs upward,
+  // so the point ends above and right of where it started. Named as the two
+  // readings rather than as a rule about charts: what is under test is that the
+  // figure followed the control, and the direction is what tells that from a
+  // redraw that happened to land somewhere else.
+  assert.ok(
+    ended.cx >= start.cx && ended.cy <= start.cy,
+    `the point went from ${JSON.stringify(start)} to ${JSON.stringify(ended)} with every ` +
+      `slider at its top, and ${JSON.stringify(moves)} along the way`
+  );
+
+  // And the reset returns both controls, so the figure returns with them. The
+  // button is the demo's own and the chart is the page's, which is the whole
+  // round trip in one press.
+  const reset = await frame.$("#reset");
+  if (reset) {
+    await reset.click();
+    await page.waitForTimeout(120);
+    assert.deepEqual(
+      await pointAt(),
+      start,
+      "the reset put both sliders back and the figure did not follow them"
+    );
+  }
+
+  assert.deepEqual(pageErrors, [], `${charted.entry.id} raised a page error while its figure moved`);
+  console.log(
+    `  ${charted.entry.id}: the point ran ${JSON.stringify(start)} to ${JSON.stringify(ended)} ` +
+      `over ${sliders.length} slider(s)`
+  );
+  await page.close();
+});

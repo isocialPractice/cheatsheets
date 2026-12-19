@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rounding and Precision</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ .set { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1rem; }
+ label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+ button, select {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover, select:hover { border-color: var(--accent); }
+ input[type="range"] { accent-color: var(--accent); width: 9rem; }
+ /* Every control the Tab order reaches draws a ring of its own, which is one
+    rule rather than one per element: a slider and a select are as much in that
+    order as a button is. */
+ button:focus-visible,
+ select:focus-visible,
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ output { font: 0.875rem/1.6 ui-monospace, monospace; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 7rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Rounding and Precision</h1>
+<p>
+ Move the value and the digits, then ask the four rounding calls what they make
+ of it. Nothing here is a worked example of one number: the sheet's trap is that
+ the answer depends on the number, so the number is yours to choose.
+</p>
+<div class="set">
+ <label for="value">Value <input id="value" type="range" min="-5" max="5" step="0.005" value="2.5"></label>
+ <label for="digits">Digits <select id="digits">
+  <option>0</option>
+  <option selected>2</option>
+  <option>4</option>
+ </select></label>
+ <output id="reading" for="value digits">2.500 to 2 digits</output>
+</div>
+<div class="row">
+ <button id="four">Round it four ways</button>
+ <button id="fixed">Ask toFixed</button>
+ <button id="near">Compare with a tolerance</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const value = document.querySelector("#value");
+ const digits = document.querySelector("#digits");
+ const reading = document.querySelector("#reading");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * The span is built and filled with `textContent` rather than interpolated
+  * into markup, as every demo in this catalog does it: a line reports a number
+  * a control produced, and `insertAdjacentHTML` would parse whatever a value
+  * happened to spell.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** The number the slider now holds, and how many digits the select asks for. */
+ function chosen() {
+  return { at: Number(value.value), places: Number(digits.value) };
+ }
+
+ /** The readout beside the controls, which says what the next press will use. */
+ function show() {
+  const { at, places } = chosen();
+  reading.textContent = `${at.toFixed(3)} to ${places} digit${places === 1 ? "" : "s"}`;
+ }
+
+ value.addEventListener("input", show);
+ digits.addEventListener("change", show);
+ show();
+
+ document.querySelector("#four").addEventListener("click", () => {
+  log.textContent = "";
+  const { at } = chosen();
+  report(`value: ${at}`);
+  // The four differ on negatives and on halves, which is the whole of the
+  // sheet's first panel: round goes to the nearest and a half goes up, floor
+  // and ceil go one way whatever the sign, and trunc drops the fraction.
+  report(`round ${Math.round(at)}, floor ${Math.floor(at)}, ceil ${Math.ceil(at)}, trunc ${Math.trunc(at)}`);
+  if (Math.floor(at) !== Math.trunc(at)) {
+   warn(`floor and trunc disagree here: ${Math.floor(at)} against ${Math.trunc(at)}`);
+  } else {
+   report("floor and trunc agree here, which they do on every value above zero");
+  }
+ });
+
+ document.querySelector("#fixed").addEventListener("click", () => {
+  log.textContent = "";
+  const { at, places } = chosen();
+  const text = at.toFixed(places);
+  report(`toFixed(${places}): ${text}`);
+  report(`typeof: ${typeof text}`);
+  // Reading it back is what shows the rounding was done on the binary value
+  // rather than on the decimal one a reader sees.
+  const back = Number(text);
+  if (back === at) {
+   report(`Number("${text}") is the value again`);
+  } else {
+   warn(`Number("${text}") is ${back}, not ${at}: the string rounded the binary value`);
+  }
+ });
+
+ document.querySelector("#near").addEventListener("click", () => {
+  log.textContent = "";
+  const { at } = chosen();
+  const sum = at / 10 + at / 5;
+  const whole = at * 0.3;
+  report(`a/10 + a/5: ${sum}`);
+  report(`a * 0.3: ${whole}`);
+  if (sum === whole) {
+   report("the two are equal here, which is luck rather than arithmetic");
+  } else {
+   warn(`they differ by ${Math.abs(sum - whole)}, so == is the wrong question`);
+  }
+  report(`within EPSILON: ${Math.abs(sum - whole) < Number.EPSILON * Math.max(1, Math.abs(whole))}`);
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>

@@ -195,6 +195,7 @@ const CLEARANCE = {
   "javascript-versions": 0,
   "javascript-async": 12,
   "javascript-classes": 48,
+  "javascript-master": 24,
 };
 
 /** The paper a whole drawn row survives at, per width the page draws a sheet. */

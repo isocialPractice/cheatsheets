@@ -181,6 +181,7 @@ export const NOT_CATALOG = new Set(["api", "tools", "examples", "test-results", 
  * @property {string} [group]
  * @property {'run' | 'read' | 'embed' | 'none'} kind
  * @property {string | null} payload Repository relative POSIX path, or `null` for `none`.
+ * @property {string} [demoEntry] Repository relative POSIX path of `demo/index.html`, where the folder holds one.
  * @property {number} width Composed width, in sheet pixels.
  * @property {number} height Composed height, in sheet pixels.
  * @property {number | string} [seed] The seed the document composes at, when it names one.
@@ -306,10 +307,18 @@ export function detectPayload(entries) {
   // declaring `run` beside a stray `demo/` would then be told it had nothing
   // to inject, which is not what is wrong with it.
   const payload = candidates.length === 1 ? candidates[0] : null;
-  const kind = demo
-    ? "embed"
-    : payload === null
-      ? "none"
+  // **The payload decides the kind, and a `demo/` folder only decides it where
+  // there is no payload.** Until 2026.12.19 the demo decided it outright, which
+  // is what made a demo and a kind the same fact: a folder holding a script
+  // *and* a demo detected as `embed`, so its script became unreachable the
+  // moment the folder gained controls. A demo is a surface the page can show
+  // beside any kind, so what it reports here is a folder with nothing else in
+  // it - an `embed` is a cheatsheet whose only payload is its demo.
+  const kind =
+    payload === null
+      ? demo
+        ? "embed"
+        : "none"
       : RUNNABLE.has(extname(payload).toLowerCase())
         ? "run"
         : "read";
@@ -586,6 +595,15 @@ export async function readCatalog(from) {
       width: composed.composition.width,
       height: composed.composition.height,
     };
+    // **The demo is recorded apart from the kind, because it is apart from it.**
+    // The page frames `demo/index.html` wherever the catalog records one, so a
+    // `run` sheet shows its console output and its controls and a `read` sheet
+    // shows its source and its controls - which is what reading the frame off
+    // `kind === "embed"` made impossible. An `embed` records the same path
+    // twice, once here and once as its payload, and that is the honest shape:
+    // the payload is what the page does with the folder and this is the
+    // document the frame loads.
+    if (demoEntry) sheet.demoEntry = `${path}/${DEMO_DIR}/${DEMO_ENTRY}`;
     // The group is the path's where the path has one. Where it has not, the
     // category may name the single group its sheets belong to, so a category
     // with no group folders is still listed under a group rather than under
@@ -724,6 +742,7 @@ export function buildManifest(sheets, levels) {
               levels.get(`${sheet.category}/${sheet.group}`)?.title ?? level?.groupTitle ?? sheet.group;
           }
           entry.payload = sheet.payload;
+          if (sheet.demoEntry !== undefined) entry.demoEntry = sheet.demoEntry;
           entry.width = sheet.width;
           entry.height = sheet.height;
           if (sheet.seed !== undefined) entry.seed = sheet.seed;

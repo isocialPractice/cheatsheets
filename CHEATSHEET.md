@@ -299,6 +299,25 @@ to pass one, and a `theme` or `layout` option is laid over the set's rather than
 over the recorded one. Naming none is the recorded composition, which is what
 every sheet written before compositions existed carries.
 
+A document may declare a **chart**: two axes, a name for the figure and where
+its one point starts. `composeChart` draws it, in the set composition the sheet
+names, and the example page puts it in the row beside the sheet's framed demo -
+so a reader moves a control and the figure follows. It is the one thing this
+layer composes that changes after it is drawn.
+
+```js
+const { composition, point } = composeChart(doc.chart, {
+  composition: doc.composition,
+  point: { x: 4, y: 2.4 },
+});
+composition.toSVG()  // the figure, 640 by 480 units
+```
+
+A value off the end of an axis is drawn at the edge it ran off rather than
+refused: a reading that grew past the top is the thing a reader most wants to
+see. One point on two axes is the whole model, because what moves it is a pair
+of controls and two sliders are two numbers.
+
 ## Rendering
 
 ```js

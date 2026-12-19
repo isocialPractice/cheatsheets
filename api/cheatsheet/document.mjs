@@ -355,11 +355,82 @@ function sharedFields() {
     },
     /** What the catalog shows beside the sheet, resolved by `tools/build-manifest.mjs`. */
     payload: { type: "string", optional: true, nullable: true },
+    // The figure a sheet's demo moves, declared rather than drawn. See
+    // {@link chartField}.
+    chart: chartField(),
     wordmark: { type: "string", optional: true },
     leadIn: { type: "string", optional: true },
     followLine: { type: "string", optional: true },
   };
 }
+
+/**
+ * One axis of a chart: what it is called, and the span it covers.
+ *
+ * A function for the reason {@link sharedFields} and {@link codeLine} are
+ * functions: the two axes are the same node and handing both schemas one by
+ * reference is the sharing that stops being harmless the moment one of them
+ * wants a field worded differently.
+ *
+ * @returns {import('./schema.mjs').Schema}
+ */
+function chartAxis() {
+  return {
+    type: "object",
+    label: "chart axis",
+    fields: {
+      label: { type: "string", notEmpty: true },
+      min: { type: "number" },
+      max: { type: "number" },
+    },
+    check: (axis) =>
+      axis.max > axis.min ? undefined : "must span something: `max` has to be greater than `min`",
+  };
+}
+
+/**
+ * The chart a cheatsheet may place beside its demo's controls.
+ *
+ * **It is a declaration and not a drawing.** What a document carries is the two
+ * axes, a name for the figure and where the point starts; `api/cheatsheet/chart.mjs`
+ * composes it, in the set composition the sheet names, and the page redraws it
+ * from the values the demo sends over its channel. So a chart cannot name a
+ * colour, a size or a position, and a document that wanted to would be
+ * describing a picture rather than a figure.
+ *
+ * A chart means nothing without controls to move it, so it belongs on a sheet
+ * whose folder holds a `demo/`. Nothing here holds that - the folder is the
+ * catalog's business and `tools/build-manifest.mjs` is what reads it - and the
+ * page simply draws a chart nothing moves, which is a still figure and not a
+ * fault.
+ *
+ * @returns {import('./schema.mjs').Schema}
+ */
+function chartField() {
+  return {
+    type: "object",
+    optional: true,
+    label: "chart",
+    fields: {
+      label: { type: "string", notEmpty: true },
+      x: chartAxis(),
+      y: chartAxis(),
+      // Where the point sits before a reader has touched anything, so the
+      // figure the page draws first is the figure the demo's own controls
+      // start at. Held to the axes by `composeChart`, which clamps rather than
+      // refusing: a value off the end of an axis is a reading a demo may
+      // legitimately produce and is drawn at the edge it ran off.
+      point: {
+        type: "object",
+        label: "chart point",
+        fields: { x: { type: "number" }, y: { type: "number" } },
+      },
+    },
+  };
+}
+
+/** The chart node on its own, for `api/cheatsheet/chart.mjs` to validate against. */
+export const CHART_SCHEMA = { ...chartField(), optional: false, name: "chart" };
 
 /**
  * One line of a listing, as a schema node.

@@ -109,6 +109,11 @@
 
 export { composeSheet, CAP_SHARE } from "./compose.mjs";
 
+// The figure a cheatsheet's demo moves: one point on two axes, composed in the
+// set composition the sheet names. The document declares it, `index.html` draws
+// it beside the demo frame, and the demo's controls send the values.
+export { composeChart, shareOf, CHART_BOX } from "./chart.mjs";
+
 export {
   compositionNamed,
   compositionOf,
@@ -183,6 +188,7 @@ export {
   entriesOf,
   isFormalDocument,
   readDocument,
+  CHART_SCHEMA,
   CODE_ROLES,
   COMPACT_SCHEMA,
   DOCUMENT_SCHEMA,

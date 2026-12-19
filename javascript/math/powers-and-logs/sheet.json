@@ -5,6 +5,12 @@
   "language": "javascript",
   "seed": "powers-and-logs",
   "composition": "javascript-elements",
+  "chart": {
+    "label": "Digits in base ** exponent",
+    "x": { "label": "exponent", "min": 0, "max": 10 },
+    "y": { "label": "log10 of the result", "min": 0, "max": 10 },
+    "point": { "x": 1, "y": 0.3 }
+  },
   "code": [
     { "text": "// ** is the operator form of Math.pow, and it binds rightwards", "role": "comment" },
     { "text": "console.log(2 ** 10); // 1024", "role": "identifier" },

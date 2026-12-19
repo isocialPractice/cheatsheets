@@ -34,6 +34,8 @@ import { createRequire } from "node:module";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+import { compositionNamed } from "../api/cheatsheet/index.mjs";
+
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = readFileSync(join(root, "index.html"), "utf8");
 const manifest = JSON.parse(readFileSync(join(root, "cheatsheets.json"), "utf8"));
@@ -176,6 +178,12 @@ test("the examples are offered in the order they are taught", () => {
       "Replacing a Match",
       "Exporting from a Module",
       "Importing into a Module",
+      // And the master, last, because it carries the takeaway from every group
+      // above it. It is the one cheatsheet in the catalog that sits directly
+      // under its category rather than in a group, so the page offers it under
+      // the category's own heading - which is why `meta.json` orders it 15,
+      // against the fourteen groups' 1 to 14.
+      "The JavaScript Master Sheet",
     ],
     "html-css": [
       // General HTML Overview, which `meta.json` orders first in the category.
@@ -1641,10 +1649,34 @@ test("a committed unrun cheatsheet draws, injects nothing and asks for no consol
 // no console asked for - and what divides them is here. `embed` is framed;
 // `read` and `none` are not.
 
-/** The `embed` cheatsheets the catalog actually holds, and the ones it does not frame. */
+/**
+ * The `html-css` cheatsheets that carry a demo, and the ones that carry none.
+ *
+ * **Read off `demoEntry` rather than off the kind.** The two were one fact
+ * until 2026.12.19 and the kind was the right thing to filter on then; the
+ * catalog now records the demo apart from it, so what decides whether the page
+ * frames one is the folder. Every `embed` in this category still has one, which
+ * is why the split below is the same split it was.
+ */
 const htmlCss = manifest.categories.find((entry) => entry.id === "html-css");
-const embedded = htmlCss?.cheatsheets.filter((sheet) => sheet.kind === "embed") ?? [];
-const unframed = htmlCss?.cheatsheets.filter((sheet) => sheet.kind !== "embed") ?? [];
+const embedded = htmlCss?.cheatsheets.filter((sheet) => sheet.demoEntry) ?? [];
+const unframed = htmlCss?.cheatsheets.filter((sheet) => !sheet.demoEntry) ?? [];
+
+/** The `run` cheatsheets that carry a demo, which are the page's second case. */
+const runWithDemo = manifest.categories
+  .flatMap((category) => category.cheatsheets)
+  .filter((sheet) => sheet.kind === "run" && sheet.demoEntry);
+
+/** The first cheatsheet whose document declares a chart, with the document. */
+const charted = (() => {
+  for (const category of manifest.categories) {
+    for (const sheet of category.cheatsheets) {
+      const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
+      if (doc.chart) return { sheet, category: category.id, chart: doc.chart };
+    }
+  }
+  return null;
+})();
 
 /**
  * The frame on screen, once its document has finished loading.
@@ -1762,18 +1794,18 @@ test("a committed embed cheatsheet frames the demo the manifest records for it",
 
   for (const [index, sheet] of embedded.entries()) {
     assert.equal(seen[index].frames, 1, `${sheet.id} framed ${seen[index].frames} demos`);
-    assert.equal(seen[index].src, sheet.payload, `${sheet.id} framed something other than its payload`);
+    assert.equal(seen[index].src, sheet.demoEntry, `${sheet.id} framed something other than its demo`);
     assert.equal(seen[index].sandbox, GRANT, `${sheet.id} was framed with the wrong grant`);
     // A frame is a document in the accessibility tree, and "iframe" is what is
     // announced for one with no title.
     assert.equal(seen[index].title, `${sheet.title} live demo`);
     assert.notEqual(seen[index].shown, "none", `${sheet.id} framed its demo out of sight`);
-    assert.equal(seen[index].link, sheet.payload, `${sheet.id} offered the wrong demo at full permissions`);
+    assert.equal(seen[index].link, sheet.demoEntry, `${sheet.id} offered the wrong demo at full permissions`);
   }
 });
 
-test("and a cheatsheet of any other kind frames nothing at all", { skip }, async () => {
-  assert.ok(unframed.length > 0, "the catalog holds nothing but embeds, so this proves nothing");
+test("and a cheatsheet whose folder holds no demo frames nothing at all", { skip }, async () => {
+  assert.ok(unframed.length > 0, "every html-css cheatsheet carries a demo, so this proves nothing");
   const { page } = await openPage();
   await chooseCategory(page, "html-css");
 
@@ -1791,9 +1823,205 @@ test("and a cheatsheet of any other kind frames nothing at all", { skip }, async
   await page.close();
 
   for (const [index, sheet] of unframed.entries()) {
-    assert.equal(seen[index].frames, 0, `${sheet.id} is kind ${sheet.kind} and was framed anyway`);
+    assert.equal(seen[index].frames, 0, `${sheet.id} records no demo and was framed anyway`);
     assert.equal(seen[index].shown, "none", `${sheet.id} showed the demo paragraph with no demo under it`);
   }
+});
+
+test("a run cheatsheet that carries a demo gets both, and says so", { skip }, async () => {
+  // The whole of what `interactive-html` changed, read off the page. Until
+  // 2026.12.19 a folder holding a script *and* a demo had to choose: the
+  // builder read the demo as proof of `embed`, so the script became
+  // unreachable and the three console lines were hidden on a sheet whose
+  // payload still logged. Both halves are now the same selection's.
+  assert.ok(runWithDemo.length > 0, "no run cheatsheet in the catalog carries a demo, so this proves nothing");
+  const { page } = await openPage();
+
+  const seen = [];
+  for (const sheet of runWithDemo) {
+    await chooseCategory(page, sheet.path.split("/")[0]);
+    await page.selectOption("#example", sheet.id);
+    await page.waitForSelector("#sheetDemoFrame > iframe");
+    await waitForSheet(page, sheet.title);
+    seen.push(
+      await page.evaluate(() => {
+        // `[src]`, because the page's own module script is in the body too and
+        // carries none: it is the script doing the injecting.
+        const injected = [...document.querySelectorAll("body > script[type=module][src]")];
+        const frame = document.querySelector("#sheetDemoFrame > iframe");
+        return {
+          // The payload, with the per selection query the page appends: a
+          // module is registered once per URL per document, so the page's own
+          // counter is part of the address it injects.
+          injected: injected.map((script) => script.getAttribute("src")),
+          framed: frame?.getAttribute("src") ?? null,
+          demoShown: getComputedStyle(document.getElementById("sheetDemo")).display,
+          sourceShown: getComputedStyle(document.getElementById("sheetSource")).display,
+          console: ["consoleIntro", "selectExample", "consoleStep"].map(
+            (id) => getComputedStyle(document.getElementById(id)).display !== "none"
+          ),
+        };
+      })
+    );
+  }
+  await page.close();
+
+  for (const [index, sheet] of runWithDemo.entries()) {
+    const read = seen[index];
+    assert.equal(read.injected.length, 1, `${sheet.id} injected ${read.injected.length} scripts`);
+    assert.match(
+      read.injected[0],
+      new RegExp(`^${sheet.payload.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\?select=\\d+$`),
+      `${sheet.id} injected ${JSON.stringify(read.injected[0])} rather than its own payload`
+    );
+    assert.equal(read.framed, sheet.demoEntry, `${sheet.id} framed ${JSON.stringify(read.framed)}`);
+    assert.notEqual(read.demoShown, "none", `${sheet.id} framed its demo out of sight`);
+    // The source listing is the `read` kind's surface and stays down: a demo is
+    // not a payload, so gaining one takes nothing else away and adds nothing
+    // else either.
+    assert.equal(read.sourceShown, "none", `${sheet.id} listed a source it has no payload to list`);
+    // And the console guidance still shows, because the sheet still runs. That
+    // is the half the old reading took away.
+    assert.deepEqual(read.console, [true, true, true], `${sheet.id} runs and asked for no console`);
+  }
+});
+
+test("a charted cheatsheet draws its figure beside the demo, from the point its document names", { skip }, async () => {
+  assert.ok(charted, "no cheatsheet document declares a chart, so this proves nothing");
+  const { page } = await openPage();
+  await chooseCategory(page, charted.category);
+  await page.selectOption("#example", charted.sheet.id);
+  await waitForSheet(page, charted.sheet.title);
+  await page.waitForSelector("#sheetDemoChart svg");
+
+  const read = await page.evaluate(() => {
+    const box = document.getElementById("sheetDemoChart");
+    const svg = box.querySelector("svg");
+    const named = (name) => svg.querySelector(`[data-name="${name}"]`);
+    return {
+      shown: getComputedStyle(box).display,
+      label: box.getAttribute("aria-label"),
+      // No width and no height on the element, and a viewBox kept: the chart
+      // scales to the column the row leaves it, exactly as the sheet does.
+      width: svg.getAttribute("width"),
+      viewBox: svg.getAttribute("viewBox"),
+      title: named("point") ? svg.querySelector("title")?.textContent : null,
+      point: named("point")
+        ? { cx: Number(named("point").getAttribute("cx")), cy: Number(named("point").getAttribute("cy")) }
+        : null,
+      ground: named("background")?.getAttribute("fill") ?? null,
+    };
+  });
+  await page.close();
+
+  assert.notEqual(read.shown, "none", "the chart box is in the document and out of sight");
+  assert.equal(read.width, null, "the chart carries a width, so it cannot scale to its column");
+  assert.ok(read.viewBox, "the chart carries no viewBox to scale by");
+  assert.equal(read.title, charted.chart.label, "the chart is not named after the figure it draws");
+  assert.ok(read.point, "the chart drew no point");
+  assert.match(
+    read.label,
+    new RegExp(`^${charted.chart.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}: `),
+    "the box does not name the reading, and everything inside a role=img is presentational"
+  );
+  // The figure is drawn in the set composition the sheet names, which is the
+  // reason it is composed through the API rather than written as markup.
+  const theme = compositionNamed(charted.sheet.composition).theme;
+  assert.equal(read.ground, theme.colors.navy, "the chart stands on a ground the sheet does not");
+});
+
+test("the demo channel carries values from the frame alone, and comes down with it", { skip }, async () => {
+  // The narrow channel, from both ends. What it may carry is two numbers; what
+  // it may carry them *from* is the frame this selection put in the document,
+  // which is what keeps a message from anywhere else - another frame, a script
+  // on the page, an extension - out of the figure.
+  assert.ok(charted, "no cheatsheet document declares a chart, so this proves nothing");
+  const { page } = await openPage();
+  await chooseCategory(page, charted.category);
+  await page.selectOption("#example", charted.sheet.id);
+  await waitForSheet(page, charted.sheet.title);
+  await page.waitForSelector("#sheetDemoChart svg");
+
+  const pointAt = () =>
+    page.evaluate(() => {
+      const point = document.querySelector('#sheetDemoChart [data-name="point"]');
+      return point
+        ? { cx: Number(point.getAttribute("cx")), cy: Number(point.getAttribute("cy")) }
+        : null;
+    });
+  const start = await pointAt();
+  assert.ok(start, "the charted sheet drew no point");
+
+  // --- A message from the page itself is not the frame's.
+  await page.evaluate((note) => window.postMessage(note, "*"), {
+    channel: "cheatsheet-demo",
+    type: "values",
+    values: { x: 10, y: 10 },
+  });
+  await page.waitForTimeout(100);
+  assert.deepEqual(await pointAt(), start, "a message from the page moved the point");
+
+  // --- The frame's own message does move it.
+  const element = await page.waitForSelector("#sheetDemoFrame > iframe");
+  const frame = await element.contentFrame();
+  await frame.waitForLoadState("load");
+  const corner = { x: charted.chart.x.max, y: charted.chart.y.max };
+  await frame.evaluate(
+    (values) =>
+      parent.postMessage({ channel: "cheatsheet-demo", type: "values", values }, "*"),
+    corner
+  );
+  await page.waitForFunction((was) => {
+    const point = document.querySelector('#sheetDemoChart [data-name="point"]');
+    return point && Number(point.getAttribute("cx")) !== was.cx;
+  }, start);
+  const moved = await pointAt();
+  assert.ok(moved.cx > start.cx, `the point went from ${start.cx} to ${moved.cx} on the far corner`);
+  assert.ok(moved.cy < start.cy, `the point went from ${start.cy} to ${moved.cy} on the far corner`);
+
+  // --- And a value that is not a number is not a reading.
+  await frame.evaluate(() =>
+    parent.postMessage(
+      { channel: "cheatsheet-demo", type: "values", values: { x: "9", y: {} } },
+      "*"
+    )
+  );
+  await page.waitForTimeout(100);
+  assert.deepEqual(await pointAt(), moved, "a reading that is not two numbers was drawn anyway");
+
+  // --- The next selection takes the frame, and the channel with it.
+  const plain = manifest.categories
+    .flatMap((category) => category.cheatsheets)
+    .find((sheet) => !sheet.demoEntry && sheet.id !== charted.sheet.id);
+  assert.ok(plain, "every cheatsheet in the catalog carries a demo, so this proves nothing");
+  await chooseCategory(page, plain.path.split("/")[0]);
+  await page.selectOption("#example", plain.id);
+  await waitForSheet(page, plain.title);
+  const after = await page.evaluate(() => ({
+    frames: document.querySelectorAll("#sheetDemoFrame > iframe").length,
+    chart: document.querySelectorAll("#sheetDemoChart svg").length,
+    shown: getComputedStyle(document.getElementById("sheetDemoChart")).display,
+    label: document.getElementById("sheetDemoChart").getAttribute("aria-label"),
+  }));
+  assert.equal(after.frames, 0, "the frame outlived the selection it belonged to");
+  assert.equal(after.chart, 0, "the chart outlived the frame that was moving it");
+  assert.equal(after.shown, "none", "the chart box is empty and still shown");
+  assert.equal(after.label, "", "the chart box still names a reading nothing is drawing");
+
+  // A reading now has nowhere to land: there is no frame, so the guard drops
+  // every message before it reaches the figure.
+  await page.evaluate((note) => window.postMessage(note, "*"), {
+    channel: "cheatsheet-demo",
+    type: "values",
+    values: { x: 1, y: 1 },
+  });
+  await page.waitForTimeout(100);
+  assert.equal(
+    await page.evaluate(() => document.querySelectorAll("#sheetDemoChart svg").length),
+    0,
+    "a message drew a chart onto a selection that declares none"
+  );
+  await page.close();
 });
 
 test("the frame comes down on the next selection and on a category change", { skip }, async () => {

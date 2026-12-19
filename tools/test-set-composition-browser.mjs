@@ -730,7 +730,11 @@ test("every right-hand sheet is its set's left-hand layout mirrored", { skip }, 
   const { canvas } = SHEET_LANGUAGE;
   const { context, page, errors } = await openPage();
   const sets = railSetsOfTheCatalog();
-  assert.equal(sets.length, 8, "the eight JavaScript sets");
+  // Nine as of 2026.12.19, when the master cheatsheet made a batch of one into
+  // a set of one. That set draws no right-hand sheet, so the count of mirrors
+  // below is unchanged by it: a set of one is its own first sheet and the
+  // first sheet of every set is on the recorded left.
+  assert.equal(sets.length, 9, "the nine JavaScript sets");
   let mirrored = 0;
   for (const set of sets) {
     const [first, ...rest] = set.sheets;
