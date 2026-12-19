@@ -17,21 +17,30 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Add the **Master Cheatsheet: JavaScript** at `javascript/master/`, `kind: none`, carrying the imperative takeaways from every sibling in this section
+- [ ] Add the **Google Maps APIs** cheatsheet at `html-css/html-apis/google-maps-apis/`, `kind: embed`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
-  - From: New Cheatsheets `->` JavaScript
-- [ ] `interactive-html`: Let a cheatsheet of any kind carry controls a reader can operate
-  - **Issue**: Only an `embed` cheatsheet gets interactive HTML. `tools/build-manifest.mjs` records `demoEntry` for any folder holding `demo/index.html`, and `detectPayload` deliberately allows a `run` folder to carry one, but `index.html` frames a demo only where the manifest `kind` is `embed`, so a runnable or readable sheet can ship controls that the page never shows. Choosing `embed` to get them gives up the payload: `buildSheets` sets `payload` to `demo/index.html` for `embed` and to the script or source file only for `run` and `read`, so a sheet is interactive or runnable and never both. Each of the fifteen demos is also hand written, repeating the site palette in its own `:root` block rather than taking the ground, accent and syntax inks of the set composition its sheet is drawn in.
-  - **Goal**: The page frames `demo/index.html` whenever the manifest carries `demoEntry`, whatever the kind, so a `run` sheet shows its console output and its controls and a `read` sheet shows its source and its controls, with the existing `sandbox="allow-scripts allow-forms"` grant and the existing teardown unchanged. A demo takes its colours from its sheet's set composition rather than hard coding them, so controls read as part of the sheet they illustrate. `tools/build-manifest.mjs` stops treating a `demo/` folder as proof of `embed` and lets a declared `run` or `read` stand beside one, the way a declared `read` already stands over a `.js` payload.
-  - **Done when**: `tools/test-example-selection.mjs` carries a case for a `run` sheet with a demo folder that asserts both the injected payload and the framed demo, and `tools/test-demo-pages-browser.mjs` presses that demo's controls through the frame as it does the fifteen already there.
-  - **Evidence**: `.user-feedback/img/interactive-html.png` (local only; a worked example of the shape wanted, a panel of sliders and a select beside a figure that changes as they move, with a button that reports what the figure now is)
+  - The demo must not ship an API key. Show the call shapes and let a reader supply their own
+  - From: New Cheatsheets `->` HTML/CSS
+- [ ] Propose 4 new API cheatsheet ideas and queue one item per accepted idea
+  - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
+  - From: New Cheatsheets `->` HTML/CSS
+
+### UI/UX Override - the chart and its control at the phone width
+
+#### Resolve Issues
+
+- [ ] Chart Beside Controls 1 - at 390x844 the chart and the slider that moves it do not fit one screen together
+  - **Issue**: The chart answers its controls at both widths - the dot moves, the corner reading follows, a reset returns both - but at 390x844 a reader cannot watch it happen. The pair stacks frame first, chart second, and `div.demo iframe` is a fixed 832px there while this demo's own content fills 583px, so 247px of empty ground sits between the controls and the chart. The **Base** slider's top is 599px above the chart's top edge in an 844px viewport. One scroll position holds both and holds them badly: the slider pinned to y 0 with its "Base" label clipped by the viewport's edge, 245px of the chart's 269 on screen, the dot at y 809 of 844 and both axis captions below the fold; scrolled far enough to raise those captions the slider is at y -32 and gone. A device's browser chrome takes another 60px to 100px of the 844, so on a phone that position does not exist. Measured on `javascript/math/powers-and-logs`; `ui-ux-tester.2026.12.19-phone-chart-and-control-best.png` is the picture. At 1400x1000 the pair is correct - frame 638x672 left, chart 638x479 right, the whole chart on screen with the slider. The fixed frame height is not this turn's doing and every demo in the catalog leaves some of it empty, from 111px to 362px at that width with these two at 253px and 247px; what is new is that something now sits below the band and has to be read with what is above it
+  - **Goal**: Resolve to [chart-beside-controls-phone-fold.prompt.md](.claude/prompts/chart-beside-controls-phone-fold.prompt.md)
   - From: Cheatsheet Catalog `->` What the Page Does With a Payload
-- [ ] `interactive-composition-with-dynamic-chart`: Let a chart beside a cheatsheet's controls redraw as the reader moves them
-  - **Issue**: Nothing composed by the API ever changes after it is drawn. `composeSheet` returns one SVG for one document, and the page inserts it once per selection, so a figure that illustrates a concept can only show one state of it. A demo framed under the sheet has no way to reach the composed graphic either: the frame is sandboxed with no origin of its own, and the page's only contract with it is the grant it was inserted under.
-  - **Goal**: A cheatsheet may place a composed chart next to its controls, and moving a control redraws the chart from the values the control now holds, so a reader sees the concept and the data at once. The chart is a composed element drawn through the API's own builders, so it carries the sheet's set composition, and the page passes the demo's values to it over a narrow, named channel rather than by giving the frame access to the document. The channel carries values only, so a demo still cannot reach the page.
-  - **Done when**: A sheet carrying a chart and controls redraws the chart when a control is pressed, held by a browser case in `tools/test-demo-pages-browser.mjs` that reads a plotted point's position before and after moving a slider, and `tools/test-example-selection.mjs` asserts the channel is torn down with the frame on the next selection.
-  - **Evidence**: `.user-feedback/gif/interactive-composition-with-dynamic-chart.gif` (local only; a scatter chart on the left and two sliders on the right, the plotted point moving across the chart as each slider is dragged, and a reset returning both; frames under `.user-feedback/frames/interactive-composition-with-dynamic-chart/`)
-  - From: Cheatsheet Catalog `->` What the Page Does With a Payload
+
+#### Found Issues
+
+- [ ] The eleventh composition draws the sheet's subtitle and the standing tagline in one face and one ink
+  - **Issue**: On `javascript/master` the sheet's own subtitle, "Fourteen subjects, one rule each", and the brand lead-in, "Starting Point for Practical Use:", are both drawn at a 155.8px face in `#31272F`, stacked with 4px between their glyph boxes. Nothing is wrong with the spacing - `GAP_BELOW` sets it to clear the descender and it does - but with no difference of cap, weight or ink to separate them the two read as one two-line sentence, and a reader cannot tell the line that belongs to this sheet from the line that is on every sheet in the catalog. Both runs land on `ANCHOR_CAP` by consequence rather than by choice: `ELEVENTH_FACTORS` sets `leadIn: 1` and `ELEVENTH_STACK` takes the subtitle from `ANCHOR_CAP` directly, so neither is written down as a decision the way the title's 1.375 is. Not introduced this turn - `javascript-elements`, drawn 2026.11.24, is identical on all three counts - but the first composition is not, setting a 148.8px subtitle against a 155.8px lead-in with 37.6px between, so the language already knows how to draw the distinction and two compositions have since dropped it
+  - **Goal**: Decide whether the two runs should be told apart, and if so give the lead-in a treatment the subtitle does not share in both the eleventh composition and the fourth - a step down in cap, a lighter weight, or the paper the first composition leaves - writing the subtitle's own factor into `ELEVENTH_FACTORS` rather than leaving it implied, and recording the figure chosen in each composition's entry in `DESIGN_LANGUAGE.md` the way the other type decisions are recorded
+  - From: UI/UX Override - the chart and its control at the phone width
 
 ### Create and Deploy GitHub Pages Override
 
@@ -181,11 +190,32 @@ it holds the other two's, plus the one case neither of them can satisfy: that
 the page shows something for `read` which it shows for neither `run` nor
 `embed`.
 
-Two items the feedback inbox added on 2026.12.15 were queued into `## Current`
-on 2026.12.17: `interactive-html`, which asks the page to frame a demo folder
-whatever the sheet's kind, and `interactive-composition-with-dynamic-chart`,
-which asks a composed chart to redraw from a demo's controls. Nothing else is
-outstanding here.
+Both of the items the feedback inbox added on 2026.12.15 landed on 2026.12.19,
+and between them they ended the reading that a demo and a kind are one fact. **A
+demo belongs to the folder**: `tools/build-manifest.mjs` records `demoEntry`
+apart from the kind and reads a payload as what decides the kind, so a `demo/`
+folder is no longer proof of `embed`, and the page frames whatever the catalog
+records beside whatever the kind already puts under the sheet - a `run` sheet
+shows its console output and its controls, a `read` sheet its source and its
+controls. Two `run` sheets, **Rounding and Precision** and **Powers and Logs**,
+carry the first demos written that way. **A framed demo is drawn in its sheet's
+own colours**, which is the second half: the page sends the set composition's
+ground, ink, accent and middle tone over a channel named `cheatsheet-demo`, and
+all seventeen demos apply them to the properties their own `:root` already
+declared, so a demo opened in its own tab still keeps the site's dark theme.
+
+**And a chart is the first thing this layer composes that changes after it is
+drawn.** A document may declare one - two axes, a name and where its point
+starts - and `api/cheatsheet/chart.mjs` draws it in the set composition the
+sheet names, beside the frame rather than inside it, because the frame has no
+origin and the figure is the page's. The demo posts the numbers its controls
+hold and the page redraws from them; the channel carries two finite numbers and
+drops everything else, and the page accepts a message only from the window of
+the frame the current selection put in the document, so neither end can reach
+the other's. `tools/test-example-selection.mjs` holds the channel and the
+teardown, and `tools/test-demo-pages-browser.mjs` moves a slider through the
+frame and reads the drawn point before and after. Nothing else is outstanding
+here.
 
 ### Catalog Cleanup
 
@@ -499,11 +529,15 @@ own.
 
 **The third subject landed on 2026.10.26**, as the five sheets of **HTML
 APIs**, and it settled the two things the `embed` items left here were waiting
-on. `embed` is decided by the folder and not by the document: `detectPayload`
-reports it from the presence of a `demo/` folder alone and `--check` holds the
-declared `kind` to what is on disk, so a sheet is made `embed` by creating the
-folder, the entry is fixed at `demo/index.html`, and everything the demo needs
-goes inside `demo/` because a stray file beside one is a hard error. And the
+on. A demo is decided by the folder and not by the document: a sheet carries one
+by creating `demo/`, the entry is fixed at `demo/index.html`, `--check` holds
+the declared `kind` to what is on disk, and everything the demo needs goes
+inside `demo/` because a stray file beside one is a hard error. **What a demo no
+longer decides is the kind**, which it did until 2026.12.19: `detectPayload`
+reads the payload as what settles that and the folder only where there is no
+payload, so an `embed` is a sheet whose only payload is its demo - which is
+every `embed` in this category - and a sheet of any other kind may carry one
+beside the payload it already has. And the
 category's third language is `javascript`, whose per-line table and derivation
 are now written, so an item here whose examples are JavaScript needs neither -
 only one in a **fourth** language does. Both are recorded in
@@ -519,13 +553,8 @@ same day: a line split into six accent runs drew 1.026 px out of place and had
 to be shortened, while every seam in it measured clean.
 
 - **HTML APIs** is a group at `html-css/html-apis/`, carrying its own `meta.json`. Its cheatsheets follow
+  - Both of them were queued into `## Current` on 2026.12.19 - the **Google Maps APIs** subject and the proposal that extends the group - so the group's own items are in the queue rather than here, and what is left below opens folders of its own
 
-- [ ] Add the **Google Maps APIs** cheatsheet at `html-css/html-apis/google-maps-apis/`, `kind: embed`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - The demo must not ship an API key. Show the call shapes and let a reader supply their own
-- [ ] Propose 4 new API cheatsheet ideas and queue one item per accepted idea
-  - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
 - [ ] Add the **HTML/CSS Draw SVG** cheatsheet at `html-css/draw-svg/`, `kind: embed`
   - Create `4` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
@@ -831,11 +860,16 @@ fails a sheet whose side is not its turn, so an item here that adds a group to
 an existing set takes the next turn in the set's order rather than starting
 again.
 
-Every subject this section named is now drawn, and the master cheatsheet that
-carries the takeaways from all of them was queued into `## Current` on
-2026.12.17 - the last item the section held directly, and the one that was
-waiting for its siblings to exist. Nothing is left here until the master lands
-and a reader of the category asks for more.
+Every subject this section named is now drawn, and **the master cheatsheet that
+carries the takeaways from all of them landed on 2026.12.19** - the last item the
+section held directly, and the one that was waiting for its siblings to exist.
+It sits at `javascript/master/` as the one cheatsheet in the catalog directly
+under its category rather than in a group, `kind: none` and so the first sheet
+with no payload at all, and its panel carries fourteen imperatives, one for each
+group above it. A batch of one is a set of one, so it earned the eleventh
+composition: `javascript-master`, teal on plum with the title level with the
+follow line, which is the third and last of the ties the ninth and the tenth
+left. Nothing is left here until a reader of the category asks for more.
 
 ### Miscellaneous
 
@@ -3182,5 +3216,20 @@ the same day.
   - **Issue**: **The bars flanking the title, and what a pair has to differ by** in `DESIGN_LANGUAGE.md` records that a bar flush on the dark band reads as that band's lower lip rather than as the title's upper bracket, names `javascript-statements`, `javascript-dom` and `javascript-versions` as the three sets that draw it that way deliberately, and closes by saying the next composition to place a title half a step in will meet it again. `javascript-classes` is the composition that answered it: it insets the stack two whole steps and leaves 48 px of paper over the upper bar, measured on 2026.12.17 as 11 unbroken rows of `#FFFFFF` across the bar's own columns at the page's 898 px rendering and 4 at the phone's 356 px. No case asserts any of it. `tools/test-set-composition-bands-browser.mjs` holds every pair to the 12 px weight floor and to its record's wording, and the case above it in the same file holds the masthead lockup's ink inside the band - so the band's bottom edge is read and the bar's top edge is read, and the gap between the two is the one figure nothing reads. Measured across the catalog it is a figure per set and not a constant: the recorded composition leaves 4 px, `javascript-general` and `javascript-elements` a half step, `javascript-async` a quarter, the three named above nothing, `javascript-classes` a whole step, and `markdown-writing` draws no upper bar. So a later edit to `TENTH_HEADING.y` or to the stack's inset would move this set into the flush group and leave its record saying the opposite, with nothing failing
   - **Goal**: Add a case to `tools/test-set-composition-bands-browser.mjs` asserting each set's clearance between the masthead band's bottom and the upper bar's top against a table of the figures above, the way `the plate meets the spine above it with no paper between` in `tools/test-sheet-footer-browser.mjs` asserts the footer's own seam. A set whose record claims paper over the bar is read in the raster as well as in the arithmetic - every row between the two edges white across the bar's columns, counted between `Math.ceil` of the band's exact bottom and `Math.floor` of the bar's exact top, since rounding either to the nearest row starts the scan on the blend and reports a zero that belongs to the scan. A working implementation of that scan, and the readings above, are in `test-results/ui-ux-tester.agent/`, stamped `ui-ux-tester.2026.12.17-`
   - From: UI/UX Override - the tenth set on the page
+- [x] Add the **Master Cheatsheet: JavaScript** at `javascript/master/`, `kind: none`, carrying the imperative takeaways from every sibling in this section
+  - Graphic: `sheet.json` required, composed through the API
+  - From: New Cheatsheets `->` JavaScript
+- [x] `interactive-html`: Let a cheatsheet of any kind carry controls a reader can operate
+  - **Issue**: Only an `embed` cheatsheet gets interactive HTML. `tools/build-manifest.mjs` records `demoEntry` for any folder holding `demo/index.html`, and `detectPayload` deliberately allows a `run` folder to carry one, but `index.html` frames a demo only where the manifest `kind` is `embed`, so a runnable or readable sheet can ship controls that the page never shows. Choosing `embed` to get them gives up the payload: `buildSheets` sets `payload` to `demo/index.html` for `embed` and to the script or source file only for `run` and `read`, so a sheet is interactive or runnable and never both. Each of the fifteen demos is also hand written, repeating the site palette in its own `:root` block rather than taking the ground, accent and syntax inks of the set composition its sheet is drawn in.
+  - **Goal**: The page frames `demo/index.html` whenever the manifest carries `demoEntry`, whatever the kind, so a `run` sheet shows its console output and its controls and a `read` sheet shows its source and its controls, with the existing `sandbox="allow-scripts allow-forms"` grant and the existing teardown unchanged. A demo takes its colours from its sheet's set composition rather than hard coding them, so controls read as part of the sheet they illustrate. `tools/build-manifest.mjs` stops treating a `demo/` folder as proof of `embed` and lets a declared `run` or `read` stand beside one, the way a declared `read` already stands over a `.js` payload.
+  - **Done when**: `tools/test-example-selection.mjs` carries a case for a `run` sheet with a demo folder that asserts both the injected payload and the framed demo, and `tools/test-demo-pages-browser.mjs` presses that demo's controls through the frame as it does the fifteen already there.
+  - **Evidence**: `.user-feedback/img/interactive-html.png` (local only; a worked example of the shape wanted, a panel of sliders and a select beside a figure that changes as they move, with a button that reports what the figure now is)
+  - From: Cheatsheet Catalog `->` What the Page Does With a Payload
+- [x] **Chart Beside Controls**: `interactive-composition-with-dynamic-chart`: Let a chart beside a cheatsheet's controls redraw as the reader moves them
+  - **Issue**: Nothing composed by the API ever changes after it is drawn. `composeSheet` returns one SVG for one document, and the page inserts it once per selection, so a figure that illustrates a concept can only show one state of it. A demo framed under the sheet has no way to reach the composed graphic either: the frame is sandboxed with no origin of its own, and the page's only contract with it is the grant it was inserted under.
+  - **Goal**: A cheatsheet may place a composed chart next to its controls, and moving a control redraws the chart from the values the control now holds, so a reader sees the concept and the data at once. The chart is a composed element drawn through the API's own builders, so it carries the sheet's set composition, and the page passes the demo's values to it over a narrow, named channel rather than by giving the frame access to the document. The channel carries values only, so a demo still cannot reach the page.
+  - **Done when**: A sheet carrying a chart and controls redraws the chart when a control is pressed, held by a browser case in `tools/test-demo-pages-browser.mjs` that reads a plotted point's position before and after moving a slider, and `tools/test-example-selection.mjs` asserts the channel is torn down with the frame on the next selection.
+  - **Evidence**: `.user-feedback/gif/interactive-composition-with-dynamic-chart.gif` (local only; a scatter chart on the left and two sliders on the right, the plotted point moving across the chart as each slider is dragged, and a reset returning both; frames under `.user-feedback/frames/interactive-composition-with-dynamic-chart/`)
+  - From: Cheatsheet Catalog `->` What the Page Does With a Payload
 
 </details>
