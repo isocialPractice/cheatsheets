@@ -580,11 +580,19 @@ export function composeSheet(doc, options = {}) {
   } = language;
   const brand = options.brand ?? {};
   /** A slot of the layout, and the paint and ground its roles resolve to. */
+  // A slot's own `cap` overrides the role's, and the subtitle is the one slot
+  // that carries one. It is not a second claim about the same figure: the role
+  // is where a weight and a stem share live, and a run's cap has always lived on
+  // the run - `runs.subtitle.cap` is what places the baseline, and before
+  // 2026.12.20 the type was set from the lead-in's role instead, so a
+  // composition that moved one and not the other would have drawn a subtitle at
+  // one size and placed it for another.
   const runSlot = (name) => {
     const slot = slotNamed(layout, name);
+    const size = theme.scale[slot.size];
     return {
       ...slot,
-      size: theme.scale[slot.size],
+      size: slot.cap === undefined ? size : { ...size, cap: slot.cap },
       fill: paintOf(theme, slot.paint, `the ${name} slot`),
       on: paintOf(theme, slot.ground, `the ground under the ${name} slot`),
     };
@@ -844,9 +852,11 @@ export function composeSheet(doc, options = {}) {
     titleSlot.on
   );
 
-  // The subtitle and the lead-in are the same size as each other, cap for cap
-  // and stem for stem, which is why both slots name the same role of the
-  // theme's scale.
+  // Both slots name the lead-in's role of the theme's scale, which is where the
+  // subtitle's weight and stem come from; the subtitle's cap is its own slot's,
+  // taken from its run. The artwork sets the two at one cap and the compositions
+  // did too until 2026.12.20, when two of them stepped the sheet's own subtitle
+  // above the line every sheet carries.
   const subtitleSlot = runSlot("subtitle");
   let subtitleCap = subtitleSlot.size.cap;
   if (doc.subtitle) {

@@ -281,12 +281,39 @@
 
     The chart's own box carries no height: the markup it holds has its width and
     height attributes taken off and its `viewBox` kept, as the sheet's does, so
-    it scales to whatever the column leaves and keeps its four by three. */
+    it scales to whatever the column leaves and keeps its four by three.
+
+    **`wrap-reverse`, so the chart leads once the pair stacks.** Measured on
+    2026.12.19 at 390x844 with the frame first: `div.demo iframe` is a fixed
+    832px at that width and this demo's own content fills 583px of it, so the
+    chart sat 599px below the slider that moves it and no one scroll position
+    held the pair - the slider pinned to the viewport's top edge left the
+    plotted dot at y 809 of 844 with both axis captions below the fold. Nothing
+    about that is the frame's fixed height, which every demo in the catalog
+    leaves some of empty, from 111px to 362px at that width; what was new is
+    that something now sits below the band and has to be read with what is
+    above it. Reversed, the empty band falls below the controls where it costs
+    nothing, and the reader meets the figure and then the control that moves it.
+
+    `wrap-reverse` rather than `order` in the phone query, because the thing
+    being answered is the wrap and not the viewport. The pair splits at its own
+    basis - 320px, a gap and 320px inside the body's gutters, so at a 688px
+    window rather than at the 767px the page calls a phone - and an `order` set
+    on the query would have reversed the two at every width between them, where
+    they still sit side by side. This reverses the cross axis and nothing else:
+    on one line the main axis is untouched, so the frame is still left of the
+    chart wherever the two fit together.
+
+    `align-items: flex-end` is what that costs and the whole of it. Reversing
+    the cross axis puts cross-start at the foot of the container, so the
+    `flex-start` this rule carried until 2026.12.20 would have hung the shorter
+    of the two from the taller one's baseline on a desktop. `flex-end` is the
+    same top alignment read from the other end. */
  div.demo .demo-pair {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
   gap: var(--space-2);
-  align-items: flex-start;
+  align-items: flex-end;
  }
  div.demo .demo-pair > * {
   flex: 1 1 320px;

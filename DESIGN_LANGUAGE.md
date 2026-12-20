@@ -2029,6 +2029,15 @@ leads with nothing much - which is what a reference sheet wants. **JS Elements**
 and **JS Math** are gone to for a call signature rather than read at a glance,
 so the head says which sheet this is and then gets out of the way.
 
+**And a fifth factor, `subtitle` at 1.0625, which is not in the table above.**
+The table is the theme's scale and the theme's scale is the four roles **The
+faces** measured off the artwork; the subtitle is set at the fourth of them there
+and has no role of its own, so the factor this composition gives it is written on
+its own run instead. 1.0625 of the anchor is 119, against the lead-in's 112, and
+**The display stack** below holds what the step costs the band and why it is a
+sixteenth rather than an eighth. The stem and the weight stay the lead-in's: the
+artwork sets both runs at one weight, so what is told apart here is the size.
+
 #### The grid, and the steps it conserves
 
 The canvas and the 48 px step are the record's and do not move. What moves is
@@ -2068,13 +2077,40 @@ the narrower of the two clearances the recorded stack leaves below a display run
 | Gap | Cap above | Descent it clears | Paper | Gap |
 | --- | --- | --- | --- | --- |
 | Title to subtitle | 140 | 42.64 | 37.78 | 80.43 |
-| Subtitle to lead-in | 112 | 34.11 | 30.23 | 64.34 |
+| Subtitle to lead-in | 119 | 36.25 | 32.12 | 68.36 |
 
 **The title is placed one step into the band rather than a step and a half**, and
 the band is thirteen steps rather than fifteen. The stack's lowest descender then
-reaches 1118.88 px against a band foot at 1152, so it clears by 33.12 px - the
-recorded composition clears by 32.89 and the third by 16.95, so this stack sits
-at very nearly the artwork's own proportion.
+reaches 1129.90 px against a band foot at 1152, so it clears by 22.10 px - the
+recorded composition clears by 32.89, the third by 16.95 and the eleventh, which
+takes the same subtitle figure as this one, by 24.06.
+
+**The subtitle's cap is 119 from 2026.12.20, where it was 112 until then**, and
+the 11.02 px the foot gave up is that step and the gap below it. The reason is
+the finding above: the sheet's own subtitle and the standing lead-in were drawn
+at one cap, one weight and one ink, 30.23 px of paper apart, and nothing told a
+reader which line belonged to this sheet. The step is a sixteenth of the anchor
+rather than the eighth the rest of this scale moves by, and the band is the whole
+of why. A pixel on the subtitle costs 1.5745 - once on the cap and once on the
+gap below it, which is a share of the run's own cap - so the eighth costs 22.04
+and would leave 11.08 px at the foot, under the quarter step a bar pair is held
+to. The largest cap these thirteen steps hold to that standard is 125.41. The
+sixteenth costs 11.02, and it is the figure the eleventh composition takes too,
+so a reader meeting both sets meets the distinction drawn the same way.
+
+**What the step does not do, recorded because the next pass needs the figure.**
+A sixteenth is 6.25%, and a type scale a reader resolves a step of at a glance
+runs 1.250 or 1.333 - so this separates the two runs on a sheet read at full size
+and not on one read three to a row on the profile grid, which is how the covers
+are met. The stronger carrier is the paper rather than the cap: proximity is what
+makes two runs one group, and the recorded stack leaves **0.5704** of a cap of
+clear paper under its subtitle where the generated stack leaves `CLEARANCE_SHARE`,
+the narrower **0.2699** it reads off the title's gap. Restoring the artwork's own
+figure under the subtitle costs 33.66 px at a 112 px cap, and neither of these two
+bands holds it - thirteen steps leave 33.12 px and fourteen 35.08 before the step
+above, so the gap would eat the clearance whole. Which is a band decision and not
+a type one, so it is left as a figure here for a composition or a band that has
+the room rather than taken out of a stack that has not.
 
 `tools/test-set-composition-browser.mjs` rasterises each run alone and scans the
 band column by column, so what is held is the glyphs rather than the face's
@@ -3930,8 +3966,19 @@ The title at 154 is 13 px over the artwork's own 141 - the cap
 `javascript-statements` and `javascript-async` also draw, and the third largest
 any composed set takes for this run, after the third's 196 and the sixth's 182.
 `The JavaScript Master Sheet` measures 2761.72 px in the 2880 px the bars leave,
-and the subtitle, `Fourteen subjects, one rule each`, measures 2268.51 px at
-112.
+and the subtitle, `Fourteen subjects, one rule each`, measures 2410.29 px at the
+119 below.
+
+**And a fifth factor, `subtitle` at 1.0625, which is not in the table above.**
+The table is the theme's scale and the theme's scale is the four roles **The
+faces** measured off the artwork; the subtitle is set at the fourth of them there
+and has no role of its own, so the factor a composition gives it is written on its
+own run instead. 1.0625 of the anchor is 119, against the lead-in's 112, and
+**The display stack** below holds what the step costs the band. The stem and the
+weight stay the lead-in's: the artwork sets both runs at one weight, so what is
+told apart here is the size. The fourth composition carries the same factor, and
+no other composition carries one - the nine without it draw the sheet's own
+subtitle and the standing lead-in at one cap, as the artwork does.
 
 #### The grid, and the steps it conserves
 
@@ -3994,15 +4041,24 @@ reader is shown a whole drawn row of at the phone width.
 | Run | Ink top | Cap | Baseline | Gap below |
 | --- | --- | --- | --- | --- |
 | Title | 504 | 154 | 658 | 88.47 |
-| Subtitle | 746.47 | 112 | 858.47 | 64.34 |
-| Lead-in | 922.81 | 112 | 1034.81 | - |
+| Subtitle | 746.47 | 119 | 865.47 | 68.36 |
+| Lead-in | 933.83 | 112 | 1045.83 | - |
 
-The lead-in's own descender reaches 1068.92 against a band foot at 1104, so the
-clearance is 35.08 px - roomier than every composed set but the third and the
-fifth, and what a band left at the artwork's own fourteen steps buys a title
-that is over the artwork's own. A second step of inset would leave 11.08 px,
-which is under the quarter step the record asks a bar pair for and so under
-anything a reader is shown.
+The lead-in's own descender reaches 1079.94 against a band foot at 1104, so the
+clearance is 24.06 px - roomier than the third's 16.95, the fourth's 22.10 and
+the ninth's 23.08, and tighter than the five composed sets above those. A second
+step of inset would leave 0.06 px, and even at the 112 px subtitle this stack
+drew until 2026.12.20 it left 11.08 px, which is under the quarter step the
+record asks a bar pair for and so under anything a reader is shown.
+
+**The subtitle's cap is 119 from 2026.12.20, where it was 112 until then.** The
+11.02 px the foot gave up is that step and the gap below it, and **The type
+scale** above holds the factor and why the step is a sixteenth of the anchor
+rather than an eighth. On this sheet the fault cost most: its subtitle is the
+claim a master cheatsheet makes about fourteen groups of sheets, and drawn at the
+standing lead-in's cap, weight and ink, 30.23 px of paper above it, the two read
+as one two-line sentence. The fourth composition took the same step on the same
+day, for the same reason read on `javascript-elements`.
 
 The masthead lockup starts two steps down, which centres it to within 2 px in a
 band this composition shortened by two: 432 px of band, a 242 px lockup, 96
@@ -4067,8 +4123,11 @@ figure to measure**, which is what the one sheet was - `drawnWidth` in
 says so afterwards if a line went over.
 
 Measured on 2026.12.19, the sheet composes at 77.00 px of spacing and 0.861 of
-fill, with the title at 154, the subtitle at 112, and no display run stepped
-down.
+fill, with the title at 154 and no display run stepped down. The subtitle was at
+112 that day and is at 119 from 2026.12.20, which **The type scale** above
+records; nothing else in the measurement moved with it, since the subtitle's
+measure is the title's and `Fourteen subjects, one rule each` reaches 2410.29 px
+of the 2880 the bars leave.
 
 ### Composition shapes
 

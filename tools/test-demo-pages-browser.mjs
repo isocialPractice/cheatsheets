@@ -1962,3 +1962,144 @@ test("a slider in a demo moves the chart the page draws beside it", { skip }, as
   );
   await page.close();
 });
+
+// ## The pair on one screen, which is the other half of a chart answering
+//
+// The case above reads whether the figure follows the control. This reads
+// whether a reader can watch it happen, which at the narrow width is a
+// different question and until 2026.12.20 a failing one: the pair stacked frame
+// first, `div.demo iframe` is a fixed 832px there, and the chart sat 599px below
+// the slider that moves it. `index.html` reverses the pair's cross axis so the
+// chart leads once the two stack, and the comment on `div.demo .demo-pair` holds
+// the measurements and why that rather than an `order` in the phone query.
+//
+// Two widths in one case, because the fix is a claim about both: the chart leads
+// where the pair stacks, and the frame is still left of the chart where it does
+// not. Either half alone passes on a layout that is wrong at the other width.
+
+/** The two widths the page frames a demo at, as the narrow and wide readings. */
+const PAIR_WIDTHS = {
+  narrow: { width: 390, height: 844 },
+  wide: { width: 1400, height: 1000 },
+};
+
+test("the chart and the control that moves it are on one screen at the phone width", { skip }, async () => {
+  assert.ok(charted, "no cheatsheet document declares a chart, so this proves nothing");
+  assert.ok(
+    charted.entry.demoEntry,
+    `${charted.entry.id} declares a chart and carries no demo, so nothing can move it`
+  );
+
+  /**
+   * The pair as one width draws it: where the two halves sit, and the boxes a
+   * reader has to hold together once the page is scrolled to the chart's top.
+   *
+   * The slider is inside the frame and the chart is the page's own element, so
+   * the two are measured through Playwright's bounding boxes rather than with
+   * `getBoundingClientRect` - a box read inside the frame is in the frame's
+   * coordinates and would read as on screen wherever the frame happened to be.
+   */
+  const readAt = async ({ width, height }) => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    const pageErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(`${error.name}: ${error.message}`));
+    await page.goto(`${site.base}index.html`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.getElementById("example").options.length > 1);
+    await page.selectOption("#category", charted.category);
+    await page.selectOption("#example", charted.entry.id);
+    await page.waitForSelector("#sheetDemoChart svg");
+    const element = await page.waitForSelector("#sheetDemoFrame > iframe");
+    const frame = await element.contentFrame();
+    await frame.waitForLoadState("load");
+    await page.waitForSelector('#sheetDemoChart [data-name="point"]');
+
+    // Where the two halves sit in the document, which is what says whether the
+    // pair stacked and in which order.
+    const halves = await page.evaluate(() => {
+      const box = (selector) => {
+        const node = document.querySelector(selector);
+        const rect = node.getBoundingClientRect();
+        return {
+          left: rect.left + window.scrollX,
+          right: rect.right + window.scrollX,
+          top: rect.top + window.scrollY,
+          bottom: rect.bottom + window.scrollY,
+        };
+      };
+      return { frame: box("#sheetDemoFrame"), chart: box("#sheetDemoChart") };
+    });
+
+    // The scroll position the fix predicts: the chart's own top at the top of
+    // the viewport. One position rather than a search over several, so what
+    // passes is a layout a reader arrives at rather than one that exists
+    // somewhere on the page if they hunt for it.
+    await page.evaluate((top) => window.scrollTo(0, top), Math.round(halves.chart.top));
+    await page.waitForTimeout(60);
+
+    const slider = frame.locator('input[type="range"]').first();
+    assert.ok(
+      await slider.count(),
+      `${charted.entry.id}'s demo offers no slider to move the figure with`
+    );
+    // The label is what the measurement on 2026.12.19 found clipped by the
+    // viewport's top edge, so it is read as its own box rather than taken to be
+    // inside the control's. Counted before it is measured: `boundingBox` waits
+    // out its own timeout on a locator that matches nothing, and a demo whose
+    // slider carries no label of its own is a demo with one box fewer to hold
+    // rather than a failing case.
+    const label = slider.locator("xpath=ancestor-or-self::*[self::label][1]");
+    const onScreen = {
+      dot: await page.locator('#sheetDemoChart [data-name="point"]').boundingBox(),
+      slider: await slider.boundingBox(),
+      label: (await label.count()) ? await label.boundingBox() : null,
+    };
+    assert.deepEqual(pageErrors, [], `${charted.entry.id} raised a page error at ${width}x${height}`);
+    await page.close();
+    return { halves, onScreen, viewport: { width, height } };
+  };
+
+  const narrow = await readAt(PAIR_WIDTHS.narrow);
+  const wide = await readAt(PAIR_WIDTHS.wide);
+
+  // The pair stacks at the narrow width, and the chart is the half on top.
+  assert.ok(
+    narrow.halves.chart.bottom <= narrow.halves.frame.top,
+    `at ${PAIR_WIDTHS.narrow.width}px the pair did not stack chart first: chart ` +
+      `${JSON.stringify(narrow.halves.chart)} against frame ${JSON.stringify(narrow.halves.frame)}`
+  );
+
+  // And with the chart's top at the viewport's top, every box a reader has to
+  // hold together is whole inside the viewport - not merely overlapping it,
+  // which is what the one position measured on 2026.12.19 managed.
+  for (const [name, box] of Object.entries(narrow.onScreen)) {
+    if (!box) continue;
+    assert.ok(
+      box.y >= 0 &&
+        box.x >= 0 &&
+        box.y + box.height <= PAIR_WIDTHS.narrow.height &&
+        box.x + box.width <= PAIR_WIDTHS.narrow.width,
+      `at ${PAIR_WIDTHS.narrow.width}x${PAIR_WIDTHS.narrow.height} the ${name} is clipped by a ` +
+        `viewport edge: ${JSON.stringify(box)}`
+    );
+  }
+
+  // The wide width is unmoved: the frame left of the chart, on one line.
+  assert.ok(
+    wide.halves.frame.right <= wide.halves.chart.left,
+    `at ${PAIR_WIDTHS.wide.width}px the frame is not left of the chart: frame ` +
+      `${JSON.stringify(wide.halves.frame)} against chart ${JSON.stringify(wide.halves.chart)}`
+  );
+  assert.equal(
+    Math.round(wide.halves.frame.top),
+    Math.round(wide.halves.chart.top),
+    "the two halves are not aligned at their tops on one line, which is what " +
+      "`align-items: flex-end` answers for the reversed cross axis"
+  );
+
+  console.log(
+    `  ${charted.entry.id}: at ${PAIR_WIDTHS.narrow.width}x${PAIR_WIDTHS.narrow.height} the chart ` +
+      `leads and the dot ${JSON.stringify(narrow.onScreen.dot)} and slider ` +
+      `${JSON.stringify(narrow.onScreen.slider)} are both whole on screen; at ` +
+      `${PAIR_WIDTHS.wide.width}px the frame is still left of the chart`
+  );
+});

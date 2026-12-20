@@ -355,9 +355,16 @@ export function layoutFor(language, options = {}) {
         draw: "text",
         stage: "run",
         row: "heading",
-        // The subtitle and the lead-in are the same size as each other, cap
-        // for cap and stem for stem, which is why they share one role.
+        // The subtitle takes the lead-in's role for its weight and its stem,
+        // because the artwork sets the two at one weight and **The faces** in
+        // `DESIGN_LANGUAGE.md` measured no role of its own - and its cap from
+        // its own run, which is where every run's cap already lives and which a
+        // composition may move. The two were one figure in every composition
+        // until 2026.12.20, when the fourth and the eleventh set the sheet's own
+        // subtitle above the standing lead-in; `roleMetrics` in
+        // `compositions.mjs` says why that is a factor rather than a fifth role.
         size: "leadIn",
+        cap: runs.subtitle.cap,
         paint: "heading",
         ground: "white",
         baseline: runs.subtitle.baseline,
@@ -688,6 +695,12 @@ export const LAYOUT_SCHEMA = {
           weight: { type: "number", optional: true, min: 0 },
           holds: { type: "any", optional: true, check: holdsKinds },
           size: { type: "string", optional: true, notEmpty: true },
+          // The cap a text slot is set at, where it is not the one its role
+          // carries. `size` names where a weight and a stem share come from and
+          // is the cap's source for every slot but the subtitle, whose cap is
+          // its own composition's - see the subtitle slot above, and `runSlot`
+          // in `compose.mjs`, which is what reads this.
+          cap: { type: "number", optional: true, min: 0 },
           baseline: { type: "number", optional: true },
           left: { type: "number", optional: true },
           measure: { type: "number", optional: true, min: 0 },

@@ -548,12 +548,24 @@ for (const set of SETS) {
     // then read off `theme.scale` rather than written down here, so a fifth
     // set is covered by existing.
     const scale = compositionNamed(set.id).theme.scale;
-    /** The two runs whose size the page carries, with the role each is set at. */
+    const runs = compositionNamed(set.id).language.runs;
+    /**
+     * The runs whose size the page carries, with the cap each is set at.
+     *
+     * A cap rather than a role name, because the subtitle has neither a role of
+     * its own in the theme's four nor the lead-in's cap any longer: **The faces**
+     * in `DESIGN_LANGUAGE.md` measured four sizes off the artwork and the
+     * subtitle is set at the fourth of them, so a composition that steps the
+     * sheet's own subtitle above the standing lead-in - as the fourth and the
+     * eleventh do from 2026.12.20 - writes the figure on its own run. Reading the
+     * role here held the subtitle to the lead-in's cap, so the pair below would
+     * have read a drawn step as a disagreement.
+     */
     const SIZED = [
-      { key: "wordmark", role: "masthead" },
-      { key: "title", role: "title" },
-      { key: "subtitle", role: "leadIn" },
-      { key: "leadIn", role: "leadIn" },
+      { key: "wordmark", role: "masthead", cap: scale.masthead.cap },
+      { key: "title", role: "title", cap: scale.title.cap },
+      { key: "subtitle", role: "subtitle", cap: runs.subtitle.cap },
+      { key: "leadIn", role: "leadIn", cap: scale.leadIn.cap },
     ];
     const { context, page } = await openPage();
     const caps = [];
@@ -574,12 +586,12 @@ for (const set of SETS) {
         for (const other of SIZED) {
           if (one.key === other.key) continue;
           const drawn = Math.sign(m.runs[one.key].fontSize - m.runs[other.key].fontSize);
-          const recorded = Math.sign(scale[one.role].cap - scale[other.role].cap);
+          const recorded = Math.sign(one.cap - other.cap);
           if (drawn !== recorded) {
             wrong.push(
               `${one.key} (${m.runs[one.key].fontSize}) against ${other.key} ` +
-                `(${m.runs[other.key].fontSize}), where the scale sets ${one.role} ` +
-                `${scale[one.role].cap} and ${other.role} ${scale[other.role].cap}`
+                `(${m.runs[other.key].fontSize}), where the composition sets ${one.role} ` +
+                `${one.cap} and ${other.role} ${other.cap}`
             );
           }
         }

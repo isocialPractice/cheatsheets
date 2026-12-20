@@ -132,6 +132,32 @@ const RECORDED_RIGHT = rightOf(SHEET_LANGUAGE, SHEET_LAYOUT.name);
 const ANCHOR_CAP = TYPE_ROLES.leadIn.cap;
 
 /**
+ * Where a role of a composition's scale takes its stem share and its weight
+ * from, which for every role but one is the measured role of its own name.
+ *
+ * **The one is `subtitle`, and the artwork is why there is no role for it.**
+ * **The faces** in `DESIGN_LANGUAGE.md` measured four cap heights off the
+ * eleven sheets - 220, 154, 141 and 112 - and found the subtitle and the
+ * lead-in set at the fourth of them, "the same size as each other, cap for cap
+ * and stem for stem". So {@link TYPE_ROLES} holds four entries and not five,
+ * `tools/test-sheet-faces.mjs` holds it to exactly those four caps, and a fifth
+ * entry duplicating the lead-in would be a measurement nobody took.
+ *
+ * What a composition may still do is set the sheet's own subtitle apart from the
+ * standing lead-in, which is what the fourth and the eleventh do from
+ * 2026.12.20. The cap is the composition's to choose; the stem share and the
+ * weight are the face's, and on this run they are the lead-in's own - the
+ * artwork sets both at one weight and the finding was about size and not about
+ * letterform. Hence the fallback rather than a role: the figure that moves is
+ * written down per composition, and the two that do not stay read off the
+ * record.
+ *
+ * @param {string} role
+ * @returns {import('./faces.mjs').TypeRole}
+ */
+const roleMetrics = (role) => TYPE_ROLES[role] ?? TYPE_ROLES.leadIn;
+
+/**
  * The factor each role of the third composition's scale takes the anchor at.
  *
  * **The title leads it, which is the treatment.** The recorded scale is led by
@@ -558,8 +584,27 @@ const THIRD_LANGUAGE = {
  * rather than posters read at a glance, so what has to carry is the listing -
  * the head says which sheet this is and then gets out of the way, and the step
  * the heading band gives up goes to the code field.
+ *
+ * **`subtitle` is written down from 2026.12.20, a sixteenth of the anchor above
+ * it.** It was not a factor at all until then: {@link FOURTH_STACK} took the
+ * subtitle from `ANCHOR_CAP` directly, so the sheet's own subtitle and the
+ * standing lead-in landed on one cap, one weight and one ink by consequence
+ * rather than by choice, and a reader could not tell the line belonging to this
+ * sheet from the line on every sheet in the catalog. The figure is the
+ * composition's, not the file's, so it is written beside the other four.
+ *
+ * **A sixteenth rather than the eighth every other figure here moves by, and the
+ * band is the whole of why.** The stack clears the band's foot by 33.12 px as
+ * drawn, and raising the subtitle spends that twice over - once on the cap and
+ * once on the gap below it, which {@link GAP_BELOW} sets as a share of the run's
+ * own cap, so a pixel on the subtitle costs 1.5745. An eighth is 14 px and costs
+ * 22.04, leaving 11.08 at the foot, which is under the quarter step
+ * {@link ELEVENTH_STACK} refused the same figure for. The largest cap this band
+ * holds to that standard is 125.41. A sixteenth is 7 px, costs 11.02 and leaves
+ * 22.10, and it is the same figure the eleventh takes, so the distinction reads
+ * as one decision across the two rather than as two.
  */
-const FOURTH_FACTORS = { leadIn: 1, title: 1.25, followLine: 1.375, masthead: 1.5 };
+const FOURTH_FACTORS = { leadIn: 1, subtitle: 1.0625, title: 1.25, followLine: 1.375, masthead: 1.5 };
 
 /**
  * The fourth composition's type scale: the anchor at the four factors above.
@@ -569,17 +614,24 @@ const FOURTH_FACTORS = { leadIn: 1, title: 1.25, followLine: 1.375, masthead: 1.
  * first. The follow line comes out at the recorded 154 rather than near it:
  * 1.375 of 112 is 154, so the one run of the five this scale leaves at the
  * artwork's own cap is the one that sits on the footer.
+ *
+ * The `subtitle` entry this carries from 2026.12.20 is the composition's and not
+ * the theme's: `themeFrom` builds a theme's scale from `TYPE_SCALE_ROLES`, which
+ * is the four measured roles, so the entry is read by the language's own
+ * `runs.subtitle` and passed over there. {@link roleMetrics} says why the
+ * subtitle has no measured role to take its stem and its weight from.
  */
 const FOURTH_SCALE = Object.fromEntries(
   Object.entries(FOURTH_FACTORS).map(([role, factor]) => {
     const cap = ANCHOR_CAP * factor;
+    const metrics = roleMetrics(role);
     return [
       role,
       {
         cap,
-        stem: Math.round(cap * TYPE_ROLES[role].stemShare),
-        stemShare: TYPE_ROLES[role].stemShare,
-        fontWeight: TYPE_ROLES[role].fontWeight,
+        stem: Math.round(cap * metrics.stemShare),
+        stemShare: metrics.stemShare,
+        fontWeight: metrics.fontWeight,
       },
     ];
   })
@@ -603,14 +655,21 @@ const FOURTH_HEADING = { y: STEP * 11, height: STEP * 13 };
  * follow from the narrower scale. The title is placed one step into the band
  * rather than a step and a half, and the band is thirteen steps rather than
  * fifteen: the stack's lowest descender then clears the band's foot by
- * 33.12 px, against the recorded composition's 32.89 and the third's 16.95.
+ * 22.10 px, against the recorded composition's 32.89 and the third's 16.95.
+ *
+ * **It cleared by 33.12 px until 2026.12.20**, and the 11.02 px between the two
+ * figures is the subtitle's own cap and the gap below it, now that
+ * {@link FOURTH_FACTORS} sets the subtitle a sixteenth of the anchor above the
+ * lead-in instead of level with it. That docblock holds the arithmetic and why
+ * the step is a sixteenth here rather than the eighth every other figure in this
+ * composition moves by.
  */
 const FOURTH_STACK = (() => {
   const titleInkTop = FOURTH_HEADING.y + STEP;
   const titleBaseline = titleInkTop + FOURTH_SCALE.title.cap;
   const subtitleInkTop = titleBaseline + GAP_BELOW(FOURTH_SCALE.title.cap);
-  const subtitleBaseline = subtitleInkTop + ANCHOR_CAP;
-  const leadInInkTop = subtitleBaseline + GAP_BELOW(ANCHOR_CAP);
+  const subtitleBaseline = subtitleInkTop + FOURTH_SCALE.subtitle.cap;
+  const leadInInkTop = subtitleBaseline + GAP_BELOW(FOURTH_SCALE.subtitle.cap);
   return {
     titleInkTop,
     titleBaseline,
@@ -779,7 +838,7 @@ const FOURTH_LANGUAGE = {
     },
     subtitle: {
       inkTop: FOURTH_STACK.subtitleInkTop,
-      cap: ANCHOR_CAP,
+      cap: FOURTH_SCALE.subtitle.cap,
       baseline: FOURTH_STACK.subtitleBaseline,
     },
     leadIn: {
@@ -2769,8 +2828,24 @@ const TENTH_LANGUAGE = {
  * span, and the four sit at 112, 140, 154 and 154. The tie is what makes those
  * four runs three figures, which the seventh and the ninth also draw - the
  * difference is which two runs are levelled, and that is the whole treatment.
+ *
+ * **`subtitle` is written down from 2026.12.20, a sixteenth of the anchor above
+ * it**, and the span and the count above are the four display roles rather than
+ * the five. It was not a factor at all until then: {@link ELEVENTH_STACK} took
+ * the subtitle from `ANCHOR_CAP` directly, so on `javascript/master` the sheet's
+ * own subtitle - "Fourteen subjects, one rule each" - and the standing lead-in
+ * were both drawn at a 155.77 px face in `#31272F`, 4 px apart, and read as one
+ * two-line sentence. A master cheatsheet is the sheet this costs most: its
+ * subtitle is the claim it makes about fourteen groups of sheets, and nothing
+ * told it from the line the whole catalog carries.
+ *
+ * A sixteenth, which is the fourth composition's figure and not this band's
+ * limit - fourteen steps hold an eighth, at 13.03 px of clearance, where the
+ * fourth's thirteen hold 11.08 and so hold none. {@link FOURTH_FACTORS} has the
+ * arithmetic. One figure across the two, because the distinction is one decision
+ * and a reader meeting both sets should meet it drawn the same way.
  */
-const ELEVENTH_FACTORS = { leadIn: 1, masthead: 1.25, title: 1.375, followLine: 1.375 };
+const ELEVENTH_FACTORS = { leadIn: 1, subtitle: 1.0625, masthead: 1.25, title: 1.375, followLine: 1.375 };
 
 /**
  * The eleventh composition's type scale: the anchor at the four factors above.
@@ -2778,17 +2853,23 @@ const ELEVENTH_FACTORS = { leadIn: 1, masthead: 1.25, title: 1.375, followLine: 
  * Derived exactly as {@link THIRD_SCALE} and the seven scales after it are, for
  * the reason each of them gives: a cap written down beside a factor is a second
  * claim that can disagree with the first.
+ *
+ * The `subtitle` entry is the composition's and not the theme's, exactly as
+ * {@link FOURTH_SCALE}'s is: a theme's scale is built from the four measured
+ * roles, so this entry is read by the language's own `runs.subtitle` and passed
+ * over there.
  */
 const ELEVENTH_SCALE = Object.fromEntries(
   Object.entries(ELEVENTH_FACTORS).map(([role, factor]) => {
     const cap = ANCHOR_CAP * factor;
+    const metrics = roleMetrics(role);
     return [
       role,
       {
         cap,
-        stem: Math.round(cap * TYPE_ROLES[role].stemShare),
-        stemShare: TYPE_ROLES[role].stemShare,
-        fontWeight: TYPE_ROLES[role].fontWeight,
+        stem: Math.round(cap * metrics.stemShare),
+        stemShare: metrics.stemShare,
+        fontWeight: metrics.fontWeight,
       },
     ];
   })
@@ -2824,17 +2905,23 @@ const ELEVENTH_LOCKUP_TOP = STEP * 2;
  *
  * The same stack {@link STACK} builds, placed a step and a half into the band.
  * That is the inset a 154 px title needs in fourteen steps: the lead-in's own
- * descender then reaches 1068.92 against a band foot at 1104, so the stack
- * clears the foot by 35.08 px - roomier than every composed set but the third
- * and the fifth. A second step would leave 11.08 px, which is under the quarter
- * step the record asks a bar pair for and so under anything a reader is shown.
+ * descender then reaches 1079.94 against a band foot at 1104, so the stack
+ * clears the foot by 24.06 px - roomier than every composed set but the third,
+ * the fifth and the tenth. A second step would leave 0.06 px, and even at the
+ * flat 112 px subtitle this stack drew until 2026.12.20 it left 11.08 px, which
+ * is under the quarter step the record asks a bar pair for and so under anything
+ * a reader is shown.
+ *
+ * The 11.02 px the foot gave up on that date is the subtitle's own cap and the
+ * gap below it, now that {@link ELEVENTH_FACTORS} sets the subtitle a sixteenth
+ * of the anchor above the lead-in instead of level with it.
  */
 const ELEVENTH_STACK = (() => {
   const titleInkTop = ELEVENTH_HEADING.y + STEP * 1.5;
   const titleBaseline = titleInkTop + ELEVENTH_SCALE.title.cap;
   const subtitleInkTop = titleBaseline + GAP_BELOW(ELEVENTH_SCALE.title.cap);
-  const subtitleBaseline = subtitleInkTop + ANCHOR_CAP;
-  const leadInInkTop = subtitleBaseline + GAP_BELOW(ANCHOR_CAP);
+  const subtitleBaseline = subtitleInkTop + ELEVENTH_SCALE.subtitle.cap;
+  const leadInInkTop = subtitleBaseline + GAP_BELOW(ELEVENTH_SCALE.subtitle.cap);
   return {
     titleInkTop,
     titleBaseline,
@@ -3042,7 +3129,7 @@ const ELEVENTH_LANGUAGE = {
     },
     subtitle: {
       inkTop: ELEVENTH_STACK.subtitleInkTop,
-      cap: ANCHOR_CAP,
+      cap: ELEVENTH_SCALE.subtitle.cap,
       baseline: ELEVENTH_STACK.subtitleBaseline,
     },
     leadIn: {
