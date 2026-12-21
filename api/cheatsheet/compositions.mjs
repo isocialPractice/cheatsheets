@@ -207,14 +207,32 @@ const THIRD_SCALE = Object.fromEntries(
 const DESCENT_SHARE = SHEET_FACE.descender / SHEET_FACE.capHeight;
 
 /**
- * The clear paper the recorded composition leaves below a display run, as a
- * share of that run's cap, at its narrowest.
+ * The two clear paper figures the recorded composition leaves below a display
+ * run, each as a share of that run's own cap, keyed by the gap they were
+ * measured off.
  *
  * The recorded stack's own gaps less the descent each has to clear: `title` to
  * `subtitle` is 81 px under a 141 cap, of which 42.95 px is descender, so
  * 0.2699 of the cap is paper; `subtitle` to `leadIn` is 98 px under a 112 cap,
  * so 0.5704 of it is. Those are two independent measurements off hand composed
- * artwork rather than one ratio.
+ * artwork rather than one ratio, which is why both are kept rather than one
+ * being folded into the other.
+ */
+const RECORDED_CLEARANCE = Object.fromEntries(
+  [
+    ["title", "subtitle"],
+    ["subtitle", "leadIn"],
+  ].map(([upper, lower]) => [
+    upper,
+    (SHEET_LANGUAGE.runs[lower].inkTop - SHEET_LANGUAGE.runs[upper].baseline) /
+      SHEET_LANGUAGE.runs[upper].cap -
+      DESCENT_SHARE,
+  ])
+);
+
+/**
+ * The clear paper a generated stack leaves below a display run by default, as a
+ * share of that run's cap: the narrower of {@link RECORDED_CLEARANCE}'s two.
  *
  * **The narrower of the two governs the whole stack, and choosing it that way
  * is the point.** A generated composition needs one rule where the artwork
@@ -223,17 +241,31 @@ const DESCENT_SHARE = SHEET_FACE.descender / SHEET_FACE.capHeight;
  * titles and none of them reads as crowded. Averaging the two would set the
  * stack at a proportion neither pair was ever measured at.
  */
-const CLEARANCE_SHARE = Math.min(
-  ...[
-    ["title", "subtitle"],
-    ["subtitle", "leadIn"],
-  ].map(
-    ([upper, lower]) =>
-      (SHEET_LANGUAGE.runs[lower].inkTop - SHEET_LANGUAGE.runs[upper].baseline) /
-        SHEET_LANGUAGE.runs[upper].cap -
-      DESCENT_SHARE
-  )
-);
+const CLEARANCE_SHARE = Math.min(...Object.values(RECORDED_CLEARANCE));
+
+/**
+ * The clear paper the recorded composition leaves below its *subtitle*, as a
+ * share of that subtitle's cap: **0.5704**, the wider of the two.
+ *
+ * **It is a separate figure because the gap under a subtitle does a different
+ * job from the gap under a title, and the artwork drew it that way.** A title
+ * and the subtitle beneath it are one group - the sheet saying what it is - and
+ * the standing lead-in under them belongs to the catalog rather than to the
+ * sheet. Proximity is what a reader groups by, so the stack that reads
+ * correctly is the one whose subtitle sits nearer its title than the lead-in
+ * sits to it, and 0.2699 of a cap under both gaps makes the three one block.
+ *
+ * **2026.12.20 tried to carry that distinction on the cap and it did not read.**
+ * {@link FOURTH_FACTORS} and {@link ELEVENTH_FACTORS} set the sheet's own
+ * subtitle a sixteenth of the anchor above the lead-in, and the raster shows the
+ * step drawn on all eight sheets of those two sets - 165.508 px against 155.772.
+ * A sixteenth is 6.25%, which is 1.75 px in the page's own 900 px box and 0.25
+ * px on an Instagram thumbnail, and the two runs still read as one two-line
+ * sentence. So from 2026.12.21 those two compositions take the gap under their
+ * subtitle at this share instead, which is the carrier the record pointed at all
+ * along, and each pays a band step for it.
+ */
+const SUBTITLE_CLEARANCE_SHARE = RECORDED_CLEARANCE.subtitle;
 
 /**
  * How far below a display run's baseline the next run's ink starts.
@@ -255,10 +287,17 @@ const CLEARANCE_SHARE = Math.min(
  * figures in it are read off the face and off the record rather than written
  * down beside them.
  *
+ * **The clearance is an argument from 2026.12.21**, so a composition that has
+ * measured a reason to leave more paper under one run can say which figure that
+ * gap takes without any composition that has not changing. The only figure
+ * passed is {@link SUBTITLE_CLEARANCE_SHARE}, and the only gaps that pass it are
+ * the two under a subtitle that the reading of 2026.12.20 named.
+ *
  * @param {number} cap The cap of the run above the gap.
+ * @param {number} [clearance] The paper the gap leaves, as a share of that cap.
  * @returns {number}
  */
-const GAP_BELOW = (cap) => cap * (DESCENT_SHARE + CLEARANCE_SHARE);
+const GAP_BELOW = (cap, clearance = CLEARANCE_SHARE) => cap * (DESCENT_SHARE + clearance);
 
 /**
  * The heading band of the third composition, which the three display runs sit in.
@@ -595,14 +634,24 @@ const THIRD_LANGUAGE = {
  *
  * **A sixteenth rather than the eighth every other figure here moves by, and the
  * band is the whole of why.** The stack clears the band's foot by 33.12 px as
- * drawn, and raising the subtitle spends that twice over - once on the cap and
- * once on the gap below it, which {@link GAP_BELOW} sets as a share of the run's
- * own cap, so a pixel on the subtitle costs 1.5745. An eighth is 14 px and costs
- * 22.04, leaving 11.08 at the foot, which is under the quarter step
- * {@link ELEVENTH_STACK} refused the same figure for. The largest cap this band
- * holds to that standard is 125.41. A sixteenth is 7 px, costs 11.02 and leaves
- * 22.10, and it is the same figure the eleventh takes, so the distinction reads
- * as one decision across the two rather than as two.
+ * the band stood then, and raising the subtitle spends that twice over - once on
+ * the cap and once on the gap below it, which {@link GAP_BELOW} sets as a share
+ * of the run's own cap, so a pixel on the subtitle costs 1.5745. An eighth is 14
+ * px and costs 22.04, leaving 11.08 at the foot, which is under the quarter step
+ * {@link ELEVENTH_STACK} refused the same figure for. The largest cap thirteen
+ * steps hold to that standard is 125.41. A sixteenth is 7 px, costs 11.02 and
+ * leaves 22.10, and it is the same figure the eleventh takes, so the distinction
+ * reads as one decision across the two rather than as two.
+ *
+ * **The cap is kept and is no longer the carrier, from 2026.12.21.** The step is
+ * drawn on all seven sheets of this set and a reader does not resolve it: a
+ * sixteenth is 6.25%, 1.75 px in the page's own 900 px box and 0.25 px on an
+ * Instagram thumbnail, and the subtitle and the lead-in still read as one
+ * two-line sentence. What carries it instead is the paper under the subtitle, at
+ * {@link SUBTITLE_CLEARANCE_SHARE}, and {@link FOURTH_HEADING} is where that is
+ * paid for. The cap stays because it is not wrong - a sheet's own line being a
+ * touch larger than the catalog's is the right order - and because removing it
+ * would hand the band back a step it no longer wants.
  */
 const FOURTH_FACTORS = { leadIn: 1, subtitle: 1.0625, title: 1.25, followLine: 1.375, masthead: 1.5 };
 
@@ -640,36 +689,71 @@ const FOURTH_SCALE = Object.fromEntries(
 /**
  * The heading band of the fourth composition, and the masthead above it.
  *
- * **Both are the artwork's, and that is what a receding masthead buys.** The
- * third composition had to take two steps off the masthead to hold a title at
- * the top of its scale; a title below the follow line needs less room than the
- * artwork's fourteen steps rather than more, so the masthead keeps its eleven,
- * the heading band gives a step to the code field, and nothing else moves.
+ * **The band is the artwork's own fourteen steps and the masthead is a step
+ * under the artwork's eleven, from 2026.12.21.** The third composition had to
+ * take two steps off the masthead to hold a title at the top of its scale; a
+ * title below the follow line needs no more room than the artwork's fourteen,
+ * so nothing here is paying for the title.
+ *
+ * **What the step buys is the paper under the subtitle.** That gap now leaves
+ * the recorded {@link SUBTITLE_CLEARANCE_SHARE} rather than the narrower
+ * {@link CLEARANCE_SHARE}, which is 35.76 px more at this subtitle's 119 px cap
+ * against the 22.10 px the thirteen step band left at the foot. A step is the
+ * only unit the grid has, so a band takes one: this one is fourteen steps where
+ * it was thirteen, and the stack clears its foot by 34.34 px.
+ *
+ * **It comes out of the masthead rather than the code field, and which band
+ * pays is the decision here.** The code field is what this set was given a step
+ * for - a reference sheet is read for a call signature, so what has to carry is
+ * the listing - and the band with room to give is the one whose run came down
+ * furthest, which is the test {@link ELEVENTH_HEADING} applies to the same
+ * question. The wordmark is at 168 against the artwork's 220, so the masthead is
+ * holding 52 px of cap it no longer draws: at ten steps the brand lockup still
+ * sits inside it by 105 px and the wordmark's own descender by 75.83, where
+ * eleven left 153 and 123.83. Nothing a reader is shown moves, and the listing
+ * keeps all 43 steps of the field this set was drawn around.
+ *
+ * **Both of the two alternatives cost something drawn.** Taking it from the code
+ * field drops the listing to 42 steps, which shortens the panel's usable height
+ * and so the spacing every one of the seven sheets is set at - measured, four of
+ * them then fall to 84 to 85% of the panel filled, under the 85% floor the eleven
+ * were measured at. Raising the title's inset to half a step frees 24 px of the
+ * 35.76 and leaves 10.34 at the foot, under the quarter step the record asks a
+ * bar pair for.
  */
-const FOURTH_HEADING = { y: STEP * 11, height: STEP * 13 };
+const FOURTH_HEADING = { y: STEP * 10, height: STEP * 14 };
 
 /**
  * The three display runs of the fourth composition's heading band.
  *
  * The same stack {@link STACK} builds, with two differences, both of which
  * follow from the narrower scale. The title is placed one step into the band
- * rather than a step and a half, and the band is thirteen steps rather than
- * fifteen: the stack's lowest descender then clears the band's foot by
- * 22.10 px, against the recorded composition's 32.89 and the third's 16.95.
+ * rather than a step and a half, and the gap under the subtitle leaves the
+ * recorded {@link SUBTITLE_CLEARANCE_SHARE} of paper rather than the narrower
+ * {@link CLEARANCE_SHARE} every other gap in the catalog leaves.
  *
- * **It cleared by 33.12 px until 2026.12.20**, and the 11.02 px between the two
- * figures is the subtitle's own cap and the gap below it, now that
- * {@link FOURTH_FACTORS} sets the subtitle a sixteenth of the anchor above the
- * lead-in instead of level with it. That docblock holds the arithmetic and why
- * the step is a sixteenth here rather than the eighth every other figure in this
- * composition moves by.
+ * **That second difference is 2026.12.21's and it is what the stack reads by.**
+ * The two gaps are now 37.78 px of clear paper under the title and 67.88 px
+ * under the subtitle, so the sheet's own two runs sit nearer each other than the
+ * standing lead-in sits to them, at a ratio of 1.80 to 1. Until that date both
+ * gaps left 0.2699 of a cap and the three runs read as one block; the cap step
+ * of 2026.12.20 did not change that, because 6.25% of a cap is not a level a
+ * reader resolves and paper is what a reader groups by.
+ *
+ * The stack's lowest descender reaches 1165.66 px against a band foot at 1200,
+ * so it clears by 34.34 px - against the recorded composition's 32.89, the
+ * third's 16.95 and the eleventh's, which pays for the same gap the same way.
+ * {@link FOURTH_HEADING} is where that foot comes from: the band took a step
+ * back off the code field to hold this gap, and 22.10 px of the 34.34 is the
+ * 22.10 the thirteen step band left before it.
  */
 const FOURTH_STACK = (() => {
   const titleInkTop = FOURTH_HEADING.y + STEP;
   const titleBaseline = titleInkTop + FOURTH_SCALE.title.cap;
   const subtitleInkTop = titleBaseline + GAP_BELOW(FOURTH_SCALE.title.cap);
   const subtitleBaseline = subtitleInkTop + FOURTH_SCALE.subtitle.cap;
-  const leadInInkTop = subtitleBaseline + GAP_BELOW(FOURTH_SCALE.subtitle.cap);
+  const leadInInkTop =
+    subtitleBaseline + GAP_BELOW(FOURTH_SCALE.subtitle.cap, SUBTITLE_CLEARANCE_SHARE);
   return {
     titleInkTop,
     titleBaseline,
@@ -786,11 +870,13 @@ const FOURTH_LANGUAGE = {
     string: "#BDB8FF",
     number: "#C9E88A",
   },
-  // The bands: the masthead is the artwork's, the heading band gives its step
-  // to the code field, and the divider and the footer do not move.
+  // The bands: the masthead gives a step to the heading band, the code field
+  // keeps the one it was given, and the divider and the footer do not move.
+  // Until 2026.12.21 the heading band was the lender rather than the borrower;
+  // {@link FOURTH_HEADING} holds that trade and why it reversed.
   bands: {
-    masthead: { y: 0, height: STEP * 11, steps: 11 },
-    heading: { y: FOURTH_HEADING.y, height: FOURTH_HEADING.height, steps: 13 },
+    masthead: { y: 0, height: STEP * 10, steps: 10 },
+    heading: { y: FOURTH_HEADING.y, height: FOURTH_HEADING.height, steps: 14 },
     code: { y: STEP * 24, height: STEP * 43, steps: 43 },
     divider: { y: STEP * 67, height: STEP, steps: 1 },
     footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
@@ -992,7 +1078,7 @@ const FIFTH_LOCKUP_TOP = STEP * 3.5;
  * 154 px title cap the gaps come out at 88.47 px and 64.34 px and the stack's
  * lowest descender reaches 1164.92 px against a band foot at 1200, so it clears
  * by 35.08 px - the roomiest of the four, where the recorded composition clears
- * by 32.89, the fourth by 33.12 and the third by 16.95.
+ * by 32.89, the fourth by 34.34 and the third by 16.95.
  */
 const FIFTH_STACK = (() => {
   const titleInkTop = FIFTH_HEADING.y + STEP / 2;
@@ -1287,11 +1373,12 @@ const SIXTH_SCALE = Object.fromEntries(
  * The heading band of the sixth composition, and the masthead above it.
  *
  * **The heading band is the artwork's own fourteen steps, which no composed set
- * before this one can say.** The third took fifteen to hold a title at the top
- * of its scale; the fourth and the fifth each gave one away to a band that
- * needed it more. Here the title is at the top of the scale and the band still
- * does not need more room, because a title at 182 px of cap is 14 px short of
- * the third's 196 and the stack below it is the same two gaps.
+ * before this one could say when this one was drawn.** The third took fifteen to
+ * hold a title at the top of its scale; the fourth and the fifth each gave one
+ * away to a band that needed it more, and the fourth took its step back on
+ * 2026.12.21, out of the masthead. Here the title is at the top of the scale and
+ * the band still does not need more room, because a title at 182 px of cap is 14
+ * px short of the third's 196 and the stack below it is the same two gaps.
  *
  * So the three steps the masthead gives up all go to the code field. A wordmark
  * at 1.125 of the anchor is the smallest display run any composition has set,
@@ -1323,7 +1410,7 @@ const SIXTH_LOCKUP_TOP = STEP * 1.5;
  * fifth composition's is. At a 182 px title cap the gaps come out at 104.55 px
  * and 64.34 px and the stack's lowest descender reaches 1017.01 px against a
  * band foot at 1056, so it clears by 38.99 px - the roomiest of the five, where
- * the fifth clears by 35.08, the fourth by 33.12, the recorded composition by
+ * the fifth clears by 35.08, the fourth by 34.34, the recorded composition by
  * 32.89 and the third by 16.95.
  */
 const SIXTH_STACK = (() => {
@@ -2844,6 +2931,13 @@ const TENTH_LANGUAGE = {
  * fourth's thirteen hold 11.08 and so hold none. {@link FOURTH_FACTORS} has the
  * arithmetic. One figure across the two, because the distinction is one decision
  * and a reader meeting both sets should meet it drawn the same way.
+ *
+ * **The cap is kept and is no longer the carrier, from 2026.12.21**, for the
+ * reason {@link FOURTH_FACTORS} records at length: the step is drawn and a
+ * reader does not resolve it. What carries the distinction on this sheet now is
+ * the paper under the subtitle, at {@link SUBTITLE_CLEARANCE_SHARE}, and
+ * {@link ELEVENTH_HEADING} is where it is paid for. One figure across the two
+ * sets still, as above.
  */
 const ELEVENTH_FACTORS = { leadIn: 1, subtitle: 1.0625, masthead: 1.25, title: 1.375, followLine: 1.375 };
 
@@ -2876,16 +2970,32 @@ const ELEVENTH_SCALE = Object.fromEntries(
 );
 
 /**
- * The heading band of the eleventh composition: the artwork's own fourteen steps.
+ * The heading band of the eleventh composition: fifteen steps, the deepest in
+ * the catalog, where it was the artwork's own fourteen until 2026.12.21.
  *
- * **The band is not what pays for this title.** At 154 the title is 13 px over
- * the artwork's own 141, which the fifth composition also draws in a band it
- * shortened to thirteen steps - so fourteen is roomier than a 154 px title has
- * ever been given here, and the step this composition moves comes out of the
- * masthead twice over instead, where a wordmark at 140 against the artwork's
- * 220 leaves two steps that nothing is using.
+ * **The band was not what paid for this title, and it is what pays for the
+ * paper under the subtitle.** At 154 the title is 13 px over the artwork's own
+ * 141, which the fifth composition also draws in a band it shortened to
+ * thirteen steps - so fourteen was already roomier than a 154 px title has ever
+ * been given here, and the two steps this composition moves came out of the
+ * masthead, where a wordmark at 140 against the artwork's 220 leaves two steps
+ * that nothing is using.
+ *
+ * The step added on 2026.12.21 is the gap under the subtitle leaving the
+ * recorded {@link SUBTITLE_CLEARANCE_SHARE} of paper rather than the narrower
+ * {@link CLEARANCE_SHARE}: 35.76 px more at a 119 px cap, against the 24.06 px
+ * the fourteen step band left at the foot. One of the two steps the masthead
+ * gave the code field therefore comes to the heading band instead, so the code
+ * field is 43 steps rather than 44 and this band is the one region in the
+ * catalog deeper than the artwork's.
+ *
+ * **Fifteen steps is the right place for it on this sheet.** A master
+ * cheatsheet's subtitle is the claim it makes about fourteen groups of sheets,
+ * so it is the one subtitle in the catalog that most has to be told from the
+ * line every sheet carries - and the code field it is taken from is still 43
+ * steps, which the third and the fifth compositions both draw.
  */
-const ELEVENTH_HEADING = { y: STEP * 9, height: STEP * 14 };
+const ELEVENTH_HEADING = { y: STEP * 9, height: STEP * 15 };
 
 /**
  * Where the eleventh composition's masthead lockup starts.
@@ -2903,25 +3013,35 @@ const ELEVENTH_LOCKUP_TOP = STEP * 2;
 /**
  * The three display runs of the eleventh composition's heading band.
  *
- * The same stack {@link STACK} builds, placed a step and a half into the band.
- * That is the inset a 154 px title needs in fourteen steps: the lead-in's own
- * descender then reaches 1079.94 against a band foot at 1104, so the stack
- * clears the foot by 24.06 px - roomier than every composed set but the third,
- * the fifth and the tenth. A second step would leave 0.06 px, and even at the
- * flat 112 px subtitle this stack drew until 2026.12.20 it left 11.08 px, which
- * is under the quarter step the record asks a bar pair for and so under anything
- * a reader is shown.
+ * The same stack {@link STACK} builds, placed a step and a half into the band,
+ * with the gap under its subtitle at the recorded
+ * {@link SUBTITLE_CLEARANCE_SHARE} rather than the narrower
+ * {@link CLEARANCE_SHARE} every other gap in the catalog leaves.
  *
- * The 11.02 px the foot gave up on that date is the subtitle's own cap and the
- * gap below it, now that {@link ELEVENTH_FACTORS} sets the subtitle a sixteenth
- * of the anchor above the lead-in instead of level with it.
+ * A step and a half is the inset a 154 px title needs: at fourteen steps the
+ * lead-in's own descender reached 1079.94 against a band foot at 1104, so the
+ * stack cleared by 24.06 px, and a second step of inset would have left 0.06 px.
+ * At fifteen steps and the recorded gap the descender reaches 1115.71 against a
+ * foot at 1152, so it clears by 36.29 px - roomier than every composed set but
+ * the fifth and the tenth.
+ *
+ * **The gap is 2026.12.21's and it is what the stack reads by.** The two gaps
+ * are now 41.56 px of clear paper under the title and 67.88 px under the
+ * subtitle, so the sheet's own two runs sit nearer each other than the standing
+ * lead-in sits to them, at a ratio of 1.63 to 1. Until that date both left
+ * 0.2699 of a cap, and on `javascript/master` the subtitle - "Fourteen
+ * subjects, one rule each" - and the lead-in read as one two-line sentence. The
+ * cap step of 2026.12.20 did not change that: 11.02 px of the foot's clearance
+ * went on a 6.25% step no reader resolves, which is why
+ * {@link ELEVENTH_HEADING} buys the paper instead.
  */
 const ELEVENTH_STACK = (() => {
   const titleInkTop = ELEVENTH_HEADING.y + STEP * 1.5;
   const titleBaseline = titleInkTop + ELEVENTH_SCALE.title.cap;
   const subtitleInkTop = titleBaseline + GAP_BELOW(ELEVENTH_SCALE.title.cap);
   const subtitleBaseline = subtitleInkTop + ELEVENTH_SCALE.subtitle.cap;
-  const leadInInkTop = subtitleBaseline + GAP_BELOW(ELEVENTH_SCALE.subtitle.cap);
+  const leadInInkTop =
+    subtitleBaseline + GAP_BELOW(ELEVENTH_SCALE.subtitle.cap, SUBTITLE_CLEARANCE_SHARE);
   return {
     titleInkTop,
     titleBaseline,
@@ -3083,12 +3203,13 @@ const ELEVENTH_LANGUAGE = {
     string: "#AEE19C",
     number: "#D4B4E6",
   },
-  // The bands: the masthead gives two steps and the code field takes both. The
-  // heading, the divider and the footer are the artwork's own.
+  // The bands: the masthead gives two steps, and from 2026.12.21 the heading
+  // band takes one of them and the code field the other. The divider and the
+  // footer are the artwork's own. {@link ELEVENTH_HEADING} holds the trade.
   bands: {
     masthead: { y: 0, height: STEP * 9, steps: 9 },
-    heading: { y: ELEVENTH_HEADING.y, height: ELEVENTH_HEADING.height, steps: 14 },
-    code: { y: STEP * 23, height: STEP * 44, steps: 44 },
+    heading: { y: ELEVENTH_HEADING.y, height: ELEVENTH_HEADING.height, steps: 15 },
+    code: { y: STEP * 24, height: STEP * 43, steps: 43 },
     divider: { y: STEP * 67, height: STEP, steps: 1 },
     footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
   },

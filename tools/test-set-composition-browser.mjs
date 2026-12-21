@@ -23,9 +23,18 @@
 //    336 against the strip's 9.8642, which stood the brand mark 22.81 px off an
 //    edge the divider directly above it and the rail above that both sit on.
 //
-// Both are differences between a figure and what is drawn from it, so both are
-// read here off the composed `svg` in the page's own DOM and off a raster of it,
-// rather than off a composition in Node.
+// 3. **A pair that cleared and still read as one sentence.** The fourth and the
+//    eleventh compositions set the sheet's own subtitle a sixteenth of the anchor
+//    above the standing lead-in on 2026.12.20 and the two still read as one
+//    two-line block: 6.25% of a 112 px cap is 1.75 px in the page's own 900 px
+//    box, and the collision case above is satisfied the moment two runs do not
+//    touch. What a reader groups by is paper, so the case added on 2026.12.21
+//    reads the drawn baselines back and holds the clear paper under each run as a
+//    **share of that run's own cap** against the share its record chose.
+//
+// All three are differences between a figure and what is drawn from it, so all
+// three are read here off the composed `svg` in the page's own DOM and off a
+// raster of it, rather than off a composition in Node.
 //
 // ## Every sheet naming a composition, not one set
 //
@@ -198,6 +207,29 @@ const DISPLAY_RUNS = [
 /** A pixel of slack, for a figure an engine rounded on its way to the DOM. */
 const SLACK = 1;
 
+/**
+ * A thousandth of a cap of slack, for a share compared against a share.
+ *
+ * The pixel of slack above is the wrong unit here: a share is a ratio, and a
+ * stack whose gap is a pixel out at a 119 px cap is 0.0084 out as a share - an
+ * order of magnitude more than an engine's rounding, and well inside what the
+ * two artwork figures differ by, which is 0.3005.
+ */
+const SHARE_SLACK = 0.001;
+
+/** Whether two shares are the same figure. */
+const close = (one, other) => Math.abs(one - other) <= SHARE_SLACK;
+
+/**
+ * The clear paper a stack's gap leaves, as a share of the cap above it.
+ *
+ * The gap less the descent that cap implies, which is how
+ * `api/cheatsheet/compositions.mjs` builds it, so the figure read back here is
+ * the figure a composition chose rather than the pixels it came out at.
+ */
+const paperShare = (runs, upper, lower) =>
+  (runs[lower].inkTop - runs[upper].baseline) / runs[upper].cap - DESCENT_SHARE;
+
 /** Every reading these cases take off a composed sheet, in composition units. */
 const MEASURE = () => {
   const svg = document.querySelector("#curCheatSheet svg");
@@ -216,7 +248,16 @@ const MEASURE = () => {
   const runOf = (name) => {
     const el = named(name);
     if (!el) return null;
-    return { text: el.textContent, fontSize: Number(el.getAttribute("font-size")) };
+    // The baseline is on the `tspan` rather than on the `text`, and it is what
+    // the paper case below reads: a gap between two runs is a distance between
+    // two baselines less the cap of the lower one, and both are drawn figures.
+    const tspan = el.querySelector("tspan");
+    return {
+      text: el.textContent,
+      fontSize: Number(el.getAttribute("font-size")),
+      baseline: tspan ? Number(tspan.getAttribute("y")) : null,
+      left: tspan ? Number(tspan.getAttribute("x")) : null,
+    };
   };
   const imageOf = (name) => {
     const el = svg.querySelector(`image[data-name="${name}"]`);
@@ -432,6 +473,131 @@ for (const set of SETS) {
     canvas,
     names: DISPLAY_RUNS.map((run) => run.name),
   };
+
+  /**
+   * The clear paper under each display run, as a share of that run's own cap.
+   *
+   * **The case above asks whether two runs touch; this one asks whether they
+   * read as one group, and nothing else in this file can.** A stack whose runs
+   * all sit 0.2699 of a cap apart clears every descender and still reads as one
+   * block, which is the fault *Subtitle Step 1* was opened for: on
+   * `javascript/master` and on `javascript/elements/*` the sheet's own subtitle
+   * and the standing lead-in read as one two-line sentence, and a cap step of
+   * 6.25% taken on 2026.12.20 did not change it - the step is drawn on all eight
+   * sheets and 1.75 px of it survives into the page's 900 px box.
+   *
+   * So what is held is the **share**, not the pixels it came out at. Both
+   * figures are read off the recorded composition rather than written here: its
+   * `title` to `subtitle` gap leaves 0.2699 of the title's cap of paper and its
+   * `subtitle` to `leadIn` gap leaves 0.5704 of the subtitle's, and a generated
+   * composition's gap is one of those two and never a figure of its own.
+   *
+   * The second claim is the one that resolves the reading. A composition that
+   * steps the sheet's own subtitle above the standing lead-in is a composition
+   * that has undertaken to tell them apart, so its subtitle's gap takes the
+   * **wider** of the two, which puts the sheet's own two runs nearer each other
+   * than the catalog's line sits to them. A composition whose subtitle is the
+   * lead-in's own cap has undertaken nothing and takes the narrow figure, as
+   * every gap in the catalog did before that date.
+   */
+  test(`${set.id}: the paper under each display run is the share its record chose`, { skip }, async () => {
+    const runs = record.language.runs;
+    // The artwork's own two clearances, derived from the recorded composition
+    // the way `api/cheatsheet/compositions.mjs` derives them.
+    const artwork = {
+      narrow: paperShare(SHEET_LANGUAGE.runs, "title", "subtitle"),
+      wide: paperShare(SHEET_LANGUAGE.runs, "subtitle", "leadIn"),
+    };
+    const recorded = {
+      title: paperShare(runs, "title", "subtitle"),
+      subtitle: paperShare(runs, "subtitle", "leadIn"),
+    };
+    // **Whether this composition builds its stack or inherits it**, read off
+    // the record rather than listed here. A composition that keeps the
+    // artwork's own run positions - the two recorded sets and
+    // `markdown-writing` - has chosen no share at all: its gaps are the
+    // artwork's pixels, so the share they come to is whatever its own caps
+    // divide them into, and holding those to a figure would fail a correct
+    // composition for a cap it moved somewhere else.
+    const built = runs.subtitle.inkTop !== SHEET_LANGUAGE.runs.subtitle.inkTop;
+
+    if (!built) {
+      // The baseline rather than the ink top: an inherited stack keeps the
+      // artwork's baselines and may still set a run at a cap of its own, which
+      // moves that run's ink top and is the whole of why its title gap comes to
+      // a share of its own - `markdown-writing` draws the recorded 81 px gap
+      // under a 140 px title where the artwork's is 141.
+      for (const [key, name] of [
+        ["title", "title"],
+        ["subtitle", "subtitle"],
+        ["leadIn", "lead-in"],
+      ]) {
+        assert.equal(
+          runs[key].baseline,
+          SHEET_LANGUAGE.runs[key].baseline,
+          `${set.id}: the ${name} keeps no recorded baseline, so this stack is neither built nor inherited`
+        );
+      }
+    } else {
+      // A composition that steps the sheet's own subtitle above the standing
+      // lead-in has undertaken to tell the two apart, which is the condition and
+      // not a list - so a later set is covered by existing.
+      const tells = runs.subtitle.cap > runs.leadIn.cap;
+      assert.ok(
+        close(recorded.title, artwork.narrow),
+        `${set.id}: the record leaves ${recorded.title.toFixed(4)} of the title's cap of paper, ` +
+          `where a built stack leaves the artwork's ${artwork.narrow.toFixed(4)}`
+      );
+      assert.ok(
+        close(recorded.subtitle, tells ? artwork.wide : artwork.narrow),
+        `${set.id}: the record leaves ${recorded.subtitle.toFixed(4)} of the subtitle's cap of paper, ` +
+          `where a composition that ${tells ? "steps" : "does not step"} its subtitle above the lead-in ` +
+          `takes the artwork's ${(tells ? artwork.wide : artwork.narrow).toFixed(4)}`
+      );
+      if (tells) {
+        assert.ok(
+          recorded.subtitle > recorded.title,
+          `${set.id}: the subtitle is stepped above the lead-in, so the paper under it ` +
+            `(${recorded.subtitle.toFixed(4)}) has to be wider than the paper under the title ` +
+            `(${recorded.title.toFixed(4)}) for the sheet's own two runs to read as one group`
+        );
+      }
+    }
+
+    // And the page draws it. A share held in the record and lost on the way to
+    // the DOM is the whole shape of fault this file exists for, so the drawn
+    // baselines are read back and the share recomputed off them.
+    const { context, page } = await openPage();
+    for (const sheet of set.sheets) {
+      await choose(page, sheet.category, sheet.slug);
+      const m = await page.evaluate(MEASURE);
+      assert.ok(!m.missing, `${sheet.slug}: an svg landed`);
+      const drawn = {};
+      for (const { key, name } of DISPLAY_RUNS) {
+        const run = m.runs[key];
+        assert.ok(run, `${sheet.slug}: ${name} is drawn`);
+        assert.ok(
+          Number.isFinite(run.baseline),
+          `${sheet.slug}: ${name} carries no baseline, so nothing was measured`
+        );
+        drawn[key] = { baseline: run.baseline, cap: run.fontSize * CAP_SHARE_OF_SIZE };
+      }
+      for (const [upper, lower] of [
+        ["title", "subtitle"],
+        ["subtitle", "leadIn"],
+      ]) {
+        const share =
+          (drawn[lower].baseline - drawn[lower].cap - drawn[upper].baseline) / drawn[upper].cap -
+          DESCENT_SHARE;
+        assert.ok(
+          close(share, recorded[upper]),
+          `${sheet.slug}: the drawn ${upper} gap leaves ${share.toFixed(4)} of its cap of paper, ` +
+            `where the record leaves ${recorded[upper].toFixed(4)}`
+        );
+      }
+    }
+    await context.close();
+  });
 
   test(`${set.id}: no two display runs' ink shares a column`, { skip }, async () => {
     const { context, page, errors } = await openPage();

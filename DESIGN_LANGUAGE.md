@@ -1870,6 +1870,14 @@ Those are two independent measurements off hand composed artwork rather than one
 ratio, and the narrower of them governs the whole stack here: it is the one the
 artwork proves is enough.
 
+Both are kept from 2026.12.21, and the wider one has a use. It is what a
+composition takes the gap under its *own* subtitle at where that subtitle has to
+be told from the standing lead-in, which the fourth and the eleventh both do -
+0.5704 of the subtitle's cap of clear paper against 0.2699, which is what makes
+the sheet's own two runs read as one group and the catalog's line as another.
+This composition's subtitle is the lead-in's own cap and takes the narrow figure,
+as every gap in every other composition here does.
+
 **A flat step was the fault this replaced.** Until 2026.11.22 each run sat a
 `STEP` of 48 px under the baseline above it, which is a constant where the thing
 it has to clear is a share of the cap above it. At a 196 px title cap a
@@ -2045,8 +2053,8 @@ how the 75 steps are divided, and both totals hold:
 
 | Moved | Recorded | Here | Where the steps went |
 | --- | --- | --- | --- |
-| Masthead band | 11 steps | 11 | unmoved |
-| Heading band | 14 steps | 13 | one to the code field |
+| Masthead band | 11 steps | 10 | one to the heading band |
+| Heading band | 14 steps | 14 | the masthead's step |
 | Code band | 42 steps | 43 | the heading band's step |
 | Divider band | 1 step | 1 | unmoved |
 | Footer band | 7 steps | 7 | unmoved |
@@ -2055,66 +2063,93 @@ how the 75 steps are divided, and both totals hold:
 | Right margin | 6 steps | 6 | unmoved |
 
 So the sheet is a wider cyan rail beside a narrower panel, with a step more code
-field than the artwork has and the artwork's own masthead above it. **The rail is
-the one region that gains anything here**, where every other difference in this
+field than the artwork has and a step less masthead above it. **The rail is the
+one region that gains anything here**, where every other difference in this
 composition gives something to the code field or takes something off the display
 stack: a reference sheet is read down its left edge, and a rail at seven steps is
 the widest thing on the sheet that is not type.
 
-One step moves vertically against the third composition's two, and that is the
-receding masthead paying for itself. A title at the top of a scale needs a taller
-heading band than the artwork's fourteen steps; a title below the follow line
-needs less, so the band gives a step away instead of taking two, and the masthead
-keeps every one of its eleven.
+**One step crosses the grid and from 2026.12.21 it is the masthead's.** Until
+that date the heading band was thirteen steps and lent the code field the step it
+has - a title at the top of a scale needs a taller heading band than the
+artwork's fourteen, a title below the follow line needs less, so the band gave
+one away where the third composition had to take two. What took it back is the
+gap under the subtitle, which **The display stack** below holds the reading for,
+and the band is fourteen steps again. The step comes out of the masthead rather
+than out of the code field, because the field is what this set was given a step
+for and the masthead is the band whose run came down furthest - the same test the
+eleventh composition's record applies. The wordmark is at 168 against the
+artwork's 220, so the masthead was holding 52 px of cap it no longer draws: at
+ten steps the brand lockup still clears the band's foot by 105 px and the
+wordmark's own descender by 75.83, where eleven left 153 and 123.83. Nothing a
+reader is shown moves, and the listing keeps all 43 steps.
+
+The two alternatives both cost something drawn, which is why they were measured
+rather than weighed. Taking the step from the code field shortens the panel's
+usable height, so every one of the seven sheets is set at a narrower spacing and
+four of them fall to 84 to 85% of the panel filled, under the 85% floor the eleven
+were measured at. Raising the title's inset to half a step frees 24 px of the
+35.76 the gap needs and leaves 10.34 px at the band's foot, under the quarter
+step a bar pair is held to.
 
 #### The display stack, and the descender each gap clears
 
 The three display runs of the heading band are a stack, built the way the third
 composition's is: each run below the one above follows it by the descent that
-run's cap implies plus a share of that cap of clear paper, 0.2699 of it, which is
-the narrower of the two clearances the recorded stack leaves below a display run.
+run's cap implies plus a share of that cap of clear paper. **Two shares rather
+than one, from 2026.12.21** - the gap under the title leaves the narrower
+**0.2699** every other gap in the catalog leaves, and the gap under the subtitle
+leaves the **0.5704** the recorded stack leaves under its own subtitle. Both are
+the artwork's, measured off two different gaps of it.
 
-| Gap | Cap above | Descent it clears | Paper | Gap |
-| --- | --- | --- | --- | --- |
-| Title to subtitle | 140 | 42.64 | 37.78 | 80.43 |
-| Subtitle to lead-in | 119 | 36.25 | 32.12 | 68.36 |
+| Gap | Cap above | Descent it clears | Paper | Share | Gap |
+| --- | --- | --- | --- | --- | --- |
+| Title to subtitle | 140 | 42.64 | 37.78 | 0.2699 | 80.43 |
+| Subtitle to lead-in | 119 | 36.25 | 67.88 | 0.5704 | 104.13 |
+
+**So the sheet's own two runs sit nearer each other than the standing lead-in
+sits to them, at 1.80 to 1 of clear paper**, and that ratio is the whole of what
+this stack was changed for. A title and the subtitle under it are one group - the
+sheet saying what it is - and the lead-in belongs to the catalog. At 0.2699 under
+both gaps the three read as one block, which is what a reader met here until this
+date.
 
 **The title is placed one step into the band rather than a step and a half**, and
-the band is thirteen steps rather than fifteen. The stack's lowest descender then
-reaches 1129.90 px against a band foot at 1152, so it clears by 22.10 px - the
+the band is the artwork's own fourteen steps. The stack's lowest descender
+reaches 1117.66 px against a band foot at 1152, so it clears by 34.34 px - the
 recorded composition clears by 32.89, the third by 16.95 and the eleventh, which
-takes the same subtitle figure as this one, by 24.06.
+pays for the same gap the same way, by 36.29.
 
-**The subtitle's cap is 119 from 2026.12.20, where it was 112 until then**, and
-the 11.02 px the foot gave up is that step and the gap below it. The reason is
-the finding above: the sheet's own subtitle and the standing lead-in were drawn
-at one cap, one weight and one ink, 30.23 px of paper apart, and nothing told a
-reader which line belonged to this sheet. The step is a sixteenth of the anchor
-rather than the eighth the rest of this scale moves by, and the band is the whole
-of why. A pixel on the subtitle costs 1.5745 - once on the cap and once on the
-gap below it, which is a share of the run's own cap - so the eighth costs 22.04
-and would leave 11.08 px at the foot, under the quarter step a bar pair is held
-to. The largest cap these thirteen steps hold to that standard is 125.41. The
-sixteenth costs 11.02, and it is the figure the eleventh composition takes too,
-so a reader meeting both sets meets the distinction drawn the same way.
+**The subtitle's cap is 119 from 2026.12.20, where it was 112 until then.** The
+reason is the finding above: the sheet's own subtitle and the standing lead-in
+were drawn at one cap, one weight and one ink, 30.23 px of paper apart, and
+nothing told a reader which line belonged to this sheet. The step is a sixteenth
+of the anchor rather than the eighth the rest of this scale moves by, and the
+thirteen step band was the whole of why. A pixel on the subtitle costs 1.5745 -
+once on the cap and once on the gap below it, which is a share of the run's own
+cap - so the eighth cost 22.04 and would have left 11.08 px at the foot, under the
+quarter step a bar pair is held to.
 
-**What the step does not do, recorded because the next pass needs the figure.**
-A sixteenth is 6.25%, and a type scale a reader resolves a step of at a glance
-runs 1.250 or 1.333 - so this separates the two runs on a sheet read at full size
-and not on one read three to a row on the profile grid, which is how the covers
-are met. The stronger carrier is the paper rather than the cap: proximity is what
-makes two runs one group, and the recorded stack leaves **0.5704** of a cap of
-clear paper under its subtitle where the generated stack leaves `CLEARANCE_SHARE`,
-the narrower **0.2699** it reads off the title's gap. Restoring the artwork's own
-figure under the subtitle costs 33.66 px at a 112 px cap, and neither of these two
-bands holds it - thirteen steps leave 33.12 px and fourteen 35.08 before the step
-above, so the gap would eat the clearance whole. Which is a band decision and not
-a type one, so it is left as a figure here for a composition or a band that has
-the room rather than taken out of a stack that has not.
+**What the cap step did not do, and what 2026.12.21 did instead.** A sixteenth is
+6.25%, and a type scale a reader resolves a step of at a glance runs 1.250 or
+1.333. Read off the raster at 1:1 the step is drawn on all seven sheets of this
+set - 165.508 px of subtitle against 155.772 of lead-in - and read at the sheet's
+size in the page's 900 px box, where 6.25% of a 112 px cap is 1.75 px, the two
+still read as one two-line sentence; three to a row on the profile grid, where it
+is 0.25 px, before and after are indistinguishable. The carrier this record
+already named is the paper, and that is what the gap above now takes: 67.88 px of
+it under the subtitle against 32.12 before, which is 35.76 px the band did not
+have at thirteen steps and has at fourteen. **The cap is kept alongside it.** It
+is not wrong - a sheet's own line a touch larger than the catalog's is the right
+order - and taking it out would hand the band back a step it now wants.
 
 `tools/test-set-composition-browser.mjs` rasterises each run alone and scans the
 band column by column, so what is held is the glyphs rather than the face's
-ascent and descent. No two runs of this set share an inked column.
+ascent and descent. No two runs of this set share an inked column. The same file
+reads the drawn baselines back and holds the **share** each gap leaves - 0.2699
+under the title and 0.5704 under the subtitle - rather than the pixels those come
+to, because the pixels passed on 2026.12.20 with the pair still reading as one
+sentence.
 
 #### The footer band, which does not move at all
 
@@ -2191,7 +2226,9 @@ window, where the 85% fill floor stops being reachable at all. The set is writte
 at the top of that window - every one of the seven is 24 rows - and measured on
 2026.11.24 the seven compose at 74.34 to 76.01 px of spacing and 0.851 to 0.870
 of fill, with every title at the 140 px cap the scale names and no display run
-stepped down anywhere in the set.
+stepped down anywhere in the set. **The heading band took its step of 2026.12.21
+off the masthead rather than off this field**, per **The grid** above, so not one
+of those figures moved with it.
 
 ### javascript-statements: coral on graphite, the title second
 
@@ -2343,7 +2380,7 @@ leaves below a display run.
 the three - the third sets its at a step and a half and the fourth at a step -
 and the band is thirteen steps. The stack's lowest descender then reaches
 1164.92 px against a band foot at 1200, so it clears by 35.08 px: the roomiest
-of the four, where the recorded composition clears by 32.89, the fourth by 33.12
+of the four, where the recorded composition clears by 32.89, the fourth by 34.34
 and the third by 16.95.
 
 The two hairlines flanking the title are a **near-matched pair**,
@@ -2599,11 +2636,12 @@ grids and the smallest horizontal one: the third moves two and three, the fourth
 one and two, and the fifth one and one.
 
 **The heading band is the artwork's own fourteen steps, which no composed set
-before this one can say.** The third took fifteen to hold a title at the top of
-its scale; the fourth and the fifth each gave one away to a band that needed it
-more. Here the title is at the top of the scale and the band still does not need
-more room, because 182 px of cap is 14 px short of the third's 196 and the stack
-below it is the same two gaps.
+before this one could say when this one was drawn.** The third took fifteen to
+hold a title at the top of its scale; the fourth and the fifth each gave one away
+to a band that needed it more, and the fourth took its step back on 2026.12.21,
+out of the masthead. Here the title is at the top of the scale and the band still
+does not need more room, because 182 px of cap is 14 px short of the third's 196
+and the stack below it is the same two gaps.
 
 **The code field is the largest any composition has given it**, and the set is
 why: every one of the six is 24 rows, where the third set's run 25 to 26, the
@@ -2658,7 +2696,7 @@ leaves below a display run.
 is, and the band here is the artwork's own fourteen steps. The stack's lowest
 descender reaches 1017.01 px against a band foot at 1056, so it clears by
 38.99 px: the roomiest of the five, where the fifth clears by 35.08, the fourth
-by 33.12, the recorded composition by 32.89 and the third by 16.95.
+by 34.34, the recorded composition by 32.89 and the third by 16.95.
 
 The two bars flanking the title are a **near-matched pair**, a half step over
 `accentOnPaper`: 24 px over 20, a difference of 4 px. The recorded pair is 45 px
@@ -3144,7 +3182,7 @@ leaves below a display run.
 and the sixth's are, and the band here is two steps shorter than the artwork's.
 The stack's lowest descender reaches 976.84 px against a band foot at 1008, so
 it clears by 31.16 px: tighter than the sixth's 38.99, the fifth's 35.08 and the
-fourth's 33.12, and roomier than the third's 16.95. A band that gave two steps
+fourth's 34.34, and roomier than the third's 16.95. A band that gave two steps
 away holds a stack whose title is 15 px shorter in cap, and 31.16 px is what the
 two steps cost.
 
@@ -3766,8 +3804,9 @@ underside and the ink.
 | Lead-in | 972.77 | 112 | 1084.77 | - |
 
 The lead-in's own descender reaches 1118.88 against a band foot at 1152, so the
-clearance is 33.12 px - the figure `javascript-elements` leaves, and roomier than
-the ninth composition's 23.08. That is what a band left at the artwork's own
+clearance is 33.12 px - the figure `javascript-elements` left when this set was
+drawn, where from 2026.12.21 it leaves 34.34 - and roomier than the ninth
+composition's 23.08. That is what a band left at the artwork's own
 fourteen steps buys for a title a pixel under the artwork's own: the stack can be
 set two steps in and still clear the foot by two thirds of a step.
 
@@ -3984,9 +4023,9 @@ subtitle and the standing lead-in at one cap, as the artwork does.
 
 | Moved | Recorded | Here | Where the steps went |
 | --- | --- | --- | --- |
-| Masthead band | 11 steps | 9 | two to the code field |
-| Heading band | 14 steps | 14 | unmoved |
-| Code band | 42 steps | 44 | the two the masthead gave |
+| Masthead band | 11 steps | 9 | one to the heading band, one to the code field |
+| Heading band | 14 steps | 15 | the masthead's first step |
+| Code band | 42 steps | 43 | the masthead's second |
 | Divider band | 1 step | 1 | unmoved |
 | Footer band | 7 steps | 7 | unmoved |
 | Spine column | 5 steps | 5 | unmoved |
@@ -3998,12 +4037,21 @@ here it can spare two.** The wordmark is at 140 against the artwork's 220, so
 the masthead band is carrying 80 px of cap it no longer draws; the heading band
 is holding a title 13 px *over* the artwork's own and has nothing to spare. Two
 steps is the second largest move of that shape the catalog makes - the sixth
-takes three out of the masthead and the tenth takes one - and both of them go to
-the code field.
+takes three out of the masthead and the tenth takes one.
 
-The code field at 44 steps is a width no set has drawn: the catalog holds 42,
-43, 45 and 46. A master sheet is what wants it, because its panel is the one
-place in the category where fourteen subjects are written out one after another.
+**Both went to the code field until 2026.12.21, and one of them is in the
+heading band from that date.** What asked for it is the gap under the subtitle:
+**The display stack** below holds the reading, and the step is what buys the
+paper it asks for. So this is the one heading band in the catalog deeper than
+the artwork's own fourteen steps, and the one region anywhere here that is.
+
+The code field at 43 steps is the third and the fifth compositions' width, where
+until that date it was a 44 no set had drawn - the catalog holds 42, 43, 45 and
+46. A master sheet is the one that most wanted the extra, because its panel is
+the one place in the category where fourteen subjects are written out one after
+another, and it is also the one sheet whose subtitle most has to be told from
+the line every sheet carries. Its listing composes at 86.0% of the panel at 43
+steps against 86.1 at 44, so the step cost the fill a tenth of a point.
 
 Every column is the artwork's own. That is the fourth record here that moves no
 column at all, after the seventh's, the ninth's and the tenth's, and the reason
@@ -4032,33 +4080,48 @@ and no composition before this one has drawn the second.
 #### The display stack, and the descender each gap clears
 
 The stack is placed a step and a half into the band, which is the inset a 154 px
-title needs in fourteen steps. The upper bar is set a whole step above the
-title's ink top, so a 36 px bar leaves 12 px of paper between its underside and
-the ink and a half step of paper over itself - the figure **The paper over the
-upper bar, set by set** above records for this set, and the first figure a
-reader is shown a whole drawn row of at the phone width.
+title needs. The upper bar is set a whole step above the title's ink top, so a
+36 px bar leaves 12 px of paper between its underside and the ink and a half step
+of paper over itself - the figure **The paper over the upper bar, set by set**
+above records for this set, and the first figure a reader is shown a whole drawn
+row of at the phone width.
 
-| Run | Ink top | Cap | Baseline | Gap below |
-| --- | --- | --- | --- | --- |
-| Title | 504 | 154 | 658 | 88.47 |
-| Subtitle | 746.47 | 119 | 865.47 | 68.36 |
-| Lead-in | 933.83 | 112 | 1045.83 | - |
+| Run | Ink top | Cap | Baseline | Paper below | Share | Gap below |
+| --- | --- | --- | --- | --- | --- | --- |
+| Title | 504 | 154 | 658 | 41.56 | 0.2699 | 88.47 |
+| Subtitle | 746.47 | 119 | 865.47 | 67.88 | 0.5704 | 104.13 |
+| Lead-in | 969.59 | 112 | 1081.59 | - | - | - |
 
-The lead-in's own descender reaches 1079.94 against a band foot at 1104, so the
-clearance is 24.06 px - roomier than the third's 16.95, the fourth's 22.10 and
-the ninth's 23.08, and tighter than the five composed sets above those. A second
-step of inset would leave 0.06 px, and even at the 112 px subtitle this stack
-drew until 2026.12.20 it left 11.08 px, which is under the quarter step the
-record asks a bar pair for and so under anything a reader is shown.
+**The gap under the subtitle leaves the 0.5704 of a cap of clear paper the
+recorded stack leaves under its own subtitle, from 2026.12.21**, where every
+other gap in the catalog leaves the narrower 0.2699 read off the recorded title's
+gap. So the sheet's own two runs sit nearer each other than the standing lead-in
+sits to them, at 1.63 to 1 of clear paper, and that ratio is what this stack was
+changed for.
 
-**The subtitle's cap is 119 from 2026.12.20, where it was 112 until then.** The
-11.02 px the foot gave up is that step and the gap below it, and **The type
-scale** above holds the factor and why the step is a sixteenth of the anchor
-rather than an eighth. On this sheet the fault cost most: its subtitle is the
-claim a master cheatsheet makes about fourteen groups of sheets, and drawn at the
-standing lead-in's cap, weight and ink, 30.23 px of paper above it, the two read
-as one two-line sentence. The fourth composition took the same step on the same
-day, for the same reason read on `javascript-elements`.
+The lead-in's own descender reaches 1115.71 against a band foot at 1152, so the
+clearance is 36.29 px - roomier than every composed set but the fifth and the
+tenth. At fourteen steps and the narrow gap it was 24.06 px; a second step of
+inset would have left 0.06 px, and even at the 112 px subtitle this stack drew
+until 2026.12.20 it left 11.08 px, which is under the quarter step the record asks
+a bar pair for and so under anything a reader is shown.
+
+**The subtitle's cap is 119 from 2026.12.20, where it was 112 until then**, and
+**The type scale** above holds the factor and why the step is a sixteenth of the
+anchor rather than an eighth. On this sheet the fault cost most: its subtitle is
+the claim a master cheatsheet makes about fourteen groups of sheets, and drawn at
+the standing lead-in's cap, weight and ink, 30.23 px of paper above it, the two
+read as one two-line sentence. The fourth composition took the same step on the
+same day, for the same reason read on `javascript-elements`.
+
+**The step did not read, and the paper is what replaced it as the carrier.** Read
+off the raster at 1:1 the subtitle is drawn at 165.508 px against the lead-in's
+155.772 on this sheet and on all seven of the fourth composition's, so the figure
+is there; 6.25% of a 112 px cap is 1.75 px at the sheet's size in the page's 900
+px box and 0.25 px three to a row on the profile grid, and at neither size is the
+subtitle told from the line every sheet in the catalog carries. The paper is
+35.76 px wider at this subtitle's cap, which is what the fifteenth step of the
+band is for. The cap is kept alongside it rather than taken back out.
 
 The masthead lockup starts two steps down, which centres it to within 2 px in a
 band this composition shortened by two: 432 px of band, a 242 px lockup, 96
@@ -4314,9 +4377,24 @@ title in its heading, and every figure is read within it.
 What an engine does with a correct record is a different question, and
 `tools/test-set-composition-browser.mjs` is where it is asked: the display runs
 drawn in the order the set's own scale sets them, no two of them sharing an inked
-column, the footer strip's mark on the trim, and the panel inside the set's own
-freedom. Which run leads is the set's to say, so that file reads the ordering off
-the scale rather than holding every set to one.
+column, the clear paper under each of them at the share its record chose, the
+footer strip's mark on the trim, and the panel inside the set's own freedom.
+Which run leads is the set's to say, so that file reads the ordering off the
+scale rather than holding every set to one.
+
+**The paper case is a share and not a distance, and 2026.12.20 is why.** Two runs
+can clear every descender between them and still read as one block, which no
+collision case can see: the fault *Subtitle Step 1* records was a subtitle and a
+standing lead-in 30 px of paper apart, told apart by nothing a reader resolved.
+So that case reads the drawn baselines back, divides each gap by the cap above it
+and holds the result to one of the artwork's own two clearances - the narrow
+0.2699 everywhere, and the wide 0.5704 under the subtitle of a composition that
+steps its subtitle above the lead-in and has therefore undertaken to tell the two
+apart. Both figures are derived from the recorded composition's own runs rather
+than written in the file, and which of the two a set takes is read off its own
+caps, so a later set is covered by existing. A composition that keeps the
+artwork's baselines rather than building a stack - the two recorded sets and
+`markdown-writing` - chose no share at all, and is held to the baselines instead.
 
 It reads two things here that are not figures in a table, and both were added
 because figures are all the rest of it reads: every table either side of a
