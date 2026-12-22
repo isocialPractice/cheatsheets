@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Maps Markers</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ /* The stand-in for a map: a fixed box the pins are placed inside. It has no
+    tiles and asks nothing of the network, so what it shows is where a
+    position lands and never a place. */
+ #map {
+  position: relative;
+  height: 7rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background:
+   repeating-linear-gradient(0deg, transparent 0 23px, var(--edge) 23px 24px),
+   repeating-linear-gradient(90deg, transparent 0 23px, var(--edge) 23px 24px);
+  overflow: hidden;
+ }
+ .pin {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: -0.375rem 0 0 -0.375rem;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--accent);
+ }
+ #bubble {
+  position: absolute;
+  padding: 0.125rem 0.375rem;
+  transform: translate(-50%, -160%);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 0.75rem;
+  white-space: nowrap;
+ }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 10rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Google Maps Markers</h1>
+<p>
+ The box below is a stand-in, not a map: no key, no tiles and no request. What
+ it shows is the order the real calls go in, and what each one answers.
+</p>
+<div id="map" aria-label="A stand-in for a map, holding the pins placed below"></div>
+<div class="row">
+ <button id="load">Load the libraries</button>
+ <button id="add">Place a marker</button>
+ <button id="open">Open the info window</button>
+ <button id="clear">Take them off the map</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const map = document.querySelector("#map");
+
+ /** Four fixed places, so a press repeats rather than growing the box. */
+ const PLACES = [
+  { title: "Acme Corp", lat: 39.7817, lng: -89.6501 },
+  { title: "Contoso", lat: 39.7901, lng: -89.6440 },
+  { title: "Northwind Traders", lat: 39.7760, lng: -89.6380 },
+  { title: "123 Main Street", lat: 39.7845, lng: -89.6570 },
+ ];
+
+ /** The corners the stand-in draws between, which is how a position becomes a point. */
+ const BOX = { north: 39.7960, south: 39.7700, west: -89.6640, east: -89.6300 };
+
+ /** The markers on the stand-in, in the order they were placed. */
+ const placed = [];
+
+ /**
+  * How many places have been handed out, which is what picks the next one.
+  *
+  * It is the press count and not `placed.length`, because the list stops
+  * growing at four: an index taken from its length sticks on the first place
+  * from the fifth press on and stacks four of it on one point.
+  */
+ let handed = 0;
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent` rather than interpolated into markup,
+  * as every demo in this repository does it: a line is text, and a panel that
+  * parses markup is a panel that will one day be handed some.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** Where a position lands in the stand-in, as a percentage of each side. */
+ function pointFor({ lat, lng }) {
+  const x = ((lng - BOX.west) / (BOX.east - BOX.west)) * 100;
+  const y = ((BOX.north - lat) / (BOX.north - BOX.south)) * 100;
+  return { x, y };
+ }
+
+ document.querySelector("#load").addEventListener("click", () => {
+  log.textContent = "";
+  // The bootstrap script in the page carries the key; nothing below it does.
+  report("await google.maps.importLibrary(\"maps\")");
+  report("await google.maps.importLibrary(\"marker\")");
+  report("each call answers with one namespace and caches it");
+  report("the key is in the page's bootstrap script, not in any call");
+ });
+
+ document.querySelector("#add").addEventListener("click", () => {
+  log.textContent = "";
+  // The next of the four, wrapping, so twenty presses leave four markers.
+  const next = PLACES[handed % PLACES.length];
+  handed += 1;
+  if (placed.length >= PLACES.length) {
+   warn("the stand-in holds four places, so this one replaces the first");
+   placed.shift().remove();
+  }
+  const pin = document.createElement("div");
+  pin.className = "pin";
+  pin.title = next.title;
+  const { x, y } = pointFor(next);
+  pin.style.left = `${x}%`;
+  pin.style.top = `${y}%`;
+  map.append(pin);
+  placed.push(pin);
+  report(`new AdvancedMarkerElement({ map, position, title: ${JSON.stringify(next.title)} })`);
+  report(`position: { lat: ${next.lat}, lng: ${next.lng} }`);
+  report(`the stand-in holds ${placed.length} marker(s)`);
+ });
+
+ document.querySelector("#open").addEventListener("click", () => {
+  log.textContent = "";
+  const last = placed[placed.length - 1];
+  if (last === undefined) {
+   warn("no marker to anchor to: place one first");
+   return;
+  }
+  // One window, moved, which is what the real API does: opening it against a
+  // second anchor closes it on the first.
+  const already = document.querySelector("#bubble");
+  if (already) already.remove();
+  const bubble = document.createElement("div");
+  bubble.id = "bubble";
+  bubble.textContent = last.title;
+  bubble.style.left = last.style.left;
+  bubble.style.top = last.style.top;
+  map.append(bubble);
+  report("new google.maps.InfoWindow().open({ map, anchor: pin })");
+  report(`anchored to ${JSON.stringify(last.title)}`);
+  report("one window, reused: opening it again moves it off the last anchor");
+ });
+
+ document.querySelector("#clear").addEventListener("click", () => {
+  log.textContent = "";
+  if (placed.length === 0) {
+   warn("nothing on the map: place a marker first");
+   return;
+  }
+  // `marker.map = null` is the removal, and it is the whole of it: there is no
+  // `remove()` on a marker and no list on the map to splice.
+  while (placed.length > 0) placed.pop().remove();
+  handed = 0;
+  const bubble = document.querySelector("#bubble");
+  if (bubble) bubble.remove();
+  report("for (const pin of pins) pin.map = null;");
+  report("the map keeps no list, so the page holds the markers it placed");
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>

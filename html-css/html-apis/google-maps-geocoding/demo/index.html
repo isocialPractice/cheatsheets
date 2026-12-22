@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Maps Geocoding</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ label { display: block; margin-bottom: 0.25rem; }
+ input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 0.875rem/1.4 ui-monospace, monospace;
+ }
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Google Maps Geocoding</h1>
+<p>
+ A standing gazetteer of four made up addresses, answered from this page. No
+ key and no request: what it shows is the shape of the call and of the reply,
+ including the two ways the real one refuses.
+</p>
+<label for="address">An address to look up</label>
+<input id="address" value="123 Main Street, Springfield">
+<label for="where">Coordinates to look up, as lat,lng</label>
+<input id="where" value="39.7901, -89.6440">
+<div class="row">
+ <button id="forward">Geocode the address</button>
+ <button id="reverse">Reverse geocode</button>
+ <button id="shape">Show the request</button>
+ <button id="refuse">What a refusal looks like</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const address = document.querySelector("#address");
+ const where = document.querySelector("#where");
+
+ /** The gazetteer this page answers from, in place of the service. */
+ const GAZETTEER = [
+  { formatted: "123 Main Street, Springfield", lat: 39.7845, lng: -89.6570 },
+  { formatted: "Acme Corp, Springfield", lat: 39.7817, lng: -89.6501 },
+  { formatted: "Contoso, Springfield", lat: 39.7901, lng: -89.644 },
+  { formatted: "Northwind Traders, Springfield", lat: 39.776, lng: -89.638 },
+ ];
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent` rather than interpolated into markup:
+  * both fields are a reader's to type into, so a panel that parsed markup
+  * would parse whatever one of them carried.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /**
+  * The field's coordinates, or `null` once the panel has said why not.
+  *
+  * The empty part is checked before the number, because `Number("")` is 0 and
+  * not `NaN`: a bare comma would otherwise pass as the coordinates 0, 0 and be
+  * answered from the gazetteer rather than refused.
+  */
+ function readWhere() {
+  const parts = where.value.split(",").map((part) => part.trim());
+  if (parts.length !== 2 || parts.some((part) => part === "" || Number.isNaN(Number(part)))) {
+   warn("INVALID_REQUEST: location wants two numbers, lat and lng");
+   return null;
+  }
+  return { lat: Number(parts[0]), lng: Number(parts[1]) };
+ }
+
+ document.querySelector("#forward").addEventListener("click", () => {
+  log.textContent = "";
+  const wanted = address.value.trim().toLowerCase();
+  // The real reply is a list, best match first, and a caller that reads
+  // `results[0]` without checking the length is the common bug.
+  const found = GAZETTEER.filter((one) => one.formatted.toLowerCase().includes(wanted));
+  report("await geocoder.geocode({ address })");
+  if (wanted === "" || found.length === 0) {
+   warn("ZERO_RESULTS: the reply is an empty list, not an error");
+   return;
+  }
+  report(`results: ${found.length} match(es), best first`);
+  report(`results[0].formatted_address: ${found[0].formatted}`);
+  report(`results[0].geometry.location: ${found[0].lat}, ${found[0].lng}`);
+ });
+
+ document.querySelector("#reverse").addEventListener("click", () => {
+  log.textContent = "";
+  const here = readWhere();
+  if (here === null) return;
+  report("await geocoder.geocode({ location })");
+  // Nearest by plain coordinate distance, which is enough for a gazetteer of
+  // four and is not what the service does.
+  const near = GAZETTEER.map((one) => ({
+   one,
+   away: Math.hypot(one.lat - here.lat, one.lng - here.lng),
+  })).sort((a, b) => a.away - b.away)[0];
+  report(`results[0].formatted_address: ${near.one.formatted}`);
+  report("the same call both ways: address in, or location in");
+ });
+
+ document.querySelector("#shape").addEventListener("click", () => {
+  log.textContent = "";
+  // The web service address, for a server that holds the key. The browser
+  // library takes the same two parameters and supplies the key itself.
+  const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+  url.searchParams.set("address", address.value);
+  url.searchParams.set("key", "KEY");
+  report(url.href);
+  report("the browser library sends this for you and adds the key");
+  report("a server holding the key keeps it out of the page altogether");
+ });
+
+ document.querySelector("#refuse").addEventListener("click", () => {
+  log.textContent = "";
+  // The two refusals worth writing a branch for, and they arrive differently:
+  // an empty list is an answer, a status is a rejection.
+  warn("ZERO_RESULTS: an answer with nothing in it");
+  warn("OVER_QUERY_LIMIT: the quota, and it is per key and per second");
+  warn("REQUEST_DENIED: the key is missing, wrong or not enabled");
+  report("the library rejects on the last two, so one catch covers both");
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "title": "Google Maps Geocoding",
+  "subtitle": "An address in, coordinates out",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "google-maps-geocoding",
+  "composition": "html-css-maps",
+  "code": [
+    { "text": "// Geocoding is a request, so it is async and it can be refused", "role": "comment" },
+    { "text": "const { Geocoder } = await google.maps.importLibrary(\"geocoding\");", "role": "identifier" },
+    { "text": "const geocoder = new Geocoder();", "role": "identifier" },
+    { "text": "" },
+    { "text": "// An address in: the reply is a list, best match first", "role": "comment" },
+    { "text": "const { results } = await geocoder.geocode({", "role": "identifier" },
+    { "text": "  address: \"123 Main Street, Springfield\",", "role": "identifier" },
+    { "text": "});", "role": "keyword" },
+    { "text": "const here = results[0].geometry;", "role": "identifier" },
+    { "text": "report(here.location.toUrlValue());", "role": "identifier" },
+    { "text": "" },
+    { "text": "// Coordinates in: the same call, the other way round", "role": "comment" },
+    { "text": "const back = await geocoder.geocode({", "role": "identifier" },
+    { "text": "  location: { lat: 39.7817, lng: -89.6501 },", "role": "identifier" },
+    { "text": "});", "role": "keyword" },
+    { "text": "report(back.results[0].formatted_address);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A refusal throws, so one catch covers no match and no quota", "role": "comment" },
+    { "text": "const found = await geocoder", "role": "identifier" },
+    { "text": "  .geocode({ address: \"nowhere at all\" })", "role": "identifier" },
+    { "text": "  .catch((error) => warn(`refused: ${error.code}`));", "role": "identifier" },
+    { "text": "report(found ? found.results.length : 0);", "role": "identifier" }
+  ]
+}

@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 28 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 29 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,134 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.34.0]
+
+The two items `## Current` held, both of them from **New Cheatsheets** ->
+**HTML/CSS**. The **Google Maps APIs** subject lands as three cheatsheets with
+the twelfth set composition drawn for them, and the proposal queued beside it
+accepts four more subjects for the **HTML APIs** group. A minor on two counts
+that move: `api/cheatsheet/compositions.mjs` records a composition a document may
+name that nothing could name before, and the rail alternation is read off a
+sheet's composition rather than off its category. No output format changed and no
+figure of any composition already drawn moves. The suite runs 2,045 cases
+against 1,994, 2,044 passing with one skipped.
+
+**The subject could not become a group, and that is the thing this entry would
+be read for.** A subject whose sheet count is above 1 becomes a group and its
+areas of focus become the cheatsheets under it, which is what **General HTML
+Overview** did. **Google Maps APIs** was queued at
+`html-css/html-apis/google-maps-apis/`, which is already three levels deep, and
+the path rule stops there - so the folder that would have held the three could
+not exist. Its areas of focus are siblings inside the group instead, each named
+with the subject as a prefix, and what carries the batch is the set composition
+the three share rather than a folder. `TODO.md` records the rule under **Where a
+subject's areas of focus go inside a group**, with the three names it produced.
+
+### Added
+
+- **The twelfth set composition, `html-css-maps`**: jade on oxblood, with the
+  wordmark set at the lead-in's own 112 px cap. That is the one move the three
+  display runs had left - all six orderings of them and all three pairings of two
+  were drawn by the eleventh - and it takes a display run out of the display
+  scale altogether rather than ordering it against the others. The ground is the
+  catalog's first warm red, in the 108 degrees between the eleventh's plum and
+  the eighth's umber, and it stands 19.54 by CIE76 from its nearest neighbour -
+  second of the grounds for that figure behind the 19.57 it has just handed the
+  umber, whose own nearest was the pine at 21.0. One step of the grid
+  moves, out of the masthead and into the heading band, which leaves the code
+  field exactly where the artwork has it - 42 steps beginning at 1200 px, which
+  only the fifth composition can also say. Recorded in full under **Set
+  compositions** in `DESIGN_LANGUAGE.md`: the palette with every ratio, the type
+  scale, the grid, the display stack, the masthead lockup and the panel's
+  freedom.
+- **Three Google Maps APIs cheatsheets**, at
+  `html-css/html-apis/google-maps-embed`, `google-maps-markers` and
+  `google-maps-geocoding`, each `kind: embed` and each drawn in the new
+  composition. **No key ships with any of them**: the embed sheet builds the
+  Embed API's own address with `KEY` where a reader's goes, the markers sheet
+  loads the library the page's bootstrap script holds the key for, and the
+  geocoding sheet's demo answers from a gazetteer of four made up addresses
+  inside the page. Nothing in the three reaches the network, which is also what
+  lets the demos answer the same way in a headless run as in a reader's browser.
+- **Four more subjects for the HTML APIs group**, queued into `TODO.md` by the
+  proposal item: **Geolocation and Permissions**, **Web Components**, **History
+  and Navigation** and **Workers and Channels**, each with its sheet count, the
+  sibling naming the path rule forces, and the one thing about its demo that a
+  headless run constrains.
+
+### Changed
+
+- **The rail alternation is read off a sheet's composition, not off its
+  category.** `tools/test-set-compositions.mjs` exempted every `html-css` sheet
+  from the alternation, which was right while the category held one set and the
+  set was drawn before the rail could move. A second `html-css` set made it
+  wrong twice over: the new sheets would have been exempt from the pattern, and
+  the set's id stood in the list of sets read for their turns with no sheets
+  under it. The exemption is now the twenty-eight sheets that name no
+  composition at all, which is what the recorded set actually is.
+- **The record of the twelfth composition states the pair the subtitle's paper
+  depends on**, which the fourth and the eleventh were brought to on 2026.12.21
+  and a composition drawn afterwards starts in: a subtitle stepped a sixteenth of
+  the anchor above the lead-in takes the artwork's wider clear-paper share, and
+  one at the lead-in's own cap takes the narrow one. The cap is not what a reader
+  resolves - 6.25% of a cap is 1.75 px in the page's own 900 px box - and it is
+  what says the composition has undertaken to tell the sheet's own subtitle from
+  the line every sheet carries.
+- **`CONTRIBUTING.md` and the documentation site carry the new set**: its 19 to
+  26 row window beside the other nine, its treatment in the list of what leads
+  each scale, and the rail exemption named as the recorded set rather than as the
+  category. The site's Cheatsheets API parse file was rebuilt from `docs/` and
+  its **Adding to the catalog** section updated with it.
+
+### Fixed
+
+- **The eleventh composition's record called its closest ink pair the widest in
+  the catalog, and it never was.** `comment` against `number` at 27.0 by CIE76 is
+  the figure, and it was right; the ranking beside it was not, because the eighth
+  set's own closest pair is 32.5, the sixth's 30.8 and the third's 30.3. Three
+  panels already stood further apart on the day it was written. The correction
+  states those figures rather than putting a second superlative in its place,
+  which is what **state a figure rather than a ranking** in `CONTRIBUTING.md`
+  already asks of a record.
+- **A new set's example cap is now on record as something a glyph's drift is a
+  property of.** At 22 rows the markers sheet composed its example at a 51 px cap
+  and `tools/test-sheet-accent-ink-browser.mjs` found two glyphs of
+  `const pin = new AdvancedMarkerElement({` drawn 1.002 px right of where an
+  unsplit line puts them. Three rewritings of the line each stayed within a
+  hundredth of the 1 px floor, one of them moving the drift onto a different line
+  of the same sheet, so the sheet is written at 25 rows and a 45 px cap instead,
+  where the worst glyph sits 0.964 px out. **A line's run count is bounded and so
+  is its cap** - the pair is recorded beside the run count figure it joins.
+- **The markers demo stopped rotating its four places at the fifth press.** The
+  next place was taken as `PLACES[placed.length % PLACES.length]`, and the list
+  stops growing at four, so from the fifth press the index was always 0: the
+  eighth press left four pins that were all Acme Corp, stacked on one point and
+  reading as a single marker, with the reported `position:` line repeating the
+  same pair of coordinates. The index is the press count now, reset when the
+  markers come off the map, so the four distinct places stay on the stand-in and
+  the comment's *twenty presses leave four markers* is true of what they show as
+  well as of how many there are.
+- **The geocoding demo read a bare comma as the coordinates 0, 0.** `readWhere`
+  mapped each part through `Number` before testing it, and `Number("")` is 0
+  rather than `NaN`, so `,` and `39.7901,` passed the two-number check and were
+  answered from the gazetteer instead of refused. The empty part is tested
+  first now; an explicit `0, 0` still reads as coordinates.
+- **Four figures in the new composition's own record did not survive being
+  checked against it.** Its title cap at 168 was called the second largest in the
+  catalog where `javascript-general` is 196 and `javascript-dom` 182, so it is
+  third; its heading band's arithmetic was written as 692.63 px and a 27.37 px
+  descender clearance where the band reaches 693.75 px and clears by 26.25, the
+  figure the same record states correctly twice elsewhere; the grounds were said
+  to leave one arc wider than fifty degrees where the 72 between the umber and
+  the pine is a second; and the oxblood's 19.54 from its nearest neighbour was
+  called the widest any ground stands from its own, which it is not, because
+  arriving between the plum and the umber moves the umber's own nearest from the
+  pine at 21.0 to this ground at 19.57 - so the two of them hold the widest pair
+  of such distances rather than this one holding the widest. **The correction is
+  the same one this entry makes above for the eleventh set** - a composition's
+  record stating a figure in place of a ranking it cannot support - and it was
+  made in the same week that record's own defect was found.
 
 ## [1.0.0-alpha.1.33.0]
 
@@ -5628,82 +5756,3 @@ fold it in, which this is.
   Catalog** paragraph: `CONTRIBUTING.md` for how a cheatsheet and a category
   are added, and the eleven images as reference rather than any cheatsheet's
   graphic.
-
-## [2026.10.22]
-
-### Fixed
-
-- **A centred run is now centred on the width the engine draws, not the width
-  the table sums.** `centredAt` in `api/cheatsheet/faces.mjs` put a run's left
-  edge at the centre less half of `measureRun`, which carries no kerning, while
-  the engine kerns inside the one `<text>` element it draws the run in - so
-  half of every kerned pair came off one side of the axis. 16 of the catalog's
-  34 centred runs hold one of the 96 pairs, 11 titles and 5 subtitles, and the
-  pair table puts each of them this far off the canvas axis:
-  `javascript/arrays/max-and-min-value-array`'s title, "Max and Min Value
-  Array", at 12.65 composition units; the `text-content` and `tables-and-data`
-  titles at 10.88; the `shift-and-unshift` subtitle at 8.34; eight `javascript`
-  titles at 5.39; three `html-css` subtitles at 4.28; and one more at 1.31.
-  Drawn in Chromium at the page's 900 px cap the worst of those measured
-  **3.15 px** off the axis. All 34 now sit within 0.214 units, or **0.053 page
-  pixels**.
-- **It moved only the runs that were wrong**, which is what let it land on its
-  own rather than as a rider. Kerning is exactly zero for a run holding none of
-  the 96 pairs, so the two rulers return the same float and eighteen of the 34
-  did not move at all. The three runs a generated sheet reuses from the artwork
-  hold no pair either, so the four fixed-text widths the design language
-  records - 2084, 2595, 1481 and 2723 - and the heading band's recorded
-  geometry are untouched. In the committed fixture the whole change is two
-  lines: the title's `x` and the subtitle's, each by half of one ` A` pair.
-- **The masthead lockup is measured the same way.** The mark is placed at the
-  wordmark's right edge, which is a sibling positioned against what the engine
-  drew, so it reads `drawnWidth` now as well. Nothing moves today - the default
-  wordmark holds none of the 96 pairs - but a document naming its own wordmark
-  is a slot the API already has, and this was the third instance of one rule in
-  the layer rather than a second special case.
-
-### Changed
-
-- **The two rulers now divide by what the width is being asked, not by whether
-  a run is drawn whole.** A width that decides *where ink goes* - a centred
-  run's left edge, the next run along a split code line, a mark set against a
-  wordmark's end - is `drawnWidth`. A width that decides *whether ink fits* -
-  which cap a run is stepped down to, whether the widest code line clears the
-  panel - stays `measureRun`. **What a generated sheet is measured in** in
-  `DESIGN_LANGUAGE.md` states it that way and carries both sets of
-  measurements; `api/cheatsheet/compose.mjs` and `faces.mjs` name which half
-  each call site is on.
-- **Fitting stays unkerned deliberately, and the claim it rests on is now
-  asserted.** Every one of the 96 pairs is negative, so the advances
-  over-measure a run and anything fitted by them is drawn narrower than the
-  region it was fitted to. Re-fitting on the kerned width would buy a fraction
-  of a percent of extra room and move every cap on every sheet, so it is
-  declined - but a face whose table carried a positive pair would silently make
-  the fitting optimistic, which is why `tools/test-sheet-faces.mjs` now holds
-  the sign of the table rather than leaving it as an observation.
-
-### Added
-
-- **Three cases in `tools/test-sheet-faces-browser.mjs`** that ask a real
-  engine where a centred run ended up, over every sheet in the committed
-  catalog. Nothing in the dependency-free suite could see this defect, because
-  both sides of every comparison there read the same table, and the one browser
-  case that drew a sheet measured a synthetic document whose title holds no
-  kerned pair.
-  - **The ink box is read alongside the advance box rather than instead of
-    it**, which is the finding worth keeping from writing them. The advance box
-    is what `drawnWidth` sums, so it is held at a quarter of a page pixel; the
-    ink box carries the glyphs' own side bearings, and
-    `compare-array-function`'s subtitle, "Sort by a rule you write yourself",
-    kerns by nothing, is centred to 0.059 units, and reads as 0.854 px off
-    centre by its box alone - its `S` has no left bearing and its `f` overhangs
-    its own advance by 6.71 units. So the ink box is held at a page pixel and a
-    half: still four times inside the 3.15 px defect above, and loose enough
-    that a correctly drawn letterform does not fail it.
-- Two cases in `tools/test-sheet-faces.mjs`: that a run holding none of the 96
-  pairs is centred exactly where it always was, and that no pair in the table
-  widens a run. And one in `tools/test-sheet-brand.mjs`, reading off a composed
-  sheet rather than off a copy of the defaults: the three runs a sheet reuses
-  from the artwork hold no pair the engine kerns, which is what keeps their
-  recorded widths exact now that placement is kerned. The suite is at 494
-  cases, from 488.
