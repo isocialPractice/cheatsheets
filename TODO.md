@@ -17,16 +17,45 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Add the **Google Maps APIs** cheatsheet at `html-css/html-apis/google-maps-apis/`, `kind: embed`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
+- [ ] Derive `runs.followLine.inkTop` from the baseline and the cap in the ninth
+  and the eleventh compositions, as the third and the twelfth already do
+  - **Issue**: `language.mjs` documents `baseline` as `inkTop + cap`, and both
+    `NINTH_LANGUAGE` and `ELEVENTH_LANGUAGE` take `inkTop` straight from
+    `SHEET_LANGUAGE.runs.followLine.inkTop` (3325, which is the artwork's 3479
+    less its 154) while setting the run's own cap at 126 and 140. So each records
+    an ink top 28 and 14 px above where its own cap puts it. Nothing draws the
+    run - the footer strip replaces it on every route a reader meets, per **A
+    `followLine` cap is the drawn route's figure, not the sheet's** - so no sheet
+    is wrong today, and that is exactly why it went unnoticed
+  - **Goal**: write both as `SHEET_LANGUAGE.runs.followLine.baseline - <SCALE>.followLine.cap`,
+    the form `THIRD_LANGUAGE` and `TWELFTH_LANGUAGE` use, and add a case to
+    `tools/test-set-compositions.mjs` holding every composition's every run to
+    `inkTop + cap === baseline`, so the next composition cannot carry one over
+    either. Found on 2026.12.22 while the twelfth composition was being written
+  - From: Cheatsheet Composition Language `->` A Composition's Own Figures, Against the Record They Derive From
+- [ ] Add the **Geolocation and Permissions** subject to **HTML APIs**, `kind: embed`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
-  - The demo must not ship an API key. Show the call shapes and let a reader supply their own
+  - Sibling folders under `html-css/html-apis/`, prefixed `geolocation-`, per **Where a subject's areas of focus go inside a group** above
+  - The partner of the Google Maps sheets: `navigator.geolocation`, `watchPosition`, the Permissions API and the secure-context requirement. The demo reports the call shapes and whatever the engine grants, and asks for nothing a headless run cannot refuse
   - From: New Cheatsheets `->` HTML/CSS
-- [ ] Propose 4 new API cheatsheet ideas and queue one item per accepted idea
-  - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
+- [ ] Add the **History and Navigation** subject to **HTML APIs**, `kind: embed`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Sibling folders under `html-css/html-apis/`, prefixed `history-`, per **Where a subject's areas of focus go inside a group** above
+  - `pushState`, `replaceState` and `popstate`, then the Navigation API beside them. The demo must not move the document holding it, so it narrates what each call would do to a frame's own history rather than making the call
   - From: New Cheatsheets `->` HTML/CSS
 
 ### Create and Deploy GitHub Pages Override
+
+### UI/UX Override - the three maps demos on the page
+
+#### Found Issues
+
+- [ ] A capped log panel hides the end of what a press wrote, and says nothing about it
+  - **Issue**: The three Google Maps demos are the first since `element-observers` to cap the log panel - `max-height: 9rem` on the embed and the geocoding, `10rem` on the markers, where the other sixteen demos in the catalog let it grow - and the cap takes the last lines off a press without drawing a cue. Read inside the page's own frame on 2026.12.22. **The embed's `Show the iframe` is the case the width does not explain**: at the wide layout the frame is 1292 by 672, the panel is 1240px across, nothing wraps, and the listing is ten lines in a box that holds six and a half - so `referrerpolicy`, `title`, `src="...the address above..."` and `></iframe>` sit below the fold, 80px of 248px, while roughly 150px of frame is empty directly beneath the panel. The control is named for showing the tag and `src` is the attribute the sheet is about. At 390x844, where the frame is 358 by 832, the same press hides 125px of 293px and three more presses lose their closing line: **Load the libraries** hides "the key is in the page's own bootstrap script, not in any call", **Show the request** hides "a server holding the key keeps it out of the page altogether", and **What a refusal looks like** hides "the library rejects on the last two, so one catch covers both" - in each case the line that answers the control. Nothing is lost: `overflow: auto` scrolls and a wheel reaches every hidden pixel. What is missing is the cue - headed desktop Chromium draws a 15px classic scrollbar, but headless and every phone engine draw overlay scrollbars, measured at a 0px gutter, so at the phone width the only signal is whatever sliver of the next line shows, and where that line begins with indentation, as the embed's does, nothing shows at all. Both documents fit their box with room to spare, 27px narrow and 39px wide, so the frame is not what is short
+  - **Goal**: Resolve to [capped-log-panel-hides-its-answer.prompt.md](.claude/prompts/capped-log-panel-hides-its-answer.prompt.md)
+  - From: UI/UX Override - the three maps demos on the page
 
 ## GitHub Pages Deployment
 
@@ -433,6 +462,17 @@ item would otherwise be ambiguous once it is copied into `## Current`.
   `<category>/<cheatsheet>/` or `<category>/<group>/<cheatsheet>/`. The human
   readable title lives in `meta.json` and is never derived from a path, which
   is why `HTML/CSS` becomes `html-css` and `C++` becomes `c-plus-plus`.
+- **Where a subject's areas of focus go inside a group.** A subject whose sheet
+  count is above 1 becomes a group and its areas of focus become the cheatsheets
+  under it - except where the subject is already inside a group, because the
+  path rule above stops at three levels and `<category>/<group>/<subject>/` has
+  used all three. Its areas of focus are then **sibling folders inside the same
+  group**, each named with the subject as a prefix, which is what **Google Maps
+  APIs** became on 2026.12.22: `google-maps-embed`, `google-maps-markers` and
+  `google-maps-geocoding` under `html-css/html-apis/`, rather than three folders
+  under a `google-maps-apis` that could not exist. The subject survives in the
+  prefix and in the set composition the three share, so a reader of the catalog
+  still meets them as one batch.
 - **Every cheatsheet folder holds a `sheet.json`**, the cheatsheet document
   the API composes the graphic from. The document is required; the demo
   payload is not. No folder commits a raster: the page composes its sheet in
@@ -527,6 +567,19 @@ are now written, so an item here whose examples are JavaScript needs neither -
 only one in a **fourth** language does. Both are recorded in
 `DESIGN_LANGUAGE-html-css.md`.
 
+**The fourth subject landed on 2026.12.22**, as the three **Google Maps APIs**
+sheets, and it settled two things every item left here inherits. **A subject
+inside a group spreads its areas of focus as siblings of that group**, because
+the path rule stops at three levels - recorded under **Where a subject's areas of
+focus go inside a group** above, with the three folder names it produced. And
+**this category now carries a set composition of its own**: `html-css-maps`, jade
+on oxblood with the wordmark set at the body anchor, recorded in full under **Set
+compositions** in `DESIGN_LANGUAGE.md`. The seventeen sheets drawn in 2026.10.19
+are still the recorded composition and still keep their rail on the left, and
+they are the only sheets here that do - a later set in this category alternates
+its rail like any other, which `tools/test-set-compositions.mjs` now reads off
+the composition rather than off the category.
+
 Two things an item here should know rather than rediscover. **An `embed`
 payload is framed** - it was not when the five demos landed, and this paragraph
 said so until 2026.11.21; from 2026.10.27 the page frames `demo/index.html`
@@ -537,8 +590,18 @@ same day: a line split into six accent runs drew 1.026 px out of place and had
 to be shortened, while every seam in it measured clean.
 
 - **HTML APIs** is a group at `html-css/html-apis/`, carrying its own `meta.json`. Its cheatsheets follow
-  - Both of them were queued into `## Current` on 2026.12.19 - the **Google Maps APIs** subject and the proposal that extends the group - so the group's own items are in the queue rather than here, and what is left below opens folders of its own
+  - The **Google Maps APIs** subject landed on 2026.12.22 as three sheets, and the proposal queued with it accepted four more subjects for this group. Two of the four - **Geolocation and Permissions** and **History and Navigation** - were queued into `## Current` the same day; the other two are the items directly below, and what is left under them opens folders of its own
 
+- [ ] Add the **Web Components** subject to **HTML APIs**, `kind: embed`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Sibling folders under `html-css/html-apis/`, prefixed `web-components-`, per **Where a subject's areas of focus go inside a group** above
+  - Custom elements and their lifecycle, the shadow root and its slots, and what styling crosses the boundary. The three areas of focus are the three halves a reader meets separately
+- [ ] Add the **Workers and Channels** subject to **HTML APIs**, `kind: embed`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Sibling folders under `html-css/html-apis/`, prefixed `workers-`, per **Where a subject's areas of focus go inside a group** above
+  - A dedicated worker and `postMessage`, `structuredClone` and what it refuses, and `BroadcastChannel` between two of the page's own frames. A worker needs its own file, so the entry stays `demo/index.html` and the worker is built from a blob URL inside it
 - [ ] Add the **HTML/CSS Draw SVG** cheatsheet at `html-css/draw-svg/`, `kind: embed`
   - Create `4` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
@@ -1196,6 +1259,22 @@ the other twenty-eight sheets, so neither can be edited in place.
   pair of assets and a composition that names which pair it draws, which is
   work to queue once the decision is made; keeping the pair means the shift is
   accepted and this item closes
+
+### A Composition's Own Figures, Against the Record They Derive From
+
+A composition is a design language record, so every figure in it is either the
+artwork's own or derived from a figure of its own. This header holds the places
+where one was carried over instead, which is a different fault from a figure
+being wrong: the figure reads as the record's and nothing composes differently
+for it until something starts reading it.
+
+**Intent**: keep each composition's record internally consistent, so a figure
+read out of one is a figure that composition actually draws.
+
+The one item this header held was queued into `## Current` on 2026.12.22, the day
+it was found: the ninth and the eleventh compositions carry a `followLine` ink
+top taken from the recorded run rather than derived from their own cap. Nothing
+is outstanding here until a second carry-over is found.
 
 ### Rendering and Conversion
 
@@ -3227,5 +3306,13 @@ the same day.
   - **Issue**: The fourth and the eleventh compositions now set the sheet's own subtitle at a 119 px cap against the lead-in's 112, and a reader still cannot tell the two apart. Read off the raster at 1:1: on `javascript/master` the subtitle is 165.508 px with ink at y 746..899 and the lead-in 155.772 px at y 932..1078; on `javascript/elements/creating-and-inserting`, 165.508 px at y 796..938 against 155.772 px at y 982..1128. Both runs are one family, one weight and one ink on both sheets, so the only thing that moved is 7 px of 112 - **6.25%**, which is 1.75 px in the page's own 900 px box, 0.58 px three to a row of it, and 0.25 px on an Instagram thumbnail at a 390 px phone. Placed directly above the pre-change render of the same sheet the step is just visible; on a sheet met on its own it is not, and three to a row before and after are indistinguishable. Against `javascript/dom/events-and-listeners`, which did not move, the pair reads no differently at all. What separates the two runs on every sheet, moved and unmoved alike, is position - the subtitle is centred and the lead-in starts at a fixed left, so the lead-in's first glyph sits 217 px (eleventh), 175 px (fourth) or 317 px (control) left of the subtitle's - and this change did not touch it. The band's foot is not the problem: the lead-in's descender clears the code band by 25 px and 23 px against the control's 40 px, which is about two and a half of its own stroke widths of air, even across the measure and touching nothing. All eight sheets in the two compositions draw the step, so `displayCap` shrank none of them
   - **Goal**: Resolve to [subtitle-step-below-threshold.prompt.md](.claude/prompts/subtitle-step-below-threshold.prompt.md)
   - From: UI/UX Override - the chart and its control at the phone width
+- [x] Add the **Google Maps APIs** cheatsheet at `html-css/html-apis/google-maps-apis/`, `kind: embed`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - The demo must not ship an API key. Show the call shapes and let a reader supply their own
+  - From: New Cheatsheets `->` HTML/CSS
+- [x] Propose 4 new API cheatsheet ideas and queue one item per accepted idea
+  - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
+  - From: New Cheatsheets `->` HTML/CSS
 
 </details>
