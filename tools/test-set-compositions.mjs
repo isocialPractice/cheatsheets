@@ -118,6 +118,7 @@ const SET_SIZE = {
   "javascript-async": 7,
   "javascript-classes": 8,
   "javascript-master": 1,
+  "html-css-maps": 3,
 };
 
 /**
@@ -260,6 +261,32 @@ const TREATMENT = {
     // And it is the one scale here drawn at three caps rather than four, which
     // is what a tie between two of the three display runs leaves.
     assert.equal(new Set(Object.values(scale).map((role) => role.cap)).size, 3, "the scale draws three caps");
+  },
+  "html-css-maps": (scale) => {
+    assert.equal(
+      scale.masthead.cap,
+      scale.leadIn.cap,
+      "the wordmark is set at the lead-in's own cap, which takes it out of the display scale"
+    );
+    assert.ok(scale.title.cap > scale.followLine.cap, "the title leads the scale");
+    assert.ok(
+      scale.followLine.cap > scale.masthead.cap,
+      "and the follow line is second, which leaves the wordmark last of the three"
+    );
+    // The tie is the treatment, so the case is not finished until it is the
+    // only one. Three compositions level two display runs with each other and
+    // this is the first to level one with the body, so a second that did would
+    // make this one's claim false while every figure in its table stayed right.
+    for (const other of COMPOSED.filter((id) => id !== "html-css-maps")) {
+      const theirs = compositionNamed(other).theme.scale;
+      for (const role of ["masthead", "title", "followLine"]) {
+        assert.notEqual(
+          theirs[role].cap,
+          theirs.leadIn.cap,
+          `${other} sets its ${role} at the lead-in's cap too, so the tie is no longer this set's`
+        );
+      }
+    }
   },
   "markdown-writing": (scale) => {
     assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the scale");
@@ -1102,6 +1129,7 @@ const ORDINALS = [
   "ninth",
   "tenth",
   "eleventh",
+  "twelfth",
 ];
 
 /**
@@ -1159,7 +1187,7 @@ test("the record's row counts are the counts the sets' own documents hold", () =
   const ownCount = /(\d+) rows? each\b|every one of the [a-z]+ is (\d+) rows?\b/g;
   // Another set named by the order it was drawn in, with its count: `the third
   // set's run 25 to 26 and the fourth's 24`.
-  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
+  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
   const wrong = [];
   const stated = new Set();
   let compared = 0;
@@ -1273,19 +1301,27 @@ test("every JavaScript set and every set since alternates its rail in catalog or
   // set is the one set that keeps the left throughout: it was drawn before the
   // rail could move and is not a JavaScript set. Every other set alternates,
   // the `markdown` category's first among them.
+  //
+  // **The exemption is that set and not its category**, which it was until
+  // 2026.12.22. `html-css-maps` is an `html-css` set drawn long after the rail
+  // could move, so reading the category out of this case exempted it from the
+  // alternation and, worse, left its id in the list below with no sheets under
+  // it - a set read for its turns and never given any. The recorded set is the
+  // twenty-eight sheets that name no composition at all, which is exactly what
+  // the condition now asks.
   const sets = new Map();
   const elsewhere = [];
   for (const sheet of manifest.categories.flatMap((category) => category.cheatsheets)) {
     const [category, group] = sheet.path.split("/");
     const doc = JSON.parse(readFileSync(join(root, ...sheet.path.split("/"), "sheet.json"), "utf8"));
-    if (category === "html-css") {
+    if (category === "html-css" && sheet.composition === undefined) {
       if (Object.hasOwn(doc, "rail")) elsewhere.push(sheet.path);
       continue;
     }
     const set = sheet.composition ?? `javascript-${group}`;
     (sets.get(set) ?? sets.set(set, []).get(set)).push({ path: sheet.path, rail: doc.rail });
   }
-  assert.deepEqual(elsewhere, [], "an html-css sheet names a rail side, and that set keeps the left");
+  assert.deepEqual(elsewhere, [], "an html-css sheet of the recorded set names a rail side, and that set keeps the left");
   assert.deepEqual(
     [...sets.keys()].sort(),
     SET_COMPOSITION_IDS.filter((id) => id !== "html-css").sort(),
@@ -1303,5 +1339,9 @@ test("every JavaScript set and every set since alternates its rail in catalog or
     });
   }
   assert.deepEqual(wrong, []);
-  assert.equal(right, 29, "27 of the 60 JavaScript sheets and 2 of the 4 markdown sheets draw their rail on the right");
+  assert.equal(
+    right,
+    30,
+    "27 of the 60 JavaScript sheets, 2 of the 4 markdown sheets and 1 of the 3 html-css-maps sheets draw their rail on the right"
+  );
 });

@@ -1,0 +1,32 @@
+{
+  "title": "Google Maps Embed",
+  "subtitle": "One iframe, and the key it takes",
+  "kind": "embed",
+  "language": "html",
+  "seed": "google-maps-embed",
+  "composition": "html-css-maps",
+  "code": [
+    { "text": "<!-- The Embed API is one iframe: no script and no library -->", "role": "comment" },
+    { "text": "<section>", "role": "keyword" },
+    { "text": "  <iframe width=\"600\" height=\"450\" style=\"border:0\"", "role": "identifier" },
+    { "text": "    loading=\"lazy\"", "role": "string" },
+    { "text": "    allowfullscreen", "role": "string" },
+    { "text": "    referrerpolicy=\"no-referrer-when-downgrade\"", "role": "string" },
+    { "text": "    title=\"A map of Acme Corp, Springfield\"", "role": "string" },
+    { "text": "    src=\"https://www.google.com/maps/embed/v1/place?key=KEY&q=Acme\">", "role": "string" },
+    { "text": "  </iframe>", "role": "keyword" },
+    { "text": "" },
+    { "text": "  <!-- Offer the same place as a link for anyone the frame fails -->", "role": "comment" },
+    { "text": "  <p>", "role": "keyword" },
+    { "text": "    <a href=\"https://maps.google.com/?q=Acme+Corp,Springfield\">", "role": "identifier" },
+    { "text": "      Open Acme Corp in Google Maps" },
+    { "text": "    </a>", "role": "keyword" },
+    { "text": "  </p>", "role": "keyword" },
+    { "text": "</section>", "role": "keyword" },
+    { "text": "" },
+    { "text": "<!-- The mode is the last path segment, and it sets the query: -->", "role": "comment" },
+    { "text": "<!-- place takes q, view takes center, directions takes origin -->", "role": "comment" },
+    { "text": "<!-- KEY is yours: restrict it to your own domain, keep it out -->", "role": "comment" },
+    { "text": "<!-- of the repository, and note the link above needs none. -->", "role": "comment" }
+  ]
+}

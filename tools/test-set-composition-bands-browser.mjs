@@ -154,6 +154,8 @@ const ACCENT_DRIFT = 2.3;
  * | `javascript-versions` | 0 | flush |
  * | `javascript-async` | 12 px | a quarter |
  * | `javascript-classes` | 48 px | a whole step |
+ * | `javascript-master` | 24 px | a half |
+ * | `html-css-maps` | 24 px | a half |
  *
  * The first two rows are the recorded head, which no document names: `SETS` is
  * built from the sheets that name a composition, so the eleven array sheets and
@@ -196,6 +198,7 @@ const CLEARANCE = {
   "javascript-async": 12,
   "javascript-classes": 48,
   "javascript-master": 24,
+  "html-css-maps": 24,
 };
 
 /** The paper a whole drawn row survives at, per width the page draws a sheet. */

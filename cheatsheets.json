@@ -1080,6 +1080,51 @@
           "height": 3600,
           "seed": "clipboard-and-dialog",
           "order": 5
+        },
+        {
+          "id": "html-css/html-apis/google-maps-embed",
+          "path": "html-css/html-apis/google-maps-embed",
+          "title": "Google Maps Embed",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/google-maps-embed/demo/index.html",
+          "demoEntry": "html-css/html-apis/google-maps-embed/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "google-maps-embed",
+          "composition": "html-css-maps",
+          "order": 6
+        },
+        {
+          "id": "html-css/html-apis/google-maps-markers",
+          "path": "html-css/html-apis/google-maps-markers",
+          "title": "Google Maps Markers",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/google-maps-markers/demo/index.html",
+          "demoEntry": "html-css/html-apis/google-maps-markers/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "google-maps-markers",
+          "composition": "html-css-maps",
+          "order": 7
+        },
+        {
+          "id": "html-css/html-apis/google-maps-geocoding",
+          "path": "html-css/html-apis/google-maps-geocoding",
+          "title": "Google Maps Geocoding",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/google-maps-geocoding/demo/index.html",
+          "demoEntry": "html-css/html-apis/google-maps-geocoding/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "google-maps-geocoding",
+          "composition": "html-css-maps",
+          "order": 8
         }
       ]
     },

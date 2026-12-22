@@ -105,7 +105,10 @@ catalog lists them, the first sheet leaves <code>rail</code> out and draws on
 the left, the second carries <code>"rail": "right"</code>, and so on. The side is
 the sheet's own, in its own <code>sheet.json</code>, so a sheet added to a set
 takes the next turn, and <code>tools/test-set-compositions.mjs</code> fails one
-whose side is not its turn.</p>
+whose side is not its turn. The one set that keeps the left throughout is the
+recorded <code>html-css</code> set, which was drawn before the rail could move
+and is the sheets that name no composition at all - a later
+<code>html-css</code> set alternates like any other.</p>
 
 <p><strong>Two checks hold a set, because a correct record is not a correct
 sheet.</strong> The one above reads the record against

@@ -620,7 +620,8 @@ has a consequence a contributor meets:
   `javascript-elements`, 19 to 26 for
   `javascript-statements` and for `javascript-async`, 20 to 28 for
   `javascript-dom` and for `javascript-versions`, 19 to 25 for
-  `javascript-classes`, and 13 to 17 for `markdown-writing`, whose panel shape
+  `javascript-classes`, 19 to 26 for `html-css-maps`, and 13 to 17 for
+  `markdown-writing`, whose panel shape
   C shortens - rather than to
   whatever length the example came out at. **Each set has its own window and
   the window is its top padding's doing**: the two bounds are where the fill
@@ -638,8 +639,10 @@ has a consequence a contributor meets:
   which leaves the title last, `javascript-async` with the title and the
   wordmark level at one cap, `javascript-classes` with the follow line over
   the title, which leaves the wordmark last and is the sixth and final ordering
-  of the three, and `javascript-master` with the title and the follow line level
-  at one cap, which is the third and last of the ties - and the two checks below
+  of the three, `javascript-master` with the title and the follow line level
+  at one cap, which is the third and last of the ties, and `html-css-maps` with
+  the title over a follow line and the wordmark taken out of the display scale
+  altogether, level with the body - and the two checks below
   read the ordering off the set's own scale rather than holding every set to
   one. `tools/test-set-compositions.mjs` carries a `TREATMENT` entry per
   composed set naming the claim its factors are chosen to make, and a new set

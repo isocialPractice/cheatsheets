@@ -210,6 +210,14 @@ test("the examples are offered in the order they are taught", () => {
       "Element Observers",
       "URL and Query Strings",
       "Clipboard and Dialogs",
+      // Then the group's fourth subject, 2026.12.22, whose three areas of focus
+      // are siblings inside the group rather than a group of their own: the
+      // path rule stops at three levels, so `html-apis/google-maps-apis/` could
+      // hold no folders. They are the first `html-css` sheets drawn in a set
+      // composition of this category's own.
+      "Google Maps Embed",
+      "Google Maps Markers",
+      "Google Maps Geocoding",
     ],
     // The third category, 2026.12.02, and its first set: from a heading to
     // the settings above a file's first line.

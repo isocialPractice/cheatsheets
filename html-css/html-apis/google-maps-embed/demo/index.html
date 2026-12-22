@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Maps Embed</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ label { display: block; margin-bottom: 0.25rem; }
+ input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 0.875rem/1.4 ui-monospace, monospace;
+ }
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Google Maps Embed</h1>
+<p>
+ Nothing here loads a map. The page builds the addresses an Embed API iframe
+ would be given, so you can read the call shape and paste it into your own page
+ with your own key.
+</p>
+<label for="key">Your API key, which this page never stores or sends</label>
+<input id="key" value="" placeholder="paste a key, or leave it empty to see the refusal">
+<label for="place">A place</label>
+<input id="place" value="Acme Corp, Springfield">
+<div class="row">
+ <button id="place-url">Build the place address</button>
+ <button id="directions">Build a directions address</button>
+ <button id="markup">Show the iframe</button>
+ <button id="plain">A link that needs no key</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const key = document.querySelector("#key");
+ const place = document.querySelector("#place");
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * The span is built and filled with `textContent` rather than interpolated
+  * into markup: the key and the place both arrive from a field, so
+  * `insertAdjacentHTML` would parse whatever markup one of them carried.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /**
+  * The key as the field holds it, or `null` once the panel has said why not.
+  *
+  * The Embed API answers a keyless request with a grey tile rather than an
+  * error, which is the failure worth showing: there is nothing to catch, so
+  * the check has to happen before the address is built.
+  */
+ function readKey() {
+  const value = key.value.trim();
+  if (value === "") {
+   warn("no key: the Embed API draws a grey tile and logs nothing");
+   return null;
+  }
+  return value;
+ }
+
+ /** An Embed API address for one mode, with the query that mode takes. */
+ function embedUrl(mode, params, apiKey) {
+  const url = new URL(`https://www.google.com/maps/embed/v1/${mode}`);
+  // `URLSearchParams` encodes the comma and the spaces in a place name. A
+  // query joined by hand is where an address with a comma in it breaks.
+  for (const [name, value] of Object.entries(params)) url.searchParams.set(name, value);
+  url.searchParams.set("key", apiKey);
+  return url.href;
+ }
+
+ document.querySelector("#place-url").addEventListener("click", () => {
+  log.textContent = "";
+  const apiKey = readKey();
+  if (apiKey === null) return;
+  report(`mode: place`);
+  report(embedUrl("place", { q: place.value }, apiKey));
+  report("q takes a name, an address or a place id prefixed place_id:");
+ });
+
+ document.querySelector("#directions").addEventListener("click", () => {
+  log.textContent = "";
+  const apiKey = readKey();
+  if (apiKey === null) return;
+  report(`mode: directions`);
+  report(embedUrl("directions", { origin: place.value, destination: "Contoso, Springfield" }, apiKey));
+  report("origin and destination are required; mode and avoid are not");
+ });
+
+ document.querySelector("#markup").addEventListener("click", () => {
+  log.textContent = "";
+  report("<iframe");
+  for (const attribute of [
+   'width="600"',
+   'height="450"',
+   'style="border:0"',
+   'loading="lazy"',
+   "allowfullscreen",
+   'referrerpolicy="no-referrer-when-downgrade"',
+   `title="A map of ${place.value}"`,
+   'src="...the address above..."',
+  ]) {
+   report(`  ${attribute}`);
+  }
+  report("></iframe>");
+ });
+
+ document.querySelector("#plain").addEventListener("click", () => {
+  log.textContent = "";
+  // The consumer site takes a bare `q` and no key at all, which is the
+  // fallback to offer anyone the frame fails for.
+  const url = new URL("https://maps.google.com/");
+  url.searchParams.set("q", place.value);
+  report(url.href);
+  report("no key, no quota, and it opens in the reader's own Maps");
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>
