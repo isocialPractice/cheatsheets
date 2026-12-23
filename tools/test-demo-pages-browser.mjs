@@ -12,7 +12,7 @@
 //
 // ## What a demo is held to
 //
-// Ten claims, none of them about a particular demo, so the next sheet to carry
+// Eleven claims, none of them about a particular demo, so the next sheet to carry
 // one is covered by writing its folder rather than by editing this file - and
 // of any kind, since 2026.12.19, because the catalog records a demo apart from
 // the kind and this file reads it there:
@@ -61,6 +61,18 @@
 //   two without holding either to what it says. So the excuse the claim above
 //   grants a width the layout did not take is granted only where the line
 //   making it is drawn in the amber. See **The narration walk** at the foot of
+//   this file.
+// - **A press shows what it wrote, or the panel says it does not.** The fourth
+//   claim above is about the document in its frame; this one is about the log
+//   panel inside the document, which four of the twenty demos cap and which
+//   scrolls once a press writes past the cap. Where a press does, the panel
+//   has to draw a cue of its own, because the engine's cannot be relied on:
+//   headed desktop Chromium draws a 15px classic scrollbar, while headless
+//   Chromium and every phone engine draw an overlay one, measured at a 0px
+//   gutter. **Show the iframe** in **Google Maps Embed** was ten lines in a box
+//   drawn to hold six and a half on 2026.12.22, with `src` - the attribute that
+//   sheet is about - among the four below the fold, and every claim above it
+//   was green. See **What a press leaves behind the scroll** at the foot of
 //   this file.
 // - **A gesture an observer needs is driven.** A container a reader can scroll
 //   is stepped and an element a reader can resize is dragged, on a freshly
@@ -849,7 +861,7 @@ for (const demo of demos) {
 //   reads `1 child element` and is right, so one press at any width passes it.
 //
 // So this walks the same controls twice at each of {@link FRAME_BOXES} and
-// holds each press to three claims a test can check without being told anything
+// holds each press to six claims a test can check without being told anything
 // about a particular demo:
 //
 // - **A width a line says landed is a width something measures**, within half a
@@ -880,6 +892,12 @@ for (const demo of demos) {
 //   cannot reach every state a demo has, because {@link press} empties the panel
 //   before each of them: the filling pass at the foot of this walk presses again
 //   with the panel left as it stood, which is what reaches a panel at its cap.
+// - **A press shows what it wrote, or the panel says it does not.** The claim
+//   above holds the document to its frame; this one holds the panel to the box
+//   it is drawn in, which on a capped panel is the smaller of the two. Where a
+//   press writes more than the panel shows, the panel draws its own cue that
+//   there is more behind the scroll. See **What a press leaves behind the
+//   scroll** below for why the engine's scrollbar is not read as one.
 //
 // **Why the count is read across two presses rather than off the document.**
 // `and holds 2 child element` reports the count the document holds - two - so
@@ -932,6 +950,48 @@ const WATCH_OWN_LINES = () => {
   );
 };
 
+// **What a press leaves behind the scroll, and why the engine cannot say.** A
+// log panel that a control appends to needs a height of its own or the demo is
+// one a reader pushes past its frame by pressing a button twice - which is what
+// the filling pass below is for, and what the four capped panels in the catalog
+// are capped for. The cap has a cost the pass never reads: a press that writes
+// more lines than the box shows puts the end of its own answer behind a scroll,
+// and the end of an answer is the line that answers the control.
+//
+// Three Google Maps demos landed on 2026.12.22 in exactly that state. **Show
+// the iframe** listed an `iframe` one attribute to a line, ten lines into a box
+// drawn to hold six and a half, so `referrerpolicy`, `title`, `src` and the
+// closing tag sat below the fold at every width - `src` being the attribute the
+// sheet is about. At the narrow box three more presses lost their closing line
+// apiece, in each case the one that answers the control. Every claim in this
+// file was green: the presses wrote lines, in the right tones, claiming no
+// width the document did not take, and the document fitted its frame with room
+// to spare at both boxes. Nothing here had ever asked whether the panel it had
+// just read was showing what it had just read.
+//
+// **The engine's scrollbar is not read as the cue, because it is not one
+// everywhere.** Headed desktop Chromium draws a 15px classic scrollbar, which
+// is why this went unseen by eye; headless Chromium and every phone engine draw
+// an overlay scrollbar, measured at a 0px gutter on all four panels. At the
+// phone width the only signal left is whatever sliver of the next line happens
+// to show, and where that line opens with indentation - the embed's
+// `  title="..."` does - nothing shows at all. `scrollbar-gutter: stable` does
+// not answer it either: it reserves blank space rather than drawing anything,
+// and the specification gives it no effect on an overlay scrollbar at all.
+//
+// So the cue has to be the document's own, and what is read is the computed
+// `background-attachment`. A layer that scrolls with the content and a layer
+// pinned to the box is the pair that makes a cue conditional - the first covers
+// the second at the end it has reached, so a band is drawn at exactly the edge
+// that still has something past it. Either layer without the other is a border
+// or nothing, which is why both are asked for rather than a count of layers.
+// Read off the computed style and not off a screenshot: what is under test is
+// that the page draws a cue at all, and a pixel comparison would turn a palette
+// the page is free to send over the channel into a failure here.
+//
+// **It holds the stronger claim too.** A demo whose presses all fit the panel
+// never reaches the condition, which is the better state and needs no cue; the
+// four that cap are the ones that have to say so.
 /**
  * What a press claimed, how it was drawn, and what the document behind it holds.
  *
@@ -970,6 +1030,11 @@ const READ_CLAIMS = () => {
     // What the control wrote for itself, recorded by WATCH_OWN_LINES at the end
     // of its own click. Null until a click has been seen.
     own: window.__ownLines,
+    // The panel against the box it is drawn in. The cue it draws where the two
+    // disagree is read once per box by {@link READ_CUE}, being a standing
+    // property of the demo's stylesheet rather than something a press moves.
+    logScroll: log ? log.scrollHeight : 0,
+    logClient: log ? log.clientHeight : 0,
     fits: {
       scroll: root.scrollHeight,
       client: root.clientHeight,
@@ -1093,6 +1158,31 @@ const READ_FILL = () => {
       }))
       .sort((a, b) => b.bottom - a.bottom)[0],
     dialog: Boolean(document.querySelector("dialog[open]")),
+  };
+};
+
+/**
+ * Whether the log panel draws a cue of its own for what is behind the scroll.
+ *
+ * Read once per box rather than per press: it is a standing property of the
+ * demo's stylesheet, and nothing a press does moves it. See **What a press
+ * leaves behind the scroll** above for the pair this looks for and for why the
+ * engine's own scrollbar is not read as a cue at all.
+ */
+const READ_CUE = () => {
+  const log = document.querySelector("#log");
+  if (!log) return null;
+  const style = getComputedStyle(log);
+  const layers = style.backgroundAttachment.split(",").map((one) => one.trim());
+  return {
+    attachment: style.backgroundAttachment,
+    // A layer that scrolls with the content, covering one pinned to the box.
+    // Either without the other is a border or nothing.
+    advertised: layers.includes("local") && layers.some((one) => one !== "local"),
+    // What the engine itself leaves, which is 0 on every phone and on this
+    // headless run, and is reported so a failure says why it was not enough.
+    gutter: log.offsetWidth - log.clientWidth - (parseFloat(style.borderLeftWidth) || 0) -
+      (parseFloat(style.borderRightWidth) || 0),
   };
 };
 
@@ -1549,6 +1639,17 @@ for (const demo of demos) {
       // The tallest the document reaches at this box, across both passes
       // below, which is the figure the diagnostic reports.
       let reached = 0;
+      // The press that left the most of its own answer behind the panel's
+      // scroll at this box, across both passes, and the cue the demo draws for
+      // it. One reading rather than one per press: every press of a demo meets
+      // the same stylesheet, so a panel with no cue would otherwise report the
+      // same fault once per press that reached it.
+      const cue = await frame.evaluate(READ_CUE);
+      let clipped = null;
+      const clips = (who, reading) => {
+        const over = reading.logScroll - reading.logClient;
+        if (over > 0 && (!clipped || over > clipped.over)) clipped = { who, over, ...reading };
+      };
 
       for (const control of controls) {
         const id = (await control.getAttribute("id")) ?? (await control.textContent());
@@ -1584,6 +1685,11 @@ for (const demo of demos) {
                 `something queued answered over the control that was pressed`
             );
           }
+
+          // --- A press shows what it wrote, or the panel says it does not.
+          // Recorded here and asserted once below, after the filling pass has
+          // had its turn at the same panel.
+          clips(`${id} press ${round}`, claims);
 
           // --- Nothing scrolls inside the box the page gives the frame.
           const fits = claims.fits;
@@ -1706,6 +1812,7 @@ for (const demo of demos) {
         for (let round = 1; round <= FILL_PRESSES; round += 1) {
           const now = await pressAgain(filled, control);
           reached = Math.max(reached, now.content);
+          clips(`${id} pressed ${round} time(s) with the panel left as it stood`, now);
           if (now.scroll > now.client && (!worst || now.scroll > worst.scroll)) {
             worst = { ...now, round };
           }
@@ -1733,6 +1840,28 @@ for (const demo of demos) {
               `of the demo`
           );
         }
+      }
+
+      // --- A press shows what it wrote, or the panel says it does not. Both
+      // passes above have now had their turn at the panel, so this is the
+      // worst any press at this box left behind its scroll. See **What a press
+      // leaves behind the scroll** above for why the engine's own scrollbar is
+      // not read as the cue, and for the three demos this was written from.
+      if (clipped && !cue?.advertised) {
+        contradictions.push(
+          `${at}: ${clipped.who} wrote ${clipped.logScroll}px into a panel drawn ` +
+            `${clipped.logClient}px, so ${clipped.over}px of its own answer is behind the ` +
+            `scroll, and the panel draws no cue of it - background-attachment is ` +
+            `"${cue?.attachment ?? "unread"}", which is not a layer scrolling with the ` +
+            `content over one pinned to the box, and the engine leaves a ` +
+            `${cue?.gutter ?? 0}px gutter here as it does on every phone`
+        );
+      }
+      if (clipped) {
+        t.diagnostic(
+          `${demo.id} ${name}: ${clipped.who} leaves ${clipped.over}px behind the panel's ` +
+            `scroll, cued by "${cue?.attachment ?? "unread"}"`
+        );
       }
 
       // --- The gesture pass: the two observers no press reaches. See **The

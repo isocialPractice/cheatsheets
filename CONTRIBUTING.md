@@ -852,9 +852,36 @@ same reason when they were first written, by their opening paragraph, which is
 the one part of a demo that costs lines at 286px and teaches nothing a control
 cannot.
 
+**A cap that bounds a panel has a cost, and the panel pays it in the cue.** The
+bound above is what keeps a demo inside its frame, and it buys that by putting
+whatever a press writes past the cap behind a scroll - which, on a press, is the
+end of the answer and so the line that answers the control. Four of the twenty
+demos cap their log panel: the three Google Maps demos and **Element
+Observers**. Where one does, the panel has to draw its own cue that there is
+more below, because the engine's cannot be relied on to: headed desktop Chromium
+draws a 15px classic scrollbar, while headless Chromium and every phone engine
+draw an overlay one, measured at a 0px gutter on all four. `scrollbar-gutter:
+stable` is not the answer either - it reserves blank space rather than drawing
+anything, and the specification gives it no effect on an overlay scrollbar at
+all. What the four carry instead is the standing scroll shadow in four
+background layers: two covers in the ground colour attached `local`, so they
+scroll with the content, over two bands pinned to the box, so a band is drawn at
+exactly the edge that still has something past it. **Show the iframe** in
+**Google Maps Embed** was the case a cue alone did not answer - ten lines in a
+box drawn to hold six and a half, with `src`, the attribute that sheet is about,
+among the four below the fold - and its listing is now folded the way a reader
+pastes it, five lines that fit the box at the wide width. Measured on
+2026.12.23: nothing is left behind the scroll at the wide box on any demo, and
+at 286px four presses across the three maps demos still are, cued.
+
 `node --test tools/test-demo-pages-browser.mjs` holds every press at both widths
 to leaving the document no taller than the frame, so the next demo that outgrows
-one says so rather than waiting to be measured by hand. The boxes it frames at
+one says so rather than waiting to be measured by hand. It holds the panel to
+the same reading since 2026.12.23: a press that leaves part of its own answer
+behind the panel's scroll is a failure unless the panel advertises it, read off
+the computed `background-attachment` rather than off a screenshot, and the
+figure is reported as a diagnostic per demo and per box beside the slack. The
+boxes it frames at
 carry no border, so it reads 736 by 672 and 288 by 832 - two pixels more than
 the page gives each way; the diagnostic it reports takes those two pixels back
 off, so its figure is the one the table above records.

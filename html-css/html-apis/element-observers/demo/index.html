@@ -52,6 +52,28 @@
   border: 1px solid var(--edge);
   border-radius: 6px;
   overflow: auto;
+  /* What says there is more behind the scroll, drawn by the document rather
+     than left to the engine. A capped panel scrolls once a press writes past
+     it, and the engines a reader meets do not agree on saying so: headed
+     desktop Chromium draws a 15px classic scrollbar, while headless Chromium
+     and every phone engine draw an overlay one, measured at a 0px gutter - so
+     the end of an answer goes behind the fold with nothing on screen to say it
+     is there, and where the next line opens with indentation not even a sliver
+     of it shows. The four layers are the standing scroll shadow: two covers in
+     the ground colour that scroll with the content, and two bands pinned to the
+     box behind them, so a band is drawn at exactly the edge that still has
+     something past it and at neither edge that does not. `local` on the covers
+     is what makes it conditional - pinned, they would hide both bands at every
+     scroll position, and the cue would be a border. A band is a line high and
+     in the border's own colour: shorter and it reads as the 1px border it sits
+     against, and drawn in the ink or the accent it washes out the line it sits
+     over. */
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
   white-space: pre-wrap;
   font: 0.875rem/1.6 ui-monospace, monospace;
  }
