@@ -48,14 +48,36 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ### Create and Deploy GitHub Pages Override
 
-### UI/UX Override - the three maps demos on the page
+### UI/UX Override - the scroll cue the four capped panels draw
 
 #### Found Issues
 
-- [ ] A capped log panel hides the end of what a press wrote, and says nothing about it
-  - **Issue**: The three Google Maps demos are the first since `element-observers` to cap the log panel - `max-height: 9rem` on the embed and the geocoding, `10rem` on the markers, where the other sixteen demos in the catalog let it grow - and the cap takes the last lines off a press without drawing a cue. Read inside the page's own frame on 2026.12.22. **The embed's `Show the iframe` is the case the width does not explain**: at the wide layout the frame is 1292 by 672, the panel is 1240px across, nothing wraps, and the listing is ten lines in a box that holds six and a half - so `referrerpolicy`, `title`, `src="...the address above..."` and `></iframe>` sit below the fold, 80px of 248px, while roughly 150px of frame is empty directly beneath the panel. The control is named for showing the tag and `src` is the attribute the sheet is about. At 390x844, where the frame is 358 by 832, the same press hides 125px of 293px and three more presses lose their closing line: **Load the libraries** hides "the key is in the page's own bootstrap script, not in any call", **Show the request** hides "a server holding the key keeps it out of the page altogether", and **What a refusal looks like** hides "the library rejects on the last two, so one catch covers both" - in each case the line that answers the control. Nothing is lost: `overflow: auto` scrolls and a wheel reaches every hidden pixel. What is missing is the cue - headed desktop Chromium draws a 15px classic scrollbar, but headless and every phone engine draw overlay scrollbars, measured at a 0px gutter, so at the phone width the only signal is whatever sliver of the next line shows, and where that line begins with indentation, as the embed's does, nothing shows at all. Both documents fit their box with room to spare, 27px narrow and 39px wide, so the frame is not what is short
-  - **Goal**: Resolve to [capped-log-panel-hides-its-answer.prompt.md](.claude/prompts/capped-log-panel-hides-its-answer.prompt.md)
-  - From: UI/UX Override - the three maps demos on the page
+- [ ] Hold the scroll cue's four layers to what they are drawn in, not only to
+  which of them scrolls
+  - **Issue**: `tools/test-demo-pages-browser.mjs` reads the cue off
+    `background-attachment` alone, and `advertised` is true for any value
+    carrying `local` beside one other. Three ways of losing the drawn band keep
+    that value intact: a band written in `var(--ground)` instead of `var(--edge)`
+    paints nothing a reader can see, a band whose size falls to the border's own
+    `1px` reads as the border it sits against, and the covers listed after the
+    bands rather than before them pins a band at both edges at every scroll
+    position, which is the state the stylesheet's own comment warns of. The file
+    says a pixel comparison was left out so a palette change could not fail the
+    suite, and that reason holds - none of the three needs one
+  - **Goal**: assert the recipe off the computed style instead, which is
+    palette-independent: the two `local` layers resolve to the panel's own
+    `background-color`, the two pinned layers to its `border-top-color`, the
+    pinned layers are listed after the local ones in `background-image`, each
+    pinned layer's `background-size` height is greater than `border-top-width`,
+    and the contrast between `border-top-color` and `background-color` clears
+    the 3:1 floor `tools/test-contrast.mjs` already holds a non-text mark to.
+    Verified by hand on 2026.12.23 against the rendered pixels of all four
+    panels, in `index.html`'s own frame at both widths: the bands measured 12 to
+    13px at 5.3:1 on the twelfth composition's oxblood and 9.8:1 on
+    `element-observers`, drawn at exactly the edge with content past it and at
+    neither edge without, so the computed-style recipe above is what those
+    pixels came from
+  - From: UI/UX Override - the scroll cue the four capped panels draw
 
 ## GitHub Pages Deployment
 
@@ -3314,5 +3336,9 @@ the same day.
 - [x] Propose 4 new API cheatsheet ideas and queue one item per accepted idea
   - Graphic: each accepted idea carries its own `sheet.json`, composed through the API
   - From: New Cheatsheets `->` HTML/CSS
+- [x] A capped log panel hides the end of what a press wrote, and says nothing about it
+  - **Issue**: The three Google Maps demos are the first since `element-observers` to cap the log panel - `max-height: 9rem` on the embed and the geocoding, `10rem` on the markers, where the other sixteen demos in the catalog let it grow - and the cap takes the last lines off a press without drawing a cue. Read inside the page's own frame on 2026.12.22. **The embed's `Show the iframe` is the case the width does not explain**: at the wide layout the frame is 1292 by 672, the panel is 1240px across, nothing wraps, and the listing is ten lines in a box that holds six and a half - so `referrerpolicy`, `title`, `src="...the address above..."` and `></iframe>` sit below the fold, 80px of 248px, while roughly 150px of frame is empty directly beneath the panel. The control is named for showing the tag and `src` is the attribute the sheet is about. At 390x844, where the frame is 358 by 832, the same press hides 125px of 293px and three more presses lose their closing line: **Load the libraries** hides "the key is in the page's own bootstrap script, not in any call", **Show the request** hides "a server holding the key keeps it out of the page altogether", and **What a refusal looks like** hides "the library rejects on the last two, so one catch covers both" - in each case the line that answers the control. Nothing is lost: `overflow: auto` scrolls and a wheel reaches every hidden pixel. What is missing is the cue - headed desktop Chromium draws a 15px classic scrollbar, but headless and every phone engine draw overlay scrollbars, measured at a 0px gutter, so at the phone width the only signal is whatever sliver of the next line shows, and where that line begins with indentation, as the embed's does, nothing shows at all. Both documents fit their box with room to spare, 27px narrow and 39px wide, so the frame is not what is short
+  - **Goal**: Resolve to [capped-log-panel-hides-its-answer.prompt.md](.claude/prompts/capped-log-panel-hides-its-answer.prompt.md)
+  - From: UI/UX Override - the three maps demos on the page
 
 </details>
