@@ -113,6 +113,10 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, extname, join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+// The site's own contrast floors, read rather than restated, so the band the
+// cue draws is held to the figure `tools/test-contrast.mjs` holds the page's
+// non-text marks to and nothing this file invented.
+import { CONTRAST } from "../api/cheatsheet/language.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(join(root, "cheatsheets.json"), "utf8"));
@@ -979,15 +983,38 @@ const WATCH_OWN_LINES = () => {
 // not answer it either: it reserves blank space rather than drawing anything,
 // and the specification gives it no effect on an overlay scrollbar at all.
 //
-// So the cue has to be the document's own, and what is read is the computed
-// `background-attachment`. A layer that scrolls with the content and a layer
-// pinned to the box is the pair that makes a cue conditional - the first covers
-// the second at the end it has reached, so a band is drawn at exactly the edge
-// that still has something past it. Either layer without the other is a border
-// or nothing, which is why both are asked for rather than a count of layers.
+// So the cue has to be the document's own, and what is read is the whole recipe
+// off the computed style: the layers, the colours each resolves to, their order,
+// the height each is drawn at and the contrast between the band and the ground.
+// A layer that scrolls with the content and a layer pinned to the box is the
+// pair that makes a cue conditional - the first covers the second at the end it
+// has reached, so a band is drawn at exactly the edge that still has something
+// past it. Either layer without the other is a border or nothing, which is why
+// both are asked for rather than a count of layers.
+//
+// **The pair is not the cue, which is what the first reading of this got
+// wrong.** Until 2026.12.23 the only thing read was `background-attachment`, and
+// `local` beside any one other value satisfied it. Three ways of losing the
+// drawn band leave that value untouched, and all three were reachable by an
+// ordinary edit to the stylesheet: a band written in the ground colour instead
+// of the border's paints nothing a reader can see; a band whose size falls to
+// the border's own `1px` reads as the border it sits against; and the covers
+// listed after the bands rather than before them pins a band at both edges at
+// every scroll position, which is the state the demos' own comment warns of.
+// So each half of the recipe is read as itself: a cover resolves to the panel's
+// `background-color`, a band to its `border-top-color`, the bands are listed
+// after the covers in `background-image`, each band is drawn taller than
+// `border-top-width`, and the band clears the 3:1 floor on the ground it is
+// drawn on - `CONTRAST.boundary`, which `tools/test-contrast.mjs` holds the
+// page's own non-text marks to.
+//
 // Read off the computed style and not off a screenshot: what is under test is
 // that the page draws a cue at all, and a pixel comparison would turn a palette
-// the page is free to send over the channel into a failure here.
+// the page is free to send over the channel into a failure here. That reason
+// holds against every claim above, because none of them names a colour - each
+// is one value the engine resolved against another, so the oxblood a twelfth
+// composition sends and the navy a demo opened in its own tab keeps are measured
+// the same way and neither is written down.
 //
 // **It holds the stronger claim too.** A demo whose presses all fit the panel
 // never reaches the condition, which is the better state and needs no cue; the
@@ -1162,29 +1189,209 @@ const READ_FILL = () => {
 };
 
 /**
- * Whether the log panel draws a cue of its own for what is behind the scroll.
+ * What the log panel draws behind its own scroll, read off the computed style.
  *
  * Read once per box rather than per press: it is a standing property of the
- * demo's stylesheet, and nothing a press does moves it. See **What a press
- * leaves behind the scroll** above for the pair this looks for and for why the
+ * demo's stylesheet, and nothing a press does moves it. A reader rather than a
+ * judge - every claim made of these numbers is {@link cueFaults}'s, on the Node
+ * side, where the suite's contrast floor already lives. See **What a press
+ * leaves behind the scroll** above for what the recipe is and for why the
  * engine's own scrollbar is not read as a cue at all.
  */
 const READ_CUE = () => {
   const log = document.querySelector("#log");
   if (!log) return null;
   const style = getComputedStyle(log);
-  const layers = style.backgroundAttachment.split(",").map((one) => one.trim());
+  // Split a layer list on its own commas and not on a gradient's. Every one of
+  // these values carries `rgb(2, 4, 51)` inside a `linear-gradient(...)`, so a
+  // plain `split(",")` tears one layer into four.
+  const layered = (value) => {
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    for (let at = 0; at < value.length; at += 1) {
+      const character = value[at];
+      if (character === "(") depth += 1;
+      else if (character === ")") depth -= 1;
+      else if (character === "," && depth === 0) {
+        parts.push(value.slice(start, at).trim());
+        start = at + 1;
+      }
+    }
+    parts.push(value.slice(start).trim());
+    return parts;
+  };
+  const images = layered(style.backgroundImage);
+  const attachments = layered(style.backgroundAttachment);
+  const sizes = layered(style.backgroundSize);
   return {
     attachment: style.backgroundAttachment,
-    // A layer that scrolls with the content, covering one pinned to the box.
-    // Either without the other is a border or nothing.
-    advertised: layers.includes("local") && layers.some((one) => one !== "local"),
+    // The panel's own ground and the box it is drawn in, which are what the two
+    // kinds of layer have to resolve to. Read from the element rather than from
+    // the custom properties, so the palette `index.html` sends a demo over the
+    // channel is measured as the engine resolved it.
+    ground: style.backgroundColor,
+    border: style.borderTopColor,
+    borderWidth: parseFloat(style.borderTopWidth) || 0,
+    // One entry per painted layer, in the order the stylesheet lists them -
+    // first paints on top, which is the whole of why the order is a claim. The
+    // shorthand's trailing colour is a fifth layer with no image of its own, so
+    // the layers that paint nothing are dropped here rather than counted. CSS
+    // repeats a short list over the long one, so each longhand is indexed
+    // cyclically rather than assumed to be as long as the images are.
+    layers: images
+      .map((image, at) => ({
+        image,
+        attachment: attachments[at % attachments.length],
+        size: sizes[at % sizes.length],
+      }))
+      .filter((layer) => layer.image !== "none"),
     // What the engine itself leaves, which is 0 on every phone and on this
     // headless run, and is reported so a failure says why it was not enough.
     gutter: log.offsetWidth - log.clientWidth - (parseFloat(style.borderLeftWidth) || 0) -
       (parseFloat(style.borderRightWidth) || 0),
   };
 };
+
+// WCAG 2.1 relative luminance and contrast ratio, from the definitions rather
+// than from a table, as `tools/test-contrast.mjs` measures a declared colour and
+// `tools/test-theme-rendering-browser.mjs` a rendered one. Here it measures the
+// band against the ground it is drawn on, which is the one figure in the recipe
+// below that a palette can move.
+function channel(eightBit) {
+  const c = eightBit / 255;
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance([r, g, b]) {
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(a, b) {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** The colour forms a computed value is ever written in, with the alpha last. */
+const PAINT = /\brgba?\(([^)]*)\)/g;
+
+/** `"rgb(2, 4, 51)"` as the three channels the engine resolved it to. */
+const rgb = (css) => (css.match(/[0-9.]+/g) ?? []).slice(0, 3).map(Number);
+
+/**
+ * The colours a computed gradient actually paints with, as `[r, g, b]` triples.
+ *
+ * Every stop whose alpha is zero is dropped, because `transparent` is the half
+ * of each of these gradients that does the fading and is not a colour the layer
+ * can be said to be drawn in. What is left is what a reader sees of that layer.
+ */
+function paints(image) {
+  return [...image.matchAll(PAINT)]
+    .map((match) => match[1].split(/[,/\s]+/).filter(Boolean).map(Number))
+    .filter((parts) => parts.length < 4 || parts[3] > 0)
+    .map((parts) => parts.slice(0, 3));
+}
+
+/** The height a layer is drawn at, or null where it is not a length in pixels. */
+function bandHeight(size) {
+  const height = size.trim().split(/\s+/)[1] ?? "auto";
+  return /^-?[0-9.]+px$/.test(height) ? parseFloat(height) : null;
+}
+
+/** Two resolved colours being the same colour, channel for channel. */
+const sameColor = (one, two) => one.length === two.length && one.every((c, at) => c === two[at]);
+
+/** A triple back in the form the computed style gave it, so a failure compares. */
+const asRgb = (channels) => `rgb(${channels.join(", ")})`;
+
+/**
+ * What is missing from the scroll shadow, as a list a failure can be read from.
+ *
+ * Empty means the panel draws the cue. Every entry is one half of the recipe
+ * **What a press leaves behind the scroll** describes, stated as what was read
+ * rather than as which assertion failed - the reader of this message is looking
+ * at a stylesheet, not at this file.
+ */
+function cueFaults(cue) {
+  if (!cue) return ["the demo has no #log panel to draw one in"];
+  const ground = rgb(cue.ground);
+  const border = rgb(cue.border);
+  const covers = cue.layers.filter((layer) => layer.attachment === "local");
+  const bands = cue.layers.filter((layer) => layer.attachment !== "local");
+  const faults = [];
+  if (covers.length === 0) {
+    faults.push(
+      `no layer scrolls with the content - background-attachment is ` +
+        `"${cue.attachment}", and a pinned layer with nothing covering it is a border`
+    );
+  }
+  if (bands.length === 0) {
+    faults.push(
+      `no layer is pinned to the box - background-attachment is "${cue.attachment}", ` +
+        `and a layer that scrolls with the content has nothing to uncover`
+    );
+  }
+  // The covers paint in the panel's own ground, which is what makes them
+  // covers: a cover in any other colour is a second band rather than the
+  // absence of one, and the cue then reads at both edges at once.
+  for (const [at, cover] of covers.entries()) {
+    const drawn = paints(cover.image);
+    if (drawn.length === 0 || !drawn.every((colour) => sameColor(colour, ground))) {
+      faults.push(
+        `the scrolling layer ${at + 1} is drawn in ` +
+          `${drawn.length ? drawn.map(asRgb).join(" and ") : "nothing this can read"} ` +
+          `rather than in the panel's own ${cue.ground}, so it does not cover the band behind it`
+      );
+    }
+  }
+  // The bands paint in the border's colour, at more than the border's own
+  // height. Either one wrong and the cue is the 1px border a reader already
+  // sees at both edges, or a band in a colour nothing on the panel uses.
+  for (const [at, band] of bands.entries()) {
+    const drawn = paints(band.image);
+    if (drawn.length === 0 || !drawn.every((colour) => sameColor(colour, border))) {
+      faults.push(
+        `the pinned layer ${at + 1} is drawn in ` +
+          `${drawn.length ? drawn.map(asRgb).join(" and ") : "nothing this can read"} rather ` +
+          `than in the box's own ${cue.border}, so what it draws is not read as the panel's edge`
+      );
+    }
+    const height = bandHeight(band.size);
+    if (height === null) {
+      faults.push(
+        `the pinned layer ${at + 1} is sized "${band.size}", which is not a height in pixels, ` +
+          `so it is not drawn as a band against the ${cue.borderWidth}px border`
+      );
+    } else if (height <= cue.borderWidth) {
+      faults.push(
+        `the pinned layer ${at + 1} is drawn ${height}px high against a ` +
+          `${cue.borderWidth}px border, so it reads as the border it sits over`
+      );
+    }
+  }
+  // The order is the condition. First paints on top, so covers listed after
+  // bands pin a band at both edges at every scroll position - the state the
+  // stylesheet's own comment warns of, and the one `background-attachment`
+  // alone cannot tell from the cue.
+  const lastCover = cue.layers.findLastIndex((layer) => layer.attachment === "local");
+  const firstBand = cue.layers.findIndex((layer) => layer.attachment !== "local");
+  if (covers.length > 0 && bands.length > 0 && firstBand < lastCover) {
+    faults.push(
+      `the pinned layer at ${firstBand + 1} is listed before the scrolling layer at ` +
+        `${lastCover + 1} in background-image, so it paints over its own cover and the ` +
+        `band is drawn at both edges at every scroll position`
+    );
+  }
+  const ratio = contrastRatio(border, ground);
+  if (bands.length > 0 && ratio < CONTRAST.boundary) {
+    faults.push(
+      `the band's ${cue.border} reaches ${ratio.toFixed(2)}:1 on the panel's ${cue.ground}, ` +
+        `under the ${CONTRAST.boundary}:1 floor this repository holds a mark a reader has to ` +
+        `see the edge of to`
+    );
+  }
+  return faults;
+}
 
 /**
  * Presses one control and leaves the panel holding whatever it already held.
@@ -1613,6 +1820,17 @@ async function dragged(page, frame, origin, target, at, contradictions) {
  */
 const gestureTally = [];
 
+/**
+ * What the cue reading found, per demo and per box, for the two cases at the foot
+ * of this file. Filled by the same walk, which reads it once per box.
+ *
+ * A demo whose presses all fit the panel is recorded with whatever its stylesheet
+ * happens to say, because the claim is only made of a demo that clipped - so what
+ * is kept is the reading and whether that demo reached the condition, and the
+ * cases at the foot decide which of the two questions each row answers.
+ */
+const cueTally = [];
+
 for (const demo of demos) {
   test(`${demo.title} says only what the document bears out`, { skip }, async (t) => {
     const contradictions = [];
@@ -1645,6 +1863,7 @@ for (const demo of demos) {
       // the same stylesheet, so a panel with no cue would otherwise report the
       // same fault once per press that reached it.
       const cue = await frame.evaluate(READ_CUE);
+      const faults = cueFaults(cue);
       let clipped = null;
       const clips = (who, reading) => {
         const over = reading.logScroll - reading.logClient;
@@ -1846,23 +2065,32 @@ for (const demo of demos) {
       // passes above have now had their turn at the panel, so this is the
       // worst any press at this box left behind its scroll. See **What a press
       // leaves behind the scroll** above for why the engine's own scrollbar is
-      // not read as the cue, and for the three demos this was written from.
-      if (clipped && !cue?.advertised) {
+      // not read as the cue, for the recipe {@link cueFaults} holds the panel
+      // to, and for the three demos this was written from.
+      if (clipped && faults.length > 0) {
         contradictions.push(
           `${at}: ${clipped.who} wrote ${clipped.logScroll}px into a panel drawn ` +
             `${clipped.logClient}px, so ${clipped.over}px of its own answer is behind the ` +
-            `scroll, and the panel draws no cue of it - background-attachment is ` +
-            `"${cue?.attachment ?? "unread"}", which is not a layer scrolling with the ` +
-            `content over one pinned to the box, and the engine leaves a ` +
-            `${cue?.gutter ?? 0}px gutter here as it does on every phone`
+            `scroll, and the panel draws no cue a reader can see of it - ${faults.join("; ")}` +
+            `, and the engine leaves a ${cue?.gutter ?? 0}px gutter here as it does on ` +
+            `every phone`
         );
       }
       if (clipped) {
         t.diagnostic(
           `${demo.id} ${name}: ${clipped.who} leaves ${clipped.over}px behind the panel's ` +
-            `scroll, cued by "${cue?.attachment ?? "unread"}"`
+            `scroll, cued by ${cue?.layers?.length ?? 0} layer(s) attached ` +
+            `"${cue?.attachment ?? "unread"}" with the band in ${cue?.border ?? "nothing"} ` +
+            `on ${cue?.ground ?? "nothing"}`
         );
       }
+      cueTally.push({
+        demo: demo.id,
+        payload: demo.payload,
+        box: name,
+        faults,
+        clipped: Boolean(clipped),
+      });
 
       // --- The gesture pass: the two observers no press reaches. See **The
       // gesture pass** above for what it drives and the two traps it was written
@@ -1970,6 +2198,160 @@ test(
       `no demo offers an element a reader can resize, so the drag is asserted of nothing - ` +
         `found ${where(resizes)} across ${gestureTally.length} reading(s)`
     );
+  }
+);
+
+// ## The cue's recipe, driven wrong on purpose
+//
+// The claim above is only made of a panel a press overflowed, so a catalog
+// whose demos all fit would meet it with nothing - the same hole the gesture
+// guard above is for. The first case here is that guard for the cue: some demo
+// in the catalog draws the recipe, so there is a panel the claim is true of.
+//
+// **The second is the one the first reading of this needed and did not have.**
+// `local` beside one other value was satisfied by three stylesheets a reader
+// would see no band in, so the detector passed on all of them and nothing said
+// so. A detector is only worth the failures it can produce, so each half of the
+// recipe is driven wrong here against a real engine and has to be named.
+//
+// The defects are written in the panel's own custom properties rather than in
+// colours, for the reason the recipe is: a palette the page is free to send over
+// the channel must not decide whether this case passes.
+
+/** The recipe as the four capped demos write it, as a `background` shorthand. */
+const CUE_RECIPE = {
+  coverTop: "linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat",
+  coverBottom:
+    "linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat",
+  bandTop: "linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat",
+  bandBottom: "linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat",
+  ground: "var(--ground)",
+};
+
+/** The shorthand those parts make, in the order the stylesheet lists them. */
+const cueShorthand = (parts = CUE_RECIPE) =>
+  [parts.coverTop, parts.coverBottom, parts.bandTop, parts.bandBottom, parts.ground].join(", ");
+
+/**
+ * One way of losing the drawn band apiece, and the words the fault has to carry.
+ *
+ * Every one of these leaves `background-attachment` reading `local, local,
+ * scroll, scroll, scroll` - which is all the first reading of this claim asked
+ * for, and the whole of why each is here.
+ */
+const CUE_DEFECTS = [
+  {
+    what: "the band drawn in the ground colour, so there is nothing to see",
+    background: cueShorthand({
+      ...CUE_RECIPE,
+      bandTop: CUE_RECIPE.bandTop.replace("var(--edge)", "var(--ground)"),
+      bandBottom: CUE_RECIPE.bandBottom.replace("var(--edge)", "var(--ground)"),
+    }),
+    names: /rather than in the box's own/,
+  },
+  {
+    what: "the band drawn at the border's own height, so it reads as the border",
+    background: cueShorthand({
+      ...CUE_RECIPE,
+      bandTop: CUE_RECIPE.bandTop.replace("0.875rem", "1px"),
+      bandBottom: CUE_RECIPE.bandBottom.replace("0.875rem", "1px"),
+    }),
+    names: /reads as the border it sits over/,
+  },
+  {
+    what: "the covers listed after the bands, so a band is pinned at both edges",
+    background: [
+      CUE_RECIPE.bandTop,
+      CUE_RECIPE.bandBottom,
+      CUE_RECIPE.coverTop,
+      CUE_RECIPE.coverBottom,
+      CUE_RECIPE.ground,
+    ].join(", "),
+    names: /paints over its own cover/,
+  },
+  {
+    what: "the covers pinned with the bands, so the cue is a border at both edges",
+    background: cueShorthand({
+      ...CUE_RECIPE,
+      coverTop: CUE_RECIPE.coverTop.replace(" local", ""),
+      coverBottom: CUE_RECIPE.coverBottom.replace(" local", ""),
+    }),
+    names: /no layer scrolls with the content/,
+  },
+];
+
+test(
+  "some demo in the catalog draws the cue the capped panels are held to",
+  { skip: skip || (demos.length === 0 ? "the catalog offers no demo" : false) },
+  (t) => {
+    if (cueTally.length === 0) {
+      t.skip("the narration walk did not run, so there is no reading to guard");
+      return;
+    }
+    const drawn = cueTally.filter((seen) => seen.faults.length === 0);
+    const capped = cueTally.filter((seen) => seen.clipped);
+    t.diagnostic(
+      `${drawn.length} of ${cueTally.length} reading(s) draw the recipe, and ${capped.length} ` +
+        `reached the condition that asks for it`
+    );
+    assert.ok(
+      drawn.length > 0,
+      `no demo in the catalog draws the cue, so the claim is asserted of nothing - the ` +
+        `readings report: ${cueTally
+          .map((seen) => `${seen.demo} ${seen.box}: ${seen.faults.join("; ") || "no fault"}`)
+          .join(" | ")}`
+    );
+  }
+);
+
+test(
+  "each half of the cue's recipe is a claim that can fail",
+  { skip: skip || (demos.length === 0 ? "the catalog offers no demo" : false) },
+  async (t) => {
+    const drawn = cueTally.find((seen) => seen.faults.length === 0);
+    if (!drawn) {
+      t.skip("no reading drew the recipe, so there is no panel to drive wrong");
+      return;
+    }
+    const { page, frame } = await openFramed(drawn.payload, {
+      width: FRAME_BOXES.wide.width + 48,
+      height: FRAME_BOXES.wide.height + 48,
+    });
+    try {
+      // The panel as its own stylesheet leaves it, restated inline. The control:
+      // a recipe written out by hand has to read clean, or every defect below
+      // is reporting the restatement rather than the defect.
+      await frame.evaluate((background) => {
+        document.querySelector("#log").style.background = background;
+      }, cueShorthand());
+      const restated = cueFaults(await frame.evaluate(READ_CUE));
+      assert.deepEqual(
+        restated,
+        [],
+        `${drawn.demo}'s own recipe, written inline, is read as faulty: ${restated.join("; ")}`
+      );
+      for (const defect of CUE_DEFECTS) {
+        await frame.evaluate((background) => {
+          document.querySelector("#log").style.background = background;
+        }, defect.background);
+        const cue = await frame.evaluate(READ_CUE);
+        const faults = cueFaults(cue);
+        assert.ok(
+          faults.length > 0,
+          `${drawn.demo} with ${defect.what} is read as drawing the cue - ` +
+            `background-attachment is "${cue.attachment}", which is all the first reading of ` +
+            `this claim asked for and all this one has left`
+        );
+        assert.ok(
+          faults.some((fault) => defect.names.test(fault)),
+          `${drawn.demo} with ${defect.what} is reported as ${faults.join("; ")}, which does ` +
+            `not name it - the recipe caught something, and not the half that was broken`
+        );
+        t.diagnostic(`${defect.what} -> ${faults.join("; ")}`);
+      }
+    } finally {
+      await page.close();
+    }
   }
 );
 

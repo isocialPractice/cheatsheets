@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 30 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 31 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,81 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.34.2]
+
+The one found issue `## Current` held, from the UI/UX override the 2026.12.23
+review queued against the cue the version before this one drew: the claim that
+held the four capped panels to drawing it could not fail. A patch, and a
+narrower one than its parent - no demo page changes, no output format moves, no
+figure of any composition moves, and nothing a caller writes against changes.
+What moves is one test file and the one document that describes what it reads.
+
+**A detector is worth the failures it can produce.** `1.0.0-alpha.1.34.1` added
+the eleventh claim and read it off the computed `background-attachment` alone,
+where `local` beside any one other value satisfied it. That is the pair the cue
+is built from and not the cue: three ways of losing the drawn band leave the
+value reading `local, local, scroll, scroll, scroll` exactly as it does now, and
+each of the three is an ordinary edit to a demo's stylesheet away. A band
+written in `var(--ground)` instead of `var(--edge)` paints nothing a reader can
+see. A band whose size falls to the border's own `1px` reads as the border it
+sits against. And listing the covers after the bands rather than before them pins
+a band at both edges at every scroll position - the state the demos' own comment
+warns of, because the first layer paints on top. All three would have passed, on
+all four panels, at both widths, in silence.
+
+### Fixed
+
+- **The cue is read as the whole recipe**, in `tools/test-demo-pages-browser.mjs`,
+  and each half is a claim of its own: a cover resolves to the panel's
+  `background-color`, a band to its `border-top-color`, the bands are listed
+  after the covers in `background-image`, each band is drawn taller than
+  `border-top-width`, and the band clears `CONTRAST.boundary` - the 3:1 floor
+  `tools/test-contrast.mjs` holds the page's own non-text marks to, imported from
+  `api/cheatsheet/language.mjs` rather than restated. Measured on the four panels:
+  four painted layers in `local, local, scroll, scroll, scroll`, the bands at 14px
+  against a 1px border, in `rgb(111, 111, 140)` on `rgb(2, 4, 51)` at 4.06:1 - the
+  demos' own dark theme, because the harness frames a demo and sends no palette.
+  The review's hand reading inside `index.html` took the same four panels at 5.3:1
+  on the twelfth composition's oxblood and 9.8:1 on `element-observers`, which is
+  the point of reading the pair rather than the colours: both clear the floor and
+  neither figure is written down anywhere.
+- **Still read off the computed style rather than off a screenshot**, and for the
+  reason the first version gave: none of the five claims names a colour. Each is
+  one value the engine resolved against another, so the palette a set composition
+  sends a demo over the channel is measured and never written down, and a palette
+  change cannot fail the suite. The reading walks the layers by splitting on the
+  commas that separate them and not on a gradient's own, pairs each image with its
+  attachment and size cyclically as CSS does, and drops the shorthand's trailing
+  colour, which is a fifth layer that paints nothing.
+- **The failure names what was read**, per layer, rather than quoting one
+  property: which layer is drawn in which colour against which the panel declares,
+  which band is how many pixels high against the border, which layer is listed
+  before its own cover, and the ratio against the floor. The diagnostic reports
+  the layer count, the band's colour and the ground beside the overflow.
+
+### Added
+
+- **Two cases that keep the claim honest**, at the foot of the same file. The
+  first is the guard the gesture pass already had and this claim did not: some
+  demo in the catalog draws the recipe, so a catalog whose demos all fit the
+  panel cannot meet the claim with nothing - it reports 8 of 40 readings drawing
+  it, with 5 reaching the condition that asks for it. The second drives the three
+  defects above into a real engine, along with the pinned covers the first reading
+  did catch, and requires the recipe to name whichever half was broken - after
+  restating the stylesheet's own recipe inline and requiring that to read clean.
+  The defects are written in the panel's own `var(--ground)` and `var(--edge)` for
+  the same reason the claims are. The suite runs 2,047 cases against 2,045, 2,046
+  passing with one skipped.
+
+### Changed
+
+- **`CONTRIBUTING.md` records the recipe beside the cap**, under **Fit the
+  frame**: what the first reading asked for, the three stylesheets that
+  satisfied it with no band to see, the five claims that replaced it, and the
+  two cases that keep them failable. The paragraph above it now names the band's
+  14px against the 1px border and the order the layers are listed in, which were
+  the two figures the cue was described without.
 
 ## [1.0.0-alpha.1.34.1]
 
@@ -5606,76 +5681,3 @@ fold it in, which this is.
   [DESIGN_LANGUAGE.md](DESIGN_LANGUAGE.md) under **An indent is a level, and a
   column is not addressable**, and the fourth note on the `code` lines in
   [CONTRIBUTING.md](CONTRIBUTING.md) no longer says six sheets predate the rule.
-
-## [2026.10.24]
-
-### Fixed
-
-- **The `box-shadow` continuation on Colors and Backgrounds is indented
-  rather than padded**, in both
-  [sheet.json](html-css/general-css-overview/colors-and-backgrounds/sheet.json)
-  and the `.css` payload beside it. It was written with fourteen spaces so its
-  second value would sit under the first, which is the right arithmetic in a
-  monospace face and the wrong one here: the panel is set in the sheet's own
-  proportional stack, where a space is 15.079 composition units and
-  `  box-shadow: ` is 352.7. Measured in Chromium on 2026.10.23 the
-  continuation was drawn **141.6 units left** of the value it was padded to sit
-  under - 35.4 px at the page's 900 px cap, and visible as such in a capture.
-
-  It now takes the four space indent the `linear-gradient(` block on the same
-  sheet already used, so the sheet's two multi-value continuations agree with
-  each other and both sit in a column the face can land on.
-
-### Added
-
-- **[tools/test-sheet-indent-columns-browser.mjs](tools/test-sheet-indent-columns-browser.mjs)**,
-  the third browser file to read a drawn code panel and the first to compare
-  one line with another. It draws every committed sheet in Chromium and holds
-  each to two claims: every line declaring the same indent begins within a page
-  pixel of one column, measured at under 0.3 px across the catalog and at zero
-  on most sheets, and a line indented deeper than the line above it begins
-  right of it.
-
-  **Neither of those catches a padded continuation, which was measured rather
-  than assumed.** Run against the sheet before the fix above, both passed: the
-  padded line began at 739.110 against the `  box-shadow:` line's 558.159, so
-  it was further right than the line above, and its indent of 14 had one line
-  on the sheet, so its column agreed with itself. What a reader saw is a line
-  out of column with a value *inside* another line, and no comparison between
-  two line starts can see that.
-
-  So the file carries a third claim, and it is the one that fails on the
-  defect: **the indents a sheet declares form a contiguous ladder of one
-  unit** - `0`, one unit, two units, every rung used. Padding is measured in
-  characters of the line above rather than in levels, so it lands on a rung
-  that is not there. The sheet declared `0, 2, 4, 14` before the fix and
-  declares `0, 2, 4` after it. That half needs no browser and runs on a bare
-  clone, which is what makes the next one cheap to catch.
-
-- **The rule behind it**, in
-  [DESIGN_LANGUAGE.md](DESIGN_LANGUAGE.md) under **An indent is a level, and a
-  column is not addressable**, and as a fourth note on the `code` lines in
-  [CONTRIBUTING.md](CONTRIBUTING.md). An indent in a sheet's `code` is a
-  nesting level and nothing else, because a proportional face makes no count of
-  spaces reach a position inside the line above.
-
-### Changed
-
-- **Six sheets that predate the rule are recorded as debt rather than
-  exempted**, in `NOT_A_LADDER` in the new test file, each with what it does
-  and how far out it draws: `sort-numbers-array` pads `b.sort` under an
-  `a.sort` 16.113 px away, `document-structure` pads `content=` under a `name=`
-  21.679 px away, `links-and-navigation` pads `target=` under an `href=` 8.326
-  px away, `images-and-media` pads three attributes under a `src=` 17.322 px
-  away each, and `forms-and-inputs` pads two under an `id=` 16.584 px away and
-  a `checked>` 36.993 px away, which is the widest in the catalog.
-  `max-and-min-function-and-sort-object` is the one entry with no padded
-  column: it nests array rows by one space and a sort body by three, so it has
-  two units rather than one.
-
-  The record holds the indents each sheet declares today, so a sheet that is
-  fixed, or that changes its indents at all, is reported as a stale row rather
-  than passing on one. Two of the six transcribe one of the eleven original
-  images, where changing the panel makes it disagree with the artwork it
-  reproduces, so emptying the list is a decision for a person and is queued as
-  one.

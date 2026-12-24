@@ -865,8 +865,9 @@ stable` is not the answer either - it reserves blank space rather than drawing
 anything, and the specification gives it no effect on an overlay scrollbar at
 all. What the four carry instead is the standing scroll shadow in four
 background layers: two covers in the ground colour attached `local`, so they
-scroll with the content, over two bands pinned to the box, so a band is drawn at
-exactly the edge that still has something past it. **Show the iframe** in
+scroll with the content, listed over two bands pinned to the box and drawn in
+the border's colour at 14px against its 1px, so a band is drawn at exactly the
+edge that still has something past it. **Show the iframe** in
 **Google Maps Embed** was the case a cue alone did not answer - ten lines in a
 box drawn to hold six and a half, with `src`, the attribute that sheet is about,
 among the four below the fold - and its listing is now folded the way a reader
@@ -878,13 +879,32 @@ at 286px four presses across the three maps demos still are, cued.
 to leaving the document no taller than the frame, so the next demo that outgrows
 one says so rather than waiting to be measured by hand. It holds the panel to
 the same reading since 2026.12.23: a press that leaves part of its own answer
-behind the panel's scroll is a failure unless the panel advertises it, read off
-the computed `background-attachment` rather than off a screenshot, and the
-figure is reported as a diagnostic per demo and per box beside the slack. The
-boxes it frames at
-carry no border, so it reads 736 by 672 and 288 by 832 - two pixels more than
-the page gives each way; the diagnostic it reports takes those two pixels back
-off, so its figure is the one the table above records.
+behind the panel's scroll is a failure unless the panel draws the shadow, and
+the figure is reported as a diagnostic per demo and per box beside the slack.
+
+**What that reading asks for is the whole recipe, since 2026.12.24, and not the
+attachment alone.** The first version of it read `background-attachment` and
+nothing else, so `local` beside any one other value passed - which three
+stylesheets a reader would see no band in all satisfy: a band written in the
+ground colour paints nothing, a band whose size falls to the border's own `1px`
+reads as the border it sits against, and listing the covers after the bands pins
+a band at both edges at every scroll position. So each half is now read as
+itself, off the computed style: a cover resolves to the panel's
+`background-color`, a band to its `border-top-color`, the bands are listed after
+the covers in `background-image`, each band is drawn taller than
+`border-top-width`, and the band clears the 3:1 floor on the ground it sits on -
+the same floor `tools/test-contrast.mjs` holds the page's own non-text marks to.
+Still read off the computed style rather than off a screenshot, and for the same
+reason: none of those claims names a colour, so the palette a set composition
+sends a demo over the channel is measured and never written down. Two cases at
+the foot of that file keep it honest - one that some demo in the catalog draws
+the recipe, so the claim has a panel it is true of, and one that drives the three
+defects above into a real engine, along with the pinned covers the first reading
+did catch, and requires the recipe to name whichever half was broken.
+
+The boxes it frames at carry no border, so it reads 736 by 672 and 288 by 832 -
+two pixels more than the page gives each way; the diagnostic it reports takes
+those two pixels back off, so its figure is the one the table above records.
 
 **A press is not the whole of what a demo answers, and a gesture is the rest of
 it.** **Element Observers** teaches three observers and two of them answer the
