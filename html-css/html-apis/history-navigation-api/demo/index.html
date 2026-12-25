@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Navigation API</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ /* The stand-in for a session's entry list. It is a model drawn from an array
+    in this document, not a reading of `history`: the whole point of this demo
+    is that nothing here touches the history of the document holding it. */
+ ol {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: hidden;
+ }
+ li {
+  padding: 0.3rem 0.6rem;
+  font: 0.875rem/1.5 ui-monospace, monospace;
+ }
+ li + li { border-top: 1px solid var(--edge); }
+ li[aria-current="page"] {
+  background: var(--edge);
+  color: var(--ink);
+ }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 10rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  /* What says there is more behind the scroll, drawn by the document rather
+     than left to the engine. The four layers are the standing scroll shadow:
+     two covers in the ground colour that scroll with the content, and two
+     bands pinned to the box behind them, so a band is drawn at exactly the
+     edge that still has something past it and at neither edge that does not.
+     `local` on the covers is what makes it conditional. */
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>The Navigation API</h1>
+<p>
+ Each button reports its call and moves the model. Nothing navigates: that
+ would move the framing page's history, so the entries are an array here and
+ only the support check is live.
+</p>
+<ol id="entries" aria-label="The modelled navigation entries, oldest first"></ol>
+<div class="row">
+ <button id="support">Is it here at all</button>
+ <button id="navigate">navigate()</button>
+ <button id="intercept">A navigate event</button>
+ <button id="refused">One it cannot intercept</button>
+ <button id="traverse">traverseTo()</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const list = document.querySelector("#entries");
+
+ /** Four paths, handed out in turn, so a press repeats rather than growing the box. */
+ const PATHS = ["/cart", "/orders", "/account", "/help"];
+
+ /** The modelled entry list, which `navigation.entries()` answers with. */
+ const entries = [{ url: "/", key: "k0" }];
+
+ /** The index `navigation.currentEntry.index` would report. */
+ let at = 0;
+
+ /** How many paths have been handed out, which is what picks the next one. */
+ let handed = 0;
+
+ /**
+  * How many keys have been coined, which is what numbers the next one.
+  *
+  * Not the list's own length. A navigate past the current entry shortens the
+  * list, so a key numbered from that length is handed to the entry replacing a
+  * dropped one - and the line below says a dropped key never comes back, which
+  * is the API's own guarantee. Counting the keys coined keeps that true.
+  */
+ let coined = 1;
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent` rather than interpolated into markup,
+  * as every demo in this repository does it: a line is text, and a panel that
+  * parses markup is a panel that will one day be handed some.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** The modelled list, redrawn from the array after every move. */
+ function draw() {
+  list.textContent = "";
+  entries.forEach((entry, index) => {
+   const item = document.createElement("li");
+   item.textContent = `${index}  ${entry.key}  ${entry.url}`;
+   if (index === at) item.setAttribute("aria-current", "page");
+   list.append(item);
+  });
+ }
+
+ document.querySelector("#support").addEventListener("click", () => {
+  log.textContent = "";
+  report("\"navigation\" in window");
+  if ("navigation" in window) {
+   report("the object is here, so the event below is the one route to take");
+   // Read rather than modelled: the one live figure in this demo.
+   report(`this frame's own navigation.entries() holds ${navigation.entries().length} entry(s)`);
+  } else {
+   warn("no navigation on this window: fall back to history and popstate");
+   warn("the model below still shows what the API would have answered");
+  }
+ });
+
+ document.querySelector("#navigate").addEventListener("click", () => {
+  log.textContent = "";
+  const path = PATHS[handed % PATHS.length];
+  handed += 1;
+  report(`const { committed, finished } = navigation.navigate(${JSON.stringify(path)})`);
+  report("committed resolves when the URL and the entry have changed");
+  report("finished resolves when the handler's own promise does");
+  // A navigate past the current entry drops what is in front of it, as a push
+  // does, and the key of a dropped entry never comes back.
+  const dropped = entries.length - 1 - at;
+  if (dropped > 0) {
+   entries.length = at + 1;
+   warn(`${dropped} entry(s) in front of this one were dropped, keys and all`);
+  }
+  entries.push({ url: path, key: `k${coined}` });
+  coined += 1;
+  at = entries.length - 1;
+  draw();
+ });
+
+ document.querySelector("#intercept").addEventListener("click", () => {
+  log.textContent = "";
+  report("navigation.addEventListener(\"navigate\", onNavigate)");
+  report("one event for a link, a form, back, forward and navigate()");
+  report("event.canIntercept: true");
+  report("event.intercept({ handler })");
+  report("the navigation is kept and the render is yours");
+  report("event.signal aborts the handler if a second navigation starts");
+ });
+
+ document.querySelector("#refused").addEventListener("click", () => {
+  log.textContent = "";
+  report("event.canIntercept");
+  warn("false for a cross-origin URL, a download, and a form posting away");
+  warn("calling intercept() on one of those throws InvalidStateError");
+  report("so the guard is the first line of every navigate handler:");
+  report("if (!event.canIntercept || event.hashChange) return;");
+ });
+
+ document.querySelector("#traverse").addEventListener("click", () => {
+  log.textContent = "";
+  if (entries.length === 1) {
+   warn("one entry only: navigate first, so there is a key to travel to");
+   return;
+  }
+  const target = at === 0 ? entries.length - 1 : 0;
+  report(`navigation.traverseTo(${JSON.stringify(entries[target].key)})`);
+  report("a key, not a delta: history.go(-3) guesses, this one names the entry");
+  at = target;
+  draw();
+  report(`currentEntry.index would now be ${at}`);
+ });
+
+ draw();
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>

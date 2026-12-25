@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 31 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 32 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,113 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.35.0]
+
+The fifth and sixth subjects of **HTML APIs**, drawn as one set of four sheets in
+the thirteenth set composition, and the one carried-over figure `## Current` held
+from the day the twelfth composition was written. A minor: the catalog gains four
+cheatsheets and a `composition` id a caller may name, and nothing a caller already
+writes against changes.
+
+**A set is the batch a run makes, not the heading the work was queued under.**
+**Geolocation and Permissions** and **History and Navigation** were queued as two
+items from one proposal on 2026.12.22 and drawn in one run, so they are one set
+and carry one composition between them. That is the reading five of the twelve
+sets before them already hold - the third, the fourth, the fifth, the ninth and
+the tenth each span more than one subject - and it is worth stating because the
+standing rule reads *every new set is drawn in a design of its own* and a run that
+read *set* as *subject* would have owed the catalog two compositions for one
+morning's work.
+
+### Added
+
+- **Four cheatsheets under `html-css/html-apis/`**, spread as siblings inside the
+  group by the path rule that stopped the Google Maps subject opening a folder of
+  its own: `geolocation-position` and `geolocation-permissions`, then
+  `history-session` and `history-navigation-api`. All four are `kind: embed`, all
+  four write JavaScript, and each carries a `demo/index.html` the page frames
+  under the sheet.
+- **Neither geolocation demo asks for anything a headless run cannot refuse.**
+  Every button reports the call it would make before it makes it, the position
+  demo runs the real `getCurrentPosition` and `watchPosition` behind a 5 s timeout
+  and reads all three error codes back, and the permissions demo only ever
+  queries: a query never prompts, which is the whole reason a page would call one.
+  The secure-context check is a button of its own, because that gate is the one a
+  developer meets before the permission and the object is present either way.
+- **Neither history demo touches the history of the document holding it.** Both
+  model a session's entries in an array and redraw it, so a press reports the call
+  it stands for and moves the model: a real `pushState` or `navigation.navigate()`
+  would move the history of the page framing the demo. The one live reading in
+  each is the support check, which prints this frame's own `history.length` and
+  `navigation.entries().length` beside a line saying nothing above it moved them.
+  A push past the current entry drops what is in front of it, which both demos
+  draw, because it is the part of the API nobody expects until they meet it.
+- **The thirteenth set composition, `html-css-browser-apis`: orchid on olive,
+  every display run above the artwork's own cap for it.** The masthead is set at
+  224 against the artwork's 220, the follow line at 161 against 154 and the title
+  at 154 against 141, which is the treatment, and it is a comparison rather than
+  an ordering because the twelfth composition closed the ordering question: all
+  six orderings of the three display runs had been drawn and all three pairings of
+  two levelled. The ordering that leaves is the artwork's own, which is the point
+  rather than a repetition - a head in the artwork's order and nowhere near its
+  size says *louder, and otherwise the same*.
+- **The ground is the catalog's first olive and its lightest ground**, at a hue of
+  112, L\* 27.1 and a chroma of 30.7. The hue is the middle of the 72 degree arc
+  between the eighth's umber and the seventh's pine, the widest the twelve grounds
+  left. The lightness is what makes a third green-gold ground possible at all: at
+  22.98 by CIE76 from the umber it stands further from its nearest neighbour than
+  any ground here, where a darker olive at L\* 17.8 reads 12.10 from the same
+  umber and would have been the second closest pair on record. The accent is an
+  orchid at 329, in the 74 degree arc between the eighth's periwinkle and the
+  ninth's rose, placed by CIE76 at 23.88 and 29.62 from the two.
+- **A case holding every run of every composition to `inkTop + cap === baseline`**,
+  in `tools/test-set-compositions.mjs`, among the rules rather than among the
+  figures: no table states an ink top and none should, because a figure a sum
+  settles is checked against the sum.
+
+### Fixed
+
+- **The ninth composition's follow line records the ink top its own cap gives it**,
+  3353 rather than the artwork's 3325. `language.mjs` documents `baseline` as
+  `inkTop + cap`, and a run set at 126 under a baseline drawn for 154 starts its
+  ink 28 px lower than the artwork's did. **Only the ninth was actually out**: the
+  eleventh, which the item named beside it, sets its follow line at 154 and not the
+  140 the item read, so its carried-over figure was already the one its cap gives.
+  The eighth and the tenth carried the same literal and were right for the same
+  reason. All four are written as `baseline - cap` now, which is the form the third
+  and the twelfth use, and the case above is what stops a fifth being written.
+- **Nothing a reader meets changes.** The follow line is drawn only where the brand
+  footer strip is not, per **A `followLine` cap is the drawn route's figure, not
+  the sheet's** in `DESIGN_LANGUAGE.md`, and the page and the command line both
+  fetch the strip. That is why a figure 28 px out survived from the day the ninth
+  set was drawn, and it is the reason the case is worth more than the four edits.
+
+### Changed
+
+- **The record carries the thirteenth composition in full**, under **Set
+  compositions** in `DESIGN_LANGUAGE.md`: the palette and every measured ratio, the
+  type scale against the artwork's own caps, the grid, the matched bars, the
+  display stack, the lockup and the panel's freedom. Three of the document's
+  catalog-wide tables take a row for it - the listing, the chroma reading and the
+  paper over the upper bar - and the statement about the follow line's cap lists
+  thirteen now.
+- **The masthead band takes its step from the code field**, which no composed set
+  had done: twelve steps, level with the fifth's and the deepest the catalog
+  draws, because the wordmark is the largest thing on the sheet. The fifth is the
+  one set before this that deepened its masthead at all, and it took the step off
+  its own heading band; here the heading band takes a step too, for the stack, and
+  the code field pays for both at forty steps, the shortest field the catalog
+  draws.
+  The panel's own freedom is widened to match - a step and a half of top padding,
+  the widest window any composed set leaves - because the shortest field has to
+  reach down for a twenty-four row listing and up for an eighteen row one.
+- **One inset moves, and it is the only figure here that follows from another.**
+  The follow line's inset beside the mark square comes in from the artwork's six
+  steps to two, which is the narrowest the catalog draws. 168 was the first draft
+  of that cap and the run stepped itself down to 150 to fit the measure the
+  artwork's inset left; two steps leave 2928 px and the line is drawn at the 161 the
+  scale names.
 
 ## [1.0.0-alpha.1.34.2]
 
@@ -5606,78 +5713,3 @@ fold it in, which this is.
   Naming one of the three other kinds made it a test of what the category
   happened to contain rather than of what the page does with a payload it will
   not run.
-
-## [2026.10.25]
-
-### Fixed
-
-- **Nine padded continuations across five sheets are indented rather than
-  padded**, which empties the catalog's padded-column debt. Each was written
-  with enough spaces to sit under a value in the line above, which is the right
-  arithmetic in a monospace face and the wrong one in the panel's proportional
-  stack. Measured in Chromium on 2026.10.24 at the page's 900 px cap, against
-  the character each line was written to sit under:
-  [forms-and-inputs](html-css/general-html-overview/forms-and-inputs/sheet.json)
-  rows 4 and 8 drew 16.584 px left of the `id=` above them and row 14 drew
-  **36.993 px** left of a `type=` eighteen characters along, the widest in the
-  catalog;
-  [images-and-media](html-css/general-html-overview/images-and-media/sheet.json)
-  rows 2, 9 and 16 each drew 17.322 px left of a `src=`;
-  [document-structure](html-css/general-html-overview/document-structure/sheet.json)
-  row 5 drew 21.679 px left of a `name=`;
-  [links-and-navigation](html-css/general-html-overview/links-and-navigation/sheet.json)
-  row 15 drew 8.326 px left of an `href=`; and
-  [sort-numbers-array](javascript/arrays/sort-numbers-array/sheet.json) row 13
-  drew 16.113 px left of the `a.sort(` above it. Each is now indented one level
-  past the line it continues, and the four `html-css` sheets carry the same
-  change in the `.html` payload beside them.
-
-### Changed
-
-- **The record of sheets that do not indent in a ladder is a record of one
-  decision rather than a queue of debt.** `NOT_A_LADDER` in
-  [test-sheet-indent-columns-browser.mjs](tools/test-sheet-indent-columns-browser.mjs)
-  opened with six rows on 2026.10.24; five were padded continuations and are
-  fixed above. The sixth,
-  [max-and-min-function-and-sort-object](javascript/arrays/max-and-min-function-and-sort-object/sheet.json),
-  is kept exactly as transcribed and stays on the record with the argument for
-  it. The list is not a queue now, so a row added to it is a decision to argue
-  for rather than debt somebody will clear.
-
-- **The two transcribed sheets were settled against the artwork rather than
-  against an assumption about it.** The premise for leaving both alone was that
-  re-indenting a panel makes it disagree with the image it reproduces. Measured
-  off the artwork on 2026.10.24, that holds for one of them and not the other.
-  In `SortNumbersArray.jpg` the `b.sort(` of row 13 and the `a.sort(` it was
-  padded under are 3 units apart at the artwork's own 3601 px scale - 0.75 px
-  at the page's cap - while the composed panel drew the same pair 16.102 px
-  apart, so the padding was what broke the artwork's column rather than what
-  preserved it, and the sheet is nearer its image for being re-indented. In
-  `MaxandMinFunctionandSortObject.jpg` the `cars` rows really are one space in,
-  the sort body three and the closing `return` four, which is exactly what that
-  sheet declares, so re-indenting it would move three rows off the image.
-
-### Added
-
-- **A case holding the exception record to the catalog it describes**, in the
-  same file. The existing case walks the catalog and reads the record for each
-  path, so a row naming a path the catalog no longer holds was never looked at:
-  a renamed or deleted sheet left its row behind, passing silently. The new
-  case walks the record instead and fails a row whose path is not in the
-  catalog, a row listed twice, a row recording no indents, and a row carrying
-  no note saying why it is kept.
-
-### Documentation
-
-- **Where a sheet is allowed to stop matching its image**, a new section in
-  [javaScriptArrays/README.md](javaScriptArrays/README.md), which is where a
-  reader meets the question. It carries both decisions above with the figures
-  they were taken on, and states the limit of the rule: it governs the drawn
-  panel, not the payload file beside it. A payload is read in a monospace
-  editor, where a padded column lands exactly where it was counted to, so
-  `sort-numbers-array.js` keeps the artwork's alignment on the line the panel
-  now nests.
-- The same limit and the standing exception are recorded in
-  [DESIGN_LANGUAGE.md](DESIGN_LANGUAGE.md) under **An indent is a level, and a
-  column is not addressable**, and the fourth note on the `code` lines in
-  [CONTRIBUTING.md](CONTRIBUTING.md) no longer says six sheets predate the rule.

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History and Session Entries</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ /* The stand-in for a session's entry list. It is a model drawn from an array
+    in this document, not a reading of `history`: the whole point of this demo
+    is that nothing here touches the history of the document holding it. */
+ ol {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: hidden;
+ }
+ li {
+  padding: 0.3rem 0.6rem;
+  font: 0.875rem/1.5 ui-monospace, monospace;
+ }
+ li + li { border-top: 1px solid var(--edge); }
+ li[aria-current="page"] {
+  background: var(--edge);
+  color: var(--ink);
+ }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 10rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  /* What says there is more behind the scroll, drawn by the document rather
+     than left to the engine. The four layers are the standing scroll shadow:
+     two covers in the ground colour that scroll with the content, and two
+     bands pinned to the box behind them, so a band is drawn at exactly the
+     edge that still has something past it and at neither edge that does not.
+     `local` on the covers is what makes it conditional. */
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>History And Session Entries</h1>
+<p>
+ The list is a model, kept in an array here. Nothing calls
+ <code>history</code>: a push would move the framing page's own history, so each
+ button reports its call and moves the model.
+</p>
+<ol id="entries" aria-label="The modelled session entries, newest last"></ol>
+<div class="row">
+ <button id="push">pushState</button>
+ <button id="replace">replaceState</button>
+ <button id="back">back</button>
+ <button id="forward">forward</button>
+ <button id="state">Read the state</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+ const list = document.querySelector("#entries");
+
+ /** Four views, handed out in turn, so a press repeats rather than inventing names. */
+ const VIEWS = ["cart", "orders", "account", "help"];
+
+ /** The modelled session: one entry per navigation, oldest first. */
+ const entries = [{ url: "/", state: { view: "home" } }];
+
+ /** Where in that list the document stands, which is what back and forward move. */
+ let at = 0;
+
+ /** How many views have been handed out, which is what picks the next one. */
+ let handed = 0;
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent` rather than interpolated into markup,
+  * as every demo in this repository does it: a line is text, and a panel that
+  * parses markup is a panel that will one day be handed some.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** The modelled list, redrawn from the array after every move. */
+ function draw() {
+  list.textContent = "";
+  entries.forEach((entry, index) => {
+   const item = document.createElement("li");
+   item.textContent = `${index}  ${entry.url}  ${JSON.stringify(entry.state)}`;
+   if (index === at) item.setAttribute("aria-current", "page");
+   list.append(item);
+  });
+ }
+
+ /** The next view, wrapping, so twenty presses leave four names. */
+ function nextView() {
+  const view = VIEWS[handed % VIEWS.length];
+  handed += 1;
+  return view;
+ }
+
+ document.querySelector("#push").addEventListener("click", () => {
+  log.textContent = "";
+  const view = nextView();
+  report(`history.pushState({ view: ${JSON.stringify(view)} }, "", "/${view}")`);
+  // A push past the current entry drops everything in front of it, which is
+  // the one part of this nobody expects until they meet it.
+  const dropped = entries.length - 1 - at;
+  if (dropped > 0) {
+   entries.length = at + 1;
+   warn(`${dropped} entry(s) in front of this one were dropped by the push`);
+  }
+  entries.push({ url: `/${view}`, state: { view } });
+  at = entries.length - 1;
+  draw();
+  report("no request went out and the document did not reload");
+  report(`history.length would now be ${entries.length}`);
+ });
+
+ document.querySelector("#replace").addEventListener("click", () => {
+  log.textContent = "";
+  const view = entries[at].state.view;
+  report(`history.replaceState({ view: ${JSON.stringify(view)}, sort: "price" }, "", "?sort=price")`);
+  // A relative "?query" resolves against the entry's own path, so the call
+  // replaces whatever query the entry carried rather than adding to it. Taking
+  // the path back off the url is what keeps a second press from modelling
+  // "/cart?sort=price?sort=price", which no engine would put there.
+  const path = entries[at].url.split("?")[0];
+  entries[at] = { url: `${path}?sort=price`, state: { view, sort: "price" } };
+  draw();
+  report("the entry standing now was overwritten, so the list is no longer than it was");
+  report(`still ${entries.length} entry(s)`);
+ });
+
+ document.querySelector("#back").addEventListener("click", () => {
+  log.textContent = "";
+  report("history.back()");
+  if (at === 0) {
+   // Walking off the end is not an error and fires nothing at all.
+   warn("already at the oldest entry, so the call does nothing and fires nothing");
+   return;
+  }
+  at -= 1;
+  draw();
+  report("popstate fires, and event.state is the entry's own state");
+  report(JSON.stringify(entries[at].state));
+ });
+
+ document.querySelector("#forward").addEventListener("click", () => {
+  log.textContent = "";
+  report("history.forward()");
+  if (at === entries.length - 1) {
+   warn("already at the newest entry, so the call does nothing and fires nothing");
+   return;
+  }
+  at += 1;
+  draw();
+  report("popstate fires, and event.state is the entry's own state");
+  report(JSON.stringify(entries[at].state));
+ });
+
+ document.querySelector("#state").addEventListener("click", () => {
+  log.textContent = "";
+  report("history.state");
+  report(JSON.stringify(entries[at].state));
+  report("the state travels with the entry, so back and forward change it");
+  // The real reading, which is the one figure of this demo that is not a model.
+  report(`this document's own history.length is ${history.length}`);
+  warn("that figure is the frame's, and nothing above moved it");
+ });
+
+ draw();
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>
