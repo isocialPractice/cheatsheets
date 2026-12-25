@@ -17,33 +17,25 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] Derive `runs.followLine.inkTop` from the baseline and the cap in the ninth
-  and the eleventh compositions, as the third and the twelfth already do
-  - **Issue**: `language.mjs` documents `baseline` as `inkTop + cap`, and both
-    `NINTH_LANGUAGE` and `ELEVENTH_LANGUAGE` take `inkTop` straight from
-    `SHEET_LANGUAGE.runs.followLine.inkTop` (3325, which is the artwork's 3479
-    less its 154) while setting the run's own cap at 126 and 140. So each records
-    an ink top 28 and 14 px above where its own cap puts it. Nothing draws the
-    run - the footer strip replaces it on every route a reader meets, per **A
-    `followLine` cap is the drawn route's figure, not the sheet's** - so no sheet
-    is wrong today, and that is exactly why it went unnoticed
-  - **Goal**: write both as `SHEET_LANGUAGE.runs.followLine.baseline - <SCALE>.followLine.cap`,
-    the form `THIRD_LANGUAGE` and `TWELFTH_LANGUAGE` use, and add a case to
-    `tools/test-set-compositions.mjs` holding every composition's every run to
-    `inkTop + cap === baseline`, so the next composition cannot carry one over
-    either. Found on 2026.12.22 while the twelfth composition was being written
-  - From: Cheatsheet Composition Language `->` A Composition's Own Figures, Against the Record They Derive From
-- [ ] Add the **Geolocation and Permissions** subject to **HTML APIs**, `kind: embed`
-  - Create `2` new cheatsheets, each with a different area of focus for the subject
+- [ ] `create-misuse-check`: Confirm the create request addressed to this folder reached its inbox
+  - **Issue**: mcp-todo's create route sends a request that names a folder already on its list to that folder's feedback inbox rather than making a repository for it, and nothing in this repository records whether that delivery works. One such request named this folder on 2026.12.24, so the notice is the only evidence either way and it lives outside git.
+  - **Goal**: Read the inbox with `node "%MCP_TODO_HOME%\user-feedback.mjs" --scan .`, confirm the notice is listed under its own term, and say so in the turn report. The item asks for a reading and the reading is the whole of it: no source, no documentation, no configuration and no test changes, because the route being checked is the tool's and not this repository's.
+  - **Done when**: A turn report names the term and says the notice was found in the inbox, or says it was not and what was there instead.
+  - From: User Feedback
+- [ ] Add the **Web Components** subject to **HTML APIs**, `kind: embed`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
-  - Sibling folders under `html-css/html-apis/`, prefixed `geolocation-`, per **Where a subject's areas of focus go inside a group** above
-  - The partner of the Google Maps sheets: `navigator.geolocation`, `watchPosition`, the Permissions API and the secure-context requirement. The demo reports the call shapes and whatever the engine grants, and asks for nothing a headless run cannot refuse
+  - Sibling folders under `html-css/html-apis/`, prefixed `web-components-`, per **Where a subject's areas of focus go inside a group** above
+  - Custom elements and their lifecycle, the shadow root and its slots, and what styling crosses the boundary. The three areas of focus are the three halves a reader meets separately
   - From: New Cheatsheets `->` HTML/CSS
-- [ ] Add the **History and Navigation** subject to **HTML APIs**, `kind: embed`
-  - Create `2` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - Sibling folders under `html-css/html-apis/`, prefixed `history-`, per **Where a subject's areas of focus go inside a group** above
-  - `pushState`, `replaceState` and `popstate`, then the Navigation API beside them. The demo must not move the document holding it, so it narrates what each call would do to a frame's own history rather than making the call
+
+### UI/UX Override - the thirteenth composition and its four sheets
+
+#### Resolve Issues
+
+- [ ] Entry Row Measure 1
+  - **Issue**: In `html-css/html-apis/history-session/demo/index.html`, a modelled entry row is cut by the list that holds it at the narrow frame, and nothing says so. `ol#entries` carries `overflow: hidden` and `li` is set in `font: 0.875rem/1.5 ui-monospace, monospace` with no wrapping rule, so the unbreakable 32 character token `{"view":"orders","sort":"price"}` cannot break and runs past the content box. Pressing pushState, replaceState, pushState, replaceState on a 320px viewport - the page's own narrow box, a 286x830 frame - leaves row 1 at 241/236 and row 2 at 256/236, so a reader sees `{"view":"orders","sort":"pric` with the tail gone, no scrollbar, and no cue: the panel's scroll shadow is on `pre#log` and the clip here is horizontal and on the list. The same rows measure 241/238 and 256/238 at the harness's 288x832 box, and every row fits at 360px and 390px. The state object is the whole of what this demo exists to show, since `replaceState` only reads as "the row changed and the count did not", so the row that proves it is the row that loses its end. A scan of all four new demos at the narrow box found this one element cut and nothing else
+  - **Goal**: Give `#entries li` the wrapping rule `pre#log` in the same file already carries, `overflow-wrap: anywhere`, so a row too long for the list breaks inside the box instead of being clipped by it. Injected in the engine it took all three rows to 238/238 at the narrow box and the demo's own document still did not scroll either way, so nothing else in the layout moves. Then add the claim that would have caught it to `tools/test-demo-pages-browser.mjs` as a twelfth alongside its eleven, written per folder rather than per demo the way that file writes the rest: no element in a demo may have `scrollWidth` past its `clientWidth` while it, or its parent, clips the overflow, measured at both of the boxes in `FRAME_BOXES`. Its tenth claim, "Nothing overflows a narrow window", reads the document and passes here, which is why this reached the catalog
   - From: New Cheatsheets `->` HTML/CSS
 
 ### Create and Deploy GitHub Pages Override
@@ -571,6 +563,18 @@ they are the only sheets here that do - a later set in this category alternates
 its rail like any other, which `tools/test-set-compositions.mjs` now reads off
 the composition rather than off the category.
 
+**The fifth and sixth subjects landed on 2026.12.25**, as the two **Geolocation
+and Permissions** and two **History and Navigation** sheets, and they settled one
+thing every item left here inherits. **A set is the batch a run makes, not the
+heading the work was queued under**: these four were queued as two subjects from
+one proposal and drawn in one run, so they are one set and carry one composition,
+`html-css-browser-apis`. Five of the twelve sets before them span more than one
+subject already - the third, the fourth, the fifth, the ninth and the tenth - so
+an item here that lands beside another in the same run does not owe the catalog a
+composition of its own. That composition is orchid on olive, every display run set
+above the artwork's own cap for it, and it is recorded in full under **Set
+compositions** in `DESIGN_LANGUAGE.md`.
+
 Two things an item here should know rather than rediscover. **An `embed`
 payload is framed** - it was not when the five demos landed, and this paragraph
 said so until 2026.11.21; from 2026.10.27 the page frames `demo/index.html`
@@ -581,13 +585,8 @@ same day: a line split into six accent runs drew 1.026 px out of place and had
 to be shortened, while every seam in it measured clean.
 
 - **HTML APIs** is a group at `html-css/html-apis/`, carrying its own `meta.json`. Its cheatsheets follow
-  - The **Google Maps APIs** subject landed on 2026.12.22 as three sheets, and the proposal queued with it accepted four more subjects for this group. Two of the four - **Geolocation and Permissions** and **History and Navigation** - were queued into `## Current` the same day; the other two are the items directly below, and what is left under them opens folders of its own
+  - The **Google Maps APIs** subject landed on 2026.12.22 as three sheets, and the proposal queued with it accepted four more subjects for this group. Two of the four - **Geolocation and Permissions** and **History and Navigation** - were queued into `## Current` the same day and landed on 2026.12.25 as one set of four sheets. **Web Components**, the third, was queued into `## Current` on 2026.12.25; **Workers and Channels**, the fourth, is the item directly below, left for a turn of its own so that it is one set of three rather than half of a set of six. What is left under both opens folders of its own
 
-- [ ] Add the **Web Components** subject to **HTML APIs**, `kind: embed`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - Sibling folders under `html-css/html-apis/`, prefixed `web-components-`, per **Where a subject's areas of focus go inside a group** above
-  - Custom elements and their lifecycle, the shadow root and its slots, and what styling crosses the boundary. The three areas of focus are the three halves a reader meets separately
 - [ ] Add the **Workers and Channels** subject to **HTML APIs**, `kind: embed`
   - Create `3` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
@@ -1263,9 +1262,14 @@ for it until something starts reading it.
 read out of one is a figure that composition actually draws.
 
 The one item this header held was queued into `## Current` on 2026.12.22, the day
-it was found: the ninth and the eleventh compositions carry a `followLine` ink
-top taken from the recorded run rather than derived from their own cap. Nothing
-is outstanding here until a second carry-over is found.
+it was found, and was finished on 2026.12.25. **Only the ninth was actually out**,
+by 28 px: the eleventh's follow line is set at 154 and not the 140 the item read,
+so its carried-over ink top was already the figure its own cap gives. The eighth
+and the tenth carried the same literal and were consistent for the same reason, and
+all four are written as `baseline - cap` now. What closed the header is the case
+rather than the four edits: `tools/test-set-compositions.mjs` holds every run of
+every composition to `inkTop + cap === baseline`, so a carry-over cannot be drawn
+again without failing. Nothing is outstanding here.
 
 ### Rendering and Conversion
 
@@ -1989,10 +1993,13 @@ Feedback from this repository's `.user-feedback` inbox that no other section
 of the roadmap holds, each item rewritten as work a run can do. Completing
 items in this section applies a patch version update.
 
-The one item it held directly, `improve-side-menu`, is finished and was archived
-into `## Complete` on 2026.12.03. Nothing is outstanding here; the four items
-this section queued into `## Current` on 2026.11.28 and 2026.12.01 were archived
-the same day.
+The one item it held before 2026.12.25, `improve-side-menu`, is finished and was
+archived into `## Complete` on 2026.12.03, and the four items this section queued
+into `## Current` on 2026.11.28 and 2026.12.01 were archived the same day. Intake
+wrote one more on 2026.12.25, `create-misuse-check`, for a create request mcp-todo
+routed here: it asks for a reading and names its own closing, so it carries no
+change to this repository, and it was queued into `## Current` the same day.
+
 
 ## Complete
 
@@ -3335,5 +3342,33 @@ the same day.
     neither edge without, so the computed-style recipe above is what those
     pixels came from
   - From: UI/UX Override - the scroll cue the four capped panels draw
+- [x] Derive `runs.followLine.inkTop` from the baseline and the cap in the ninth
+  and the eleventh compositions, as the third and the twelfth already do
+  - **Issue**: `language.mjs` documents `baseline` as `inkTop + cap`, and both
+    `NINTH_LANGUAGE` and `ELEVENTH_LANGUAGE` take `inkTop` straight from
+    `SHEET_LANGUAGE.runs.followLine.inkTop` (3325, which is the artwork's 3479
+    less its 154) while setting the run's own cap at 126 and 140. So each records
+    an ink top 28 and 14 px above where its own cap puts it. Nothing draws the
+    run - the footer strip replaces it on every route a reader meets, per **A
+    `followLine` cap is the drawn route's figure, not the sheet's** - so no sheet
+    is wrong today, and that is exactly why it went unnoticed
+  - **Goal**: write both as `SHEET_LANGUAGE.runs.followLine.baseline - <SCALE>.followLine.cap`,
+    the form `THIRD_LANGUAGE` and `TWELFTH_LANGUAGE` use, and add a case to
+    `tools/test-set-compositions.mjs` holding every composition's every run to
+    `inkTop + cap === baseline`, so the next composition cannot carry one over
+    either. Found on 2026.12.22 while the twelfth composition was being written
+  - From: Cheatsheet Composition Language `->` A Composition's Own Figures, Against the Record They Derive From
+- [x] Add the **Geolocation and Permissions** subject to **HTML APIs**, `kind: embed`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Sibling folders under `html-css/html-apis/`, prefixed `geolocation-`, per **Where a subject's areas of focus go inside a group** above
+  - The partner of the Google Maps sheets: `navigator.geolocation`, `watchPosition`, the Permissions API and the secure-context requirement. The demo reports the call shapes and whatever the engine grants, and asks for nothing a headless run cannot refuse
+  - From: New Cheatsheets `->` HTML/CSS
+- [x] **Entry Row Measure**: Add the **History and Navigation** subject to **HTML APIs**, `kind: embed`
+  - Create `2` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Sibling folders under `html-css/html-apis/`, prefixed `history-`, per **Where a subject's areas of focus go inside a group** above
+  - `pushState`, `replaceState` and `popstate`, then the Navigation API beside them. The demo must not move the document holding it, so it narrates what each call would do to a frame's own history rather than making the call
+  - From: New Cheatsheets `->` HTML/CSS
 
 </details>
