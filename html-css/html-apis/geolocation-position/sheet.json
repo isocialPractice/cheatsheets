@@ -1,0 +1,33 @@
+{
+  "title": "Geolocation Position",
+  "subtitle": "One fix, a watch, and the refusal",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "geolocation-position",
+  "composition": "html-css-browser-apis",
+  "code": [
+    { "text": "// Nothing here runs off a secure context: https, or localhost", "role": "comment" },
+    { "text": "if (!(\"geolocation\" in navigator)) return report(\"no geolocation\");", "role": "keyword" },
+    { "text": "" },
+    { "text": "// Options are the whole of the tuning, and all three have defaults", "role": "comment" },
+    { "text": "const options = { enableHighAccuracy: false, timeout: 10_000 };", "role": "identifier" },
+    { "text": "" },
+    { "text": "// One fix. The callback form is the only form: no promise here", "role": "comment" },
+    { "text": "navigator.geolocation.getCurrentPosition(", "role": "identifier" },
+    { "text": "  ({ coords, timestamp }) => {", "role": "string" },
+    { "text": "    report(`${coords.latitude}, ${coords.longitude}`);", "role": "identifier" },
+    { "text": "    report(`accurate to ${coords.accuracy} m at ${timestamp}`);", "role": "identifier" },
+    { "text": "  },", "role": "keyword" },
+    { "text": "  // PERMISSION_DENIED 1, POSITION_UNAVAILABLE 2, TIMEOUT 3", "role": "comment" },
+    { "text": "  (error) => report(`${error.code}: ${error.message}`),", "role": "string" },
+    { "text": "  options", "role": "string" },
+    { "text": ");", "role": "keyword" },
+    { "text": "" },
+    { "text": "// Nothing is cached unless maximumAge asks for it", "role": "comment" },
+    { "text": "" },
+    { "text": "// A watch is the same call that keeps answering, and it holds", "role": "comment" },
+    { "text": "// the radio until it is cleared by the id it handed back", "role": "comment" },
+    { "text": "const watch = navigator.geolocation.watchPosition(onFix, onFail);", "role": "identifier" },
+    { "text": "navigator.geolocation.clearWatch(watch);", "role": "identifier" }
+  ]
+}

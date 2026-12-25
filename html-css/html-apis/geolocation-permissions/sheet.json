@@ -1,0 +1,33 @@
+{
+  "title": "Geolocation Permissions",
+  "subtitle": "What was granted, and when it changes",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "geolocation-permissions",
+  "composition": "html-css-browser-apis",
+  "rail": "right",
+  "code": [
+    { "text": "// query asks what standing a permission has, and never prompts", "role": "comment" },
+    { "text": "if (!navigator.permissions) return report(\"no Permissions API\");", "role": "keyword" },
+    { "text": "" },
+    { "text": "// The name is the descriptor, and an unknown one rejects", "role": "comment" },
+    { "text": "let standing;", "role": "identifier" },
+    { "text": "try {", "role": "keyword" },
+    { "text": "  standing = await navigator.permissions.query({", "role": "identifier" },
+    { "text": "    name: \"geolocation\",", "role": "identifier" },
+    { "text": "  });", "role": "keyword" },
+    { "text": "} catch {", "role": "keyword" },
+    { "text": "  return report(\"this engine does not know that descriptor\");", "role": "keyword" },
+    { "text": "}", "role": "keyword" },
+    { "text": "" },
+    { "text": "// granted, prompt or denied: three states and no fourth", "role": "comment" },
+    { "text": "report(standing.state);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// denied is the one state asking again cannot move: the next", "role": "comment" },
+    { "text": "// getCurrentPosition fails with code 1 and never prompts", "role": "comment" },
+    { "text": "if (standing.state === \"denied\") hideTheLocateButton();", "role": "keyword" },
+    { "text": "" },
+    { "text": "// The user may settle it in site settings while the page is open", "role": "comment" },
+    { "text": "standing.addEventListener(\"change\", () => report(standing.state));", "role": "identifier" }
+  ]
+}

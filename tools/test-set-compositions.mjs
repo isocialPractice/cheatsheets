@@ -119,6 +119,7 @@ const SET_SIZE = {
   "javascript-classes": 8,
   "javascript-master": 1,
   "html-css-maps": 3,
+  "html-css-browser-apis": 4,
 };
 
 /**
@@ -286,6 +287,32 @@ const TREATMENT = {
           `${other} sets its ${role} at the lead-in's cap too, so the tie is no longer this set's`
         );
       }
+    }
+  },
+  "html-css-browser-apis": (scale) => {
+    // The treatment is a comparison with the artwork rather than an ordering,
+    // because the twelfth closed the ordering question: all six orderings of the
+    // three display runs had been drawn and all three pairings of two levelled.
+    for (const role of ["masthead", "followLine", "title"]) {
+      assert.ok(
+        scale[role].cap > TYPE_ROLES[role].cap,
+        `the ${role} is set at ${scale[role].cap}, not above the artwork's own ${TYPE_ROLES[role].cap}`
+      );
+    }
+    assert.ok(scale.masthead.cap > scale.followLine.cap, "the masthead leads the scale");
+    assert.ok(
+      scale.followLine.cap > scale.title.cap,
+      "and the follow line is second, which is the artwork's own ordering of the three"
+    );
+    // The comparison is the treatment, so the case is not finished until it is
+    // the only one: a second composition that happened to raise all three would
+    // make this one's claim false while every figure in its table stayed right.
+    for (const other of COMPOSED.filter((id) => id !== "html-css-browser-apis")) {
+      const theirs = compositionNamed(other).theme.scale;
+      assert.ok(
+        ["masthead", "followLine", "title"].some((role) => theirs[role].cap <= TYPE_ROLES[role].cap),
+        `${other} sets every display run above the artwork's cap too, so the comparison is no longer this set's`
+      );
     }
   },
   "markdown-writing": (scale) => {
@@ -597,6 +624,34 @@ test("a composition drawn after the mechanism landed is not one an earlier set u
     if (before === undefined) seen.set(design, id);
   }
   assert.deepEqual(reused, [], "a set composition repeats a design an earlier set was drawn in");
+});
+
+// A run is placed by its baseline and `language.mjs` documents that baseline as
+// `inkTop + cap`, so the three figures of a run are two figures and a sum. A
+// composition that moves a role's cap and carries the recorded ink top over
+// records an ink top its own cap contradicts - which is what the ninth did with
+// its follow line from the day it was drawn, 28 px out, and the eighth, the
+// tenth and the eleventh were one changed factor away from the same thing. The
+// case covers every run of every composition rather than the follow line alone:
+// the defect is a figure copied instead of derived, and nothing about it is
+// particular to which run it was copied into.
+//
+// It is held here, among the rules, because it is not a figure read off the
+// record. No table states an ink top, and none should: a figure a sum settles
+// is checked against the sum.
+test("every run's ink top, cap and baseline agree", () => {
+  const wrong = [];
+  for (const id of SET_COMPOSITION_IDS) {
+    const runs = compositionNamed(id).language.runs;
+    for (const [role, run] of Object.entries(runs)) {
+      if (run.inkTop + run.cap !== run.baseline) {
+        wrong.push(
+          `${id} ${role}: inkTop ${run.inkTop} + cap ${run.cap} is ${run.inkTop + run.cap}, not the baseline ${run.baseline}`
+        );
+      }
+    }
+  }
+  assert.deepEqual(wrong, [], "a run records an ink top its own cap contradicts");
 });
 
 // ## Each composed composition, figure by figure
@@ -1130,6 +1185,7 @@ const ORDINALS = [
   "tenth",
   "eleventh",
   "twelfth",
+  "thirteenth",
 ];
 
 /**
@@ -1187,7 +1243,7 @@ test("the record's row counts are the counts the sets' own documents hold", () =
   const ownCount = /(\d+) rows? each\b|every one of the [a-z]+ is (\d+) rows?\b/g;
   // Another set named by the order it was drawn in, with its count: `the third
   // set's run 25 to 26 and the fourth's 24`.
-  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
+  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
   const wrong = [];
   const stated = new Set();
   let compared = 0;
@@ -1341,7 +1397,8 @@ test("every JavaScript set and every set since alternates its rail in catalog or
   assert.deepEqual(wrong, []);
   assert.equal(
     right,
-    30,
-    "27 of the 60 JavaScript sheets, 2 of the 4 markdown sheets and 1 of the 3 html-css-maps sheets draw their rail on the right"
+    32,
+    "27 of the 60 JavaScript sheets, 2 of the 4 markdown sheets, 1 of the 3 html-css-maps sheets and 2 of the 4 " +
+      "html-css-browser-apis sheets draw their rail on the right"
   );
 });

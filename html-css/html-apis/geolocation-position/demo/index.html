@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geolocation Position</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 10rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  /* What says there is more behind the scroll, drawn by the document rather
+     than left to the engine. The four layers are the standing scroll shadow:
+     two covers in the ground colour that scroll with the content, and two
+     bands pinned to the box behind them, so a band is drawn at exactly the
+     edge that still has something past it and at neither edge that does not.
+     `local` on the covers is what makes it conditional. */
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Geolocation Position</h1>
+<p>
+ Every button below reports the call it would make before it makes it. The
+ engine may refuse any of them, and a refusal is an answer rather than a
+ fault: it is the path a page has to write for.
+</p>
+<div class="row">
+ <button id="support">Is it here at all</button>
+ <button id="fix">Ask for one fix</button>
+ <button id="watch">Start a watch</button>
+ <button id="clear">Clear the watch</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+
+ /** The id `watchPosition` handed back, which is the only handle on a watch. */
+ let watch = null;
+
+ /** How many fixes the running watch has answered with. */
+ let fixes = 0;
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent` rather than interpolated into markup,
+  * as every demo in this repository does it: a line is text, and a panel that
+  * parses markup is a panel that will one day be handed some.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** The three options the API takes, with the two this demo sets. */
+ const OPTIONS = { enableHighAccuracy: false, timeout: 5000, maximumAge: 0 };
+
+ /** What each error code means, by the number the error carries. */
+ const WHY = {
+  1: "PERMISSION_DENIED: the user, or this frame's policy, said no",
+  2: "POSITION_UNAVAILABLE: nothing could fix a position",
+  3: "TIMEOUT: nothing answered inside the timeout above",
+ };
+
+ /** A position as the three figures a page actually reads off it. */
+ function readFix({ coords, timestamp }) {
+  report(`latitude ${coords.latitude.toFixed(4)}, longitude ${coords.longitude.toFixed(4)}`);
+  report(`accurate to ${Math.round(coords.accuracy)} m`);
+  report(`fixed at ${new Date(timestamp).toISOString()}`);
+ }
+
+ /** The refusal path, which is the one every caller has to write. */
+ function readFail(error) {
+  warn(WHY[error.code] ?? `code ${error.code}`);
+  if (error.message) warn(error.message);
+ }
+
+ document.querySelector("#support").addEventListener("click", () => {
+  log.textContent = "";
+  report("\"geolocation\" in navigator");
+  if ("geolocation" in navigator) {
+   report("the object is here");
+  } else {
+   warn("no geolocation on this navigator, and nothing below will answer");
+   return;
+  }
+  // The secure context is the gate before the permission, and it is the one
+  // a developer meets first: served over file:// or plain http, the object is
+  // present and every call fails.
+  report("isSecureContext");
+  if (window.isSecureContext) {
+   report("secure context: https or localhost, so the calls may be made");
+  } else {
+   warn("not a secure context, so every call below fails whatever is granted");
+  }
+ });
+
+ document.querySelector("#fix").addEventListener("click", () => {
+  log.textContent = "";
+  report("navigator.geolocation.getCurrentPosition(onFix, onFail, options)");
+  report(`options: ${JSON.stringify(OPTIONS)}`);
+  if (!("geolocation" in navigator)) {
+   warn("no geolocation on this navigator");
+   return;
+  }
+  // There is no promise form, so the two callbacks are the whole interface.
+  navigator.geolocation.getCurrentPosition(readFix, readFail, OPTIONS);
+  report("the call returns undefined at once; the answer arrives in a callback");
+ });
+
+ document.querySelector("#watch").addEventListener("click", () => {
+  log.textContent = "";
+  if (watch !== null) {
+   warn(`a watch is already running as id ${watch}; clear it first`);
+   return;
+  }
+  report("navigator.geolocation.watchPosition(onFix, onFail, options)");
+  if (!("geolocation" in navigator)) {
+   warn("no geolocation on this navigator");
+   return;
+  }
+  fixes = 0;
+  watch = navigator.geolocation.watchPosition(
+   (position) => {
+    fixes += 1;
+    report(`fix ${fixes} from the watch`);
+    readFix(position);
+   },
+   readFail,
+   OPTIONS
+  );
+  report(`the call answers with id ${watch}, which is the only way to stop it`);
+ });
+
+ document.querySelector("#clear").addEventListener("click", () => {
+  log.textContent = "";
+  if (watch === null) {
+   warn("no watch to clear: start one first");
+   return;
+  }
+  report(`navigator.geolocation.clearWatch(${watch})`);
+  navigator.geolocation.clearWatch(watch);
+  report(`the watch answered ${fixes} time(s) before it was cleared`);
+  report("a watch nobody clears keeps the radio awake for the page's whole life");
+  watch = null;
+  fixes = 0;
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>

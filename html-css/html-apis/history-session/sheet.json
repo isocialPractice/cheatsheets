@@ -1,0 +1,33 @@
+{
+  "title": "History And Session Entries",
+  "subtitle": "pushState, replaceState and popstate",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "history-session",
+  "composition": "html-css-browser-apis",
+  "code": [
+    { "text": "// pushState adds an entry; the page never reloads and no", "role": "comment" },
+    { "text": "// request goes out. The URL has to be same-origin", "role": "comment" },
+    { "text": "history.pushState({ view: \"cart\" }, \"\", \"/cart\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// replaceState overwrites the entry standing now, which is", "role": "comment" },
+    { "text": "// what a filter wants: no entry per keystroke", "role": "comment" },
+    { "text": "history.replaceState({ sort: \"price\" }, \"\", \"?sort=price\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The state travels with the entry, not with the page", "role": "comment" },
+    { "text": "report(history.state?.view);", "role": "identifier" },
+    { "text": "report(`${history.length} entries in this session`);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// popstate fires on back and forward, and on neither of the", "role": "comment" },
+    { "text": "// two calls above: a push is not a navigation to react to", "role": "comment" },
+    { "text": "addEventListener(\"popstate\", (event) => {", "role": "identifier" },
+    { "text": "  render(event.state ?? { view: \"home\" });", "role": "identifier" },
+    { "text": "});", "role": "keyword" },
+    { "text": "" },
+    { "text": "// go takes a delta, and walks off the ends by doing nothing", "role": "comment" },
+    { "text": "history.back();", "role": "identifier" },
+    { "text": "" },
+    { "text": "// Own the scroll and the engine stops restoring it for you", "role": "comment" },
+    { "text": "history.scrollRestoration = \"manual\";", "role": "identifier" }
+  ]
+}

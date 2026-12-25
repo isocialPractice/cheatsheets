@@ -218,6 +218,14 @@ test("the examples are offered in the order they are taught", () => {
       "Google Maps Embed",
       "Google Maps Markers",
       "Google Maps Geocoding",
+      // Then the group's fifth and sixth subjects, 2026.12.25, spread as siblings
+      // inside the group by the same path rule. Both were queued from the proposal
+      // the Google Maps subject arrived with, and the four of them are one batch,
+      // so they are one set and carry one composition of their own.
+      "Geolocation Position",
+      "Geolocation Permissions",
+      "History And Session Entries",
+      "The Navigation API",
     ],
     // The third category, 2026.12.02, and its first set: from a heading to
     // the settings above a file's first line.

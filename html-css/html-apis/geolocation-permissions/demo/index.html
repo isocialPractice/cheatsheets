@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Geolocation Permissions</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0.75rem;
+  min-height: 6rem;
+  max-height: 10rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  overflow: auto;
+  /* What says there is more behind the scroll, drawn by the document rather
+     than left to the engine. The four layers are the standing scroll shadow:
+     two covers in the ground colour that scroll with the content, and two
+     bands pinned to the box behind them, so a band is drawn at exactly the
+     edge that still has something past it and at neither edge that does not.
+     `local` on the covers is what makes it conditional. */
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+</style>
+</head>
+<body>
+<h1>Geolocation Permissions</h1>
+<p>
+ The Permissions API answers what standing a permission has without asking for
+ it. Nothing below prompts: that is the whole point of a query, and it is what
+ lets a page decide whether a button is worth drawing.
+</p>
+<div class="row">
+ <button id="query">Query the standing</button>
+ <button id="states">What each state means</button>
+ <button id="others">Query three more names</button>
+ <button id="watchChange">Watch for a change</button>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+
+ /** The status object the last query answered with, kept so it can be listened to. */
+ let standing = null;
+
+ /** Whether a `change` listener is already on that object. */
+ let listening = false;
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * Built and filled with `textContent` rather than interpolated into markup,
+  * as every demo in this repository does it: a line is text, and a panel that
+  * parses markup is a panel that will one day be handed some.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ /** What a page should do with each of the three states, which is the useful part. */
+ const MEANS = {
+  granted: "call it: the next getCurrentPosition answers without a prompt",
+  prompt: "draw the button: the next call asks, and the user decides",
+  denied: "hide the button: the next call fails with code 1 and never asks",
+ };
+
+ /** Three more descriptors, to show that the name is the whole of the query. */
+ const MORE = ["notifications", "camera", "microphone"];
+
+ /** One query, reported as the call and then as its answer. */
+ async function query(name) {
+  report(`await navigator.permissions.query({ name: ${JSON.stringify(name)} })`);
+  try {
+   const status = await navigator.permissions.query({ name });
+   report(`${name}: ${status.state}`);
+   return status;
+  } catch (error) {
+   // An unknown descriptor rejects rather than answering "denied", so the
+   // try is not optional: this is the one call here that throws.
+   warn(`${name}: this engine does not know that descriptor`);
+   warn(String(error.message ?? error));
+   return null;
+  }
+ }
+
+ document.querySelector("#query").addEventListener("click", async () => {
+  log.textContent = "";
+  if (!navigator.permissions) {
+   warn("no Permissions API on this navigator");
+   return;
+  }
+  standing = await query("geolocation");
+  listening = false;
+  if (standing) report(MEANS[standing.state] ?? "an unexpected state");
+ });
+
+ document.querySelector("#states").addEventListener("click", () => {
+  log.textContent = "";
+  report("three states and no fourth:");
+  for (const [state, means] of Object.entries(MEANS)) {
+   report(`${state} - ${means}`);
+  }
+  warn("a query never prompts, so a page that only queries never asks for anything");
+ });
+
+ document.querySelector("#others").addEventListener("click", async () => {
+  log.textContent = "";
+  if (!navigator.permissions) {
+   warn("no Permissions API on this navigator");
+   return;
+  }
+  // Which names an engine knows is the engine's own list, and asking is the
+  // only way to find out: there is no catalog to read.
+  for (const name of MORE) await query(name);
+ });
+
+ document.querySelector("#watchChange").addEventListener("click", () => {
+  log.textContent = "";
+  if (standing === null) {
+   warn("query the standing first: the listener goes on the status object");
+   return;
+  }
+  if (listening) {
+   report("already listening; the line below arrives when the user settles it");
+   return;
+  }
+  report("standing.addEventListener(\"change\", onChange)");
+  standing.addEventListener("change", () => {
+   report(`now ${standing.state}`);
+   report(MEANS[standing.state] ?? "an unexpected state");
+  });
+  listening = true;
+  report("nothing more happens until the user changes it in site settings");
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>
