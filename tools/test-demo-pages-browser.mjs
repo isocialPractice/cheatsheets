@@ -12,7 +12,7 @@
 //
 // ## What a demo is held to
 //
-// Eleven claims, none of them about a particular demo, so the next sheet to carry
+// Twelve claims, none of them about a particular demo, so the next sheet to carry
 // one is covered by writing its folder rather than by editing this file - and
 // of any kind, since 2026.12.19, because the catalog records a demo apart from
 // the kind and this file reads it there:
@@ -83,6 +83,20 @@
 //   the threshold, the `contentRect` read, the `resize` rule or the class the
 //   crossing toggles passed every one of them. See **The gesture pass** at the
 //   foot of this file, which also names the one such change nothing here pins.
+// - **Nothing inside a demo is cut off sideways.** No element may have its
+//   content wider than the box drawn for it while that element, or the one
+//   holding it, clips the overflow away - read at both of the boxes in
+//   {@link FRAME_BOXES}, after the presses that put the content there. The
+//   fourth claim above reads the document against the window, which is the
+//   whole page scrolling or not; this one reads each element against its own
+//   box, which is a row losing its tail inside a page that fits. `#entries` in
+//   **History And Session Entries** clips its overflow to keep its rounded
+//   corners, and until 2026.12.26 its rows were set with no wrapping rule - so
+//   `{"view":"orders","sort":"price"}`, the one unbreakable token the whole
+//   demo exists to show, ran 20px past the list in the frame the page gives it
+//   and 18px past it in the harness's, with no scrollbar and no cue. Every
+//   claim above it was green, the fourth included, because the document itself
+//   did not overflow. See **A row the list cuts** at the foot of this file.
 //
 // ## Settling, rather than waiting for the first change
 //
@@ -1253,6 +1267,147 @@ const READ_CUE = () => {
   };
 };
 
+// **A row the list cuts, and why the narrow window claim could not see it.**
+// The fourth claim reads `document.documentElement` at 320px: whether the page
+// as a whole is wider than the window. That is the right question for a demo
+// whose layout does not reflow, and it is blind to an element inside a page
+// that fits. An ancestor with `overflow: hidden` absorbs the overrun before it
+// ever reaches the document, so the figure the fourth claim reads is clean at
+// exactly the moment a reader is losing text.
+//
+// `#entries` in **History And Session Entries** is the case it was written
+// from. The list clips to keep its rounded corners, its rows were set in a
+// monospace font with no wrapping rule, and a row reads
+// `2  /orders?sort=price  {"view":"orders","sort":"price"}` - where the state
+// object is one 32 character token no engine may break. Pressing pushState and
+// replaceState twice each at the narrow box left two rows at 241px and 256px
+// of content in a 236px box, so a reader saw `{"view":"orders","sort":"pric`
+// with the tail gone, no scrollbar, and no cue. The state object is the whole
+// of what the demo exists to show. Eleven claims were green over it, the
+// fourth included, and a scan of all four demos committed that week found this
+// one element cut and nothing else.
+//
+// **It is read where the content is, which is after the presses.** `#entries`
+// is empty on a freshly loaded frame - the rows are drawn from an array the
+// controls grow - so a reading taken at rest measures an empty list and passes.
+// So it is taken inside the narration walk, which already visits both boxes and
+// presses every control twice, and again on the filled frame, which presses
+// each of them up to twenty times. No page load is added for it: the walk's
+// three frames per box are the three states a reader can get a demo into, and
+// the widest the content ever is at a box is one of them.
+//
+// **The fix is a wrapping rule and the reading says so.** The diagnostic names
+// the element, the box it is in, how far past it reaches, which of the two
+// clips it, and the text that was being read - because the answer is almost
+// always `overflow-wrap: anywhere` on the child rather than anything about the
+// clip, and the message should point at the declaration to write.
+//
+// **One demo answered it and is not a defect, which is what the exclusion in
+// {@link READ_CLIPPED} is for.** `#address` in **URL and Query Strings** opens
+// with a 432px address in a 238px box at the narrow frame, 194px over, and
+// clips it itself - because it is a text input, which computes
+// `overflow: hidden` and is scrolled by the caret rather than by the
+// stylesheet. No declaration would change that and every form on the web has
+// the same reading. It was the twenty-four demo catalog's only other answer to
+// this claim, found on the run that added it, so the claim is as narrow as the
+// catalog can make it rather than as narrow as one demo needed.
+/**
+ * Every element whose content is wider than its box, where something clips it.
+ *
+ * `scrollWidth` past `clientWidth` says the content is wider than the box drawn
+ * for it. What decides whether a reader loses the tail is who clips: an
+ * ancestor computing `overflow-x: visible` lets the content spill where it can
+ * still be read, and `auto` or `scroll` gives a reader a scrollbar and the
+ * eleventh claim's cue, so neither is read here. `hidden` and `clip` are the
+ * two that take the tail away with nothing drawn to say so.
+ *
+ * **The element itself or the one holding it, and no further.** That is the
+ * pair a wrapping rule is written for - the rule goes on the child and the clip
+ * is on the parent - and it is where a fix belongs. A clip three ancestors up
+ * is a layout question rather than a wrapping one, and reporting it here would
+ * name an element nobody would edit.
+ *
+ * An inline box reports both figures as zero, so the spans a panel's lines are
+ * built from answer nothing: the claim is about a block with a box of its own.
+ */
+const READ_CLIPPED = () => {
+  const CLIPS = new Set(["hidden", "clip"]);
+  // Controls the engine scrolls for the reader, which a stylesheet neither
+  // asked for nor can fix. A text input computes `overflow: hidden` and holds
+  // as long a value as it is given - `#address` in **URL and Query Strings**
+  // opens with a 432px address in a 238px box at the narrow frame - and the
+  // caret is what reads the rest of it, on every form on the web. A `select`
+  // is the same bargain through its own list. Their content is also invisible
+  // to `textContent`, which is the tell: the reading comes back empty because
+  // the text is a value and not a child.
+  const AGENT_SCROLLS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+  const name = (element) => (element.id ? `#${element.id}` : element.tagName.toLowerCase());
+  const found = [];
+  for (const element of document.querySelectorAll("body *")) {
+    if (AGENT_SCROLLS.has(element.tagName)) continue;
+    // A pixel of slack. Both figures are integers rounded off a fractional
+    // layout, so a box holding its content exactly can report one more than it
+    // draws - which is a rounding artefact and not a tail a reader loses.
+    const past = element.scrollWidth - element.clientWidth;
+    if (past <= 1) continue;
+    const parent = element.parentElement;
+    const clipper = CLIPS.has(getComputedStyle(element).overflowX)
+      ? element
+      : parent && CLIPS.has(getComputedStyle(parent).overflowX)
+        ? parent
+        : null;
+    if (!clipper) continue;
+    found.push({ element, clipper, past });
+  }
+  // **One line per defect, from the side a fix is written on.** A clipping
+  // container reports its own content as too wide, and so does the child that
+  // is actually too wide to break, so one unwrapped row reads as two faults -
+  // `#entries` at 256px and the `li` inside it at the same 256px. The child is
+  // the element a wrapping rule goes on, so the container's reading is dropped
+  // wherever it holds one. A container with no reported descendant still
+  // reports: a long unbreakable text node has no element of its own to name.
+  return found
+    .filter(
+      (entry) =>
+        !(
+          entry.clipper === entry.element &&
+          found.some((other) => other !== entry && entry.element.contains(other.element))
+        )
+    )
+    .map((entry) => ({
+      name: name(entry.element),
+      clipper: name(entry.clipper),
+      itself: entry.clipper === entry.element,
+      scroll: entry.element.scrollWidth,
+      client: entry.element.clientWidth,
+      past: entry.past,
+      // What a reader would be reading when the tail went, trimmed to a length
+      // a failure message can carry, so the diagnostic names the content and
+      // not only the element.
+      text: (entry.element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 64),
+    }));
+};
+
+/**
+ * Keeps the worst reading per element at each box, so one defect reports once.
+ *
+ * A clipped list reports one row per item and a filling pass reports the same
+ * row again after every press. Both are one fault in one declaration, so the
+ * key is the element and the clipper rather than the reading, and the widest
+ * overrun is the one a fix is measured against.
+ *
+ * The box is part of the key and not folded into it: a row that fits the wide
+ * frame and is cut by the narrow one is the ordinary shape of this defect, and
+ * the two readings say different things about the same declaration.
+ */
+function cutSideways(worst, at, who, read) {
+  for (const entry of read) {
+    const key = `${at}: ${entry.name} in ${entry.clipper}`;
+    const had = worst.get(key);
+    if (!had || entry.past > had.past) worst.set(key, { ...entry, at, who });
+  }
+}
+
 // WCAG 2.1 relative luminance and contrast ratio, from the definitions rather
 // than from a table, as `tools/test-contrast.mjs` measures a declared colour and
 // `tools/test-theme-rendering-browser.mjs` a rendered one. Here it measures the
@@ -1835,6 +1990,11 @@ for (const demo of demos) {
   test(`${demo.title} says only what the document bears out`, { skip }, async (t) => {
     const contradictions = [];
     const readings = [];
+    // The twelfth claim's own tally, kept apart from the contradictions above
+    // because it is a different claim with a different diagnosis: those are a
+    // line the document does not bear out, this is a box cutting content off.
+    // See **A row the list cuts** at the foot of this file.
+    const cut = new Map();
     for (const [name, box] of Object.entries(FRAME_BOXES)) {
       const { page, frame } = await openFramed(
         demo.payload,
@@ -1983,6 +2143,14 @@ for (const demo of demos) {
               `${shift.to} and "${shift.word}" did not follow it`
           );
         }
+
+        // --- Nothing is cut off sideways. Read per control rather than once at
+        // the end of the walk, because a later control can take the state away
+        // again: `back` and `forward` in **History And Session Entries** move
+        // the row the list marks without changing its text, but a control that
+        // emptied a list would hide every row before it from a reading taken
+        // after it.
+        cutSideways(cut, at, `${id} pressed twice`, await frame.evaluate(READ_CLIPPED));
       }
 
       // --- The filling pass: every control pressed again, and one that writes
@@ -2060,6 +2228,17 @@ for (const demo of demos) {
           );
         }
       }
+
+      // --- Nothing is cut off sideways, read once more on the filled frame.
+      // The rounds above press each control twice; this pass presses every one
+      // of them up to twenty times, which is the widest any list or line a demo
+      // appends ever gets.
+      cutSideways(
+        cut,
+        at,
+        "every control pressed until the panel was pinned",
+        await filled.evaluate(READ_CLIPPED)
+      );
 
       // --- A press shows what it wrote, or the panel says it does not. Both
       // passes above have now had their turn at the panel, so this is the
@@ -2154,6 +2333,16 @@ for (const demo of demos) {
 
     for (const reading of readings) t.diagnostic(`${demo.id} ${reading}`);
     assert.deepEqual(contradictions, [], `${demo.id} writes a line the document does not bear out`);
+    assert.deepEqual(
+      [...cut.values()].map(
+        (entry) =>
+          `${entry.at}: ${entry.name} holds ${entry.scroll}px of content in a ${entry.client}px ` +
+            `box, ${entry.past}px over, and ${entry.itself ? "clips it itself" : `${entry.clipper} clips it`} - ` +
+            `after ${entry.who}, reading "${entry.text}"`
+      ),
+      [],
+      `${demo.id} cuts content off sideways with nothing drawn to say so`
+    );
   });
 }
 

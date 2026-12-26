@@ -882,6 +882,27 @@ the same reading since 2026.12.23: a press that leaves part of its own answer
 behind the panel's scroll is a failure unless the panel draws the shadow, and
 the figure is reported as a diagnostic per demo and per box beside the slack.
 
+**The same question sideways is a different one, and it is held since
+2026.12.26.** The height reading above is the document against the frame, and
+the reflow reading at 320px is the page against the window - both are about the
+page as a whole, and both are clean at the moment a reader is losing text inside
+it. An ancestor with `overflow: hidden` absorbs an overrun before it ever
+reaches the document, so a row too long to break is cut with no scrollbar and no
+cue while every figure above it reads as fitting. `#entries` in **History And
+Session Entries** was in exactly that state on the day it shipped: the list clips
+to keep its rounded corners, its rows were set in a monospace font with no
+wrapping rule, and the one 32 character token the demo exists to show -
+`{"view":"orders","sort":"price"}` - ran 18px past a 238px box at the narrow
+frame. The walk now reads every element against its own box at both widths,
+after the presses that put the content there, and fails where the element or the
+one holding it clips what will not fit. **A control the engine scrolls for the
+reader is left out**: a text input computes `overflow: hidden` and is scrolled
+by the caret, so `#address` in **URL and Query Strings** holds a 432px address
+in a 238px box by design and no declaration would change it. The fix where it is
+a real one is `overflow-wrap: anywhere` on the child, which the log panel of
+every demo already carries, and the failure names the element, the box, the
+overrun, which of the two clips it, and the text that was being read.
+
 **What that reading asks for is the whole recipe, since 2026.12.24, and not the
 attachment alone.** The first version of it read `background-attachment` and
 nothing else, so `local` beside any one other value passed - which three
