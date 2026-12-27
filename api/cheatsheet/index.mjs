@@ -224,6 +224,7 @@ export {
 
 export {
   assertReadable,
+  demoPalette,
   familyCss,
   familyList,
   languageFor,
@@ -234,6 +235,7 @@ export {
   themeOver,
   themePairings,
   CURVE_TOKENS,
+  DEMO_PALETTE_ROLES,
   PALETTE_ROLES,
   SHAPE_FORMS,
   SHAPE_TOKENS,

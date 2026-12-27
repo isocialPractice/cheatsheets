@@ -131,6 +131,12 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 // cue draws is held to the figure `tools/test-contrast.mjs` holds the page's
 // non-text marks to and nothing this file invented.
 import { CONTRAST } from "../api/cheatsheet/language.mjs";
+// The palette the page sends a framed demo, read from the API rather than
+// rebuilt here. `demoPalette` is what `paletteFor` in `index.html` calls, so the
+// harness below frames a demo under the colours a reader meets and the claim at
+// the foot of the framed walk measures the pairing the page produced.
+import { compositionNamed } from "../api/cheatsheet/compositions.mjs";
+import { demoPalette, SHEET_THEME } from "../api/cheatsheet/theme.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(join(root, "cheatsheets.json"), "utf8"));
@@ -254,7 +260,7 @@ const FRAME_BOX = FRAME_BOXES.wide;
  * {@link FRAME_BOXES} and a request naming none still gets the wide layout the
  * framed walk below has always used.
  */
-function frameHarness(payload, box = FRAME_BOX) {
+function frameHarness(payload, box = FRAME_BOX, palette = null) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -269,9 +275,24 @@ function frameHarness(payload, box = FRAME_BOX) {
   border: 0;
  }
 </style>
+<script>
+ // The palette, sent the way the page sends it: one message on the named
+ // channel, from the window holding the frame, as soon as the frame has loaded.
+ // Attached as an inline handler rather than by a listener, because the parser
+ // binds it before the frame can load and a listener added by a later script
+ // races the load it is waiting for.
+ const PALETTE = ${JSON.stringify(palette)};
+ function sendPalette(frame) {
+  if (!PALETTE) return;
+  frame.contentWindow.postMessage(
+   { channel: "cheatsheet-demo", type: "palette", palette: PALETTE },
+   "*"
+  );
+ }
+</script>
 </head>
 <body>
-<iframe title="framed demo" sandbox="${DEMO_SANDBOX}" src="/${payload}"></iframe>
+<iframe title="framed demo" sandbox="${DEMO_SANDBOX}" src="/${payload}" onload="sendPalette(this)"></iframe>
 </body>
 </html>
 `;
@@ -309,10 +330,21 @@ function serveRepository() {
     const [path, query] = request.url.split("?");
     const requested = decodeURIComponent(path);
     if (requested.startsWith(FRAME_ROUTE)) {
-      const named = new URLSearchParams(query).get("box");
+      const asked = new URLSearchParams(query);
+      const named = asked.get("box");
+      // A `set` names the composition whose palette the harness is to send,
+      // which is the one the sheet holding this demo is drawn in. A request
+      // carrying none frames the demo under no palette at all, which is the
+      // demo on its own `:root` - the state every case here read until
+      // 2026.12.27.
+      const set = asked.get("set");
       response.writeHead(200, { "content-type": TYPES[".html"] });
       response.end(
-        frameHarness(requested.slice(FRAME_ROUTE.length), FRAME_BOXES[named] ?? FRAME_BOX)
+        frameHarness(
+          requested.slice(FRAME_ROUTE.length),
+          FRAME_BOXES[named] ?? FRAME_BOX,
+          set ? demoPalette(set === "none" ? SHEET_THEME : compositionNamed(set).theme) : null
+        )
       );
       return;
     }
@@ -376,7 +408,19 @@ function catalogDemos() {
   return manifest.categories
     .flatMap((category) => category.cheatsheets)
     .filter((entry) => typeof entry.demoEntry === "string")
-    .map((entry) => ({ id: entry.id, title: entry.title, kind: entry.kind, payload: entry.demoEntry }));
+    .map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      kind: entry.kind,
+      payload: entry.demoEntry,
+      // The set composition the sheet is drawn in, so the framed walk can send
+      // the palette the page would send beside that sheet. A sheet naming none
+      // composes through the recorded theme, which `"none"` asks the harness
+      // for - it is the site's own dark table and the value a demo's `:root`
+      // already holds, so sending it changes nothing a reader sees and still
+      // puts the claim below on the channel rather than on the defaults.
+      composition: entry.composition ?? "none",
+    }));
 }
 
 const demos = catalogDemos();
@@ -489,9 +533,10 @@ async function press(page, handle) {
  *
  * `box` names one of {@link FRAME_BOXES} and defaults to the wide layout, so a
  * caller that does not care about the width gets the one the framed walk below
- * has always used.
+ * has always used. `set` names the set composition whose palette the harness is
+ * to send; `null` sends none, which is the demo on its own `:root`.
  */
-async function openFramed(payload, viewport = { width: 1000, height: 800 }, box = "wide") {
+async function openFramed(payload, viewport = { width: 1000, height: 800 }, box = "wide", set = null) {
   const page = await browser.newPage({ viewport });
   const consoleErrors = [];
   const pageErrors = [];
@@ -501,9 +546,11 @@ async function openFramed(payload, viewport = { width: 1000, height: 800 }, box 
     }
   });
   page.on("pageerror", (error) => pageErrors.push(`${error.name}: ${error.message}`));
-  await page.goto(`${site.base}${FRAME_ROUTE.slice(1)}${payload}?box=${box}`, {
-    waitUntil: "load",
-  });
+  await page.goto(
+    `${site.base}${FRAME_ROUTE.slice(1)}${payload}?box=${box}` +
+      (set ? `&set=${encodeURIComponent(set)}` : ""),
+    { waitUntil: "load" }
+  );
   const element = await page.waitForSelector("iframe", { state: "attached" });
   const frame = await element.contentFrame();
   await frame.waitForSelector("#log", { state: "attached" });
@@ -515,6 +562,115 @@ async function openFramed(payload, viewport = { width: 1000, height: 800 }, box 
     if (moved === page.mainFrame()) navigated.push(moved.url());
   });
   return { page, frame, consoleErrors, pageErrors, navigated };
+}
+
+/**
+ * Every pairing of ink and fill a demo actually draws, read off the engine.
+ *
+ * One entry per distinct pairing rather than one per element: a panel holding
+ * forty report lines draws one pairing forty times, and a failure naming it once
+ * is the same failure. The first element drawing each is what the entry is named
+ * after, with the text it holds, so a reader is sent to a place in the document
+ * rather than to a colour.
+ *
+ * **The fill is the first box behind the text that paints, the element's own
+ * included.** A span in the log panel carries no background of its own and is
+ * read on the panel's; the row a list marks carries one and is read on that.
+ * Walking up is what makes the two one reading - `background-color` on the
+ * element alone would miss every line in every panel, and the panel's own
+ * `color` is not what its lines are drawn in.
+ *
+ * Alpha is not resolved against what is behind it, so a partly transparent fill
+ * is skipped rather than measured wrongly. No demo draws one, and a demo that
+ * did would be making a claim this reading cannot check.
+ */
+const READ_PAIRINGS = () => {
+  const clear = (value) => {
+    const parts = (value.match(/[0-9.]+/g) ?? []).map(Number);
+    return parts.length < 4 ? false : parts[3] === 0;
+  };
+  const names = (element) => {
+    if (element.id) return `#${element.id}`;
+    const classes = typeof element.className === "string" ? element.className.trim() : "";
+    const tag = element.tagName.toLowerCase();
+    return classes ? `${tag}.${classes.split(/\s+/).join(".")}` : tag;
+  };
+  const root = getComputedStyle(document.documentElement);
+  const roles = Object.fromEntries(
+    ["ground", "ink", "accent", "edge", "report", "marked"].map((role) => [
+      role,
+      root.getPropertyValue(`--${role}`).trim(),
+    ])
+  );
+  const found = new Map();
+  for (const element of document.querySelectorAll("body, body *")) {
+    const text = [...element.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent.trim())
+      .join(" ")
+      .trim();
+    if (!text) continue;
+    const style = getComputedStyle(element);
+    if (style.visibility === "hidden" || style.display === "none") continue;
+    if (element.getBoundingClientRect().height === 0) continue;
+    let behind = element;
+    let fill = null;
+    while (behind) {
+      const own = getComputedStyle(behind).backgroundColor;
+      if (own && own !== "transparent" && !clear(own)) {
+        fill = own;
+        break;
+      }
+      behind = behind.parentElement;
+    }
+    if (!fill) continue;
+    if (clear(style.color)) continue;
+    const key = `${style.color}|${fill}`;
+    if (found.has(key)) continue;
+    found.set(key, {
+      name: names(element),
+      on: behind === element ? "its own fill" : names(behind),
+      ink: style.color,
+      fill,
+      text: text.length > 48 ? `${text.slice(0, 45)}...` : text,
+    });
+  }
+  // The roles as the root resolved them, so the guard at the foot of this file
+  // can say the palette arrived. A reading taken on a demo's own defaults passes
+  // this claim for the wrong reason, and a postMessage that quietly went nowhere
+  // is indistinguishable from one that landed without it.
+  return { roles, pairings: [...found.values()] };
+};
+
+/** What the harness sends for a composition, which is what the page would send. */
+const paletteSent = (composition) =>
+  demoPalette(composition === "none" ? SHEET_THEME : compositionNamed(composition).theme);
+
+/**
+ * One reading per demo of the framed walk, for the two guards at the foot of
+ * this file: that the palette arrived at all, and that some demo in the catalog
+ * draws text on a fill of its own for the claim to be true of.
+ */
+const paletteTally = [];
+
+/**
+ * Every pairing a demo draws that misses the text floor, as failure lines.
+ *
+ * `CONTRAST.text` and nothing this file chose, so the floor a framed demo is
+ * held to is the floor `api/cheatsheet/language.mjs` records and
+ * `tools/test-contrast.mjs` holds the page itself to. Empty means every run of
+ * type in the document reaches it on whatever is behind it.
+ */
+function unreadablePairings(pairings) {
+  return pairings
+    .map((pairing) => ({ ...pairing, ratio: contrastRatio(rgb(pairing.ink), rgb(pairing.fill)) }))
+    .filter((pairing) => pairing.ratio < CONTRAST.text)
+    .map(
+      (pairing) =>
+        `${pairing.name} sets ${pairing.ink} on ${pairing.fill} (${pairing.on}) at ` +
+        `${pairing.ratio.toFixed(2)}:1, under the ${CONTRAST.text}:1 text floor - ` +
+        `"${pairing.text}"`
+    );
 }
 
 /**
@@ -741,7 +897,12 @@ for (const demo of demos) {
 // frame cannot change any of those three.
 for (const demo of demos) {
   test(`${demo.title} answers through the frame the page puts it in`, { skip }, async () => {
-    const { page, frame, consoleErrors, pageErrors, navigated } = await openFramed(demo.payload);
+    const { page, frame, consoleErrors, pageErrors, navigated } = await openFramed(
+      demo.payload,
+      undefined,
+      "wide",
+      demo.composition
+    );
     const landed = page.url();
     const controls = await frame.$$("button:not(dialog button)");
     assert.ok(controls.length > 0, `${demo.id} offers no control inside the frame`);
@@ -856,6 +1017,37 @@ for (const demo of demos) {
       `${demo.id} navigated the page holding it, which the sandbox withholds`
     );
     assert.equal(page.url(), landed, `${demo.id} moved the address bar of the page holding it`);
+
+    // **Every run of type reaches the text floor on whatever is behind it, read
+    // under the palette the page sends.** The four mapped roles are the set
+    // composition's own and two of them pair with each other: `--edge` is a
+    // boundary colour, held to the 3:1 floor on the ground, and a demo that
+    // fills with it puts text on a value measured for a border. Nothing read
+    // that until 2026.12.27, and `li[aria-current="page"]` in this demo and in
+    // **History And Session Entries** drew the thirteenth composition's
+    // `#F6F7E7` on its `#B4B69C` at 1.92:1 at every width the page frames a demo
+    // at, which is the pairing `marked` in `demoPalette` now measures.
+    //
+    // Read here rather than on the narration walk because the palette is a
+    // standing property of the document the page hands a demo, not something a
+    // press moves - the same reason {@link READ_CUE} is read once per box. It is
+    // read after the presses all the same, since a control is what puts a row,
+    // a line or a dialog in the document to be measured at all.
+    const painted = await frame.evaluate(READ_PAIRINGS);
+    assert.deepEqual(
+      unreadablePairings(painted.pairings),
+      [],
+      `${demo.id} draws type that cannot be read on what is behind it, under the ` +
+        `${demo.composition} palette the page sends`
+    );
+    paletteTally.push({
+      demo: demo.id,
+      composition: demo.composition,
+      edge: painted.roles.edge,
+      sent: paletteSent(demo.composition).edge,
+      pairings: painted.pairings.length,
+      onOwnFill: painted.pairings.filter((pairing) => pairing.on === "its own fill").length,
+    });
 
     await page.close();
   });
@@ -2181,14 +2373,16 @@ for (const demo of demos) {
       //   a row the panel never reports, and the panel this pass exists to fill
       //   would never grow at all.
       //
-      // One press per control is what a control that clears the panel costs:
-      // the panel goes from the lines round 2 left to that press's own, so
-      // nothing appended and the pass moves on. Only a control that appends is
-      // pressed again, and only until the panel is pinned - its content past
-      // its box, its drawn height no longer moving - because a panel at its cap
-      // cannot take the document any higher. The presses are cumulative across
-      // the controls, which is the state a reader leaves a demo in and the one
-      // state no other walk in this file reads.
+      // Only a control that grows something is pressed again, and only until
+      // the panel is pinned - its content past its box, its drawn height no
+      // longer moving - because a panel at its cap cannot take the document any
+      // higher. **Growing is read in both boxes**, the panel's lines and the
+      // document's own bottom: a control that clears the panel and appends to
+      // the document grows nothing the line count can see, which is what held
+      // this pass to one press per control in **History And Session Entries**
+      // until 2026.12.27 - see the comment on `appended` below. The presses are
+      // cumulative across the controls, which is the state a reader leaves a
+      // demo in and the one state no other walk in this file reads.
       const filled = await reframe(page);
       const fillControls = await filled.$$("button:not(dialog button)");
       let held = await filled.evaluate(READ_FILL);
@@ -2212,7 +2406,18 @@ for (const demo of demos) {
             held = await filled.evaluate(READ_FILL);
             break;
           }
-          const appended = now.lines > held.lines;
+          // **Growing means either box, and reading only the panel stopped this
+          // pass two presses short of a defect.** `lines` counts the spans in
+          // `#log`, and every control in **History And Session Entries** opens
+          // with `log.textContent = ""` - so the panel never gains, this broke
+          // after one press of each control, and `#push` appending a row to
+          // `ol#entries` was invisible to it. The document 36px past its frame
+          // on the fifth press, measured on 2026.12.26, was two presses beyond
+          // anything the pass could reach. `content` is the document's own
+          // bottom, which {@link READ_FILL} already reads, so a control that
+          // writes to the document rather than to the panel is now pressed
+          // until it stops adding height.
+          const appended = now.lines > held.lines || now.content > held.content;
           const pinned = now.logScroll > now.logClient && now.logHeight === held.logHeight;
           held = now;
           if (!appended || pinned) break;
@@ -2803,3 +3008,91 @@ test("the chart and the control that moves it are on one screen at the phone wid
       `${PAIR_WIDTHS.wide.width}px the frame is still left of the chart`
   );
 });
+
+// **The two guards on the text-on-fill claim, and why it needs them.** The claim
+// in the framed walk asserts that a list came back empty, which is what a reader
+// that found nothing to measure also returns. Three ways it could go quiet and
+// stay green: the selector stops matching, the walk up to the first painted box
+// stops finding one, and the palette never arrives - and the third is the one
+// that matters most, because a demo read on its own `:root` is read on the
+// values that were never the defect. So one case says the palette landed and the
+// pass found pairings, and one drives a pairing wrong and requires the judge to
+// name it.
+
+test(
+  "the framed walk read its pairings under the palette the page sent",
+  { skip: skip || (demos.length === 0 ? "the catalog offers no demo" : false) },
+  (t) => {
+    if (paletteTally.length === 0) {
+      t.skip("the framed walk did not run, so there is no reading to guard");
+      return;
+    }
+    const arrived = paletteTally.filter(
+      (seen) => seen.edge.toLowerCase() === seen.sent.toLowerCase()
+    );
+    const filled = paletteTally.filter((seen) => seen.onOwnFill > 0);
+    t.diagnostic(
+      `${arrived.length} of ${paletteTally.length} demo(s) resolved the edge the harness sent, ` +
+        `and ${filled.length} draw text on a fill of their own`
+    );
+    assert.deepEqual(
+      paletteTally.filter((seen) => seen.pairings === 0).map((seen) => seen.demo),
+      [],
+      "a demo was read as drawing no type at all on anything, so the claim was " +
+        "asserted of nothing there"
+    );
+    assert.equal(
+      arrived.length,
+      paletteTally.length,
+      `a demo resolved an edge the harness did not send, so the palette did not arrive: ` +
+        `${paletteTally
+          .filter((seen) => seen.edge.toLowerCase() !== seen.sent.toLowerCase())
+          .map((seen) => `${seen.demo} reads ${seen.edge} against ${seen.sent}`)
+          .join(" | ")}`
+    );
+    assert.ok(
+      filled.length > 0,
+      "no demo in the catalog draws text on a fill of its own, so the half of the " +
+        "claim the edge fill is about is asserted of nothing"
+    );
+  }
+);
+
+test(
+  "a pairing under the text floor is a claim that can fail",
+  { skip: skip || (demos.length === 0 ? "the catalog offers no demo" : false) },
+  async (t) => {
+    const drawn = paletteTally.find((seen) => seen.onOwnFill > 0);
+    if (!drawn) {
+      t.skip("no reading found a fill of a demo's own to draw wrong");
+      return;
+    }
+    const demo = demos.find((seen) => seen.id === drawn.demo);
+    const { page, frame } = await openFramed(demo.payload, undefined, "wide", demo.composition);
+    try {
+      // The control: the document as its own stylesheet leaves it, under the
+      // palette the harness sent. Read clean, or the defect below is reporting
+      // the harness rather than the pairing.
+      assert.deepEqual(
+        unreadablePairings((await frame.evaluate(READ_PAIRINGS)).pairings),
+        [],
+        `${demo.id} does not read clean before anything is driven wrong`
+      );
+      // The defect this whole item came from, restated as an inline write: the
+      // near-paper ink put back on the middle tone, which is what
+      // `li[aria-current="page"]` drew until `marked` was measured for it.
+      await frame.evaluate(() => {
+        const root = document.documentElement.style;
+        root.setProperty("--marked", getComputedStyle(document.documentElement).getPropertyValue("--ink").trim());
+      });
+      const named = unreadablePairings((await frame.evaluate(READ_PAIRINGS)).pairings);
+      assert.ok(
+        named.length > 0,
+        `${demo.id} drew its own ink on its own middle tone and the judge found nothing`
+      );
+      t.diagnostic(`driven wrong, the judge reports: ${named.join("; ")}`);
+    } finally {
+      await page.close();
+    }
+  }
+);

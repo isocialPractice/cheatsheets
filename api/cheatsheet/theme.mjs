@@ -77,7 +77,7 @@
 // field still gets it named back to them by path. Omission is filled; error is
 // not.
 
-import { checkPairings, parseSheetColor, readableInk } from "./contrast.mjs";
+import { checkPairings, contrastRatio, parseSheetColor, readableInk } from "./contrast.mjs";
 import { SHEET_CONDENSATION, SHEET_FACE, TYPE_ROLES } from "./faces.mjs";
 import { SHEET_LANGUAGE } from "./language.mjs";
 import { paintOf, slotsHolding } from "./layout.mjs";
@@ -774,3 +774,58 @@ export function languageFor(theme, base = SHEET_LANGUAGE) {
     },
   };
 }
+
+/**
+ * The roles a framed demo is drawn in, from the theme its cheatsheet names.
+ *
+ * A `demo/index.html` declares its own custom properties and the page sends
+ * these over the `cheatsheet-demo` channel, so the controls beside a sheet read
+ * as part of it. Six roles: four map a theme colour onto a property, and two are
+ * **measured rather than mapped**, which is the whole reason this is a function
+ * and not an object literal in `index.html`.
+ *
+ * - **`report`** is what a report line is set in. Reporting is text, so it is
+ *   the accent where the accent clears the text floor on the theme's own ground
+ *   and the panel's string ink where it does not - `javascript-classes` draws
+ *   its tangerine at 4.03:1 on its cerulean, which is a fill and not a reading.
+ * - **`marked`** is what text set **on** the `edge` fill is read in, and it is
+ *   the mirror image of `report`. The edge is a boundary colour, held to the
+ *   3:1 floor on the ground rather than to the text floor, and two demos fill
+ *   the row they mark with it. A theme's near-paper ink on its own middle tone
+ *   is 1.89:1 to 2.84:1 across the thirteen set compositions - 1.92:1 for
+ *   `html-css-browser-apis`, measured in the engine on 2026.12.26 - so sending
+ *   the ink for that fill sends a pairing no reader can read. The ground reads
+ *   on it instead, at 4.99:1 at the closest, because the edge already has to
+ *   stand off the ground to be a boundary at all.
+ *
+ * **Measured, and not merely swapped.** `marked` is whichever of the theme's
+ * two extremes reaches further on the fill, so a theme whose edge is dark
+ * enough to carry the ink gets the ink - which is what the site's own dark
+ * theme is, at 4.57:1 against the ground's 4.05:1, and why a demo opened in its
+ * own tab keeps the `--marked` its `:root` declares. What this does not do is
+ * assert the floor: it sends the best reading the theme offers, and
+ * `tools/test-demo-pages-browser.mjs` holds that the best reading a framed demo
+ * is sent clears `contrast.text` wherever a demo draws text on a fill.
+ *
+ * @param {SheetTheme} theme
+ * @returns {{ ground: string, ink: string, accent: string, edge: string, report: string, marked: string }}
+ */
+export function demoPalette(theme) {
+  const { colors, syntax } = theme;
+  const floor = theme.contrast.text;
+  const edge = syntax.comment;
+  return {
+    ground: colors.navy,
+    ink: syntax.plain,
+    accent: colors.green,
+    edge,
+    report: contrastRatio(colors.green, colors.navy) >= floor ? colors.green : syntax.string,
+    marked:
+      contrastRatio(colors.navy, edge) >= contrastRatio(syntax.plain, edge)
+        ? colors.navy
+        : syntax.plain,
+  };
+}
+
+/** The roles {@link demoPalette} sends, in the order the demos' own lists read. */
+export const DEMO_PALETTE_ROLES = ["ground", "ink", "accent", "edge", "report", "marked"];

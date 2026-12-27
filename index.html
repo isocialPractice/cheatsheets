@@ -688,14 +688,13 @@ import {
  composeChart,
  composeSheet,
  compositionOf,
- contrastRatio,
+ demoPalette,
  fetchSheetBrand,
  fragmentFor,
  linkLayerFor,
  prepareAccents,
  withLinks,
  withoutLinks,
- CONTRAST,
  SHEET_THEME,
 } from "./api/cheatsheet/index.mjs";
 
@@ -829,28 +828,21 @@ let chartPoint = null;
 /**
  * The colours a demo is drawn in, from the set composition its sheet names.
  *
- * Five values, four of which map a palette role onto a custom property the
- * demos already declare. The fifth is the one that is measured rather than
- * mapped: a demo reports in its accent and reporting is **text**, so where a
- * set's accent misses the text floor on the set's own ground the report takes
- * the panel's string ink instead - `javascript-classes` draws its tangerine at
- * 4.03:1 on its cerulean, which is a fill and not a reading. A demo opened in
- * its own tab receives nothing and keeps the site's dark theme, which is what
- * its own `:root` block holds.
+ * Six values, four of which map a palette role onto a custom property the demos
+ * already declare and two of which are measured rather than mapped - `report`,
+ * what a report line is set in, and `marked`, what text sitting on the `edge`
+ * fill is read in. `demoPalette` in `api/cheatsheet/theme.mjs` does the
+ * measuring and holds the record of why each is measured; it is in the API
+ * rather than here so the suite that holds a framed demo to the text floor
+ * sends the palette this page sends rather than a second reading of it.
+ *
+ * A demo opened in its own tab receives nothing and keeps the site's dark
+ * theme, which is what its own `:root` block holds.
  *
  * @param {{ composition?: string }} doc The sheet document, for the id it names.
  */
 function paletteFor(doc) {
- const theme = compositionOf(doc)?.theme ?? SHEET_THEME;
- const { colors, syntax } = theme;
- const reads = contrastRatio(colors.green, colors.navy) >= CONTRAST.text;
- return {
-  ground: colors.navy,
-  ink: syntax.plain,
-  accent: colors.green,
-  edge: syntax.comment,
-  report: reads ? colors.green : syntax.string,
- };
+ return demoPalette(compositionOf(doc)?.theme ?? SHEET_THEME);
 }
 
 /** Sends the palette, once there is a loaded frame and a palette to send. */

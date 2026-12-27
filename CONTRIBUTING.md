@@ -707,14 +707,42 @@ readings.
 the set composition's ground, its near-paper ink, its accent and its middle
 tone over a named channel, and the demo applies them to the four custom
 properties its own `:root` declares - so controls read as part of the sheet they
-illustrate rather than as a second design beside it. A fifth value, `--report`,
-is what a report line is set in: it is the accent where the accent clears the
-text floor on that set's own ground, and the panel's string ink where it does
-not, because reporting is text and `javascript-classes` draws its tangerine at
-4.03:1 on its cerulean. Opened in its own tab a demo receives nothing and keeps
-the site's dark theme, which is what its `:root` block holds - so write the
-defaults as the dark table in `DESIGN_LANGUAGE.md` gives them and let the
-message be an addition.
+illustrate rather than as a second design beside it. Opened in its own tab a demo
+receives nothing and keeps the site's dark theme, which is what its `:root` block
+holds - so write the defaults as the dark table in `DESIGN_LANGUAGE.md` gives
+them and let the message be an addition.
+
+**Two of the six roles are measured rather than mapped, and both are about text
+on something.** `demoPalette` in `api/cheatsheet/theme.mjs` is where the
+measuring happens - the page's `paletteFor` calls it, and so does the suite that
+holds a framed demo to the text floor, so there is one reading of each rather
+than two.
+
+- **`--report`** is what a report line is set in: the accent where the accent
+  clears the text floor on that set's own ground, and the panel's string ink
+  where it does not, because reporting is text and `javascript-classes` draws
+  its tangerine at 4.03:1 on its cerulean.
+- **`--marked`** is what text sitting **on** the `--edge` fill is read in, and it
+  is the mirror image of the first. The edge is a boundary colour, held to the
+  3:1 floor rather than to the text floor, and two demos fill the row they mark
+  with it. A set's near-paper ink on its own middle tone is 1.89:1 to 2.84:1
+  across the thirteen compositions, so sending the ink for that fill sends a
+  pairing no reader can read: `li[aria-current="page"]` in **History And Session
+  Entries** and **The Navigation API** drew `#F6F7E7` on `#B4B69C` at 1.92:1,
+  measured in the engine on 2026.12.26, at every width the page frames a demo at.
+  The ground reads on it instead, at 4.99:1 at the closest across the thirteen.
+
+**Measured means the better of the two is sent, and the floor is held
+elsewhere.** `demoPalette` sends whichever of a theme's two extremes reaches
+further on the fill - which is the ink for the site's own dark theme, at 4.57:1
+against the ground's 4.05:1, and why a demo in its own tab keeps the `--marked`
+its `:root` declares. What asserts that the better of the two is good enough is
+`tools/test-demo-pages-browser.mjs`: the framed walk now sends the palette the
+way the page sends it and holds every ink-on-fill pairing a demo draws to
+`CONTRAST.text`, read off the engine after the presses that put a row, a line or
+a dialog in the document. A role that is mapped rather than measured is the thing
+that claim exists to catch, so **add a role by measuring it** - and if a new role
+cannot be measured, it is a value the demos should be declaring themselves.
 
 The channel is `cheatsheet-demo`, and it carries values in both directions and
 nothing else. A demo may send the numbers its controls now hold, which is what
@@ -786,12 +814,17 @@ each group reaches is:
 | Group | Wide | Narrow |
 | --- | --- | --- |
 | The five of `html-apis`, added 2026.10.26 | 660px, `element-observers` | 782px, `element-observers` |
-| The four of **JS Elements**, added 2026.11.24 | 522px, **Creating and Inserting** | 817px, **Creating and Inserting** |
+| The four of **JS Elements**, added 2026.11.24 | 516px, **Creating and Inserting** | 800px, **Measuring and Styling** |
 | The six of **JS DOM**, added 2026.11.29 | 561px, **Forms and Validity** | 819px, **Text and Templates** |
 
 The date names when a group arrived; every figure in the table was re-read on
-2026.12.03, which is when the panel came to be filled rather than emptied. All
-fifteen are inside the two heights. `element-observers` still sets the wide one,
+2026.12.03, which is when the panel came to be filled rather than emptied, and
+the **JS Elements** row again on 2026.12.27, when the filling pass came to watch
+the document as well as the panel - see **Growing is read in both boxes** below.
+**Creating and Inserting** set both figures in that row until then and now sets
+only the wide one, at 788px narrow against the 817px it read with its basket
+unbounded; **Measuring and Styling** sets the narrow figure at 800px. All fifteen
+are inside the two heights. `element-observers` still sets the wide one,
 with 10px of slack where the same demo had 48px when only the first two presses
 were read; **Text and Templates** sets the narrow one with 11px. Every figure is
 reported by `node --test tools/test-demo-pages-browser.mjs` as a diagnostic, one
@@ -842,11 +875,43 @@ that writes a line per press until the panel stops growing, so the figures above
 are read in the state one button gets a reader to rather than in the state two
 presses leave.
 
+**Growing is read in both boxes since 2026.12.27, and reading only the panel
+cost three demos.** The pressing pass above continues while a control is adding
+something, and until then "adding something" meant a line in the log panel -
+`now.lines > held.lines`, counted off the spans in `#log`. Every control in
+**History And Session Entries** and **The Navigation API** opens with
+`log.textContent = ""`, so the panel never gained, the loop broke after one press
+of each control, and the control that actually grows those documents appends a
+row to `ol#entries` and not a line to the panel. The pass read the demo in a
+state one press reaches while a reader gets to twenty. It now continues while the
+document's own bottom grows as well - `now.content > held.content`, a figure the
+reader was already taking - and the first run that could reach twenty presses
+failed three demos at once, each for the same reason and each fixed the same way:
+
+| Demo | Reached | Its box | What grew |
+| --- | --- | --- | --- |
+| **History And Session Entries** | 866px narrow | 830px | `ol#entries`, a row per `pushState` |
+| **The Navigation API** | 1108px wide | 670px | `ol#entries`, a row per navigation |
+| **Creating and Inserting** | 1731px wide | 670px | `ul#basket`, which four of its five controls fill |
+
+All three now carry the cap and the standing scroll shadow their own log panel
+carries, for the reason the next paragraph gives. The two readings that were
+clean over all of it are worth naming: the height claim was green because it
+could not reach the state, and the sideways claim was green because a row that
+wraps is not a row that is cut. **A pass that stops early is not a pass that
+found nothing**, and the only thing that tells the two apart is what it was
+watching.
+
 **A control that appends to the document is bounded by the demo, not by the
 frame.** A log panel that appends rather than clearing, a list a control adds
 to, a tree a control grows - each needs a height of its own and
 `overflow: auto`, or the demo is one a reader can push past the frame by
-pressing a button twice. The frame scrolling is the honest fallback and not the
+pressing a button twice. **A list that scrolls owes a reader the same cue a
+panel that scrolls does**, so a bounded list carries the standing scroll shadow
+below as well as the cap: the four background layers are the same four, read
+against the list's own ground and its own border. The rows' own fill paints over
+a band where a marked row sits against an edge, which is a row saying where it
+is rather than the cue failing. The frame scrolling is the honest fallback and not the
 intention. Two of the six **JS DOM** demos had already been shortened for the
 same reason when they were first written, by their opening paragraph, which is
 the one part of a demo that costs lines at 286px and teaches nothing a control

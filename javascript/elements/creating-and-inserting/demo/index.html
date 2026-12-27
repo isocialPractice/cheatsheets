@@ -43,6 +43,21 @@
   border: 1px dashed var(--edge);
   border-radius: 6px;
   min-height: 2rem;
+  /* Bounded, because every control but the last appends to this list and only
+     that last one empties it: left to grow it takes the document to 1731px in
+     the 734 by 670 box the page gives a demo at the wide width, measured on
+     2026.12.27 on the first run of the pressing pass that could reach twenty
+     presses here. The cap and the scroll shadow are the panel's own, for the
+     reason given beside the entry list in **History And Session Entries**: a
+     list that scrolls owes a reader the same cue a panel that scrolls does. */
+  max-height: 8rem;
+  overflow: auto;
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
  }
  li { font: 0.875rem/1.6 ui-monospace, monospace; }
  pre {

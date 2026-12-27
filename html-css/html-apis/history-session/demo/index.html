@@ -15,6 +15,13 @@
      and sends the set composition's own - which may be an ink rather than the
      accent, where a set's accent is a fill on its ground and not a reading. */
   --report: var(--accent);
+  /* What text set on the edge fill is read in, which the marked row below is
+     the only thing here that draws. The ink, because on this edge the ink
+     reaches 4.57:1 and the ground 4.05:1 - the same reading `demoPalette` in
+     `api/cheatsheet/theme.mjs` takes of a set composition, which sends its own
+     ground for every one of the thirteen. A near-paper ink on a set's middle
+     tone is 1.89:1 to 2.84:1, so this is the value that may not be `--ink`. */
+  --marked: var(--ink);
  }
  body {
   margin: 0;
@@ -46,21 +53,39 @@
   list-style: none;
   border: 1px solid var(--edge);
   border-radius: 6px;
-  overflow: hidden;
+  /* Bounded, because a push appends a row and nothing takes one away: left to
+     grow the list takes the document past the 286 by 830 box the page gives a
+     demo on the fifth press, measured at 866px on 2026.12.26. The cap is the
+     panel's less a row, so the two boxes read as a pair at the wide width and
+     the narrow one still has room under them. The scroll shadow is the panel's
+     own, drawn here for the same reason it is drawn there: a list that scrolls
+     owes a reader the same cue a panel that scrolls does, and `local` on the
+     covers is what makes a band appear only at an edge with something past it.
+     The rows' own fill paints over a band where the marked row sits against an
+     edge, which is a row saying where it is rather than the cue failing. */
+  max-height: 8rem;
+  overflow: auto;
+  background:
+   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
+   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   var(--ground);
  }
  li {
   padding: 0.3rem 0.6rem;
-  /* The list clips its overflow to keep the rounded corners, so a row that
-     cannot break is cut by it rather than scrolled. A modelled state object is
-     one unbreakable token, so the row that proves the call is the row that
-     would lose its end at a narrow frame. */
+  /* A modelled state object is one unbreakable token, so the row that proves
+     the call is the row that would lose its end at a narrow frame. The list
+     scrolls down its own length rather than across it, so this is what keeps a
+     row inside the width of whatever box bounds it - the cap above, or the
+     frame, or the page. */
   overflow-wrap: anywhere;
   font: 0.875rem/1.5 ui-monospace, monospace;
  }
  li + li { border-top: 1px solid var(--edge); }
  li[aria-current="page"] {
   background: var(--edge);
-  color: var(--ink);
+  color: var(--marked);
  }
  pre {
   margin: 0;
@@ -241,14 +266,14 @@
  //
  // The page sends the palette of the set composition its cheatsheet is drawn
  // in, so the controls read as part of the sheet they illustrate rather than
- // as a second design beside it. It arrives as five values over the named
+ // as a second design beside it. It arrives as six values over the named
  // channel and nothing else: this document has no origin of its own and cannot
  // reach the page, which is what makes a message the only route there is.
  //
  // Opened in its own tab the demo receives nothing and keeps the site's dark
  // theme, which is what the `:root` block above holds - so this is an addition
  // to the page rather than a dependency of it.
- const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const PALETTE = ["ground", "ink", "accent", "edge", "report", "marked"];
  const COLOUR = /^#[0-9A-Fa-f]{6}$/;
  addEventListener("message", (event) => {
   if (event.source !== parent) return;
