@@ -799,13 +799,27 @@ export function languageFor(theme, base = SHEET_LANGUAGE) {
  *   stand off the ground to be a boundary at all.
  *
  * **Measured, and not merely swapped.** `marked` is whichever of the theme's
- * two extremes reaches further on the fill, so a theme whose edge is dark
- * enough to carry the ink gets the ink - which is what the site's own dark
- * theme is, at 4.57:1 against the ground's 4.05:1, and why a demo opened in its
- * own tab keeps the `--marked` its `:root` declares. What this does not do is
- * assert the floor: it sends the best reading the theme offers, and
- * `tools/test-demo-pages-browser.mjs` holds that the best reading a framed demo
- * is sent clears `contrast.text` wherever a demo draws text on a fill.
+ * two extremes reaches further on the fill, so a theme whose edge were dark
+ * enough to carry the ink would get the ink. **No theme this is run on is.**
+ * Every one of the thirteen set compositions returns the ground, and so does
+ * {@link SHEET_THEME}, the recorded theme a sheet naming no composition is drawn
+ * in: its `#FFFFFF` reaches 1.89:1 on its `#B4BEC8` edge where its `#000132`
+ * ground reaches 10.61:1. So the ink branch is live code with no caller here,
+ * kept because the rule is a measurement rather than a swap - and it is not a
+ * description of this function's answer anywhere.
+ *
+ * The pairing the ink branch would be right for is the one a `demo/index.html`
+ * declares for itself: on the site's own dark values - `#020433`, `#F8F8F9`,
+ * `#6F6F8C` - the ink reaches 4.57:1 against the ground's 4.05:1, which is why
+ * a demo opened in its own tab keeps the `--marked` its `:root` declares. Those
+ * are the demo's figures and not this function's, and reading them as this
+ * function's held a reader to the one case it never takes.
+ *
+ * What this does not do is assert the floor: it sends the best reading the theme
+ * offers, and `tools/test-demo-pages-browser.mjs` holds that the best reading a
+ * framed demo is sent clears `contrast.text` wherever a demo draws text on a
+ * fill - on the backdrop a line is painted on, since 2026.12.28, and not only on
+ * the one it declares.
  *
  * @param {SheetTheme} theme
  * @returns {{ ground: string, ink: string, accent: string, edge: string, report: string, marked: string }}

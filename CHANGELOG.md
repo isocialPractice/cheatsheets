@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 34 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 35 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,125 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.36.1]
+
+The three items the UI/UX override held, from the review the 2026.12.27 run
+queued against the same bounded lists the version before it bounded. A patch -
+nothing a caller writes against changes meaning and nothing is added to or taken
+from the API surface, and what moved is nine `demo/index.html` pages, the recipe
+the suite holds them to, and two comments that described a reading nothing takes.
+The suite runs 2,111 cases, one more than the version before it, with 2,110
+passing and one skipped.
+
+**A cue drawn behind the content is a cue the content is read on, and no colour
+answers it.** The scroll shadow the three lists took on at 1.36.0 is the standing
+CSS one - two covers in the ground colour attached `local`, listed over two bands
+pinned to the box - and it is conditional with nothing but a background, which is
+what recommended it. Its band is therefore a background layer of the box the rows
+are in, so a row's own text paints over `--edge`: a boundary colour, held to 3:1
+on the ground rather than to the text floor. Measured on 2026.12.27 the lists drew
+`#F6F7E7` on `#B2B49A` at **1.96:1** and the eight capped panels drew a report
+line as low as **1.36:1**. Lowering the band's opacity does not resolve it and the
+arithmetic says so: across all fourteen palettes the page can send, a band a
+reader's ink clears 4.5:1 on misses the 3:1 floor against the ground it is drawn
+over. The cue had to move somewhere content cannot reach, and there is one such
+place in a scrolling box.
+
+### Fixed
+
+- **The cue is drawn in a gutter outside the scrollport**, in the three bounded
+  lists and the eight capped panels that carry it. `overflow` clips content to the
+  padding box, so a transparent border is the one part of a scrolling box no line
+  of text is ever drawn over: each box now carries a `0.875rem` transparent border
+  at its head and foot, with its 1px edge moved to an `outline` at
+  `outline-offset: -1px` because a border has one width a side and that width is
+  the gutter. The two bands are positioned from the border box, `0.875rem` into the
+  `0.875rem` gutter, in the colour the outline draws. Read off the engine at three
+  scroll positions and both frame boxes, the worst pairing in the lists is now the
+  marked row on its own measured fill at 4.99:1, where the plain rows read 9.56:1
+  and 15.03:1, and a panel's report line reads 6.61:1 against the 1.36:1 it drew
+  before.
+- **The condition is the document's, because no background layer can carry it
+  there.** A layer attached `local` is clipped to the padding box whatever
+  `background-clip` asks for - measured in the engine on 2026.12.28, with the
+  identical layer pinned painting the gutter and `local` painting none of it - so
+  the covers that used to uncover a band by scroll position cannot reach a band in
+  the gutter. Each box writes `data-more` from its own `scrollTop` after every
+  write and every scroll, and two rules give each band its height from it. The cue
+  itself is unchanged in what it says: a band at an edge with something past it,
+  and at neither edge that has none.
+- **A press that writes into a bounded list brings that row into view**, in all
+  four demos that have one. The cap keeps a demo inside its frame and cost the
+  reader the row a press just wrote: no demo moved its list after writing to it,
+  and the two history demos rebuild theirs from nothing, which returns `scrollTop`
+  to 0. Measured on 2026.12.27 the appended row was 0px of its own height from the
+  fifth press in **The Navigation API** and **History And Session Entries** at the
+  narrow box and from the sixth in **Creating and Inserting**, and in both history
+  demos the row that went off screen was the one carrying `aria-current="page"` -
+  the current entry, which is the subject of both sheets. Each now moves the list's
+  own `scrollTop` and nothing else: `scrollIntoView` answers the same question and
+  is free to scroll an ancestor with it, and the one thing a framed demo may never
+  move is the page framing it. `#list` in **Element Observers** was in the same
+  state from its third press and is fixed with them.
+- **Two comments that described a reading `demoPalette` does not take.** Its own
+  header read the ink branch of `marked` as what the recorded theme takes, at
+  "4.57:1 against the ground's 4.05:1" - those are a `demo/index.html`'s own
+  `:root` values, `#020433` on `#6F6F8C`, and on `SHEET_THEME` the same function
+  answers 1.89:1 for the ink against 10.61:1 for the ground and returns the ground
+  for all fourteen themes it is run on. `catalogDemos` in
+  `tools/test-demo-pages-browser.mjs` carried the mirror of it, that the `"none"`
+  palette "is the site's own dark table and the value a demo's `:root` already
+  holds, so sending it changes nothing a reader sees": it replaces every one of a
+  demo's six values, the edge from `#6F6F8C` to `#B4BEC8` most of all, for the five
+  demos in the catalog that name no composition. Both now say what is measured.
+
+### Added
+
+- **Every line a bounded box draws is scored against the backdrop painted behind
+  it** - a claim in `tools/test-demo-pages-browser.mjs`, and the half the
+  text-on-fill claim added at 1.36.0 cannot do. That one walks `background-color`
+  up the ancestors, which for one of these boxes finds its final `var(--ground)`
+  layer and never the gradient above it, so it passed over the band entirely. The
+  reading is taken off the engine: the box's text is made transparent by a
+  stylesheet the reading adds and removes, the scrollport is screenshotted, each
+  device-pixel row of it is averaged, and every line box is scored against the
+  colour behind its own glyphs - the middle 55% of it, because a line at either end
+  of a scroll is routinely cut by the scrollport and half-leading carries no ink.
+  Read at three scroll positions, at both frame boxes, under the palette the page
+  sends.
+- **A press that writes into a bounded list shows the row it wrote** - the claim
+  the defect above is measured against, held per press at both boxes for every
+  bounded list in the catalog. The row is the one the list marks where it marks
+  one and the one the press appended otherwise, and the press is one this is asked
+  of only where the list grew: `#markup` in **Creating and Inserting** edits the
+  first row and the demo brings that row back, which puts the last row out of view
+  and is the right answer.
+- **A case that drives the backdrop claim wrong**, because a run in which every
+  band sits in its gutter meets the claim with nothing to find. The band is put
+  back inside the scrollport and the reading has to name it - 7.13:1 with the band
+  in its gutter against 1.65:1 with it inside - and the same case asserts that the
+  declared-fill reading still passes the same document, which is why the two exist
+  apart.
+
+### Changed
+
+- **The cue's recipe is the behaviour rather than the mechanism**, in
+  `tools/test-demo-pages-browser.mjs`. It read the layers, their attachments,
+  their colours and their order, which described one way of making a cue
+  conditional and is the way that drew the band on the content. What is held now
+  is a band pinned to the box, positioned from its border box, no taller than the
+  transparent gutter that keeps content out of it, drawn in the colour the box's
+  own edge is drawn in - an outline now - taller than that edge, clearing 3:1 on
+  the ground, and drawn at exactly the edges the box's own scroll position owes
+  one. Each half is still driven wrong against a real engine: eight defects now
+  rather than four, two of them about where the box stands rather than what it
+  draws.
+- **The cue is read on every box that draws it**, rather than on `#log` alone, and
+  once a box has content past an edge rather than at rest. A box at rest owes no
+  band at all now that the condition is the document's, so a reading taken before a
+  press is a reading of nothing - and the three bounded lists were never read for
+  it at all.
 
 ## [1.0.0-alpha.1.36.0]
 
@@ -5537,72 +5656,3 @@ fold it in, which this is.
   `language` that is not a string are the same refusals, in the same layer's
   words, reached through the schema - so they now carry a path, and a formal
   document is refused the same way before anything is drawn.
-
-## [2026.10.28]
-
-### Fixed
-
-- **A framed demo's dialog closes on its own buttons again.** The frame an
-  `embed` cheatsheet's demo runs in landed on 2026.10.27 with
-  `sandbox="allow-scripts"` and nothing else, and that grant withholds form
-  submission - which is how a `dialog` element is closed from inside itself.
-  **Clipboard and Dialogs** closes its dialog with a `<form method="dialog">`,
-  so framed, its **Keep** and **Discard** buttons did nothing at all: the
-  dialog stayed open, the return value stayed empty, no line was written, and
-  Chromium logged a blocked submission on each press. Escape was the only route
-  out, and it reports `that was Escape, which chose nothing` - to a reader who
-  had just pressed **Keep**.
-
-  `DEMO_SANDBOX` in `index.html` is now `allow-scripts allow-forms`. The grant
-  rather than the demo, because the sheet above the frame teaches the form the
-  frame was blocking: row 17 of that cheatsheet's `sheet.json` is
-  `form.method = "dialog";`, so a reader is shown that line in the artwork and
-  then presses exactly it below. Closing the dialog from a click handler
-  instead would have made the demo work and the sheet above it wrong.
-  `allow-forms` buys form submission and nothing else - the frame keeps its
-  opaque origin, so storage and the clipboard stay refused and `parent` stays
-  unreachable, and `allow-top-navigation` is still absent, so a form cannot
-  move the page the reader is on. The only new reach is a submission to an
-  external URL, which `allow-scripts` already permitted through `fetch`.
-  `allow-same-origin` remains the token that is never added, and `allow-modals`
-  is still absent and still not needed.
-
-- **A press that repeats the previous press's wording is no longer read as a
-  press that wrote nothing.** `press()` in `tools/test-demo-pages-browser.mjs`
-  called a control answered when the log panel's markup differed from what it
-  held before the click, which is a false negative the moment two controls
-  report the same thing. `#round` and `#clear` in `web-storage` both answer
-  "no storage on this origin" where there is none, so the second rebuilt
-  markup identical to the first's. The panel is emptied before each press
-  instead, which makes a line in it afterwards that press's own line. The
-  direct pass never met this - storage works over http on 127.0.0.1 - and the
-  framed walk below met it immediately.
-
-### Added
-
-- **Every demo's controls are pressed through a frame carrying the page's own
-  sandbox**, in `tools/test-demo-pages-browser.mjs`. Opening `demo/index.html`
-  directly holds the demo on its own terms; the page puts it in a sandboxed
-  `iframe`, and until now nothing held that. Both files in the suite that touch
-  a demo were green on the day the dialog above stopped closing, and so was
-  the suite around them, with two dead buttons in it.
-
-  The walk asserts, for every `embed` cheatsheet, that each control still
-  writes a line or opens a dialog, that a dialog opened inside the frame closes
-  on each of its own buttons with the return value that button carries, and
-  that the frame logs nothing but a `Permissions policy violation` - which is
-  the engine reporting a permission the sandbox withheld and the demo then
-  reports properly in a line. The token is read out of `index.html` rather than
-  repeated, so the cases follow the page the next time the grant changes. The
-  harness is this file's own one-frame page, served from the same origin as the
-  demos: driving the real page is `tools/test-example-selection.mjs`'s job, and
-  a harness is what lets the grant be read from the page and applied here.
-
-### Changed
-
-- `CONTRIBUTING.md`, under **What a `kind: embed` demo may rely on**, names the
-  grant as both tokens and gains the row that was missing: a
-  `<form method="dialog">`, or any form submission, works in the frame with
-  `allow-forms` granted. The three records that said the dialog demo was
-  unaffected by the sandbox - that table, the doc comment on `DEMO_SANDBOX`,
-  and the 2026.10.27 entry below - are each corrected where they sit.

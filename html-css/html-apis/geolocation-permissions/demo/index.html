@@ -39,23 +39,37 @@
  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
  pre {
   margin: 0;
-  padding: 0.75rem;
+  padding: 0 0.75rem;
   min-height: 6rem;
   max-height: 10rem;
-  border: 1px solid var(--edge);
+  /* The gutter the scroll cue below is drawn in. `overflow` clips content to
+     the padding box, so a transparent border is the one part of a scrolling
+     box no line of text is ever drawn over - and a band drawn anywhere inside
+     it is a band a line is read against, measured at 1.96:1 for a row and
+     1.36:1 for a report line on 2026.12.27, against the 4.5:1 text floor. No
+     colour answers that: on a dark ground a band a reader's ink clears the
+     floor on misses the 3:1 the band itself owes the ground. The 1px edge the
+     box is drawn with moves to an outline for the same reason the band moves
+     here: a border has one width a side, and that width is the gutter now. */
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
   border-radius: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
   overflow: auto;
   /* What says there is more behind the scroll, drawn by the document rather
-     than left to the engine. The four layers are the standing scroll shadow:
-     two covers in the ground colour that scroll with the content, and two
-     bands pinned to the box behind them, so a band is drawn at exactly the
-     edge that still has something past it and at neither edge that does not.
-     `local` on the covers is what makes it conditional. */
+     than left to the engine. The band is drawn in the gutter above, where no
+     line of text can be drawn over it, and the two properties are the
+     condition: a band at an edge that still has something past it and at
+     neither edge that does not. The document sets them from the box's own
+     scroll position, because no background layer can - one that scrolls with
+     the content is clipped to the scrollport and cannot reach the gutter. */
+  --cue-top: 0;
+  --cue-bottom: 0;
   background:
-   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
-   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
-   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
-   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
    var(--ground);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -63,6 +77,11 @@
  }
  .ok { color: var(--report); }
  .no { color: #FDC83A; }
+ /* The edges a bounded box still has content past, written onto it by the
+    script below after every write and every scroll. A band is drawn at those
+    and at no others, which is the whole of the cue's condition. */
+ [data-more~="top"] { --cue-top: 0.875rem; }
+ [data-more~="bottom"] { --cue-bottom: 0.875rem; }
 </style>
 </head>
 <body>
@@ -81,6 +100,43 @@
 <pre id="log" aria-live="polite"></pre>
 <script type="module">
  const log = document.querySelector("#log");
+
+ /**
+  * Draws the scroll cue at whichever edges of a bounded box still have content
+  * past them, which is what `data-more` carries into the stylesheet.
+  *
+  * The band is drawn in the box's own gutter, where no line of text is ever
+  * drawn over it, so the condition cannot be a background layer: a layer that
+  * scrolls with the content is clipped to the scrollport and never reaches the
+  * gutter. Asking the box is what is left, and it is the plainer reading of the
+  * two - `scrollTop` past 0 means there is something above, and short of the
+  * end means there is something below.
+  */
+ function cue(box) {
+  const past = Math.max(0, box.scrollHeight - box.clientHeight);
+  box.dataset.more = [box.scrollTop > 1 && "top", box.scrollTop < past - 1 && "bottom"]
+   .filter(Boolean)
+   .join(" ");
+ }
+
+ /**
+  * The cue kept true as a box fills and as a reader scrolls it.
+  *
+  * The observer is what makes it true after a write rather than only after a
+  * scroll: a press appends to the box without touching its scroll position, and
+  * a cue read once at load is a cue for an empty box.
+  */
+ function watchCue(box) {
+  cue(box);
+  box.addEventListener("scroll", () => cue(box));
+  new MutationObserver(() => cue(box)).observe(box, {
+   childList: true,
+   subtree: true,
+   characterData: true,
+  });
+ }
+
+ watchCue(log);
 
  /** The status object the last query answered with, kept so it can be listened to. */
  let standing = null;

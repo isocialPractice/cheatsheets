@@ -814,7 +814,7 @@ each group reaches is:
 | Group | Wide | Narrow |
 | --- | --- | --- |
 | The five of `html-apis`, added 2026.10.26 | 660px, `element-observers` | 782px, `element-observers` |
-| The four of **JS Elements**, added 2026.11.24 | 516px, **Creating and Inserting** | 800px, **Measuring and Styling** |
+| The four of **JS Elements**, added 2026.11.24 | 526px, **Creating and Inserting** | 800px, **Measuring and Styling** |
 | The six of **JS DOM**, added 2026.11.29 | 561px, **Forms and Validity** | 819px, **Text and Templates** |
 
 The date names when a group arrived; every figure in the table was re-read on
@@ -822,7 +822,7 @@ The date names when a group arrived; every figure in the table was re-read on
 the **JS Elements** row again on 2026.12.27, when the filling pass came to watch
 the document as well as the panel - see **Growing is read in both boxes** below.
 **Creating and Inserting** set both figures in that row until then and now sets
-only the wide one, at 788px narrow against the 817px it read with its basket
+only the wide one, at 798px narrow against the 817px it read with its basket
 unbounded; **Measuring and Styling** sets the narrow figure at 800px. All fifteen
 are inside the two heights. `element-observers` still sets the wide one,
 with 10px of slack where the same demo had 48px when only the first two presses
@@ -831,6 +831,19 @@ reported by `node --test tools/test-demo-pages-browser.mjs` as a diagnostic, one
 per demo and per box, so the table is read off a run rather than measured by
 hand. Measure a new demo the same way before committing it, and say so here if
 it is ever the tallest.
+
+**The row the gutter moved, re-read on 2026.12.28.** Giving each bounded box a
+transparent border to draw its scroll cue in costs it that border's height, and
+the whole of it where the box had no vertical padding to give up: the two
+`ol#entries` lists grew 26px each, `ul#basket` 10px, and each capped panel 2px,
+with `element-observers` unmoved because its panel is sized border-box. Only the
+**JS Elements** wide figure crossed anything - **Creating and Inserting** from
+516px to 526px - and the caps themselves did not move, because the tightest demo
+in the catalog is left with 10px of slack. The nine demos the three rows do not
+name - seven more under `html-apis` and the two of **JS Math** - are inside both
+heights as well: the tallest of them is `google-maps-embed` and
+`google-maps-geocoding` at 805px narrow, 25px inside the box, and
+`history-navigation-api` at 640px wide.
 
 **Press the controls, and press them twice - that is the reading that was
 missed.** The figures first recorded for the two November sets, 753px narrow for
@@ -894,12 +907,14 @@ failed three demos at once, each for the same reason and each fixed the same way
 | **The Navigation API** | 1108px wide | 670px | `ol#entries`, a row per navigation |
 | **Creating and Inserting** | 1731px wide | 670px | `ul#basket`, which four of its five controls fill |
 
-All three now carry the cap and the standing scroll shadow their own log panel
-carries, for the reason the next paragraph gives. The two readings that were
-clean over all of it are worth naming: the height claim was green because it
-could not reach the state, and the sideways claim was green because a row that
-wraps is not a row that is cut. **A pass that stops early is not a pass that
-found nothing**, and the only thing that tells the two apart is what it was
+All three now carry the cap and the standing scroll cue their own log panel
+carries, for the reason the next paragraph gives, and each brings the row a press
+wrote back into view - which is the cost the cap itself turned out to have, and
+is covered under **A cap hides the row the press wrote** below. The two readings
+that were clean over all of it are worth naming: the height claim was green
+because it could not reach the state, and the sideways claim was green because a
+row that wraps is not a row that is cut. **A pass that stops early is not a pass
+that found nothing**, and the only thing that tells the two apart is what it was
 watching.
 
 **A control that appends to the document is bounded by the demo, not by the
@@ -907,45 +922,139 @@ frame.** A log panel that appends rather than clearing, a list a control adds
 to, a tree a control grows - each needs a height of its own and
 `overflow: auto`, or the demo is one a reader can push past the frame by
 pressing a button twice. **A list that scrolls owes a reader the same cue a
-panel that scrolls does**, so a bounded list carries the standing scroll shadow
-below as well as the cap: the four background layers are the same four, read
-against the list's own ground and its own border. The rows' own fill paints over
-a band where a marked row sits against an edge, which is a row saying where it
-is rather than the cue failing. The frame scrolling is the honest fallback and not the
-intention. Two of the six **JS DOM** demos had already been shortened for the
-same reason when they were first written, by their opening paragraph, which is
-the one part of a demo that costs lines at 286px and teaches nothing a control
-cannot.
+panel that scrolls does**, so a bounded list carries the standing scroll cue
+below as well as the cap: the same layers, read against the list's own ground and
+its own edge. The frame scrolling is the honest fallback and not the intention.
+Two of the six **JS DOM** demos had already been shortened for the same reason
+when they were first written, by their opening paragraph, which is the one part
+of a demo that costs lines at 286px and teaches nothing a control cannot.
+
+**A cap hides the row the press wrote, and that is the second thing a bounded
+list owes.** The cue says there is more behind the scroll; it does not put the
+row a press just appended in front of the reader, and no demo moved its list
+after writing to it. The two history demos rebuild theirs from nothing -
+`list.textContent = ""` at the top of `draw()` - which returns `scrollTop` to 0,
+so a press past the cap appends a row that is not on screen and the box does not
+move. Measured on 2026.12.27, at the two boxes the page gives a frame:
+
+| Demo | Box | Last row part-hidden | Last row at 0px |
+| --- | --- | --- | --- |
+| **History And Session Entries** | 734 x 670 | 7th press, 2.63px of 31.59 | - |
+| **History And Session Entries** | 286 x 830 | 3rd press, 23.81px | 5th press |
+| **The Navigation API** | both | 4th press, 2.63px | 5th press |
+| **Creating and Inserting** | both | 5th press, 1.66px | 6th press |
+
+In both history demos the row that went off screen carried `aria-current="page"`
+- the current entry, which is the subject of both sheets - and at the wide box
+the panel read `still 5 entry(s)` while the list showed four. **So a press that
+writes into a bounded list brings that row into view**, with the list's own
+`scrollTop` and nothing else: `scrollIntoView` answers the same question and is
+free to scroll an ancestor with it, and the one thing a framed demo may never
+move is the page framing it. The row is the one the list marks where it marks
+one, and the row the press appended otherwise. `#list` in **Element Observers**
+is bounded the same way and was in the same state, from its third press.
+`node --test tools/test-demo-pages-browser.mjs` holds it, per press and at both
+boxes, for every bounded list in the catalog.
 
 **A cap that bounds a panel has a cost, and the panel pays it in the cue.** The
 bound above is what keeps a demo inside its frame, and it buys that by putting
 whatever a press writes past the cap behind a scroll - which, on a press, is the
-end of the answer and so the line that answers the control. Four of the twenty
-demos cap their log panel: the three Google Maps demos and **Element
-Observers**. Where one does, the panel has to draw its own cue that there is
-more below, because the engine's cannot be relied on to: headed desktop Chromium
-draws a 15px classic scrollbar, while headless Chromium and every phone engine
-draw an overlay one, measured at a 0px gutter on all four. `scrollbar-gutter:
-stable` is not the answer either - it reserves blank space rather than drawing
-anything, and the specification gives it no effect on an overlay scrollbar at
-all. What the four carry instead is the standing scroll shadow in four
-background layers: two covers in the ground colour attached `local`, so they
-scroll with the content, listed over two bands pinned to the box and drawn in
-the border's colour at 14px against its 1px, so a band is drawn at exactly the
-edge that still has something past it. **Show the iframe** in
-**Google Maps Embed** was the case a cue alone did not answer - ten lines in a
-box drawn to hold six and a half, with `src`, the attribute that sheet is about,
-among the four below the fold - and its listing is now folded the way a reader
-pastes it, five lines that fit the box at the wide width. Measured on
-2026.12.23: nothing is left behind the scroll at the wide box on any demo, and
-at 286px four presses across the three maps demos still are, cued.
+end of the answer and so the line that answers the control. Eight of the
+twenty-four demos cap their log panel: the three Google Maps demos, the two
+Geolocation demos, the two history demos and **Element Observers**. Where one
+does, the panel has to draw its own cue that there is more below, because the
+engine's cannot be relied on to: headed desktop Chromium draws a 15px classic
+scrollbar, while headless Chromium and every phone engine draw an overlay one,
+measured at a 0px gutter on all of them. `scrollbar-gutter: stable` is not the
+answer either - it reserves blank space rather than drawing anything, and the
+specification gives it no effect on an overlay scrollbar at all. **Show the
+iframe** in **Google Maps Embed** was the case a cue alone did not answer - ten
+lines in a box drawn to hold six and a half, with `src`, the attribute that sheet
+is about, among the four below the fold - and its listing is now folded the way a
+reader pastes it, five lines that fit the box at the wide width. Measured on
+2026.12.23: nothing is left behind the scroll at the wide box on any demo, and at
+286px four presses across the three maps demos still are, cued.
+
+**The cue is drawn in a gutter outside the scrollport, and the document says
+which edges to draw it at.** It began as the standing CSS scroll shadow - two
+covers in the ground colour attached `local`, so they scroll with the content,
+listed over two bands pinned to the box - and that mechanism is conditional with
+nothing but a background, which is what recommended it. The price is that the
+band is a background layer of the box the content is in, so a line of the
+content's own text is read on it. `--edge` is a boundary colour, held to 3:1 on
+the ground and not to the text floor, and on 2026.12.27 the three bounded lists
+drew `#F6F7E7` on `#B2B49A` at **1.96:1** where a row sat under a band's opaque
+end, while **Geolocation Permissions** drew a report line at **1.36:1**. No
+colour answers it: on a dark ground, a band a reader's ink clears 4.5:1 on misses
+the 3:1 floor against the ground, measured across all fourteen palettes the page
+can send a demo.
+
+So, since 2026.12.28, each of those boxes carries a **transparent border as a
+gutter** - `overflow` clips content to the padding box, so a border is the one
+part of a scrolling box no line of text is ever drawn over - with the 1px edge
+moved to an `outline` at `outline-offset: -1px`, because a border has one width a
+side and that width is the gutter now. Two pinned bands are drawn from the border
+box, 14px into the 14px gutter, in the colour the outline draws. **And the
+condition moves to the document**: a layer attached `local` is clipped to the
+padding box whatever `background-clip` asks for - measured in the engine on
+2026.12.28, with the identical layer pinned painting the gutter and `local`
+painting none of it - so nothing in a background can uncover a band that sits
+there. Each box carries `data-more`, written from its own `scrollTop` after every
+write and every scroll, and the two rules it turns on give each band its height:
+
+```css
+ pre {
+  padding: 0 0.75rem;
+  max-height: 10rem;
+  overflow: auto;
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
+  border-radius: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+  --cue-top: 0;
+  --cue-bottom: 0;
+  background:
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
+   var(--ground);
+ }
+ [data-more~="top"] { --cue-top: 0.875rem; }
+ [data-more~="bottom"] { --cue-bottom: 0.875rem; }
+```
+
+The gutter costs the box 28px of outer height where it had no vertical padding to
+give up, and 4px where it had 12px, which is why the caps themselves did not
+move: the tightest demo in the catalog is left with 10px of slack at the wide box
+and the narrow figures are in **Fit the frame** above.
 
 `node --test tools/test-demo-pages-browser.mjs` holds every press at both widths
 to leaving the document no taller than the frame, so the next demo that outgrows
 one says so rather than waiting to be measured by hand. It holds the panel to
 the same reading since 2026.12.23: a press that leaves part of its own answer
-behind the panel's scroll is a failure unless the panel draws the shadow, and
-the figure is reported as a diagnostic per demo and per box beside the slack.
+behind the panel's scroll is a failure unless the box draws the cue, and the
+figure is reported as a diagnostic per demo and per box beside the slack. Since
+2026.12.28 the recipe it holds a box to is the behaviour rather than the
+mechanism - a band pinned to the box, drawn from its border box, no taller than
+the gutter, in the colour the box's edge is drawn in, taller than that edge,
+clearing 3:1 on the ground, and drawn at exactly the edges the box's own scroll
+position owes one - and every half of it is driven wrong against a real engine in
+the same file, including the two about where the box stands.
+
+**And every line a bounded box draws is scored against the backdrop actually
+painted behind it.** The text-on-fill claim added on 2026.12.27 walks
+`background-color` up the ancestors, which for one of these boxes finds its final
+`var(--ground)` layer and never the gradient above it - so it passed over the
+band entirely, and the 1.96:1 and 1.36:1 above were measured by hand rather than
+by the suite. The reading is taken off the engine: the box's text is made
+transparent, the scrollport is screenshotted, each device-pixel row of it is
+averaged, and every line box is scored against the colour behind its own glyphs,
+under the palette the page sends. The glyph band rather than the whole line box,
+because a line at either end of a scroll is routinely cut by the scrollport and
+half-leading carries no ink. The two readings are kept apart on purpose and the
+file asserts the difference: with the band driven back inside the scrollport the
+painted reading names it and the declared one still does not.
 
 **The same question sideways is a different one, and it is held since
 2026.12.26.** The height reading above is the document against the frame, and

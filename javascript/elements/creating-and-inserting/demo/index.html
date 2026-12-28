@@ -39,9 +39,22 @@
  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
  ul {
   margin: 0 0 1rem;
-  padding: 0.5rem 0.75rem 0.5rem 2rem;
-  border: 1px dashed var(--edge);
+  padding: 0 0.75rem 0 2rem;
+  /* The gutter the scroll cue below is drawn in. `overflow` clips content to
+     the padding box, so a transparent border is the one part of a scrolling
+     box no line of text is ever drawn over - and a band drawn anywhere inside
+     it is a band a line is read against, measured at 1.96:1 for a row and
+     1.36:1 for a report line on 2026.12.27, against the 4.5:1 text floor. No
+     colour answers that: on a dark ground a band a reader's ink clears the
+     floor on misses the 3:1 the band itself owes the ground. The 1px edge the
+     box is drawn with moves to an outline for the same reason the band moves
+     here: a border has one width a side, and that width is the gutter now. */
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
   border-radius: 6px;
+  outline: 1px dashed var(--edge);
+  outline-offset: -1px;
   min-height: 2rem;
   /* Bounded, because every control but the last appends to this list and only
      that last one empties it: left to grow it takes the document to 1731px in
@@ -49,14 +62,17 @@
      2026.12.27 on the first run of the pressing pass that could reach twenty
      presses here. The cap and the scroll shadow are the panel's own, for the
      reason given beside the entry list in **History And Session Entries**: a
-     list that scrolls owes a reader the same cue a panel that scrolls does. */
+     list that scrolls owes a reader the same cue a panel that scrolls does.
+     Every control that touches a row calls `show` on it for the same reason
+     `draw` does there - the cap holds six rows, and the sixth press appends one
+     a reader cannot see. */
   max-height: 8rem;
   overflow: auto;
+  --cue-top: 0;
+  --cue-bottom: 0;
   background:
-   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
-   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
-   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
-   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
    var(--ground);
  }
  li { font: 0.875rem/1.6 ui-monospace, monospace; }
@@ -72,6 +88,11 @@
  }
  .ok { color: var(--report); }
  .no { color: #FDC83A; }
+ /* The edges a bounded box still has content past, written onto it by the
+    script below after every write and every scroll. A band is drawn at those
+    and at no others, which is the whole of the cue's condition. */
+ [data-more~="top"] { --cue-top: 0.875rem; }
+ [data-more~="bottom"] { --cue-bottom: 0.875rem; }
 </style>
 </head>
 <body>
@@ -92,6 +113,66 @@
 <script type="module">
  const log = document.querySelector("#log");
  const list = document.querySelector("#basket");
+
+ /**
+  * Draws the scroll cue at whichever edges of a bounded box still have content
+  * past them, which is what `data-more` carries into the stylesheet.
+  *
+  * The band is drawn in the box's own gutter, where no line of text is ever
+  * drawn over it, so the condition cannot be a background layer: a layer that
+  * scrolls with the content is clipped to the scrollport and never reaches the
+  * gutter. Asking the box is what is left, and it is the plainer reading of the
+  * two - `scrollTop` past 0 means there is something above, and short of the
+  * end means there is something below.
+  */
+ function cue(box) {
+  const past = Math.max(0, box.scrollHeight - box.clientHeight);
+  box.dataset.more = [box.scrollTop > 1 && "top", box.scrollTop < past - 1 && "bottom"]
+   .filter(Boolean)
+   .join(" ");
+ }
+
+ /**
+  * The cue kept true as a box fills and as a reader scrolls it.
+  *
+  * The observer is what makes it true after a write rather than only after a
+  * scroll: a press appends to the box without touching its scroll position, and
+  * a cue read once at load is a cue for an empty box.
+  */
+ function watchCue(box) {
+  cue(box);
+  box.addEventListener("scroll", () => cue(box));
+  new MutationObserver(() => cue(box)).observe(box, {
+   childList: true,
+   subtree: true,
+   characterData: true,
+  });
+ }
+
+ /**
+  * Brings a row of the bounded list into its scrollport, moving nothing else.
+  *
+  * The cap shows four rows of the list and a press appends past it, so without
+  * this a reader presses and sees nothing change - the row that answered is
+  * below the fold and the box does not move. Measured on 2026.12.27: the row
+  * the press wrote was 0px of its own height in view from the fifth press at
+  * the narrow frame. `scrollIntoView` would answer the same question and is
+  * free to scroll an ancestor with it, and the one thing a framed demo must
+  * never move is the page framing it, so the list's own `scrollTop` is what is
+  * moved here and all that is.
+  */
+ function show(row) {
+  if (!row) return;
+  const box = list.getBoundingClientRect();
+  const seat = row.getBoundingClientRect();
+  const head = box.top + list.clientTop;
+  const foot = head + list.clientHeight;
+  if (seat.top < head) list.scrollTop += seat.top - head;
+  else if (seat.bottom > foot) list.scrollTop += seat.bottom - foot;
+ }
+
+ watchCue(log);
+ watchCue(list);
 
  /**
   * One line into the panel, in the tone the sender chose.
@@ -131,6 +212,7 @@
   row.textContent = nextName();
   report(`created ${row.tagName}, connected: ${row.isConnected}`);
   list.append(row);
+  show(row);
   report(`appended, connected: ${row.isConnected}, items: ${list.children.length}`);
  });
 
@@ -146,6 +228,7 @@
   }
   report(`fragment holds ${batch.children.length}`);
   list.append(batch);
+  show(list.lastElementChild);
   report(`fragment holds ${batch.children.length} after the append`);
   report(`items: ${list.children.length}`);
  });
@@ -160,6 +243,7 @@
   // Markup, parsed. Everything in the string here is this page's own, which is
   // the only condition under which this call is the right one.
   first.insertAdjacentHTML("beforeend", " <em>on the list</em>");
+  show(first);
   report(`first item is now: ${first.textContent}`);
   // Pressed again, the same item holds two of them, so the count decides the
   // noun. A hardcoded singular reads as a line that did not look at the count
@@ -179,6 +263,7 @@
   // The same node, appended again. A tree holds a node once, so this takes it
   // out of where it was on the way in.
   list.append(first);
+  show(first);
   report(`moved ${JSON.stringify(first.textContent)} to the end`);
   report(`items before ${before}, after ${list.children.length}`);
  });

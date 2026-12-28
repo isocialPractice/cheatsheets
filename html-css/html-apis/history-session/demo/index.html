@@ -51,25 +51,39 @@
   margin: 0 0 1rem;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--edge);
+  /* The gutter the scroll cue below is drawn in. `overflow` clips content to
+     the padding box, so a transparent border is the one part of a scrolling
+     box no line of text is ever drawn over - and a band drawn anywhere inside
+     it is a band a line is read against, measured at 1.96:1 for a row and
+     1.36:1 for a report line on 2026.12.27, against the 4.5:1 text floor. No
+     colour answers that: on a dark ground a band a reader's ink clears the
+     floor on misses the 3:1 the band itself owes the ground. The 1px edge the
+     box is drawn with moves to an outline for the same reason the band moves
+     here: a border has one width a side, and that width is the gutter now. */
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
   border-radius: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
   /* Bounded, because a push appends a row and nothing takes one away: left to
      grow the list takes the document past the 286 by 830 box the page gives a
      demo on the fifth press, measured at 866px on 2026.12.26. The cap is the
      panel's less a row, so the two boxes read as a pair at the wide width and
-     the narrow one still has room under them. The scroll shadow is the panel's
-     own, drawn here for the same reason it is drawn there: a list that scrolls
-     owes a reader the same cue a panel that scrolls does, and `local` on the
-     covers is what makes a band appear only at an edge with something past it.
-     The rows' own fill paints over a band where the marked row sits against an
-     edge, which is a row saying where it is rather than the cue failing. */
+     the narrow one still has room under them. What the cap costs a reader is
+     the row a press just wrote, which is why `draw` below brings the marked row
+     back into view: four of the rows show at the wide box and under two at the
+     narrow one, and the row that answered is the one that goes under the fold.
+     The scroll shadow is the panel's own, drawn here for the same reason it is
+     drawn there: a list that scrolls owes a reader the same cue a panel that
+     scrolls does. */
   max-height: 8rem;
   overflow: auto;
+  --cue-top: 0;
+  --cue-bottom: 0;
   background:
-   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
-   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
-   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
-   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
    var(--ground);
  }
  li {
@@ -89,23 +103,37 @@
  }
  pre {
   margin: 0;
-  padding: 0.75rem;
+  padding: 0 0.75rem;
   min-height: 6rem;
   max-height: 10rem;
-  border: 1px solid var(--edge);
+  /* The gutter the scroll cue below is drawn in. `overflow` clips content to
+     the padding box, so a transparent border is the one part of a scrolling
+     box no line of text is ever drawn over - and a band drawn anywhere inside
+     it is a band a line is read against, measured at 1.96:1 for a row and
+     1.36:1 for a report line on 2026.12.27, against the 4.5:1 text floor. No
+     colour answers that: on a dark ground a band a reader's ink clears the
+     floor on misses the 3:1 the band itself owes the ground. The 1px edge the
+     box is drawn with moves to an outline for the same reason the band moves
+     here: a border has one width a side, and that width is the gutter now. */
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
   border-radius: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
   overflow: auto;
   /* What says there is more behind the scroll, drawn by the document rather
-     than left to the engine. The four layers are the standing scroll shadow:
-     two covers in the ground colour that scroll with the content, and two
-     bands pinned to the box behind them, so a band is drawn at exactly the
-     edge that still has something past it and at neither edge that does not.
-     `local` on the covers is what makes it conditional. */
+     than left to the engine. The band is drawn in the gutter above, where no
+     line of text can be drawn over it, and the two properties are the
+     condition: a band at an edge that still has something past it and at
+     neither edge that does not. The document sets them from the box's own
+     scroll position, because no background layer can - one that scrolls with
+     the content is clipped to the scrollport and cannot reach the gutter. */
+  --cue-top: 0;
+  --cue-bottom: 0;
   background:
-   linear-gradient(var(--ground) 45%, transparent) top / 100% 1.5rem local no-repeat,
-   linear-gradient(transparent, var(--ground) 55%) bottom / 100% 1.5rem local no-repeat,
-   linear-gradient(var(--edge), transparent) top / 100% 0.875rem no-repeat,
-   linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem no-repeat,
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
    var(--ground);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -113,6 +141,11 @@
  }
  .ok { color: var(--report); }
  .no { color: #FDC83A; }
+ /* The edges a bounded box still has content past, written onto it by the
+    script below after every write and every scroll. A band is drawn at those
+    and at no others, which is the whole of the cue's condition. */
+ [data-more~="top"] { --cue-top: 0.875rem; }
+ [data-more~="bottom"] { --cue-bottom: 0.875rem; }
 </style>
 </head>
 <body>
@@ -134,6 +167,66 @@
 <script type="module">
  const log = document.querySelector("#log");
  const list = document.querySelector("#entries");
+
+ /**
+  * Draws the scroll cue at whichever edges of a bounded box still have content
+  * past them, which is what `data-more` carries into the stylesheet.
+  *
+  * The band is drawn in the box's own gutter, where no line of text is ever
+  * drawn over it, so the condition cannot be a background layer: a layer that
+  * scrolls with the content is clipped to the scrollport and never reaches the
+  * gutter. Asking the box is what is left, and it is the plainer reading of the
+  * two - `scrollTop` past 0 means there is something above, and short of the
+  * end means there is something below.
+  */
+ function cue(box) {
+  const past = Math.max(0, box.scrollHeight - box.clientHeight);
+  box.dataset.more = [box.scrollTop > 1 && "top", box.scrollTop < past - 1 && "bottom"]
+   .filter(Boolean)
+   .join(" ");
+ }
+
+ /**
+  * The cue kept true as a box fills and as a reader scrolls it.
+  *
+  * The observer is what makes it true after a write rather than only after a
+  * scroll: a press appends to the box without touching its scroll position, and
+  * a cue read once at load is a cue for an empty box.
+  */
+ function watchCue(box) {
+  cue(box);
+  box.addEventListener("scroll", () => cue(box));
+  new MutationObserver(() => cue(box)).observe(box, {
+   childList: true,
+   subtree: true,
+   characterData: true,
+  });
+ }
+
+ /**
+  * Brings a row of the bounded list into its scrollport, moving nothing else.
+  *
+  * The cap shows four rows of the list and a press appends past it, so without
+  * this a reader presses and sees nothing change - the row that answered is
+  * below the fold and the box does not move. Measured on 2026.12.27: the row
+  * the press wrote was 0px of its own height in view from the fifth press at
+  * the narrow frame. `scrollIntoView` would answer the same question and is
+  * free to scroll an ancestor with it, and the one thing a framed demo must
+  * never move is the page framing it, so the list's own `scrollTop` is what is
+  * moved here and all that is.
+  */
+ function show(row) {
+  if (!row) return;
+  const box = list.getBoundingClientRect();
+  const seat = row.getBoundingClientRect();
+  const head = box.top + list.clientTop;
+  const foot = head + list.clientHeight;
+  if (seat.top < head) list.scrollTop += seat.top - head;
+  else if (seat.bottom > foot) list.scrollTop += seat.bottom - foot;
+ }
+
+ watchCue(log);
+ watchCue(list);
 
  /** Four views, handed out in turn, so a press repeats rather than inventing names. */
  const VIEWS = ["cart", "orders", "account", "help"];
@@ -171,15 +264,26 @@
   line("no", text);
  }
 
- /** The modelled list, redrawn from the array after every move. */
+ /**
+  * The modelled list, redrawn from the array after every move.
+  *
+  * Rebuilt from nothing, which returns `scrollTop` to 0, so the row every one
+  * of these calls is about - the one the list marks - is brought back into view
+  * at the end of it.
+  */
  function draw() {
   list.textContent = "";
+  let marked = null;
   entries.forEach((entry, index) => {
    const item = document.createElement("li");
    item.textContent = `${index}  ${entry.url}  ${JSON.stringify(entry.state)}`;
-   if (index === at) item.setAttribute("aria-current", "page");
+   if (index === at) {
+    item.setAttribute("aria-current", "page");
+    marked = item;
+   }
    list.append(item);
   });
+  show(marked);
  }
 
  /** The next view, wrapping, so twenty presses leave four names. */
