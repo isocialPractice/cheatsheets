@@ -64,9 +64,21 @@
      reason given beside the entry list in **History And Session Entries**: a
      list that scrolls owes a reader the same cue a panel that scrolls does.
      Every control that touches a row calls `show` on it for the same reason
-     `draw` does there - the cap holds six rows, and the sixth press appends one
-     a reader cannot see. */
-  max-height: 8rem;
+     `draw` does there - the cap holds four rows, and the fifth press appends one
+     a reader cannot see.
+
+     The cap came down from 8rem on 2026.12.29, because the gutter above spent the
+     last of this demo's room at the narrow frame: the box was drawn 146px at an
+     8rem cap - 128px of content under 8px of padding a side and a 1px border -
+     and 156px after the gutter replaced both, and on 2026.12.28 those 10px left
+     the document 6.34px past its 830px box on the seventh press of `markup`.
+     `show` already brings the appended row into view, so a shorter cap costs a
+     reader nothing the cap did not already cost them, and the room comes out of
+     this box rather than the panel because the panel is where this demo's
+     answers are read. Read on 2026.12.29 with every control pressed twenty times,
+     the two caps together leave the document at 816px in that 830px box and
+     512px in the 670px wide one. */
+  max-height: 6rem;
   overflow: auto;
   --cue-top: 0;
   --cue-bottom: 0;
@@ -78,13 +90,43 @@
  li { font: 0.875rem/1.6 ui-monospace, monospace; }
  pre {
   margin: 0;
-  padding: 0.75rem;
+  padding: 0 0.75rem;
   min-height: 6rem;
-  border: 1px solid var(--edge);
+  /* Bounded, like the panel of every other demo whose control writes a line
+     that can grow. `markup` below appends ` <em>on the list</em>` to the first
+     row and then reports that row's whole text, so its report line gains five
+     words a press and wraps one line further every second press - with nothing
+     capping this box the panel grew for as long as a reader kept pressing, and
+     measured on 2026.12.29 it took the document to 971px in the 832px box the
+     page gives a demo at the narrow width by the nineteenth press. The cap is
+     the room that is left once the list above has its own: read on 2026.12.29
+     the two together leave this demo 14px inside the narrow box at every press
+     the suite can reach. */
+  max-height: 9rem;
+  /* The gutter the scroll cue below is drawn in. `overflow` clips content to
+     the padding box, so a transparent border is the one part of a scrolling
+     box no line of text is ever drawn over - and a band drawn anywhere inside
+     it is a band a line is read against, measured at 1.96:1 for a row and
+     1.36:1 for a report line on 2026.12.27, against the 4.5:1 text floor. No
+     colour answers that: on a dark ground a band a reader's ink clears the
+     floor on misses the 3:1 the band itself owes the ground. The 1px edge the
+     box is drawn with moves to an outline for the same reason the band moves
+     here: a border has one width a side, and that width is the gutter now. */
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
   border-radius: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
   overflow: auto;
   white-space: pre-wrap;
   font: 0.875rem/1.6 ui-monospace, monospace;
+  --cue-top: 0;
+  --cue-bottom: 0;
+  background:
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
+   var(--ground);
  }
  .ok { color: var(--report); }
  .no { color: #FDC83A; }

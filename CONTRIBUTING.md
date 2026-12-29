@@ -814,19 +814,24 @@ each group reaches is:
 | Group | Wide | Narrow |
 | --- | --- | --- |
 | The five of `html-apis`, added 2026.10.26 | 660px, `element-observers` | 782px, `element-observers` |
-| The four of **JS Elements**, added 2026.11.24 | 526px, **Creating and Inserting** | 800px, **Measuring and Styling** |
+| The four of **JS Elements**, added 2026.11.24 | 514px, **Finding and Traversing** | 816px, **Creating and Inserting** |
 | The six of **JS DOM**, added 2026.11.29 | 561px, **Forms and Validity** | 819px, **Text and Templates** |
 
 The date names when a group arrived; every figure in the table was re-read on
 2026.12.03, which is when the panel came to be filled rather than emptied, and
 the **JS Elements** row again on 2026.12.27, when the filling pass came to watch
-the document as well as the panel - see **Growing is read in both boxes** below.
-**Creating and Inserting** set both figures in that row until then and now sets
-only the wide one, at 798px narrow against the 817px it read with its basket
-unbounded; **Measuring and Styling** sets the narrow figure at 800px. All fifteen
-are inside the two heights. `element-observers` still sets the wide one,
-with 10px of slack where the same demo had 48px when only the first two presses
-were read; **Text and Templates** sets the narrow one with 11px. Every figure is
+the document as well as the panel, and on 2026.12.29, when it came to press on
+past a round that grew neither box - see **Growing is read in both boxes** and
+**A control grows nothing for a while before it grows nothing for good** below.
+**Creating and Inserting** set both figures in that row, then only the wide one,
+and now only the narrow one at 816px: capping its panel on 2026.12.29 brought its
+wide figure down from 526px to 496px and left **Finding and Traversing** setting
+that one at 514px, while the pass reaching the seventh press of `markup` took its
+narrow figure from the 798px it was credited with to the 816px it actually
+reaches. All fifteen are inside the two heights. `element-observers` still sets
+the wide one, with 10px of slack where the same demo had 48px when only the first
+two presses were read; **Text and Templates** sets the narrow one with 11px, and
+**Creating and Inserting** is next with 14px. Every figure is
 reported by `node --test tools/test-demo-pages-browser.mjs` as a diagnostic, one
 per demo and per box, so the table is read off a run rather than measured by
 hand. Measure a new demo the same way before committing it, and say so here if
@@ -844,6 +849,23 @@ name - seven more under `html-apis` and the two of **JS Math** - are inside both
 heights as well: the tallest of them is `google-maps-embed` and
 `google-maps-geocoding` at 805px narrow, 25px inside the box, and
 `history-navigation-api` at 640px wide.
+
+**And the narrow box crossed too, one press past where the pass could see.**
+Read at 286 by 830 on 2026.12.28 with every control pressed eight times,
+**Creating and Inserting** reached 836.34px in its 830px box from the seventh
+press of `markup` - 6.34px over, and the suite was green over it because its
+pressing pass broke at the second press of that control, which is the next
+paragraph but one. The 10px above is the whole of the crossing even so: at the
+cap `ul#basket` was drawn 146px before the change, its 128px of content under
+8px of padding a side and a 1px border, and is drawn 156px after it, the same
+content under a 14px gutter a side and no padding at all. **The 26px the override
+item records is a different figure and not the one to carry**: that reading put
+the 1px border back without putting the 8px of padding back with it, so it
+measures the box against a state the repository never held, and its 810.3px
+follows the same way. What the gutter did was spend a margin that was already
+thin. The room came out of `ul#basket`, whose cap went from 8rem to 6rem on
+2026.12.29: four rows where it held six, which `show` already costs a reader,
+against a panel that is where this demo's answers are read.
 
 **Press the controls, and press them twice - that is the reading that was
 missed.** The figures first recorded for the two November sets, 753px narrow for
@@ -917,6 +939,25 @@ row that wraps is not a row that is cut. **A pass that stops early is not a pass
 that found nothing**, and the only thing that tells the two apart is what it was
 watching.
 
+**A control grows nothing for a while before it grows nothing for good, and
+reading both boxes was not enough on its own.** Watching the document as well as
+the panel still left the pass breaking the first round a control moved neither,
+and a control can leave both standing still for several presses and then move
+one - because what it lengthens is a line inside a box with its own cap, and the
+document only hears about it when that line wraps. `markup` in **Creating and
+Inserting** is that control: pressed after `#batch` it grows neither box on
+presses 1 to 4, first grows the document on press 5 and took it 6.34px past the
+narrow frame on press 7, while the pass broke at press **2** and reported 798px
+with the demo 6px over. So a round that grew neither box is counted rather than
+fatal since 2026.12.29, and only a run of `FILL_PATIENCE` of them gives up - six,
+against the run of four it has to clear, with `pinned` still breaking at once
+because a panel past its own cap can never take the document higher. **That is
+also what makes a cap on the panel the demo's business and not the pass's**: with
+nothing bounding `pre#log`, `markup`'s report line wrapped further for as long as
+a reader kept pressing and the demo reached 971px in its 832px box by the
+nineteenth press, which the pass found the first run it could get there. The
+panel is capped at 9rem now, with the cue every capped panel draws.
+
 **A control that appends to the document is bounded by the demo, not by the
 frame.** A log panel that appends rather than clearing, a list a control adds
 to, a tree a control grows - each needs a height of its own and
@@ -959,9 +1000,10 @@ boxes, for every bounded list in the catalog.
 **A cap that bounds a panel has a cost, and the panel pays it in the cue.** The
 bound above is what keeps a demo inside its frame, and it buys that by putting
 whatever a press writes past the cap behind a scroll - which, on a press, is the
-end of the answer and so the line that answers the control. Eight of the
+end of the answer and so the line that answers the control. Nine of the
 twenty-four demos cap their log panel: the three Google Maps demos, the two
-Geolocation demos, the two history demos and **Element Observers**. Where one
+Geolocation demos, the two history demos, **Element Observers** and, since
+2026.12.29, **Creating and Inserting**. Where one
 does, the panel has to draw its own cue that there is more below, because the
 engine's cannot be relied on to: headed desktop Chromium draws a 15px classic
 scrollbar, while headless Chromium and every phone engine draw an overlay one,
@@ -1055,6 +1097,21 @@ because a line at either end of a scroll is routinely cut by the scrollport and
 half-leading carries no ink. The two readings are kept apart on purpose and the
 file asserts the difference: with the band driven back inside the scrollport the
 painted reading names it and the declared one still does not.
+
+**Which panel that difference is driven on is searched for, since 2026.12.29.**
+Whether a band inside the scrollport puts a reader's ink under the text floor is
+the palette's arithmetic rather than the demo's: the `javascript-elements`
+palette draws its edge at `#8FA3A9`, and a report line on that band reads 5.86:1,
+over the floor. It is still a defect there, in the other half of the trade the
+gutter exists for - a band a reader's ink clears misses the 3:1 the band owes the
+ground - but it is not a defect this reading can name, so it is no witness for
+the case that the reading can fail at all. Taking whichever clean panel came
+first off the tally made the case depend on catalog order, and capping the panel
+of **Creating and Inserting** moved a non-witness to the front and failed a case
+with nothing wrong with it. Every clean panel is now driven wrong in turn, each
+has to show the band at all - a figure below the one it read with the band in its
+gutter - and the floor-miss is asserted of the first whose palette can produce
+one, with a failure naming every pairing tried where the catalog holds none.
 
 **The same question sideways is a different one, and it is held since
 2026.12.26.** The height reading above is the document against the frame, and

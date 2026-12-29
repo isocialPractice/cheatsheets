@@ -1419,6 +1419,40 @@ const FILL_STILL_MS = 150;
 const FILL_PRESSES = 20;
 
 /**
+ * How many consecutive presses that grew neither box a control is given before
+ * the pass gives up on it.
+ *
+ * **A control that grows nothing for a while and then grows the document is why
+ * this is a count rather than an immediate break.** `markup` in **Creating and
+ * Inserting** appends ` <em>on the list</em>` to the first row of a capped list
+ * and then reports `first item is now: ${first.textContent}` into a panel it
+ * clears first, so neither box the pass reads moves: the panel writes exactly
+ * two lines every press, and the row it lengthens is inside a box with its own
+ * cap, so the document's bottom does not move either. What moves is the report
+ * line, which gains five words a press and wraps one line further every second
+ * press - so the document grows at presses 5 and 7 and at neither of the four
+ * before them. Read on 2026.12.28 at the narrow box, that seventh press left the
+ * document at **836.34px in its 830px frame**, 6.34px over, and the pass broke at
+ * press **2** and never saw it.
+ *
+ * **Six is the figure, and the run it has to clear is four.** Pressed after
+ * `#batch`, which leaves the panel holding three lines where `markup` writes two,
+ * `markup` grows neither box on presses 1, 2, 3 or 4 and first grows the document
+ * on press 5 - read off the engine on 2026.12.29, press by press, at both boxes.
+ * So three is one short of ever reaching the state above, and five reaches it
+ * with nothing to spare; six leaves two rounds of margin against a report line
+ * whose wrap boundary moves whenever the demo's words or the frame's width do.
+ *
+ * What bounds the cost is `pinned`, which still breaks at once: a panel whose
+ * content is past its own cap can never take the document higher, so the
+ * patience only ever spends presses on a control whose boxes are both standing
+ * still and whose panel is not yet full. A control that never grows anything
+ * therefore costs six presses rather than one, and a control that grows
+ * something every press is unaffected.
+ */
+const FILL_PATIENCE = 6;
+
+/**
  * The panel's own height, what the document reaches, and the lines in it.
  *
  * Read in one call, as {@link READ_CLAIMS} is and for the same reason: the
@@ -2894,10 +2928,11 @@ for (const demo of demos) {
       //   a row the panel never reports, and the panel this pass exists to fill
       //   would never grow at all.
       //
-      // Only a control that grows something is pressed again, and only until
-      // the panel is pinned - its content past its box, its drawn height no
-      // longer moving - because a panel at its cap cannot take the document any
-      // higher. **Growing is read in both boxes**, the panel's lines and the
+      // A control is pressed again until the panel is pinned - its content past
+      // its box, its drawn height no longer moving - because a panel at its cap
+      // cannot take the document any higher, or until it has gone
+      // {@link FILL_PATIENCE} consecutive presses without growing either box.
+      // **Growing is read in both boxes**, the panel's lines and the
       // document's own bottom: a control that clears the panel and appends to
       // the document grows nothing the line count can see, which is what held
       // this pass to one press per control in **History And Session Entries**
@@ -2911,6 +2946,7 @@ for (const demo of demos) {
       for (const control of fillControls) {
         const id = (await control.getAttribute("id")) ?? (await control.textContent());
         let worst = null;
+        let quiet = 0;
         let seatedHeld = await filled.evaluate(READ_SEATED);
         for (let round = 1; round <= FILL_PRESSES; round += 1) {
           const now = await pressAgain(filled, control);
@@ -2950,10 +2986,27 @@ for (const demo of demos) {
           // bottom, which {@link READ_FILL} already reads, so a control that
           // writes to the document rather than to the panel is now pressed
           // until it stops adding height.
+          //
+          // **And it stops adding height for a while before it stops for good,
+          // which is what {@link FILL_PATIENCE} is counting.** Reading both
+          // boxes was not enough on its own: a control can leave both standing
+          // still for several presses and then move one, because what it is
+          // lengthening is a line inside a box that has its own cap and the
+          // document only hears about it when that line wraps. `markup` in
+          // **Creating and Inserting** is that control: it grew neither box on
+          // four consecutive presses and then took the document 6.34px past its
+          // narrow frame on the seventh, five presses beyond the one this broke
+          // on before 2026.12.28. So a round that grew neither box is counted
+          // rather than fatal, and only a run of {@link FILL_PATIENCE} of them
+          // gives up. `pinned` still breaks at once: a panel whose
+          // content is past its box and whose drawn height is no longer moving
+          // is at its cap, and no number of further presses takes the document
+          // any higher.
           const appended = now.lines > held.lines || now.content > held.content;
           const pinned = now.logScroll > now.logClient && now.logHeight === held.logHeight;
           held = now;
-          if (!appended || pinned) break;
+          quiet = appended ? 0 : quiet + 1;
+          if (quiet >= FILL_PATIENCE || pinned) break;
         }
         if (worst) {
           contradictions.push(
@@ -3381,93 +3434,137 @@ test(
 // layer, so the same defect driven here passes it: the two are kept apart
 // because they answer different questions, and the case below asserts that
 // difference rather than assuming it.
+//
+// **The witness is searched for rather than taken off the top of the tally.**
+// Whether a band inside the scrollport puts a reader's ink under the text floor
+// is the palette's arithmetic and not the demo's: the `javascript-elements`
+// palette draws its edge at `#8FA3A9`, and a report line on that band reads
+// 5.86:1 - over the floor, so that pairing is no witness at all. It is still a
+// defect there, in the other half of the trade the gutter exists for: a band a
+// reader's ink clears misses the 3:1 the band owes the ground, which is a
+// reading `cueFaults` takes and this case does not. Taking whichever clean
+// reading came first made this case depend on catalog order, and on 2026.12.29
+// capping the panel of **Creating and Inserting** moved a non-witness to the
+// front and failed a case that had nothing wrong with it. So every clean
+// reading is driven wrong in turn and each has to show the band - that half is
+// asserted of all of them - and the floor-miss is asserted of the first one
+// whose palette can produce it, with a failure naming every pairing tried where
+// the catalog holds none.
 
 test(
   "ink drawn on a gradient layer is a claim that can fail",
   { skip: skip || (demos.length === 0 ? "the catalog offers no demo" : false) },
   async (t) => {
-    const drawn = cueTally.find((seen) => seen.read.includes("#log") && seen.faults.length === 0);
-    if (!drawn) {
+    const clean = cueTally.filter(
+      (seen) => seen.read.includes("#log") && seen.faults.length === 0
+    );
+    // One reading per demo. The tally carries one per box and both read the same
+    // stylesheet, so the second box is a second page open for nothing.
+    const candidates = [];
+    for (const seen of clean) {
+      if (!candidates.some((one) => one.demo === seen.demo)) candidates.push(seen);
+    }
+    if (candidates.length === 0) {
       t.skip("no reading drew the recipe on a panel, so there is none to drive wrong");
       return;
     }
-    const demo = demos.find((seen) => seen.id === drawn.demo);
-    const palette = paletteSent(demo.composition);
-    const { page, frame } = await openFramed(
-      demo.payload,
-      { width: FRAME_BOXES.wide.width + 48, height: FRAME_BOXES.wide.height + 48 },
-      "wide",
-      demo.composition
-    );
-    try {
-      await frame.evaluate(() => {
-        const log = document.querySelector("#log");
-        for (let line = 0; line < 20; line += 1) {
-          const span = document.createElement("span");
-          span.className = "ok";
-          span.textContent = `line ${line} of the panel, long enough to be read`;
-          log.append(span, String.fromCharCode(10));
+    const tried = [];
+    let witness = null;
+    for (const drawn of candidates) {
+      if (witness) break;
+      const demo = demos.find((seen) => seen.id === drawn.demo);
+      const palette = paletteSent(demo.composition);
+      const { page, frame } = await openFramed(
+        demo.payload,
+        { width: FRAME_BOXES.wide.width + 48, height: FRAME_BOXES.wide.height + 48 },
+        "wide",
+        demo.composition
+      );
+      try {
+        await frame.evaluate(() => {
+          const log = document.querySelector("#log");
+          for (let line = 0; line < 20; line += 1) {
+            const span = document.createElement("span");
+            span.className = "ok";
+            span.textContent = `line ${line} of the panel, long enough to be read`;
+            log.append(span, String.fromCharCode(10));
+          }
+        });
+        // In the middle of the scroll, so a line is cut by each edge of the
+        // scrollport and a band drawn inside it has a line to sit under.
+        await frame.evaluate(() => {
+          const log = document.querySelector("#log");
+          log.scrollTop = Math.floor((log.scrollHeight - log.clientHeight) / 2);
+        });
+        await frame.waitForTimeout(SETTLE_MS);
+
+        // The control: the panel as its own stylesheet leaves it, under the
+        // palette the page sends. Read clean, or the defect below is reporting
+        // the harness rather than the band.
+        const gutter = await inkOverBackdrop(page, frame, "#log");
+        assert.ok(gutter, `${demo.id}'s panel draws no line this reading can measure`);
+        assert.ok(
+          gutter.ratio >= CONTRAST.text,
+          `${demo.id}'s panel does not read clean before anything is driven wrong: ` +
+            `${gutter.ink} on the ${gutter.painted} behind it at ${gutter.ratio.toFixed(2)}:1`
+        );
+
+        // The defect: the band put back inside the scrollport, which is where every
+        // one of these was drawn until 2026.12.28.
+        await frame.evaluate(() => {
+          document.querySelector("#log").style.background =
+            "linear-gradient(var(--edge), transparent) top / 100% 0.875rem padding-box no-repeat, " +
+            "linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem padding-box no-repeat, " +
+            "var(--ground)";
+        });
+        await frame.waitForTimeout(SETTLE_MS);
+        const driven = await inkOverBackdrop(page, frame, "#log");
+        assert.ok(driven, `${demo.id}'s panel stopped drawing a line this reading can measure`);
+        // Asserted of every candidate, witness or not: a band moved into the
+        // scrollport has to change what this reading finds, whatever the palette
+        // then makes of the figure. The floor-miss below is the palette's and is
+        // asserted once, of the witness.
+        assert.ok(
+          driven.ratio < gutter.ratio,
+          `${demo.id} drew its band back inside the scrollport and the reading found the same ` +
+            `${driven.ratio.toFixed(2)}:1 it found without it, so it is not reading the ` +
+            `gradient at all`
+        );
+        tried.push(
+          `${demo.id} under ${demo.composition}, edge ${palette.edge}: ` +
+            `${gutter.ratio.toFixed(2)}:1 in the gutter, ${driven.ratio.toFixed(2)}:1 inside`
+        );
+        if (driven.ratio < CONTRAST.text) {
+          // And the declared-fill reading passes the same document, which is why
+          // both exist. A failure here is the two readings having become one.
+          assert.deepEqual(
+            unreadablePairings((await frame.evaluate(READ_PAIRINGS)).pairings),
+            [],
+            `${demo.id} with its band inside the scrollport is now named by the declared-fill ` +
+              `reading as well, so the painted reading is no longer the only one that can see it`
+          );
+          witness = { demo, gutter, driven, palette };
         }
-      });
-      // In the middle of the scroll, so a line is cut by each edge of the
-      // scrollport and a band drawn inside it has a line to sit under.
-      await frame.evaluate(() => {
-        const log = document.querySelector("#log");
-        log.scrollTop = Math.floor((log.scrollHeight - log.clientHeight) / 2);
-      });
-      await frame.waitForTimeout(SETTLE_MS);
-
-      // The control: the panel as its own stylesheet leaves it, under the
-      // palette the page sends. Read clean, or the defect below is reporting
-      // the harness rather than the band.
-      const clean = await inkOverBackdrop(page, frame, "#log");
-      assert.ok(clean, `${demo.id}'s panel draws no line this reading can measure`);
-      assert.ok(
-        clean.ratio >= CONTRAST.text,
-        `${demo.id}'s panel does not read clean before anything is driven wrong: ` +
-          `${clean.ink} on the ${clean.painted} behind it at ${clean.ratio.toFixed(2)}:1`
-      );
-
-      // The defect: the band put back inside the scrollport, which is where every
-      // one of these was drawn until 2026.12.28.
-      await frame.evaluate(() => {
-        document.querySelector("#log").style.background =
-          "linear-gradient(var(--edge), transparent) top / 100% 0.875rem padding-box no-repeat, " +
-          "linear-gradient(transparent, var(--edge)) bottom / 100% 0.875rem padding-box no-repeat, " +
-          "var(--ground)";
-      });
-      await frame.waitForTimeout(SETTLE_MS);
-      const driven = await inkOverBackdrop(page, frame, "#log");
-      assert.ok(driven, `${demo.id}'s panel stopped drawing a line this reading can measure`);
-      assert.ok(
-        driven.ratio < clean.ratio,
-        `${demo.id} drew its band back inside the scrollport and the reading found the same ` +
-          `${driven.ratio.toFixed(2)}:1 it found without it, so it is not reading the ` +
-          `gradient at all`
-      );
-      assert.ok(
-        driven.ratio < CONTRAST.text,
-        `${demo.id} drew ${driven.ink} on the ${driven.painted} its own band paints, and the ` +
-          `reading puts it at ${driven.ratio.toFixed(2)}:1, over the ${CONTRAST.text}:1 floor - ` +
-          `the ${demo.composition} palette draws its edge at ${palette.edge}, which this case ` +
-          `needs a reader's ink to miss the floor on`
-      );
-
-      // And the declared-fill reading passes the same document, which is why
-      // both exist. A failure here is the two readings having become one.
-      assert.deepEqual(
-        unreadablePairings((await frame.evaluate(READ_PAIRINGS)).pairings),
-        [],
-        `${demo.id} with its band inside the scrollport is now named by the declared-fill ` +
-          `reading as well, so the painted reading is no longer the only one that can see it`
-      );
+      } finally {
+        await page.close();
+      }
+    }
+    assert.ok(
+      witness,
+      `no demo in the catalog draws a line this claim can fail on: the band was moved into ` +
+        `the scrollport on ${candidates.length} panel(s) and every one of them still cleared ` +
+        `the ${CONTRAST.text}:1 floor - ${tried.join("; ")}`
+    );
+    t.diagnostic(
+      `${witness.demo.id}: ${witness.gutter.ratio.toFixed(2)}:1 with the band in its gutter, ` +
+        `${witness.driven.ratio.toFixed(2)}:1 with it inside the scrollport - ` +
+        `${witness.driven.ink} on ${witness.driven.painted}, where the declared fill reads ` +
+        `${witness.driven.declared}`
+    );
+    if (tried.length > 1) {
       t.diagnostic(
-        `${demo.id}: ${clean.ratio.toFixed(2)}:1 with the band in its gutter, ` +
-          `${driven.ratio.toFixed(2)}:1 with it inside the scrollport - ${driven.ink} on ` +
-          `${driven.painted}, where the declared fill reads ${driven.declared}`
+        `${tried.length} panel(s) driven wrong before one missed the floor: ${tried.join("; ")}`
       );
-    } finally {
-      await page.close();
     }
   }
 );

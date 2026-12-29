@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 35 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 36 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,76 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.36.2]
+
+The two items the UI/UX override held, from the review the 2026.12.28 run queued
+against the gutter the version before it moved the scroll cue into. A patch -
+nothing a caller writes against changes meaning and nothing is added to or taken
+from the API surface, and what moved is one `demo/index.html` and two claims in
+the file that holds every demo to its frame. The suite runs 2,111 cases, the
+same count as the version before it, with 2,110 passing and one skipped.
+
+**A pass that stops early is not a pass that found nothing - said once already,
+and true one step further on.** 1.36.1 taught the pressing pass to watch the
+document as well as the panel, because a control that clears the panel and
+appends to the document grew nothing the line count could see. What it still did
+was break the first round a control moved neither box, and a control can leave
+both standing still for several presses and then move one: `#markup` in
+**Creating and Inserting** lengthens a row inside a capped list and reports that
+row's whole text, so the document only hears about it when the report line wraps.
+It grew neither box on presses 1 to 4 and took the document 6.34px past its
+narrow frame on press 7, while the pass broke at press 2 and reported the demo
+32px inside its box.
+
+### Fixed
+
+- **The pressing pass presses on past a round that grew neither box**, in
+  `tools/test-demo-pages-browser.mjs`. A round that grows neither the panel's
+  lines nor the document's own bottom is counted now rather than fatal, and only
+  a run of `FILL_PATIENCE` of them gives up - six, read off the engine against the
+  run of four `#markup` has to clear, with two rounds of margin for a wrap
+  boundary that moves whenever a demo's words or a frame's width do. `pinned`
+  still breaks at once, which is what bounds the cost: a panel whose content is
+  past its own cap can never take the document higher, so the patience only
+  spends presses on a control whose boxes are both standing still and whose panel
+  is not yet full.
+- **Creating and Inserting is back inside its narrow frame.** Read at 286 by 830
+  with every control pressed eight times, the demo reached 836.34px in its 830px
+  box from the seventh press of `#markup`, 6.34px over. The gutter 1.36.1 gave
+  `ul#basket` cost it the 10px already recorded at that version - 146px drawn at
+  its 8rem cap before, 128px of content under 8px of padding a side and a 1px
+  border, against 156px after, the same content under a 14px gutter a side and no
+  padding - and spending those 10px is the whole of the crossing. The 26px and
+  810.3px the override item carries are a different reading, taken with the 1px
+  border put back and the 8px of padding left off, so they measure the box against
+  a state the repository never held. The cap on `ul#basket` goes from `8rem` to
+  `6rem`: four rows where it held six, which `show` already costs a reader, and the
+  room comes out of the list rather than the panel because the panel is where this
+  demo's answers are read. It reaches 816px narrow and 496px wide now, 14px and
+  174px inside the two boxes.
+- **And its panel is capped, which is what the longer pass found.** Nothing
+  bounded `pre#log` in that demo: `#markup`'s report line gains five words a
+  press and wraps one line further every second press, so the panel grew for as
+  long as a reader kept pressing and the demo reached 971px in its 832px box by
+  the nineteenth press - a state no reading could get to while the pass broke at
+  the second. It carries `max-height: 9rem` now, with the transparent gutter, the
+  outline and the two bands every capped panel in the catalog draws, which makes
+  it the ninth of the twenty-four.
+- **The case that drives the backdrop claim wrong searches for its witness.**
+  Whether a band inside the scrollport puts a reader's ink under the 4.5:1 floor
+  is the palette's arithmetic rather than the demo's: the `javascript-elements`
+  palette draws its edge at `#8FA3A9` and a report line on that band reads
+  5.86:1. It is still a defect there, in the other half of the trade the gutter
+  exists for - a band a reader's ink clears misses the 3:1 the band owes the
+  ground - but it is not one this reading can name, so that pairing is no witness
+  for the claim being able to fail at all. The case took whichever clean panel
+  came first off the tally, so it depended on catalog order, and capping the
+  panel above moved a non-witness to the front and failed a case with nothing
+  wrong with it. Every clean panel is driven wrong in turn now, each has to show
+  the band at all - a figure below the one it read with the band in its gutter -
+  and the floor-miss is asserted of the first whose palette can produce one, with
+  a failure naming every pairing tried where the catalog holds none.
 
 ## [1.0.0-alpha.1.36.1]
 
@@ -5601,58 +5671,3 @@ fold it in, which this is.
   schema, and `--data-only` still declares which it emitted. What is actually
   open is whether the formal model should learn to carry a listing at all, and
   that is queued under **Implement Cheatsheet API** as its own item.
-
-## [2026.10.29]
-
-### Added
-
-- **The cheatsheet API's three models, which are what a caller describes a
-  sheet in.** A **document** of a title and ordered sections, each entry
-  carrying a term, a signature and a description; a **theme** of palette
-  roles, a type stack and scale, the spacing step, the radius and the stroke
-  weights; and a **layout** of a named composition, the grid it sits on, and
-  the slots a section may occupy. They are `api/cheatsheet/document.mjs`,
-  `theme.mjs` and `layout.mjs`, and they are additive: `composeSheet` still
-  takes the provisional shape all twenty-eight committed `sheet.json`
-  documents are written in, and takes a formal one as readily.
-- **A schema validator that refuses a model by the path to the field**, in
-  `api/cheatsheet/schema.mjs`. The layer's two refusals were hand written
-  checks on a title and a `language`, and neither approach reaches a term
-  three levels down at a numbered position, so a refusal now reads
-  `document.sections[2].entries[1].term: must be a string, and is absent` and
-  carries every offending field at once rather than the first.
-  Both existing refusals moved into the document model's schema, which is
-  where they belong, and the messages changed with them.
-- **`--layout` on `tools/cheatsheet.mjs`, which that file had been refusing by
-  name since it was written.** It takes `sheet` - the one composition the
-  design language records - or a path to a JSON layout, which is read,
-  validated and composed to, exactly as `--theme` takes a theme.
-  `--data-only` now reports which layout answered. `--script` is still refused
-  by name: a demo payload is not an input to a composition.
-- **`tools/test-sheet-schema.mjs` and `tools/test-sheet-models.mjs`**, 63 cases
-  between them. The models' figures are read back against the tables in
-  `DESIGN_LANGUAGE.md` rather than only against `language.mjs`, which is what
-  catches a model derived faithfully from a transcription that had itself
-  drifted.
-
-### Changed
-
-- **The sheet's structure is drawn from the layout rather than from
-  coordinates written out at each call.** The four grounds, the four bars
-  flanking the title and the footer's mark square were nine `composition.rect`
-  calls with their geometry computed inline; they are now slots on the layout,
-  and one mapping turns a slot into a `rect` or a `line`. The five fixed runs
-  read their baseline, their measure, their size and their paint off a slot
-  too. The committed SVG fixture is byte for byte what it was, which is the
-  evidence that this is the same composition expressed differently rather than
-  a new one.
-- **A theme can be handed to `composeSheet` as `options.theme`**, and a layout
-  as `options.layout`. Passing neither composes to what the eleven images were
-  measured at. The copy-the-whole-record route `examples/ember-theme.mjs`
-  demonstrates is unchanged and still works; `themeFrom` and `languageFor`
-  convert between the two, so neither is a dead end.
-- **`api/cheatsheet/compose.mjs` validates its document instead of checking
-  two fields.** The refusal for a document with no title and the one for a
-  `language` that is not a string are the same refusals, in the same layer's
-  words, reached through the schema - so they now carry a path, and a formal
-  document is refused the same way before anything is drawn.
