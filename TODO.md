@@ -17,17 +17,28 @@ it is written `1.0.0-alpha.X.Y.Z`: the core holds at `1.0.0` while the stage is
 
 ## Current
 
-- [ ] `create-misuse-check`: Confirm the create request addressed to this folder reached its inbox
-  - **Issue**: mcp-todo's create route sends a request that names a folder already on its list to that folder's feedback inbox rather than making a repository for it, and nothing in this repository records whether that delivery works. One such request named this folder on 2026.12.24, so the notice is the only evidence either way and it lives outside git.
-  - **Goal**: Read the inbox with `node "%MCP_TODO_HOME%\user-feedback.mjs" --scan .`, confirm the notice is listed under its own term, and say so in the turn report. The item asks for a reading and the reading is the whole of it: no source, no documentation, no configuration and no test changes, because the route being checked is the tool's and not this repository's.
-  - **Done when**: A turn report names the term and says the notice was found in the inbox, or says it was not and what was there instead.
-  - From: User Feedback
-- [ ] Add the **Web Components** subject to **HTML APIs**, `kind: embed`
+- [ ] Add the **Workers and Channels** subject to **HTML APIs**, `kind: embed`
   - Create `3` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
-  - Sibling folders under `html-css/html-apis/`, prefixed `web-components-`, per **Where a subject's areas of focus go inside a group** above
-  - Custom elements and their lifecycle, the shadow root and its slots, and what styling crosses the boundary. The three areas of focus are the three halves a reader meets separately
+  - Sibling folders under `html-css/html-apis/`, prefixed `workers-`, per **Where a subject's areas of focus go inside a group** above
+  - A dedicated worker and `postMessage`, `structuredClone` and what it refuses, and `BroadcastChannel` between two of the page's own frames. A worker needs its own file, so the entry stays `demo/index.html` and the worker is built from a blob URL inside it
   - From: New Cheatsheets `->` HTML/CSS
+
+### UI/UX Override - the rule that outranks the property
+
+#### Resolve Issues
+
+- [ ] Boundary Selector 1: the styling demo names the warn rule for a border the warn rule did not draw, and its last control shows nothing in the order its own row presents
+  - **Issue**: Two lines in `html-css/html-apis/web-components-styling/demo/index.html` say what the document does not bear out, read in the engine on 2026.12.30 framed under the sheet at both 1280x900 and 390x844. First, `#warn-state` is a toggle whose report is fixed wording - it interpolates `getComputedStyle(host).borderTopColor` into the sentence `and :host([state="warn"]) draws its border in ...` whatever state it just wrote - so the press that takes the state **off** still names the warn rule. After `#adopt`, `#warn-state`, `#inherit`, `#reach`, `#warn-state` the host carries `state=idle`, `host.matches('[state="warn"]')` is **false**, the border is `rgb(76, 174, 80)` drawn by the base `:host { border: 1px solid var(--chip-edge, #6F6F8C) }` reading the `#4CAE50` that `#reach` sent, and the panel still reads `and :host([state="warn"]) draws its border in rgb(76, 174, 80)` - a rule that cannot have drawn it, on the one sheet of the three whose subject is which selector reaches across the boundary. Second, `#reach` ("Send it in") is the control for the sheet's own closing lines, *an inherited property crosses the boundary and nothing else does, so a custom property is how a page reaches in*, and in the row's own left-to-right order - `adopt`, `warn-state`, `inherit`, `reach` - it changes nothing: `:host([state="warn"]) { border-color: #FDC83A }` outranks the base rule, so the border stays `rgb(253, 200, 58)` while the field holds `#4CAE50`, and the panel reports the amber with no word that the value was outranked. The same press after `adopt` alone moves the border to `rgb(76, 174, 80)`, so the cause is the order and not the control. A reader following the buttons left to right is shown the opposite of the lesson. Nothing else in the change is at fault: the palette arrives in all three demos (`ground #5F3519`, `accent #409EFE`), every panel line clears the text floor at 6.50:1 reporting and 6.72:1 refusing, the focus ring takes the cobalt at 3.75:1 against the 3:1 boundary floor, the 9rem cap draws its cue at the phone width, and there is no console error or uncaught page error at either width in either order
+  - **Goal**: Resolve to [boundary-selector.prompt.md](.claude/prompts/boundary-selector.prompt.md)
+  - From: New Cheatsheets `->` HTML/CSS
+
+#### Found Issues
+
+- [ ] The three new demo documents each close `body` and `html` twice
+  - **Issue**: `html-css/html-apis/web-components-custom-elements/demo/index.html`, `-shadow-root` and `-styling` all end `</script>\n</body>\n</html>\n</body>\n</html>`, two of each. They are 3 of 3 of the documents this change added and 0 of the 24 demos that stood before it, so it arrived with the three. It costs a reader nothing and that is why it is here rather than above: read in the engine on 2026.12.30, each document parses to one `body` and one `html`, `document.body.nextSibling` is empty, both module scripts run, and no console error or page error is raised - the parser folds the second pair into whitespace text nodes at the end of `body`. What is left is malformed markup shipped on three pages whose own subject is an HTML API, and a reader who opens the source to learn from it, which is what a demo is for, reads markup the repository would not accept anywhere else
+  - **Goal**: Delete the second `</body>` and `</html>` from each of the three files. Nothing else in them changes
+  - From: UI/UX Override - the rule that outranks the property
 
 ### Create and Deploy GitHub Pages Override
 
@@ -566,6 +577,18 @@ composition of its own. That composition is orchid on olive, every display run s
 above the artwork's own cap for it, and it is recorded in full under **Set
 compositions** in `DESIGN_LANGUAGE.md`.
 
+**The seventh subject landed on 2026.12.30**, as the three **Web Components**
+sheets, and it settled one thing every item left in this category inherits. **A
+set's composition may be a spacing rather than an ordering or a tie**: the
+twelfth closed the ordering question and the eleventh closed the ties, so the
+fourteenth composition's treatment is how far apart its three display runs
+stand - a single sixteenth of the anchor at every step, the tightest head the
+catalog draws without levelling two runs outright. An item here that lands as a
+set of its own has that reading available to it and no longer has to find a
+sixth ordering or a fourth tie. That composition is `html-css-web-components`,
+cobalt on bronze, recorded in full under **Set compositions** in
+`DESIGN_LANGUAGE.md`.
+
 Two things an item here should know rather than rediscover. **An `embed`
 payload is framed** - it was not when the five demos landed, and this paragraph
 said so until 2026.11.21; from 2026.10.27 the page frames `demo/index.html`
@@ -576,13 +599,8 @@ same day: a line split into six accent runs drew 1.026 px out of place and had
 to be shortened, while every seam in it measured clean.
 
 - **HTML APIs** is a group at `html-css/html-apis/`, carrying its own `meta.json`. Its cheatsheets follow
-  - The **Google Maps APIs** subject landed on 2026.12.22 as three sheets, and the proposal queued with it accepted four more subjects for this group. Two of the four - **Geolocation and Permissions** and **History and Navigation** - were queued into `## Current` the same day and landed on 2026.12.25 as one set of four sheets. **Web Components**, the third, was queued into `## Current` on 2026.12.25; **Workers and Channels**, the fourth, is the item directly below, left for a turn of its own so that it is one set of three rather than half of a set of six. What is left under both opens folders of its own
+  - The **Google Maps APIs** subject landed on 2026.12.22 as three sheets, and the proposal queued with it accepted four more subjects for this group. Two of the four - **Geolocation and Permissions** and **History and Navigation** - were queued into `## Current` the same day and landed on 2026.12.25 as one set of four sheets. **Web Components**, the third, landed on 2026.12.30 as three sheets and one set of its own; **Workers and Channels**, the fourth, was queued into `## Current` the same day, left for a turn of its own so that it is one set of three rather than half of a set of six. It finishes the group, and what is left in this category opens folders of its own
 
-- [ ] Add the **Workers and Channels** subject to **HTML APIs**, `kind: embed`
-  - Create `3` new cheatsheets, each with a different area of focus for the subject
-  - Graphic: `sheet.json` required, composed through the API
-  - Sibling folders under `html-css/html-apis/`, prefixed `workers-`, per **Where a subject's areas of focus go inside a group** above
-  - A dedicated worker and `postMessage`, `structuredClone` and what it refuses, and `BroadcastChannel` between two of the page's own frames. A worker needs its own file, so the entry stays `demo/index.html` and the worker is built from a blob URL inside it
 - [ ] Add the **HTML/CSS Draw SVG** cheatsheet at `html-css/draw-svg/`, `kind: embed`
   - Create `4` new cheatsheets, each with a different area of focus for the subject
   - Graphic: `sheet.json` required, composed through the API
@@ -1989,7 +2007,9 @@ archived into `## Complete` on 2026.12.03, and the four items this section queue
 into `## Current` on 2026.11.28 and 2026.12.01 were archived the same day. Intake
 wrote one more on 2026.12.25, `create-misuse-check`, for a create request mcp-todo
 routed here: it asks for a reading and names its own closing, so it carries no
-change to this repository, and it was queued into `## Current` the same day.
+change to this repository. It was queued into `## Current` the same day and
+archived on 2026.12.30, when the scan found the notice in the inbox under its own
+term. Nothing is outstanding here.
 
 ## Complete
 
@@ -3396,5 +3416,16 @@ change to this repository, and it was queued into `## Current` the same day.
   - **Issue**: `const appended = now.lines > held.lines || now.content > held.content;` with `if (!appended || pinned) break;` in `tools/test-demo-pages-browser.mjs` stops a control the first round it grows neither box. `markup` in **Creating and Inserting** opens with `log.textContent = ""` and writes exactly two lines every press, so `lines` never gains after the first, and the row it lengthens is inside the capped list, so `content` does not move until the panel crosses a wrap boundary at presses 5 and 7 - `appended` is false at press **2** and the loop breaks five presses short of the 836px the item above records. It is the same shape as the completed **The repeated-press height pass stops at one press where every control clears the panel**, one step on: that item taught the pass to read the document as well as the panel, and a control that moves neither for several presses and then moves the document still escapes it. The suite passes 81 of 81 with the demo 6px past its box
   - **Goal**: Keep pressing while `round <= FILL_PRESSES` and break only after some number of consecutive rounds that grew neither box - three is enough here, where press 7 is six rounds past the last gain - leaving `pinned` breaking at once as it does now. Stated in [capped-list-2.prompt.md](.claude/prompts/capped-list-2.prompt.md) with the figures it would have caught
   - From: UI/UX Override - the gutter the cue moved into
+- [x] `create-misuse-check`: Confirm the create request addressed to this folder reached its inbox
+  - **Issue**: mcp-todo's create route sends a request that names a folder already on its list to that folder's feedback inbox rather than making a repository for it, and nothing in this repository records whether that delivery works. One such request named this folder on 2026.12.24, so the notice is the only evidence either way and it lives outside git.
+  - **Goal**: Read the inbox with `node "%MCP_TODO_HOME%\user-feedback.mjs" --scan .`, confirm the notice is listed under its own term, and say so in the turn report. The item asks for a reading and the reading is the whole of it: no source, no documentation, no configuration and no test changes, because the route being checked is the tool's and not this repository's.
+  - **Done when**: A turn report names the term and says the notice was found in the inbox, or says it was not and what was there instead.
+  - From: User Feedback
+- [x] **Boundary Selector**: Add the **Web Components** subject to **HTML APIs**, `kind: embed`
+  - Create `3` new cheatsheets, each with a different area of focus for the subject
+  - Graphic: `sheet.json` required, composed through the API
+  - Sibling folders under `html-css/html-apis/`, prefixed `web-components-`, per **Where a subject's areas of focus go inside a group** above
+  - Custom elements and their lifecycle, the shadow root and its slots, and what styling crosses the boundary. The three areas of focus are the three halves a reader meets separately
+  - From: New Cheatsheets `->` HTML/CSS
 
 </details>
