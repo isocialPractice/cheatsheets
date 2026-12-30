@@ -1,0 +1,33 @@
+{
+  "title": "The Shadow Root",
+  "subtitle": "A tree of its own, and its slots",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "web-components-shadow-root",
+  "composition": "html-css-web-components",
+  "rail": "right",
+  "code": [
+    { "text": "// open hands the root back, closed keeps it to the class alone", "role": "comment" },
+    { "text": "const root = host.attachShadow({ mode: \"open\" });", "role": "identifier" },
+    { "text": "root.append(shell.content.cloneNode(true));", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A slot is a window onto the host's own children, and the", "role": "comment" },
+    { "text": "// nameless one takes everything no named slot claimed", "role": "comment" },
+    { "text": "const body = root.querySelector(\"slot:not([name])\");", "role": "identifier" },
+    { "text": "const named = root.querySelector(\"slot[name=title]\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A slotted node never leaves the light tree: this one is", "role": "comment" },
+    { "text": "// still the host's child, lent to the root rather than moved", "role": "comment" },
+    { "text": "report(host.querySelector(\"[slot=title]\").parentElement === host);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// assignedElements is how the root reads what landed in a slot", "role": "comment" },
+    { "text": "report(body.assignedElements().length);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// Fallback content is drawn only while nothing is assigned", "role": "comment" },
+    { "text": "report(named.assignedNodes().length === 0);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// slotchange fires when the host's children move, and not", "role": "comment" },
+    { "text": "// when one of them changes inside", "role": "comment" },
+    { "text": "body.addEventListener(\"slotchange\", () => draw(body.assignedElements()));", "role": "identifier" }
+  ]
+}

@@ -1549,6 +1549,7 @@ that names one.
 | `javascript-master` | The one **Master Cheatsheet: JavaScript** sheet | 2026.12.19 | Teal on plum, the title level with the follow line |
 | `html-css-maps` | The three **Google Maps APIs** sheets | 2026.12.22 | Jade on oxblood, the wordmark at the body anchor |
 | `html-css-browser-apis` | The four **Geolocation and Permissions** and **History and Navigation** sheets | 2026.12.25 | Orchid on olive, every display run above the artwork's |
+| `html-css-web-components` | The three **Web Components** sheets | 2026.12.30 | Cobalt on bronze, the head at three consecutive sixteenths |
 
 **The heading counts nothing on purpose.** It read *The three* until 2026.11.24,
 when a fourth set made it wrong - and the heading is what
@@ -1597,9 +1598,9 @@ at 126 and the subtitle and lead-in at 112, and `follow-line` is absent from the
 DOM of both sheets; the foot of the sheet is `footer-lockup`, a 3312 x 336
 raster in a fixed slot that no cap and no inset reaches.
 
-That is a property of the brand rather than of any one composition. All thirteen
-record a `followLine` cap - 154, 154, 140, 154, 126, 140, 126, 154, 126, 154, 154, 140 and 161 -
-in the order the sets were drawn, and none of the thirteen draws one while the
+That is a property of the brand rather than of any one composition. All fourteen
+record a `followLine` cap - 154, 154, 140, 154, 126, 140, 126, 154, 126, 154, 154, 140, 161 and 147 -
+in the order the sets were drawn, and none of the fourteen draws one while the
 strip is placeable. So the cap governs exactly three cases, each of them real:
 
 | When the follow line is drawn | Why |
@@ -1708,6 +1709,7 @@ saying the opposite.
 | `javascript-master` | a half step |
 | `html-css-maps` | a half step |
 | `html-css-browser-apis` | a half step |
+| `html-css-web-components` | three quarters of a step |
 
 **How much of a figure a reader is shown is the width's to say**, the way a bar
 pair's direction is. A sheet pixel is 0.2494 of a device row at the wide
@@ -3077,6 +3079,7 @@ is the plainest reading of *how far from grey is this*.
 | `javascript-master` | `#3F233C` | 18.3 | 20.8 | 330 | 20.80 |
 | `html-css-maps` | `#4A1E20` | 17.9 | 22.9 | 23 | 22.90 |
 | `html-css-browser-apis` | `#3C4411` | 27.1 | 30.7 | 112 | 30.74 |
+| `html-css-web-components` | `#5F3519` | 26.9 | 30.0 | 57 | 29.96 |
 
 Read the chroma column and the old sentence does not survive it. The umber is
 at **17.1**, which is **2.30 times** the graphite `#1B1F29`'s 7.4 - the lowest
@@ -4794,9 +4797,10 @@ steps inside it are 1.5 and 2.
 Measured by composing a probe document at every length from fourteen rows to
 twenty-eight and reading `variation.notes`, the window is 18 to 24 rows: at
 seventeen the 85% fill floor stops being reachable, and at twenty-five the lines
-fall to 71.6 px, under the 72 px spacing floor. It is the narrowest window any
-composed set has, seven rows wide against the twelfth's eight, and that is the
-field's two missing steps read from the other side.
+fall to 71.6 px, under the 72 px spacing floor. It was the narrowest window any
+composed set had until the fourteenth's four rows, seven rows wide against the
+twelfth's eight, and that is the field's two missing steps read from the other
+side.
 
 The set is written across the upper half of it: 22, 23, 23 and 24 rows, which puts
 their example caps at 47, 46, 45 and 44 px. **None of the four is at a 51 px cap**,
@@ -4809,6 +4813,306 @@ wording, which is the finding that record leaves for whoever draws next.
 Measured on 2026.12.25, the four compose at 72.25 to 76.07 px of spacing, a span of
 3.82 px against the half step the set-wide check allows - the tightest span of any
 set here - and 0.856 to 0.891 of fill, with every title at 154, every subtitle at
+119, and no display run stepped down.
+
+### html-css-web-components: cobalt on bronze, the head at three consecutive sixteenths
+
+The three **Web Components** sheets of the `html-css` category - the fourteenth
+composition, and the third drawn for this category. The subject is what the
+composition is drawn around. These three are about the shadow boundary: a custom
+element and the callbacks the engine runs on it, the root it attaches and the
+slots that root lends, and what styling crosses between the two trees. The thing
+a reader has to hold is that the two trees look alike from outside and answer to
+different rules, which is why this head is drawn as one block rather than as a
+hierarchy.
+
+**One batch, one set, one subject.** Six of the thirteen sets before it span more
+than one subject, because a set is the batch a run makes and not the heading the
+work was queued under. These three were queued as one subject and drawn in one
+run, so the two readings agree here and the set is both.
+
+#### The palette, and the ratio each pairing is drawn at
+
+Chosen with the `html-css-style-color-guide` skill alongside
+`graphic-designer`, against the published site's tokens and the thirteen sets
+already drawn, and measured by `assertReadable` before a sheet composes.
+
+| Role | Colour | On | Reaches |
+| --- | --- | --- | --- |
+| `navy`, the ground and the ink on paper | `#5F3519` | `#FFFFFF` | 10.45:1 |
+| `white`, the paper | `#FFFFFF` | `#5F3519` | 10.45:1 |
+| `green`, the accent | `#409EFE` | `#FFFFFF` | 2.79:1 |
+| `greenOnWhite`, the substitution | `#0078D3` | `#FFFFFF` | 4.54:1 |
+| `heading`, display type on paper | `#3A312C` | `#FFFFFF` | 12.68:1 |
+
+**The catalog's first bronze, and it takes the widest arc the thirteen grounds
+leave.** They sit at 23, 78, 112, 150, 194, 227, 249, 279, 281, 296, 296, 297 and
+330 degrees, so the widest arc of them is the 55 between the oxblood of the
+twelfth and the umber of the eighth - the arc the thirteenth's record named as
+next after the yellow-green it took itself. This takes the middle of the 55, at a
+hue of 57.
+
+**It is placed by CIE76 rather than by degrees, as the jade and the orchid
+were**: 19.41 from the oxblood and 19.66 from the umber. That is the third widest
+berth any ground here keeps from its own nearest neighbour, after the
+thirteenth's 22.98 and the eighth's 19.57, and it is also the pair those two
+figures were measured against - the oxblood's nearest neighbour was the umber at
+19.57 until this one arrived, and is now this one at 19.41.
+
+At L\* 26.9 it is the second lightest ground the catalog draws, a fifth of a point
+under the thirteenth's olive, and the lightness is what buys the berth rather than
+a preference about lightness: a bronze at the umber's own L\* 14.4 reads 9 or 10
+from it whatever its hue, because eleven of the catalog's thirteen distinct grounds
+sit under L\* 24 and a colour put inside that band has nowhere to stand. It is a colour and not a neutral, at a chroma of 30.0, which makes it the
+third most coloured ground here after the indigo the first two sets share at 32.4
+and the thirteenth's olive at 30.7. **Neutral or colour, and the figure that
+decides it** above carries its row, measured rather than described.
+
+**The accent is a cobalt at a hue of 274**, set in the 43 degree arc between the
+sixth's azure at 257 and the eighth's periwinkle at 300, which was the widest arc
+of the thirteen accents that is not a pink - the guide keeps bright pinks out of
+an accent, which rules out the 45 degrees between the thirteenth's orchid and the
+ninth's rose. At 24.50 by CIE76 from the azure and 24.52 from the periwinkle it
+clears the 22.73 between the fourth's cyan and the twelfth's jade that is the
+closest any two accents here stand, and it is the only accent in the catalog
+placed level between its two neighbours to within 0.02. At a chroma of 55.7 it is
+the fifth most saturated accent here, after the tenth's tangerine at 71.0, the
+recorded green at 61.6, the seventh's citron at 59.7 and the third's amber at
+58.0. The cobalt rail is the one coloured column of each sheet, and the cobalt
+divider and the pair of bars flanking the title carry it across. The display ink
+on paper takes the ground's cast.
+
+**The substitution is live here as in every palette before it.** The cobalt
+reaches 2.79:1 on the paper, under both floors, so on white it carries fills and
+nothing a reader has to read. `#0078D3` is the same cobalt darkened until it
+clears the text floor, at 4.54:1, and it is darkened rather than re-chosen: at a
+chroma of 54.9 it keeps the accent's own saturation to within 0.8 of a point and
+its hue to within 3 degrees, instead of arriving as a navy.
+
+The six inks of the code panel, each measured on the `#5F3519` ground:
+
+| Role | Colour | Reaches |
+| --- | --- | --- |
+| `plain` | `#FFEEE5` | 9.26:1 |
+| `comment` | `#CBAD9C` | 4.97:1 |
+| `identifier` | `#98E6A6` | 7.07:1 |
+| `string` | `#4AE2CF` | 6.50:1 |
+| `keyword` | `#7DC8FF` | 5.76:1 |
+| `number` | `#AFB3FF` | 5.33:1 |
+
+`plain` and `comment` are the ground's own hue, lightened to near paper and to
+three quarters of the way there, so the panel reads as one surface; `plain` is
+not `#FFFFFF`, for the reason no composed set's is - a long listing set in pure
+white on a dark ground haloes.
+
+**The four coloured inks are two pairs of two, and each of the two pairs a reader
+confuses straddles the gap between them rather than sitting inside one.** This is
+the palette's own constraint and it is the subject read into the panel: a sheet
+about two trees is drawn in two families. Each family is 36 degrees wide and the
+two sit 73 degrees apart - `identifier` and `string` take 147 and 183, a mint and
+an aqua, and `keyword` and `number` take 256 and 292, a sky and a periwinkle,
+bracketing the accent's own 274 by 18 degrees either side. So `identifier`
+against `keyword` and `string` against `number` come out 109 degrees apart each,
+which are the two readings that sit side by side in a listing, while the two that
+share a family are the two that never do. The thirteenth spread its four at equal
+steps across one arc and got 87 degrees between each confusable pair; this is the
+other way of answering the same question, and it buys 22 degrees more on both.
+
+Nothing is in a yellow or a pink, as the guide asks. The six spread over 4.97 to
+9.26:1 on a ground that leaves 10.45:1 of headroom to white, so the comment sits
+0.47 above the 4.5:1 text floor - the narrowest margin any composed set leaves,
+and what a ground at L\* 26.9 costs. The closest pair of the six is `plain`
+against `comment` at 23.5 by CIE76.
+
+#### The type scale, and the spacing that sets it
+
+| Role | Factor | Cap | Recorded cap | Stem share | Stem | Weight |
+| --- | --- | --- | --- | --- | --- | --- |
+| `leadIn` | 1 | 112 | 112 | 0.125 | 14 | 400 |
+| `followLine` | 1.3125 | 147 | 154 | 0.123 | 18 | 400 |
+| `masthead` | 1.375 | 154 | 220 | 0.086 | 13 | 300 |
+| `title` | 1.4375 | 161 | 141 | 0.128 | 21 | 400 |
+
+**The three display runs sit a single sixteenth of the anchor apart at every
+step, which is the tightest head the catalog draws without levelling two runs
+outright.** The title is at 161, the wordmark at 154 and the follow line at 147,
+so the three are 7 px apart twice over, and 7 px is a sixteenth of the 112 px
+anchor - the finest division any scale here steps by.
+
+That is the treatment, and it is a spacing rather than an ordering or a tie
+because both of those questions are closed. The twelfth closed the ordering: all
+six orderings of the three display runs had been drawn by then, and all three
+pairings of two had been levelled - the seventh levels its wordmark with its
+follow line, the ninth its title with its wordmark, the eleventh its title with
+its follow line - and the twelfth took one run out of the display scale
+altogether. What was left is how far apart the three stand, and no scale here
+steps by a sixteenth twice: the fourth, the eighth and the tenth step by an
+eighth twice, the third and the twelfth by a quarter twice, and the thirteenth
+steps by a sixteenth once and then by nine of them.
+
+The ordering that leaves is title, wordmark, follow line, which the third
+composition also draws. That is the point rather than a repetition: the third
+puts a 196 px title over a 168 px wordmark, a 28 px step a reader cannot miss,
+and this one puts the same three runs in the same order 7 px apart, where a
+reader reads them as one block and has to look to tell which is largest. The
+scale spans 112 to 161, which is sixth of the twelve composed spans - the
+seventh reaches 140 and the eighth, ninth, tenth and eleventh reach 154, while
+six reach 168 or more - so this head is neither the quietest nor the loudest.
+What sets it apart is that its three display runs are packed into the top 14 px
+of a 49 px span.
+
+`subtitle` is written down at a sixteenth of the anchor above the lead-in, 119
+px, as the fourth's, the eleventh's, the twelfth's and the thirteenth's are. It
+is not part of the treatment: the twelfth's record states that a composition
+drawn after 2026.12.21 starts with the sheet's own subtitle told from the
+standing lead-in, and the span and the steps above are the four display roles
+rather than the five.
+
+#### The grid, and the steps it conserves
+
+| Moved | Recorded | Here | Where the steps went |
+| --- | --- | --- | --- |
+| Masthead band | 11 steps | 9 | two given to the heading band |
+| Heading band | 14 steps | 16 | the two the masthead gave |
+| Code band | 42 steps | 42 | unmoved |
+| Divider band | 1 step | 1 | unmoved |
+| Footer band | 7 steps | 7 | unmoved |
+| Spine column | 5 steps | 7 | two taken from the panel |
+| Panel column | 64 steps | 62 | the two the rail took |
+| Right margin | 6 steps | 6 | unmoved |
+
+**The code field is the artwork's own forty-two steps, and the head pays for
+itself.** Every composed set before this one settles its head by spending the
+field or by giving to it: eight of the eleven move the code band, to 43, 45 or 46
+where the head gives and to 40 where it takes. This one trades inside the head -
+the wordmark comes down 66 px from the artwork's own cap, the band holding it
+comes down two steps, and the heading band takes both - so the panel is drawn on
+exactly the field the artwork drew. Only the fifth, the seventh and the twelfth
+of the composed sets can also say that, and none of those reaches sixteen steps
+of head.
+
+**Sixteen steps is the deepest heading band the catalog draws**, and it is what a
+161 px title with the recorded paper under its subtitle asks for: the stack
+reaches 622.73 px from its own ink top, descender included, and sits two and a
+half steps into the band, so 742.73 px are spoken for. Fifteen steps are 720 and
+sixteen are 768.
+
+**The rail is two steps wider, and that is the set read in the one column a sheet
+draws in colour.** Seven steps is the widest rail the catalog draws, which the
+fourth also draws, and these three sheets are about a boundary: the shadow root
+is a line a page cannot see through, and the sheet that teaches it draws its own
+boundary wider than any sheet beside it. The two steps come out of the panel, so
+the columns total the artwork's 75 either way, as the bands do.
+
+#### The bars flanking the title, a direction at the artwork's own weight
+
+45 px over 24 px, a difference of 21 px, which is a direction by the floor **The
+bars flanking the title, and what a pair has to differ by** above derives - and
+it is the one direction at this pair of weights nothing here has drawn. The
+artwork draws 45 over 20 and the seventh draws the artwork's, the twelfth draws
+20 over 45, the ninth 20 over 36 and the tenth 36 over 20; the remaining
+heavy-over-medium reading was free. It is read against a head whose three runs
+are a hair apart: the bars are the one part of this head that states an order, so
+they state it plainly.
+
+Six and a half steps long, which nothing here draws: the artwork's own is nine,
+which the fourth draws too; the thirteenth's is three and a half, the twelfth's
+four and a half, the fifth's four, the third's five, the eleventh's five and a
+half, the sixth's, the seventh's and the ninth's six, the tenth's seven and the
+eighth's eight. The
+measure is the canvas less a bar and a gutter either side, so this one leaves
+**2784 px**, which is 17.29 times the 161 px title cap where the artwork's 2544
+is 18.04 times its 141. That is the third tightest ratio here, after the third's
+14.94 and the sixth's 15.56.
+
+#### The display stack, and the descender each gap clears
+
+The stack is placed two and a half steps into the band, which leaves the upper
+bar three quarters of a step of paper under the masthead - the figure **The paper
+over the upper bar, set by set** above asks a composition for, and one no set
+here draws - and 39 px between that bar's underside and the title's ink.
+
+| Run | Ink top | Cap | Baseline | Gap below |
+| --- | --- | --- | --- | --- |
+| Title | 552 | 161 | 713 | 92.49 |
+| Subtitle | 805.49 | 119 | 924.49 | 104.13 |
+| Lead-in | 1028.61 | 112 | 1140.61 | - |
+
+The lead-in's own descender reaches 1174.73 against a band foot at 1200, so the
+clearance is 25.27 px - roomier than the third composition's 16.95 and tighter
+than the eighth's 31.16.
+
+**Two and a half steps is what the upper bar costs rather than a figure chosen
+for its own sake.** A 45 px bar set three quarters of a step into the band has its
+underside at 513 px, where a 20 px bar's would be at 488, so the title's ink
+cannot start where a composition with thin bars starts it: at the step and a half
+the third and the eleventh take, the title's ink would have begun at 504 and
+inside the bar.
+
+The two gaps are 43.45 px of clear paper under the title and 67.88 px under the
+subtitle, a ratio of 1.56 to 1, so the sheet's own two runs sit nearer each other
+than the catalog's standing line sits to them. 67.88 px is the fourth's, the
+eleventh's, the twelfth's and the thirteenth's own figure, because the subtitle
+is at their cap.
+
+#### The masthead lockup, which the band's own arithmetic centres
+
+The lockup starts two steps down, which centres it to within 2 px in a 432 px
+band: a 242 px lockup leaves 190 px of paper to divide, 96 above and 94 below.
+The figure is read off the band rather than borrowed, and the lockup's height is
+the logo slot's rather than the wordmark's cap - which is why a masthead set 66 px
+below the artwork's own still places by the same sum.
+
+**The follow line is the one display run here at a cap the artwork's own inset
+already fits, so nothing beside it moves.** At 147 px the line is drawn at the cap
+the scale names inside the 2736 px its region leaves; at the artwork's own 154 it
+would step itself down to 150 to fit, which is the run giving way rather than the
+composition placing it, and that is the figure every composition with a 154 px
+follow line has had to buy with a narrower inset - the eleventh's three steps,
+the fourth's and the eighth's four, the tenth's four and a half. Here the mark
+square keeps the artwork's 288 px and the paper beside it keeps the artwork's
+six steps. Its ink
+top is derived from the artwork's baseline and this composition's cap rather than
+carried over, because `baseline` is `inkTop + cap`: a run at 147 under a baseline
+drawn for 154 starts its ink 7 px lower. The footer slot comes out at the
+recorded 3312 px, because this composition keeps the artwork's six step right
+margin.
+
+#### The panel's freedom, narrowed
+
+| What varies | Recorded range | Here | In steps |
+| --- | --- | --- | --- |
+| The code panel's top padding | 37 to 152 px | 72 to 144 | 1.5 to 3 |
+| The leftmost code line's inset | 85 to 414 px | 96 to 168 | 2 to 3.5 |
+| The code line spacing | 56 to 116 px | 72 to 96 | 1.5 to 2 |
+
+**The top padding is given a step and a half of freedom, level in width with the
+thirteenth's and the widest window any composed set leaves, and set a half step
+higher in the recorded range.** A forty-two step field on a 62 step panel column
+holds its listing in fewer, longer rows than a 64 step one does, so the padding
+has to reach down for a twenty-two row listing and up for a nineteen row one,
+and the extra half step at the top is where that room comes from. The left inset
+runs from two steps to three and a half, which is what a panel two steps narrower
+wants: the thirteenth's three to four would spend 192 px of a 2976 px panel on
+paper before the first glyph, where three and a half steps spend 168. The line spacing is every other composed set's, which is not a choice -
+the recorded range is 56 to 116 px, so the only bounds that are whole half steps
+inside it are 1.5 and 2.
+
+Measured by composing a probe document at every length from fourteen rows to
+thirty-two, at twelve seeds each, and reading `variation.notes`: the window every
+seed composes clean is **19 to 22 rows**. At eighteen the 85% fill floor is out of
+reach at every seed, from twenty-three it is missed at some of them, and at
+twenty-seven the lines fall under the 72 px spacing floor at all of them. Four
+rows is the narrowest window any composed set has - read the same way, at twelve
+seeds, the thirteenth's is six rows where its own record states seven - and it is
+the price of a sixteen step head on an unmoved field: the room the heading band
+took came from the masthead rather than from the panel, so the panel's own
+arithmetic is the artwork's while the head above it is not.
+
+The set is written at **22 rows each**, where the thirteenth's run 22 to 24 and
+the twelfth's 22 to 25. Measured on 2026.12.30, the three compose at 79.79 to
+82.19 px of spacing - a span of 2.40 px against the half step the set-wide check
+allows - and 0.855 to 0.881 of fill, with every title at 161, every subtitle at
 119, and no display run stepped down.
 
 ### Composition shapes

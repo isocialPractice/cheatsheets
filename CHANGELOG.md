@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 36 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 37 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,104 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.37.0]
+
+The two items the 2026.12.30 run held: the **Web Components** subject, as three
+sheets under **HTML APIs**, and the reading the `create-misuse-check` feedback
+item asked for. A minor - the catalog gains three cheatsheets and the design
+language a fourteenth set composition, so a document may name an id it could not
+name before, and nothing a caller already writes against changes meaning. The
+suite runs 2,162 cases, 51 more than the version before it, with 2,161 passing
+and one skipped.
+
+**All six orderings of the three display runs had been drawn and all three
+pairings of two had been levelled, so what was left was the spacing.** The
+twelfth composition closed the ordering question and the eleventh closed the
+ties, and the thirteenth answered by standing its whole head above the artwork's
+own caps. This one answers by standing its three display runs a single sixteenth
+of the anchor apart at every step - the title at 161, the wordmark at 154 and the
+follow line at 147 - which is the tightest head the catalog draws without
+levelling two runs outright, and the first treatment here that is a distance
+rather than a rank.
+
+### Added
+
+- **The fourteenth set composition, `html-css-web-components`: cobalt on bronze,
+  the head at three consecutive sixteenths.** The third composition drawn for the
+  `html-css` category, recorded in full under **Set compositions** in
+  `DESIGN_LANGUAGE.md` and derived in `api/cheatsheet/compositions.mjs` the way
+  the eleven composed records before it are - a design language record, with its
+  theme and its layout derived from it by `themeFrom` and `layoutFor`.
+  - **The ground is the catalog's first bronze**, `#5F3519` at a hue of 57, which
+    is the middle of the 55 degree arc between the twelfth's oxblood and the
+    eighth's umber - the widest the thirteen grounds left. It is placed by CIE76
+    rather than by degrees: 19.41 from the oxblood and 19.66 from the umber, the
+    third widest berth any ground here keeps from its own nearest neighbour. At
+    L\* 26.9 it is the second lightest ground drawn, and the lightness is what
+    buys the berth rather than a preference: eleven of the catalog's thirteen
+    distinct grounds sit under L\* 24, and a colour put inside that band has
+    nowhere to stand.
+  - **The accent is a cobalt**, `#409EFE` at a hue of 274, in the 43 degree arc
+    between the sixth's azure and the eighth's periwinkle - the widest arc of the
+    thirteen accents that is not a pink. At 24.50 from the azure and 24.52 from
+    the periwinkle it is the only accent in the catalog placed level between its
+    two neighbours to within 0.02. The substitution on paper is the same cobalt
+    darkened to 4.54:1, within 0.8 of a chroma point of it.
+  - **The panel is drawn in two hue families of two**, which is the subject read
+    into the palette: a sheet about two trees is coloured as two. Each family is
+    36 degrees wide and the two sit 73 degrees apart - `identifier` and `string`
+    at 147 and 183, `keyword` and `number` at 256 and 292, bracketing the accent's
+    own hue by 18 degrees either side - so the two pairs a reader confuses,
+    `identifier` against `keyword` and `string` against `number`, come out 109
+    degrees apart each and the two that share a family are the two that never sit
+    side by side in a listing.
+  - **The grid trades inside the head and leaves the code field alone.** The
+    masthead band gives two steps to the heading band, which reaches sixteen -
+    the deepest in the catalog, and what a 161 px title with the recorded paper
+    under its subtitle asks for - and the code band keeps the artwork's own
+    forty-two, which only three composed sets before it can say. The rail is two
+    steps wider at seven, the widest the catalog draws, because these three
+    sheets are about a boundary. The bars flanking the title are 45 px over 24,
+    the one direction at that pair of weights nothing here had drawn, and the
+    upper bar leaves three quarters of a step of paper under the masthead, a
+    figure no set here draws.
+- **Three `html-css/html-apis/` cheatsheets, the seventh subject of that group**,
+  spread as siblings inside it by the path rule that stops at three levels:
+  `web-components-custom-elements`, `web-components-shadow-root` and
+  `web-components-styling`. Each carries a `sheet.json` composed through the API,
+  a `meta.json` and an `embed` payload at `demo/index.html`. The three are 22
+  rows each, composing at 79.79 to 82.19 px of spacing and 0.855 to 0.881 of
+  fill, with every title at 161 and no display run stepped down.
+  - **Custom Elements** walks the class, the hyphenated name, `observedAttributes`
+    and the four lifecycle callbacks, and its demo reports which of them the
+    engine ran for each press rather than describing them.
+  - **The Shadow Root** is `attachShadow`, the named and nameless slots, and the
+    reading that matters most: a slotted node never leaves the light tree, so its
+    `parentElement` is still the host and the root only borrowed it where it
+    stood.
+  - **Styling The Boundary** is a constructed `CSSStyleSheet` adopted by the
+    root, `:host`, `:host-context`, `::slotted` and `::part`, and the one thing
+    that crosses a shadow boundary on its own - an inherited property - which is
+    why a custom property is how a page reaches in.
+
+### Changed
+
+- **The `create-misuse-check` feedback item is closed by the reading it asked
+  for.** `user-feedback.mjs --scan` lists the notice mcp-todo's create route sent
+  on 2026.12.24 under its own term, in `.user-feedback/TODO.md` under **Miscellaneous
+  Feedback**, with intake having written it into `TODO.md` on 2026.12.25. The item
+  named a reading as the whole of its work and carries no change to source,
+  documentation, configuration or tests.
+- **Two measured figures that a fourteenth palette moved**, in
+  `api/cheatsheet/theme.mjs`, `CONTRIBUTING.md` and the two **History And Session
+  Entries** and **The Navigation API** demo documents, which state the same range
+  over the fill they mark a row with. A set's near-paper ink on its own middle
+  tone now runs 1.86:1 to 2.84:1 rather than 1.89:1 to 2.84:1, the low
+  end being this set's own `#FFEEE5` on its `#CBAD9C`, and the ground that reads
+  on that fill instead reaches 4.97:1 at the closest rather than 4.99:1. Neither
+  figure changes what `demoPalette` sends; both are the range the comment states
+  it over.
 
 ## [1.0.0-alpha.1.36.2]
 
@@ -5561,113 +5659,3 @@ fold it in, which this is.
   so renaming the field turned a passing test red over something that had not
   moved. It renders a `jpg` and reads the extension off the written file and
   the marker out of its bytes instead, which is the claim it was always making.
-
-## [2026.10.30]
-
-### Changed
-
-- **The three models are the cheatsheet API's only public input surface.**
-  `composeSheet` takes a document, a theme, a layout, a seed and the two brand
-  assets, and nothing else. `options.language` - the whole design language
-  record, every band, division and baseline on the sheet - and `options.face`
-  and `options.codeFace`, which are the renderer's own width tables, are
-  refused by name, each pointing at the model that replaced it. They are
-  refused rather than ignored because a caller who asks for a palette and
-  silently gets the recorded one has a sheet that reports success and is not
-  the one they asked for. So a caller composes a sheet without naming anything
-  a renderer owns.
-- **`tools/cheatsheet.mjs --theme` reads a theme rather than a design
-  language**, and a theme file may be partial. It used to parse its file
-  straight into the retired `options.language`, so changing six colours meant
-  writing out every coordinate on the sheet. `--data-only` now reports which
-  theme answered beside which layout did.
-- **`theme.stack.family` is a list of families rather than one CSS string.**
-  `familyList` and `familyCss` convert between the two, and the join reproduces
-  the recorded stack exactly, which is what let the field change shape without
-  a glyph of committed output moving.
-- **The theme's `radius` is now the `display` curve of a named curve table.**
-  One figure, named, in one place: `languageFor` writes `curves.display` back
-  into the design language as `radius`, so the record and the theme cannot
-  disagree about it.
-- **`examples/ember-theme.mjs` is a partial theme** - a name and two palettes,
-  nothing else - where it was a modified copy of `SHEET_LANGUAGE`. It exports
-  `emberLanguage` for `tools/compose-language-asset.mjs`, which draws a design
-  language rather than a sheet and so legitimately takes a whole record;
-  the record is derived from the same partial, so the two cannot drift.
-- **A theme whose type cannot be read is refused rather than annotated.** It
-  used to compose, set `variation.contrastHolds` to `false`, write a note and
-  hand back a finished sheet nobody could read. The measurement of what a
-  sheet actually drew is unchanged and still reported; what moved is that a
-  theme, being an input, is now refused up front.
-
-### Added
-
-- **A partial theme, laid over the recorded theme and then validated.**
-  `themeOver(partial)` fills what a partial omits from the base and holds the
-  result to the whole schema, so a caller moves one colour without restating
-  the palette and a caller who misspells a field is still told which field, by
-  path. Omission is filled; error is not. `readTheme` is unchanged and remains
-  the strict reader a whole theme is held to.
-- **Shape and curve as named tokens on the theme**, which completes the set the
-  type sizes and the stroke weights were already in. `theme.curves` names the
-  corner radii in sheet pixels - `square` and the record's `display` - and
-  `theme.shapes` names a form and a curve together, so a layout slot says
-  `shape: "block"` and carries no geometry of its own for a second backend to
-  read differently. Every structural region of the eleven is `square`, which is
-  why the committed SVG fixture did not move. `shapeOf` and `curveOf` resolve a
-  slot against a theme and refuse a token the theme has not got, the way
-  `paintOf` already did for a palette role - and also refuse a token whose form
-  disagrees with the way the slot is drawn, which is the one cross reference
-  neither model's reader can make alone, since `readLayout` never sees a theme
-  and `readTheme` never sees a layout.
-- **`assertReadable`, `readableRoles` and `themePairings`**, which measure every
-  pairing of ink and ground a theme and a layout imply - the five fixed runs and
-  the code panel's six syntax roles - after the one substitution the design
-  language nominates for green on a light ground. The structural fills are
-  deliberately outside that set: the green spine and the four flanking bars
-  reach 2.80:1 on the sheets' white, and **The one place the sheets break the
-  site's own rule** records that as a reading rather than a defect, so a
-  boundary rejection would refuse the eleven sheets the floors were measured
-  off.
-- **A record of which face actually drew a render.** `variation.stack` carries
-  the families asked for and the CSS the markup names; `SheetRaster.family`
-  carries what the renderer resolved. The built-in route resolves nothing,
-  because it draws its own single stroke alphabet, and the browser route
-  measures a probe string against each generic to find the first family the
-  engine really has - `document.fonts.check` reports on loading rather than on
-  availability and comes back true for a family a machine has never had. An SVG
-  names a stack it cannot guarantee, so without this two rasters of one
-  document can be set in two faces with neither file saying so.
-
-### Fixed
-
-- **A stroke slot's shape token is resolved when the slot is drawn, so the one
-  cross reference between a layout and a theme is made for every slot that has
-  a shape rather than for the fills alone.** `placeSlots` reached `shapeOf`
-  only through `curveOf`, and only a fill reads a curve, so a layout whose
-  stroke slot named `block` - a token describing a rectangle - composed and
-  drew a line with nothing said. The recorded layout has no stroke slot, which
-  is why the committed output is unaffected and why a replacement layout was
-  the only thing exposed.
-- **`languageFor` no longer describes the `display` curve as inert.** Its
-  comment listed the curve beside `spacing.step` and `spacing.tokens` as
-  written through and moving nothing, which was true of the `radius` the field
-  replaced and is not true of the token: `curveOf` reads `curves.display` for
-  any slot shaped `display` and `placeSlots` writes it as that slot's `rx`. No
-  slot of the recorded layout names that shape, which is the real reason the
-  committed SVG did not move.
-
-### Notes
-
-- **The twenty-eight committed `sheet.json` documents stay in the provisional
-  shape, and that is now a decision rather than a deferral.** The item that
-  landed the narrowing above assumed they would move off it first. They should
-  not: each is a worked code listing with a syntax role per line and meaningful
-  indentation, and the formal document's entries are a term, a signature and a
-  description. Rewriting a listing as entries would lose the per-line roles the
-  three role tables colour, lose the indent-is-a-level rule, change every
-  rendered sheet and break the committed fixture - a loss of information rather
-  than a port. Both shapes remain the document model's, each held to its own
-  schema, and `--data-only` still declares which it emitted. What is actually
-  open is whether the formal model should learn to carry a listing at all, and
-  that is queued under **Implement Cheatsheet API** as its own item.

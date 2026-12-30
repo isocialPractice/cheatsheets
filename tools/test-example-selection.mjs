@@ -226,6 +226,13 @@ test("the examples are offered in the order they are taught", () => {
       "Geolocation Permissions",
       "History And Session Entries",
       "The Navigation API",
+      // Then the group's seventh subject, 2026.12.30, spread as siblings by the
+      // same path rule and queued from the same proposal as the three above it.
+      // The three of them are one batch and one subject, so the two readings of
+      // a set agree here and they carry a composition of their own.
+      "Custom Elements",
+      "The Shadow Root",
+      "Styling The Boundary",
     ],
     // The third category, 2026.12.02, and its first set: from a heading to
     // the settings above a file's first line.

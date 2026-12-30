@@ -725,12 +725,12 @@ than two.
 - **`--marked`** is what text sitting **on** the `--edge` fill is read in, and it
   is the mirror image of the first. The edge is a boundary colour, held to the
   3:1 floor rather than to the text floor, and two demos fill the row they mark
-  with it. A set's near-paper ink on its own middle tone is 1.89:1 to 2.84:1
-  across the thirteen compositions, so sending the ink for that fill sends a
+  with it. A set's near-paper ink on its own middle tone is 1.86:1 to 2.84:1
+  across the fourteen compositions, so sending the ink for that fill sends a
   pairing no reader can read: `li[aria-current="page"]` in **History And Session
   Entries** and **The Navigation API** drew `#F6F7E7` on `#B4B69C` at 1.92:1,
   measured in the engine on 2026.12.26, at every width the page frames a demo at.
-  The ground reads on it instead, at 4.99:1 at the closest across the thirteen.
+  The ground reads on it instead, at 4.97:1 at the closest across the fourteen.
 
 **Measured means the better of the two is sent, and the floor is held
 elsewhere.** `demoPalette` sends whichever of a theme's two extremes reaches

@@ -1185,6 +1185,51 @@
           "seed": "history-navigation-api",
           "composition": "html-css-browser-apis",
           "order": 12
+        },
+        {
+          "id": "html-css/html-apis/web-components-custom-elements",
+          "path": "html-css/html-apis/web-components-custom-elements",
+          "title": "Custom Elements",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/web-components-custom-elements/demo/index.html",
+          "demoEntry": "html-css/html-apis/web-components-custom-elements/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "web-components-custom-elements",
+          "composition": "html-css-web-components",
+          "order": 13
+        },
+        {
+          "id": "html-css/html-apis/web-components-shadow-root",
+          "path": "html-css/html-apis/web-components-shadow-root",
+          "title": "The Shadow Root",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/web-components-shadow-root/demo/index.html",
+          "demoEntry": "html-css/html-apis/web-components-shadow-root/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "web-components-shadow-root",
+          "composition": "html-css-web-components",
+          "order": 14
+        },
+        {
+          "id": "html-css/html-apis/web-components-styling",
+          "path": "html-css/html-apis/web-components-styling",
+          "title": "Styling The Boundary",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/web-components-styling/demo/index.html",
+          "demoEntry": "html-css/html-apis/web-components-styling/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "web-components-styling",
+          "composition": "html-css-web-components",
+          "order": 15
         }
       ]
     },

@@ -1,0 +1,32 @@
+{
+  "title": "Styling The Boundary",
+  "subtitle": "What crosses it, and what never does",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "web-components-styling",
+  "composition": "html-css-web-components",
+  "code": [
+    { "text": "// One constructed sheet, shared by every root that adopts it", "role": "comment" },
+    { "text": "const chip = new CSSStyleSheet();", "role": "identifier" },
+    { "text": "" },
+    { "text": "// :host is the element itself, reached from inside its own root", "role": "comment" },
+    { "text": "chip.insertRule(\":host { display: block; border: 1px solid #6F6F8C; }\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The host's own attribute, read without leaving the root", "role": "comment" },
+    { "text": "chip.insertRule(\":host([state=warn]) { border-color: #FDC83A; }\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The one selector that reads the page around the host", "role": "comment" },
+    { "text": "chip.insertRule(\":host-context(.dark) { color-scheme: dark; }\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// ::slotted reaches a slotted child and never a descendant", "role": "comment" },
+    { "text": "chip.insertRule(\"::slotted(p) { margin: 0; }\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// ::part is what the host offers the page outside to style", "role": "comment" },
+    { "text": "chip.insertRule(\"::part(count) { font-variant-numeric: tabular-nums; }\");", "role": "identifier" },
+    { "text": "root.adoptedStyleSheets = [chip];", "role": "identifier" },
+    { "text": "" },
+    { "text": "// An inherited property crosses the boundary and nothing else", "role": "comment" },
+    { "text": "// does, so a custom property is how a page reaches in", "role": "comment" },
+    { "text": "host.style.setProperty(\"--chip-edge\", \"#4CAE50\");", "role": "identifier" }
+  ]
+}

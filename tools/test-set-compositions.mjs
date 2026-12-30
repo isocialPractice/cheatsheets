@@ -120,6 +120,7 @@ const SET_SIZE = {
   "javascript-master": 1,
   "html-css-maps": 3,
   "html-css-browser-apis": 4,
+  "html-css-web-components": 3,
 };
 
 /**
@@ -312,6 +313,39 @@ const TREATMENT = {
       assert.ok(
         ["masthead", "followLine", "title"].some((role) => theirs[role].cap <= TYPE_ROLES[role].cap),
         `${other} sets every display run above the artwork's cap too, so the comparison is no longer this set's`
+      );
+    }
+  },
+  "html-css-web-components": (scale) => {
+    // The treatment is the spacing rather than an ordering or a tie, because the
+    // twelfth closed the ordering question and the eleventh closed the ties: all
+    // six orderings of the three display runs had been drawn, all three pairings
+    // of two had been levelled, and the twelfth took one run out of the display
+    // scale altogether. What was left is how far apart the three stand, and these
+    // three stand a single sixteenth of the anchor apart at every step - the
+    // tightest head the catalog draws without levelling two runs outright.
+    const display = [scale.title.cap, scale.masthead.cap, scale.followLine.cap].sort((a, b) => a - b);
+    const sixteenth = TYPE_ROLES.leadIn.cap / 16;
+    assert.deepEqual(
+      display.slice(1).map((cap, index) => cap - display[index]),
+      [sixteenth, sixteenth],
+      `the three display runs are at ${display.join(", ")}, not a sixteenth of the anchor apart at every step`
+    );
+    assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the three");
+    assert.ok(scale.masthead.cap > scale.followLine.cap, "and the follow line is last of them");
+    assert.ok(scale.masthead.cap > scale.leadIn.cap, "the wordmark is still a display run and not body type");
+    // The spacing is the treatment, so the case is not finished until it is the
+    // only one: a second composition that happened to step by a sixteenth twice
+    // would make this one's claim false while every figure in its table stayed
+    // right. The eighth and the tenth step by an eighth three times, four more
+    // step by an eighth twice, and the thirteenth steps by a sixteenth once.
+    for (const other of COMPOSED.filter((id) => id !== "html-css-web-components")) {
+      const theirs = compositionNamed(other).theme.scale;
+      const caps = [theirs.title.cap, theirs.masthead.cap, theirs.followLine.cap].sort((a, b) => a - b);
+      assert.notDeepEqual(
+        caps.slice(1).map((cap, index) => cap - caps[index]),
+        [sixteenth, sixteenth],
+        `${other} steps its three display runs by a sixteenth twice too, so the spacing is no longer this set's`
       );
     }
   },
@@ -1397,8 +1431,8 @@ test("every JavaScript set and every set since alternates its rail in catalog or
   assert.deepEqual(wrong, []);
   assert.equal(
     right,
-    32,
-    "27 of the 60 JavaScript sheets, 2 of the 4 markdown sheets, 1 of the 3 html-css-maps sheets and 2 of the 4 " +
-      "html-css-browser-apis sheets draw their rail on the right"
+    33,
+    "27 of the 60 JavaScript sheets, 2 of the 4 markdown sheets, 1 of the 3 html-css-maps sheets, 2 of the 4 " +
+      "html-css-browser-apis sheets and 1 of the 3 html-css-web-components sheets draw their rail on the right"
   );
 });

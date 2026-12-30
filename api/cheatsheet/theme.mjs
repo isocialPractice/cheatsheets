@@ -792,16 +792,17 @@ export function languageFor(theme, base = SHEET_LANGUAGE) {
  *   the mirror image of `report`. The edge is a boundary colour, held to the
  *   3:1 floor on the ground rather than to the text floor, and two demos fill
  *   the row they mark with it. A theme's near-paper ink on its own middle tone
- *   is 1.89:1 to 2.84:1 across the thirteen set compositions - 1.92:1 for
- *   `html-css-browser-apis`, measured in the engine on 2026.12.26 - so sending
- *   the ink for that fill sends a pairing no reader can read. The ground reads
- *   on it instead, at 4.99:1 at the closest, because the edge already has to
+ *   is 1.86:1 to 2.84:1 across the fourteen set compositions - 1.92:1 for
+ *   `html-css-browser-apis`, measured in the engine on 2026.12.26, and 1.86:1
+ *   for `html-css-web-components`, the lowest of the fourteen - so sending the
+ *   ink for that fill sends a pairing no reader can read. The ground reads on
+ *   it instead, at 4.97:1 at the closest, because the edge already has to
  *   stand off the ground to be a boundary at all.
  *
  * **Measured, and not merely swapped.** `marked` is whichever of the theme's
  * two extremes reaches further on the fill, so a theme whose edge were dark
  * enough to carry the ink would get the ink. **No theme this is run on is.**
- * Every one of the thirteen set compositions returns the ground, and so does
+ * Every one of the fourteen set compositions returns the ground, and so does
  * {@link SHEET_THEME}, the recorded theme a sheet naming no composition is drawn
  * in: its `#FFFFFF` reaches 1.89:1 on its `#B4BEC8` edge where its `#000132`
  * ground reaches 10.61:1. So the ink branch is live code with no caller here,

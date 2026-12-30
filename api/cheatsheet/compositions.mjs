@@ -4072,6 +4072,388 @@ const THIRTEENTH_LANGUAGE = {
 };
 
 /**
+ * The factor each role of the fourteenth composition's scale takes the anchor
+ * at.
+ *
+ * **The three display runs sit a single sixteenth of the anchor apart at every
+ * step, which is the tightest head the catalog draws without levelling two runs
+ * outright.** The title is at 161, the wordmark at 154 and the follow line at
+ * 147, so the three are 7 px apart twice over - and 7 px is a sixteenth of the
+ * 112 px anchor, the finest division any scale here steps by. Three of the
+ * thirteen compositions level a pair of runs and one takes a run out of the
+ * display scale altogether; this one does neither and still draws a head a
+ * reader meets as one block.
+ *
+ * The set is why. These three sheets are about the shadow boundary - a custom
+ * element, the root it attaches, and what styling crosses between them - and
+ * the thing a reader has to hold is that the two trees look alike from outside
+ * and answer to different rules. A head whose three runs are a hair apart says
+ * that before a word of the sheet is read, where the thirteenth's head, whose
+ * every run stands above the artwork's own cap, says *louder and otherwise the
+ * same*.
+ *
+ * The ordering that leaves is title, wordmark, follow line, which the third
+ * composition also draws. The ordering is not the treatment and cannot be: the
+ * twelfth closed that question, with all six orderings of the three display
+ * runs drawn and all three pairings of two levelled. What is this
+ * composition's is the spacing, and no scale here steps by a sixteenth twice -
+ * the fourth, the eighth and the tenth step by an eighth twice, the third and
+ * the twelfth by a quarter twice, and the thirteenth steps by a sixteenth once
+ * and then by nine of them.
+ *
+ * **`subtitle` is written down, a sixteenth of the anchor above it**, as the
+ * fourth's, the eleventh's, the twelfth's and the thirteenth's are, so the
+ * sheet's own subtitle is told from the standing lead-in. It is not part of
+ * the treatment: the span and the count above are the four display roles
+ * rather than the five.
+ */
+const FOURTEENTH_FACTORS = { leadIn: 1, subtitle: 1.0625, followLine: 1.3125, masthead: 1.375, title: 1.4375 };
+
+/**
+ * The fourteenth composition's type scale: the anchor at the five factors
+ * above.
+ *
+ * Derived exactly as {@link THIRD_SCALE} and the ten scales after it are, for
+ * the reason each of them gives: a cap written down beside a factor is a second
+ * claim that can disagree with the first.
+ */
+const FOURTEENTH_SCALE = Object.fromEntries(
+  Object.entries(FOURTEENTH_FACTORS).map(([role, factor]) => {
+    const cap = ANCHOR_CAP * factor;
+    const metrics = roleMetrics(role);
+    return [
+      role,
+      {
+        cap,
+        stem: Math.round(cap * metrics.stemShare),
+        stemShare: metrics.stemShare,
+        fontWeight: metrics.fontWeight,
+      },
+    ];
+  })
+);
+
+/**
+ * The heading band of the fourteenth composition: sixteen steps, the deepest
+ * in the catalog, and the step comes out of the masthead.
+ *
+ * A 161 px title with the recorded paper under its subtitle reaches 622.73 px
+ * from its own ink top, descender included, and the stack is set two and a half
+ * steps into the band, so 742.73 px of the band are spoken for. Fifteen steps
+ * are 720 and sixteen are 768, which leaves the lead-in's descender clearing
+ * the band's foot by 25.27 px - between the third composition's 16.95 and the
+ * eighth's 31.16.
+ *
+ * **The step is the masthead's, which is where this composition can afford
+ * one.** The wordmark comes down to 154 px here, 66 below the artwork's own, so
+ * the band holding it does not need the artwork's eleven steps: nine centre a
+ * 242 px lockup to within 2 px, per {@link FOURTEENTH_LOCKUP_TOP}. The two
+ * steps that leaves pay for the heading band's one, and the code field keeps
+ * the artwork's own forty-two.
+ */
+const FOURTEENTH_HEADING = { y: STEP * 9, height: STEP * 16 };
+
+/**
+ * Where the fourteenth composition's masthead lockup starts.
+ *
+ * **Two steps, which centres the lockup to within 2 px in the shallowest
+ * masthead band this composition could give it.** The band is 432 px and the
+ * lockup is 242 px tall, so there are 190 px of paper to divide: 96 above
+ * leaves 94 below. The figure is the band's own arithmetic rather than a
+ * borrowed one, and the lockup's height is the logo slot's rather than the
+ * wordmark's cap - which is why a masthead set below the artwork's cap still
+ * places by the same sum.
+ */
+const FOURTEENTH_LOCKUP_TOP = STEP * 2;
+
+/** The rail, the panel and the right margin of the fourteenth composition. */
+const FOURTEENTH_COLUMNS = {
+  spine: { x: 0, width: STEP * 7, steps: 7 },
+  panel: { x: STEP * 7, width: STEP * 62, steps: 62 },
+  rightMargin: { x: STEP * 69, width: STEP * 6, steps: 6 },
+};
+
+/**
+ * The three display runs of the fourteenth composition's heading band.
+ *
+ * The same stack {@link STACK} builds, placed two and a half steps into the
+ * band, with the gap under its subtitle at the recorded
+ * {@link SUBTITLE_CLEARANCE_SHARE} rather than the narrower
+ * {@link CLEARANCE_SHARE}.
+ *
+ * **Two and a half steps is what the upper bar costs.** The bar is the
+ * artwork's own 45 px and is set three quarters of a step into the band, so its
+ * underside is at 513 px; a title's ink cannot start above that, and at the
+ * step and a half the third and the eleventh take it would have begun at 504.
+ * Two and a half steps leave 39 px of paper between the bar's underside and the
+ * title's ink, and still clear the band's foot by 25.27 px.
+ */
+const FOURTEENTH_STACK = (() => {
+  const titleInkTop = FOURTEENTH_HEADING.y + STEP * 2.5;
+  const titleBaseline = titleInkTop + FOURTEENTH_SCALE.title.cap;
+  const subtitleInkTop = titleBaseline + GAP_BELOW(FOURTEENTH_SCALE.title.cap);
+  const subtitleBaseline = subtitleInkTop + FOURTEENTH_SCALE.subtitle.cap;
+  const leadInInkTop =
+    subtitleBaseline + GAP_BELOW(FOURTEENTH_SCALE.subtitle.cap, SUBTITLE_CLEARANCE_SHARE);
+  return {
+    titleInkTop,
+    titleBaseline,
+    subtitleInkTop,
+    subtitleBaseline,
+    leadInInkTop,
+    leadInBaseline: leadInInkTop + ANCHOR_CAP,
+  };
+})();
+
+/**
+ * The bars flanking the fourteenth composition's title: the artwork's heavy
+ * weight over a half step.
+ *
+ * 45 px over 24 px, a difference of 21 px, which is a direction by the floor
+ * **The bars flanking the title, and what a pair has to differ by** in
+ * `DESIGN_LANGUAGE.md` derives - and it is the one direction at this pair of
+ * weights nothing here has drawn. The artwork draws 45 over 20 and the
+ * seventh draws the artwork's, the twelfth draws 20 over 45, the ninth 20 over
+ * 36 and the tenth 36 over 20; the remaining heavy-over-medium reading was
+ * free. It is read against a head whose three runs are a hair apart: the bars
+ * are the one part of this head that states an order, so they state it plainly.
+ *
+ * Six and a half steps long, which nothing here draws: the artwork's own is
+ * nine, the thirteenth's three and a half, the twelfth's four and a half, the
+ * fifth's four, the third's five, the eleventh's five and a half, the sixth's,
+ * the seventh's and the ninth's six, the tenth's seven and the eighth's eight.
+ * The measure is the canvas less a bar and a gutter either side, so this one
+ * leaves **2784 px**, which is 17.29 times the 161 px title cap where the
+ * artwork's 2544 is 18.04 times its 141. That is the third tightest ratio here,
+ * after the third composition's 14.94 and the sixth's 15.56, and it is what a
+ * title above the artwork's own cap on a measure under the artwork's own
+ * length comes to.
+ */
+const FOURTEENTH_BAR = { width: STEP * 6.5, gutter: STEP * 2 };
+
+/**
+ * The fourteenth composition's footer slot, derived the way the eleven before
+ * it are.
+ *
+ * It comes out at the recorded 3312 px, because this composition keeps the
+ * artwork's six step right margin. The derivation is kept rather than the
+ * figure, for the reason {@link FOOTER_SLOT} gives at length: the mark sits
+ * flush on the trim only while the slot is no wider in aspect than the strip,
+ * and that is a property of the strip.
+ */
+const FOURTEENTH_FOOTER_SLOT = (() => {
+  const height = STEP * 7;
+  const aspect = FOOTER_LINKS.width / FOOTER_LINKS.height;
+  return { x: 0, y: STEP * 68, width: Math.floor((aspect * height) / STEP) * STEP, height };
+})();
+
+/**
+ * The fourteenth composition's design language record.
+ *
+ * A delta over `SHEET_LANGUAGE`, as the eleven composed records before it are.
+ *
+ * | Moved | Recorded | Here | Where the steps went |
+ * | --- | --- | --- | --- |
+ * | Masthead band | 11 steps | 9 | two given to the heading band |
+ * | Heading band | 14 steps | 16 | the two the masthead gave |
+ * | Spine column | 5 steps | 7 | two taken from the panel |
+ * | Panel column | 64 steps | 62 | the two the rail took |
+ *
+ * **The code field is the artwork's own forty-two steps, and the head pays for
+ * itself.** Every composed set before this one settles its head by spending the
+ * field or by giving to it: eight of the eleven move the code band, to 43, 45 or
+ * 46 where the head gives and to 40 where it takes. This one trades inside the
+ * head - the wordmark comes down 66 px, the band under it comes down two steps,
+ * and the heading band takes both - so the panel is drawn on exactly the field
+ * the artwork drew, which only the fifth, the seventh and the twelfth of the
+ * composed sets can also say, and none of those reaches sixteen steps of head.
+ *
+ * **The rail is two steps wider, and that is the set read in the one column a
+ * sheet draws in colour.** Seven steps is the widest rail the catalog draws,
+ * which the fourth also draws, and these three sheets are about a boundary: the
+ * shadow root is a line a page cannot see through, and the sheet that teaches it
+ * draws its own boundary wider than any sheet beside it. The two steps come out
+ * of the panel, so the columns total the artwork's 75 either way.
+ */
+const FOURTEENTH_LANGUAGE = {
+  ...SHEET_LANGUAGE,
+  // Chosen with the `html-css-style-color-guide` skill alongside
+  // `graphic-designer`, as every composed set's is, and measured by
+  // `assertReadable` before a sheet composes; the ratios are in
+  // `DESIGN_LANGUAGE.md` under this composition's record.
+  //
+  // **The catalog's first bronze, in the widest arc the thirteen grounds
+  // leave.** They sit at 23, 78, 112, 150, 194, 227, 249, 279, 281, 296, 296,
+  // 297 and 330, so the widest arc of them is the 55 between the oxblood of the
+  // twelfth and the umber of the eighth, and this takes the middle of it at a
+  // hue of 57. It is placed by CIE76 rather than by degrees, as the jade and the
+  // orchid were: 19.41 from the oxblood and 19.66 from the umber, the third
+  // widest berth any ground here keeps from its own nearest neighbour, after the
+  // thirteenth's 22.98 and the eighth's 19.57. It is also the pair those two
+  // figures were measured against: the 19.41 is now the closest any two grounds
+  // drawn after the ninth stand, where the oxblood's nearest was the umber at
+  // 19.57 before it.
+  //
+  // At L\* 26.9 it is the second lightest ground the catalog draws, a fifth of
+  // a point under the thirteenth's olive, and that is what buys it the room: a
+  // bronze at the umber's own L\* 14.4 would read 9 or 10 from it. It is a
+  // colour and not a neutral, at a chroma of 30.0, which makes it the third
+  // most coloured ground here after the indigo the first two sets share and
+  // the thirteenth's olive - **Neutral or colour, and the figure that decides
+  // it** carries its row, measured rather than described.
+  //
+  // The accent is a cobalt at a hue of 274, in the 43 degree arc between the
+  // sixth's azure at 257 and the eighth's periwinkle at 300, which was the
+  // widest arc of the thirteen accents that is not a pink. At 24.50 by CIE76
+  // from the azure and 24.52 from the periwinkle it clears the 22.73 that is
+  // the closest any two accents here stand, and it is the only accent placed
+  // level between its two neighbours to within 0.02. The display ink on paper
+  // takes the ground's cast.
+  colors: {
+    navy: "#5F3519",
+    white: "#FFFFFF",
+    green: "#409EFE",
+    heading: "#3A312C",
+    // The substitution, live here as it is in all eleven palettes before it:
+    // the accent reaches 2.79:1 on the paper, under both floors, so on white it
+    // carries fills and nothing a reader has to read. This is the same cobalt
+    // darkened until it clears the text floor, at 4.54:1, and it keeps the
+    // accent's own chroma to within 0.8 of a point rather than arriving as a
+    // navy.
+    greenOnWhite: "#0078D3",
+  },
+  // The six inks of the code panel, each measured on the bronze. Plain and
+  // comment are the ground's own hue, one lightened to near-paper and one to
+  // three quarters of the way there, so the panel still reads as one surface;
+  // plain is not `#FFFFFF`, for the reason no composed set's is - a long
+  // listing set in pure white on a dark ground haloes.
+  //
+  // **The four coloured inks are two pairs of two, and each of the two pairs a
+  // reader confuses straddles the gap between them rather than sitting inside
+  // one.** Each pair is 36 degrees wide and the two sit 73 degrees apart:
+  // identifier and string take 147 and 183, a mint and an aqua, and keyword and
+  // number take 256 and 292, a sky and a periwinkle, bracketing the accent's own
+  // 274 by 18 degrees either side. So identifier against keyword and string
+  // against number come out 109 degrees apart each - the two readings that sit
+  // side by side in a listing - while the two that share a family are the two
+  // that never do. Nothing is in a yellow or a pink, as the guide asks. They
+  // spread over 4.97 to 7.07:1 on a ground that leaves 10.45:1 of headroom to
+  // white, and the closest pair of the six is plain against comment at 23.5 by
+  // CIE76.
+  syntax: {
+    plain: "#FFEEE5",
+    comment: "#CBAD9C",
+    identifier: "#98E6A6",
+    string: "#4AE2CF",
+    keyword: "#7DC8FF",
+    number: "#AFB3FF",
+  },
+  // The bands: the masthead gives two steps and the heading band takes them.
+  // The code field, the divider and the footer are the artwork's own, in the
+  // artwork's own rows. {@link FOURTEENTH_HEADING} holds the trade.
+  bands: {
+    masthead: { y: 0, height: STEP * 9, steps: 9 },
+    heading: { y: FOURTEENTH_HEADING.y, height: FOURTEENTH_HEADING.height, steps: 16 },
+    code: { y: STEP * 25, height: STEP * 42, steps: 42 },
+    divider: { y: STEP * 67, height: STEP, steps: 1 },
+    footer: { y: STEP * 68, height: STEP * 7, steps: 7 },
+  },
+  // The rail two steps wider and the panel two narrower, which the record above
+  // says why.
+  divisions: FOURTEENTH_COLUMNS,
+  rules: {
+    width: FOURTEENTH_BAR.width,
+    gap: STEP,
+    // The artwork's heavy weight over a half step. The upper bar is set three
+    // quarters of a step into the band, which is the figure **The paper over
+    // the upper bar, set by set** asks a composition for and one no set here
+    // draws, and the lower sits half a step under the baseline, as every
+    // composed pair but the third's and the seventh's does.
+    // {@link FOURTEENTH_BAR} says why the pair is a direction and what the six
+    // and a half steps cost.
+    upper: { height: SHEET_LANGUAGE.rules.upper.height, y: FOURTEENTH_HEADING.y + STEP * 0.75 },
+    lower: { height: STEP / 2, y: FOURTEENTH_STACK.titleBaseline + STEP / 2 },
+    gutter: FOURTEENTH_BAR.gutter,
+    measure: SHEET_LANGUAGE.canvas - 2 * (FOURTEENTH_BAR.width + FOURTEENTH_BAR.gutter),
+  },
+  // The five fixed runs. The lockup is placed from its own top, as the eleven
+  // compositions before it are. The follow line is the one display run here set
+  // at the artwork's own cap, so its ink top, its baseline and the inset beside
+  // the mark square are all the artwork's and none of them has to move.
+  runs: {
+    wordmark: {
+      inkTop: FOURTEENTH_LOCKUP_TOP,
+      cap: FOURTEENTH_SCALE.masthead.cap,
+      baseline: FOURTEENTH_LOCKUP_TOP + FOURTEENTH_SCALE.masthead.cap,
+      left: SHEET_LANGUAGE.runs.wordmark.left,
+      width: SHEET_LANGUAGE.runs.wordmark.width,
+    },
+    title: {
+      inkTop: FOURTEENTH_STACK.titleInkTop,
+      cap: FOURTEENTH_SCALE.title.cap,
+      baseline: FOURTEENTH_STACK.titleBaseline,
+      width: SHEET_LANGUAGE.runs.title.width,
+    },
+    subtitle: {
+      inkTop: FOURTEENTH_STACK.subtitleInkTop,
+      cap: FOURTEENTH_SCALE.subtitle.cap,
+      baseline: FOURTEENTH_STACK.subtitleBaseline,
+    },
+    leadIn: {
+      inkTop: FOURTEENTH_STACK.leadInInkTop,
+      cap: ANCHOR_CAP,
+      baseline: FOURTEENTH_STACK.leadInBaseline,
+      left: FOURTEENTH_COLUMNS.spine.x + FOURTEENTH_COLUMNS.spine.width + INSETS.leadInFromSpine,
+      width: SHEET_LANGUAGE.runs.leadIn.width,
+    },
+    followLine: {
+      // Derived from the artwork's own baseline and this composition's cap, as
+      // the third, the twelfth and the thirteenth derive theirs, because
+      // `baseline` is documented as `inkTop + cap`: a run set at 147 under a
+      // baseline the artwork drew at 154 starts its ink 7 px lower, not where
+      // the artwork's ink started.
+      inkTop: SHEET_LANGUAGE.runs.followLine.baseline - FOURTEENTH_SCALE.followLine.cap,
+      cap: FOURTEENTH_SCALE.followLine.cap,
+      baseline: SHEET_LANGUAGE.runs.followLine.baseline,
+      // The mark square and the artwork's own inset beside it, which is where
+      // the run is placed rather than the 603 px the artwork was measured at:
+      // `left` is derived from the square and the inset in every composed
+      // record, and 603 is 27 px past the sum.
+      left: MARK_SQUARE.width + INSETS.followLineFromMark,
+      width: SHEET_LANGUAGE.runs.followLine.width,
+    },
+  },
+  // The artwork's own square, and the artwork's own inset beside it.
+  markSquare: { ...MARK_SQUARE },
+  brandSlots: {
+    logo: { ...SHEET_LANGUAGE.brandSlots.logo, top: FOURTEENTH_LOCKUP_TOP },
+    footer: FOURTEENTH_FOOTER_SLOT,
+  },
+  // Not moved: the follow line is at the artwork's own cap, so the paper
+  // between the mark square and the line is the artwork's too.
+  insets: { ...INSETS },
+  // The panel's own freedom, narrowed as the eleven before it are and to bounds
+  // of its own. The top padding runs from a step and a half to three, level in
+  // width with the thirteenth's step and a half and the widest window any
+  // composed set leaves, but set higher in the recorded range: a forty-two step
+  // field drawn on a 62 step panel column holds a long listing in fewer, longer
+  // rows than a 64 step one, so the padding has to reach down for a twenty-six
+  // row listing and up for an eighteen row one. The left inset runs from two
+  // steps to three and a half, which is what a panel two steps narrower wants -
+  // the thirteenth's three to four would spend a tenth of the measure on paper.
+  // The line spacing is every other composed set's, which is not a choice: the
+  // recorded range is 56 to 116 px, so the only bounds that are whole half
+  // steps inside it are 1.5 and 2.
+  panelFreedom: {
+    topPadding: { min: STEP * 1.5, max: STEP * 3 },
+    leftInset: { min: STEP * 2, max: STEP * 3.5 },
+    lineSpacing: { min: STEP * 1.5, max: STEP * 2 },
+  },
+  // Not moved, and the header says why.
+  floors: { ...FLOORS },
+};
+
+/**
  * A composition entry whose theme and layout are derived from its record.
  *
  * @param {{ id: string, title: string, set: string, drawn: string, language: typeof SHEET_LANGUAGE, scale?: Record<string, { cap: number, stem: number, fontWeight: number }> }} entry
@@ -4201,6 +4583,14 @@ export const SET_COMPOSITIONS = {
     drawn: "2026.12.25",
     language: THIRTEENTH_LANGUAGE,
     scale: THIRTEENTH_SCALE,
+  }),
+  "html-css-web-components": derived({
+    id: "html-css-web-components",
+    title: "Cobalt on bronze, the head at three consecutive sixteenths",
+    set: "The three Web Components sheets",
+    drawn: "2026.12.30",
+    language: FOURTEENTH_LANGUAGE,
+    scale: FOURTEENTH_SCALE,
   }),
 };
 

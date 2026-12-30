@@ -1,0 +1,32 @@
+{
+  "title": "Custom Elements",
+  "subtitle": "Define it, and the engine calls back",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "web-components-custom-elements",
+  "composition": "html-css-web-components",
+  "code": [
+    { "text": "// A custom element's name needs a dash, and the class an extends", "role": "comment" },
+    { "text": "class StatusChip extends HTMLElement {", "role": "keyword" },
+    { "text": "  static observedAttributes = [\"state\"];", "role": "identifier" },
+    { "text": "" },
+    { "text": "  constructor() {", "role": "identifier" },
+    { "text": "    super();", "role": "identifier" },
+    { "text": "    this.root = this.attachShadow({ mode: \"open\" });", "role": "identifier" },
+    { "text": "  }", "role": "keyword" },
+    { "text": "" },
+    { "text": "  connectedCallback() {", "role": "identifier" },
+    { "text": "    // Every entry into a document calls this, so it renders here", "role": "comment" },
+    { "text": "    this.render();", "role": "identifier" },
+    { "text": "  }", "role": "keyword" },
+    { "text": "" },
+    { "text": "  attributeChangedCallback(name, was, now) {", "role": "identifier" },
+    { "text": "    // Only the observed ones, and before connectedCallback in markup", "role": "comment" },
+    { "text": "    if (was !== now) this.render();", "role": "keyword" },
+    { "text": "  }", "role": "keyword" },
+    { "text": "}", "role": "keyword" },
+    { "text": "" },
+    { "text": "// define upgrades every matching element already parsed", "role": "comment" },
+    { "text": "customElements.define(\"status-chip\", StatusChip);", "role": "identifier" }
+  ]
+}
