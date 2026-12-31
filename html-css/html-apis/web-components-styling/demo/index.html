@@ -259,7 +259,11 @@
   host.setAttribute("state", warned ? "idle" : "warn");
   report(`the host now carries state=${host.getAttribute("state")}`);
   if (!adopted()) return;
-  report(`and :host([state="warn"]) draws its border in ${getComputedStyle(host).borderTopColor}`);
+  // The rule named is the one the state just written makes apply, not the one
+  // this control is about: off the warn state the host stops matching
+  // `:host([state="warn"])`, and the border is the base rule's again.
+  const rule = host.matches('[state="warn"]') ? ':host([state="warn"])' : ":host";
+  report(`and ${rule} draws its border in ${getComputedStyle(host).borderTopColor}`);
  });
 
  document.querySelector("#inherit").addEventListener("click", () => {
@@ -277,10 +281,20 @@
    warn("six hex digits after a hash, because a property takes whatever string it is given");
    return;
   }
+  const had = host.style.getPropertyValue("--chip-edge");
   host.style.setProperty("--chip-edge", value);
   report("--chip-edge is set on the host, outside the root that reads it");
   if (!adopted()) return;
   report(`and the border the root draws computes ${getComputedStyle(host).borderTopColor}`);
+  // Why the border can report a colour the reader did not send. The property
+  // is read by `:host`, and `:host([state="warn"])` sets `border-color` after
+  // it, so in the row's own order the state is already on when this is pressed
+  // and the property waits under the rule that outranks it.
+  if (host.matches('[state="warn"]')) {
+   warn(`though :host([state="warn"]) outranks it, so ${value} waits until the state comes off`);
+  } else if (had === value) {
+   warn("and the property already held that value, so this press moved nothing");
+  }
  });
 </script>
 <script type="module">
@@ -313,7 +327,5 @@
   }
  });
 </script>
-</body>
-</html>
 </body>
 </html>

@@ -12,7 +12,7 @@
 //
 // ## What a demo is held to
 //
-// Fifteen claims, none of them about a particular demo, so the next sheet to carry
+// Seventeen claims, none of them about a particular demo, so the next sheet to carry
 // one is covered by writing its folder rather than by editing this file - and
 // of any kind, since 2026.12.19, because the catalog records a demo apart from
 // the kind and this file reads it there:
@@ -125,6 +125,24 @@
 //   scrollport is screenshotted, and each line box is scored against the colour
 //   behind its own glyphs. See **The backdrop a line of text is actually drawn
 //   on** at the foot of this file.
+// - **A line naming a selector is drawn while the element it is read against
+//   matches it.** The claims above read a line against a figure the document
+//   measures; this one reads it against a selector the document either matches
+//   or does not. `#warn-state` in **Styling The Boundary** interpolated a
+//   computed border colour into fixed wording naming `:host([state="warn"])`,
+//   so the press that took the state off named a rule the host no longer
+//   matched - on the one sheet of three whose subject is which selector reaches
+//   across the boundary, and with every claim above it green. See **The
+//   narration walk** at the foot of this file.
+// - **A press that reports a computed colour moved one**, or the panel says it
+//   did not. The claim above holds a line to the rule it names; this one holds
+//   it to the press having done anything at all. `#reach` in the same demo
+//   reported the border colour after setting the property the base rule reads,
+//   in a row whose own left-to-right order turns the warn state on two buttons
+//   earlier - so the one control that shows a custom property crossing the
+//   boundary reported an amber it had not sent, with no word that
+//   `:host([state="warn"])` outranked the value. See **The narration walk** at
+//   the foot of this file.
 //
 // ## Settling, rather than waiting for the first change
 //
@@ -1154,6 +1172,19 @@ for (const demo of demos) {
 //   painted behind it.** Not the one it declares: a scroll cue is gradient
 //   layers, which a `backgroundColor` reading never sees. See **The backdrop a
 //   line of text is actually drawn on** below.
+// - **A line naming a selector is drawn while the element it is read against
+//   matches it.** Read off the root's own host, which is what `:host()` and
+//   `:host-context()` are read against, and a selector the engine cannot parse
+//   is read as holding - the claim is about the host's state and not about
+//   syntax.
+// - **A press that reports a computed colour moved one**, or the panel says it
+//   did not. Read off the same before-and-after pair the width claims use,
+//   over the colours every element computes rather than its geometry: a panel
+//   filling moves its own height on every press, so a reading carrying one
+//   could never be equal and would never fail. The panel itself is left out for
+//   the same reason - its lines are different elements after every press. The
+//   escape is a line saying the value was outranked or already in place, drawn
+//   from the closed class in {@link UNMOVED}.
 //
 // **Why the count is read across two presses rather than off the document.**
 // `and holds 2 child element` reports the count the document holds - two - so
@@ -1310,13 +1341,62 @@ const WATCH_OWN_LINES = () => {
 const READ_CLAIMS = () => {
   const log = document.querySelector("#log");
   const root = document.documentElement;
+  const lines = log ? [...log.querySelectorAll("span")] : [];
+  // The roots a `:host()` line is read against, and the elements a colour
+  // reading walks. Both want the open roots as well as the page's own tree,
+  // because a host is styled from inside its root and read from outside it.
+  const hosts = [...document.querySelectorAll("*")].filter((element) => element.shadowRoot);
+  // The panel is left out of the colour reading below, and leaving it in is
+  // what made the first version of this vacuous. Every handler but one opens by
+  // clearing the panel, so the lines in it are different elements after every
+  // press - a reading carrying them differs on every press that writes a
+  // different number of lines than the one before it, and the claim then passes
+  // the first press of everything without looking at the document. The panel is
+  // the record of the press; this reading is about what the press acted on.
+  const painted = [...document.querySelectorAll("body *")]
+    .filter((element) => !log || (element !== log && !log.contains(element)))
+    .flatMap((element) => [
+      element,
+      ...(element.shadowRoot ? [...element.shadowRoot.querySelectorAll("*")] : []),
+    ]);
   return {
-    lines: log
-      ? [...log.querySelectorAll("span")].map((span) => ({
-          text: span.textContent,
-          color: getComputedStyle(span).color,
-        }))
+    lines: lines.map((span) => ({
+      text: span.textContent,
+      color: getComputedStyle(span).color,
+    })),
+    // Where a line names a shadow-boundary selector, whether the host it is
+    // read against matches it. Read here rather than beside the claim because
+    // `matches` is the page's, and a selector a browser cannot parse is read as
+    // holding - this reading is about the host's state and not about syntax.
+    selectors: hosts.length
+      ? lines.flatMap((span) =>
+          [...span.textContent.matchAll(/:host(-context)?\(([^)]*)\)/g)].map((found) => {
+            const inner = found[2].trim();
+            let holds = false;
+            for (const host of hosts) {
+              try {
+                holds = found[1] ? host.closest(inner) !== null : host.matches(inner);
+              } catch {
+                holds = true;
+              }
+              if (holds) break;
+            }
+            return { text: span.textContent, selector: found[0], holds };
+          })
+        )
       : [],
+    // What every element computes for the properties a report line quotes as a
+    // colour. Geometry is left out on purpose: a panel filling changes its own
+    // height on every press, so a digest carrying one can never be equal and
+    // the claim reading it would never fail.
+    paint: painted
+      .map((element) => {
+        const style = getComputedStyle(element);
+        return ["color", "background-color", "border-top-color", "outline-color"]
+          .map((property) => style.getPropertyValue(property))
+          .join("|");
+      })
+      .join(";"),
     inline: [...document.querySelectorAll("[style]")]
       .map((element) => ({
         name: element.id || element.tagName,
@@ -1351,6 +1431,28 @@ const LANDED = /\blanded\b[^"]*"(-?[0-9.]+)px"/;
 
 /** A line saying the used width is not the width that was asked for. */
 const CLAMPED = /\bclamp(?:ed|s|ing)?\b|\bmax-width\b/i;
+
+/** A computed colour quoted in a line, which is the shape every engine answers in. */
+const COMPUTED_COLOUR = /\brgba?\(/;
+
+/**
+ * A line saying a press moved nothing, which is the escape the colour claim grants.
+ *
+ * A closed class, like {@link NOT_COUNTED}: the words a demo reaches for when a
+ * press was refused, outranked, or asked for what was already in place. No
+ * colour name and no property name is on it, so a line that merely reports a
+ * value cannot talk its way past the claim.
+ *
+ * `still` is on it because it is the word English uses for a value that did not
+ * move, and a control whose whole subject is reading says so that way: `#inline`
+ * in **Measuring and Styling** reports the inline attribute against the cascade
+ * and writes nothing, closing with "the panel is still green". A class holding
+ * `already` and `unchanged` and not `still` would be a vocabulary with its
+ * commonest member missing, and the demo would be edited to suit the regular
+ * expression rather than the reader.
+ */
+const UNMOVED =
+  /\boutrank(?:s|ed|ing)?\b|\balready\b|\bstill\b|\bnothing new\b|\bunchanged\b|\bno change\b|\bmoved nothing\b|\bwaits?\b/i;
 
 /** How far a reported width may sit from a measured one before it is a claim. */
 const HALF_PIXEL = 0.5;
@@ -2858,6 +2960,37 @@ for (const demo of demos) {
                       `${entry.measured.toFixed(2)}px`
                   )
                   .join("; ")
+            );
+          }
+
+          // --- A line naming a selector is drawn while the element it is read
+          // against matches it. Read off the host, because `:host()` and
+          // `:host-context()` are the two selectors in the family that carry a
+          // condition about the host rather than about a child of it.
+          for (const named of claims.selectors) {
+            if (named.holds) continue;
+            contradictions.push(
+              `${at}: ${id} press ${round} says ${JSON.stringify(named.text)}, and no root's ` +
+                `host matches ${named.selector} - a line naming a selector names the rule that ` +
+                `drew, and a host that does not match it cannot have been drawn by it`
+            );
+          }
+
+          // --- A press that reports a computed colour moved one. Where it
+          // deliberately moved nothing - a value outranked, or one already in
+          // place - the panel says so, which is the only escape this grants.
+          const quotes = claims.lines.filter((line) => COMPUTED_COLOUR.test(line.text));
+          if (
+            quotes.length > 0 &&
+            claims.paint === before.paint &&
+            !claims.lines.some((line) => UNMOVED.test(line.text))
+          ) {
+            contradictions.push(
+              `${at}: ${id} press ${round} says ` +
+                `${JSON.stringify(quotes.map((line) => line.text).join(" / "))}, and nothing in ` +
+                `the document - the open roots included - computes a different colour than it ` +
+                `did before the press, with no line saying the value was outranked or already ` +
+                `in place`
             );
           }
 

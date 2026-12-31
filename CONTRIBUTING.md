@@ -1297,6 +1297,39 @@ figure the layout actually produced** rather than the one that was asked for,
 so the line a reader reads as a refusal is one, and **write a count's noun off
 the count** rather than hardcoding either number.
 
+**A line that names a rule names the rule that drew.** The three claims above
+read a line against a figure the document measures, and a line can be wrong
+without naming a figure at all. **Styling The Boundary** shipped with two such
+lines on 2026.12.30, on the one sheet of its three whose subject is which
+selector reaches across the boundary: `#warn-state` interpolated the computed
+border colour into fixed wording naming `:host([state="warn"])`, so the press
+that took the state *off* named a rule the host no longer matched; and `#reach`,
+the control for the sheet's own closing lines about a custom property crossing
+the boundary, reported a border colour in the row's own left-to-right order that
+`:host([state="warn"])` was holding two buttons earlier, with no word that the
+value it had just set was outranked. Both read fluently, both named something
+real, and all fifteen claims were green over them.
+
+So two more, held per press at both widths by the same walk:
+
+- **A line naming a selector is drawn while the element it is read against
+  matches it.** Read off the root's own host, which is what `:host()` and
+  `:host-context()` are read against, and a selector the engine cannot parse is
+  read as holding - the claim is about the host's state, not about syntax.
+- **A press that reports a computed colour moved one**, or the panel says it did
+  not. Read off the colours every element computes, the open roots included,
+  before and after the press; geometry is left out, because a panel filling moves
+  its own height on every press and a reading carrying one could never be equal.
+
+Two more things follow for a new demo, and both are about writing the wording off
+the state rather than off the control's name. **Name the rule the state the press
+just wrote makes apply**, which on a toggle is not the rule the control is about:
+off the warn state the host stops matching `:host([state="warn"])` and the border
+is the base rule's again, so the line says `:host`. And **say when a press moved
+nothing** - outranked by a rule that comes after it, or asked for a value already
+in place - through the demo's own `warn`, which is the escape the colour claim
+grants and the only one it grants.
+
 ### What a `kind: read` payload may rely on
 
 A `read` sheet's payload is fetched by the page and listed under the sheet as

@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> 37 earlier entries in `CHANGELOG-2026.md`, newest first.
+> 38 earlier entries in `CHANGELOG-2026.md`, newest first.
 
 ## The versioning changed on 2026.11.02
 
@@ -38,6 +38,88 @@ design language was measured, how the catalog was built and how the API was
 written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
+
+## [1.0.0-alpha.1.37.1]
+
+The two findings the 2026.12.30 review left under **UI/UX Override - the rule
+that outranks the property**: two lines in **Styling The Boundary** that its own
+document did not bear out, and a second `</body>` and `</html>` on each of the
+three Web Components demos. A patch - nothing a caller writes against changes
+meaning and nothing is added to or taken from the API surface, and what moved is
+three `demo/index.html` pages and two claims in the file that holds every demo to
+what it says. The suite runs 2,162 cases, the same count as the version before
+it, with 2,161 passing and one skipped.
+
+**A line can be wrong without naming a figure, and until now nothing read one
+that way.** The three claims the narration walk has held since 2026.11.24 all
+read a line against something the document measures - a width, a count - and both
+lines below named something real and measured it correctly. What they got wrong
+was the rule they credited it to and the press they credited it to, on the one
+sheet of the three whose subject is which selector reaches across the boundary.
+All fifteen claims were green over them.
+
+### Fixed
+
+- **`#warn-state` names the rule the state it just wrote makes apply.** The
+  control is a toggle and its wording was fixed, so it interpolated
+  `getComputedStyle(host).borderTopColor` into a sentence naming
+  `:host([state="warn"])` whichever state the press had written. Off the warn
+  state the host stops matching that selector and the border is the base
+  `:host { border: 1px solid var(--chip-edge, #6F6F8C) }` again, so the panel
+  credited a rule that cannot have drawn what it was reporting. The rule is now
+  read off `host.matches('[state="warn"]')` and the colour reading, which was
+  always right, stays.
+- **`#reach` says when the property it set was outranked, or was already in
+  place.** It is the control for the sheet's own closing lines - an inherited
+  property crosses the boundary and nothing else does, so a custom property is
+  how a page reaches in - and `:host([state="warn"]) { border-color: #FDC83A }`
+  outranks the base rule that reads `--chip-edge`. In the row's own left-to-right
+  order the state is already on two buttons earlier, so the one control that
+  shows a property crossing the boundary reported an amber the reader had not
+  sent, with no word that the value was waiting under a rule that comes after it.
+  Both cases are now said in the demo's own refusal tone: the rule that is
+  holding the border, and a press that asked for the value already there. The
+  row's order is unchanged - the cascade is the lesson, not a button's place in
+  a line.
+- **The three Web Components demos close `body` and `html` once.** All three
+  ended `</script></body></html></body></html>`, two of each, and all three
+  arrived with the 1.37.0 change - 3 of 3 of the documents it added and 0 of the
+  24 that stood before it. It costs a reader nothing at runtime, since the parser
+  folds the second pair into whitespace at the end of `body`, and it is markup
+  the repository would not accept anywhere else, on three pages whose own subject
+  is an HTML API and whose source a reader opens to learn from.
+
+### Added
+
+- **Two claims in the narration walk, held per press at both of the frame's
+  widths.** Both read a press rather than a figure, which is why they sit beside
+  the walk rather than in a file of their own.
+  - **A line naming a selector is drawn while the element it is read against
+    matches it.** The quoted selector is read out of the line and run against the
+    root's own host, which is what `:host()` and `:host-context()` are read
+    against. A selector the engine cannot parse is read as holding: the claim is
+    about the host's state, not about syntax. Driven wrong it reports
+    `warn-state press 2 says "and :host([state="warn"]) draws its border in
+    rgb(111, 111, 140)", and no root's host matches :host([state="warn"])`.
+  - **A press that reports a computed colour moved one**, or the panel says it
+    did not. Read off the colours every element computes, the open roots
+    included, before and after the press - the same before-and-after pair the
+    width claims already take, so it costs no extra reading. Geometry is left
+    out, and so is the panel itself: a panel filling moves its own height and
+    rebuilds its own lines on every press, so a reading carrying either could
+    never be equal and the claim would pass the first press of everything without
+    looking at the document. The escape is a line saying the value was outranked
+    or already in place, drawn from the closed class in `UNMOVED` - which carries
+    `still`, because that is the word a reading control uses for a value that did
+    not move, and `#inline` in **Measuring and Styling** closes with "the panel is
+    still green". Driven wrong it reports `reach press 2 says "and the border the
+    root draws computes rgb(76, 174, 80)", and nothing in the document - the open
+    roots included - computes a different colour than it did before the press`.
+- **What follows for a new demo**, recorded under **Say only what the page did**
+  in `CONTRIBUTING.md` beside the three rules the 2026.11.24 defects left:
+  **name the rule the state the press just wrote makes apply**, which on a toggle
+  is not the rule the control is about, and **say when a press moved nothing**
+  through the demo's own `warn`.
 
 ## [1.0.0-alpha.1.37.0]
 
@@ -5567,95 +5649,3 @@ fold it in, which this is.
   `render-formats.mjs` does - `writeRender` hands back a resolved path, and an
   absolute one is the single figure in these reports nobody can compare against
   anything, besides carrying the reader's own home folder on Windows.
-
-## [2026.10.31]
-
-### Added
-
-- **The cheatsheet API has an output surface.** `renderSVG`, `renderFragment`,
-  `renderSheet` and `renderOf` are exported from `api/cheatsheet/index.mjs`, and
-  between them they are every way out of the layer. Until now a caller reached
-  past it for all of them: `composeSheet(doc, options).composition.toSVG()`
-  names the drawing surface's own method, and pixels meant importing
-  `api/cheatsheet/raster.mjs` by path, because the published surface exported
-  nothing from it. That is the same leak `options.language` was on the way in,
-  pointing the other way - and it had the same consequence, that the published
-  API could not say what a render was for or what had drawn it.
-- **Five formats, one of them canonical.** `svg` is the composition itself in
-  the face the markup names, so it needs neither a renderer nor an encoder and
-  is the default; `html` is that markup made embeddable; `png`, `jpeg` and
-  `webp` are a photograph of it by either raster route. A format with no
-  consumer here is refused rather than substituted, because a caller who writes
-  `sheet.gif` and receives a PNG has a file that lies about itself.
-- **Every render comes back as data**, as `data` on every format with `text`
-  beside it where the format has a string form, so a sheet is embedded in a
-  response, a data URL or a test without a path being named. The result also
-  says what answered: `route` is `composition`, `browser` or `builtin`,
-  `family` is the stack asked for beside the one that drew, and `publishable`
-  is whether what came back draws the face the design language measured. What
-  `publishable` does not mean is "may be posted" - a weight cap and a
-  destination are policy and stay with whoever publishes.
-- **An HTML fragment, which is four things done to the canonical markup** and
-  not a second renderer. The XML declaration comes off, because a browser
-  parsing HTML has nowhere to put a prolog; the root's `width` and `height`
-  come off so the element scales off its viewBox rather than overflowing its
-  column; the two scaling rules travel inline, because the embedding
-  document's CSS is not this repository's to write; and the wrapper is
-  `role="img"` named by the sheet's own title, since a cheatsheet is a picture
-  of text. Three of the four were written out by hand in `index.html`, which is
-  what made this worth publishing rather than inventing.
-- **`api/cheatsheet/files.mjs`, the one module in the folder that writes
-  anything.** `writeRender` takes a named path, a directory under a filename
-  derived from the sheet's own title, `-` for standard output, or `null` for
-  none at all - one argument for four destinations, because they are four
-  values of the same question. `renderToFile` is the whole route from a
-  document to a file. It is a separate import for the reason the drawing
-  surface keeps its own writer behind `graphic-design/files`: the page loads
-  `index.mjs` with a bare `import` and no build step, so a Node builtin
-  anywhere in that file's static graph would fail in a browser at load rather
-  than at the call. A test walks that graph and holds it.
-- **`namesDirectory`**, which is the rule that tells a directory from a file
-  with its leading dots stripped first. It was `tools/cheatsheet.mjs`'s own,
-  found there by a write that failed with `EISDIR` on `--out .tmp`; the command
-  reads it from the surface now, so there is one copy of a rule that cost a
-  failed write to find.
-
-### Changed
-
-- **`index.html` reads its fragment from the published surface** rather than
-  stripping the size attributes itself. The behaviour is unchanged; what
-  changed is that the page and the library can no longer drift apart while both
-  keep working, which is the failure a hand copy makes invisibly.
-- **`tools/cheatsheet.mjs` renders and writes through the surface too.** It
-  branched on the format itself, called `composition.toSVG()` on one side and
-  imported `rasterizeSheet` by path on the other, and judged `publishable` from
-  the route and the scale a second time; all three are the surface's now, and
-  the command no longer imports `api/cheatsheet/raster.mjs` at all. What stays
-  with the command is the half that is policy: the catalog lookup, the preset,
-  the weight cap, and the rule that a publishable render goes beside its own
-  `sheet.json` and anything else goes to `.tmp/`.
-- **The format table's `route` field is `format`**, the name the output surface
-  knows a format by. `jpg` on the command line and on disk is still `jpeg` to
-  the surface, which names the codec rather than the extension, and
-  `RENDER_EXTENSIONS` is where that one difference now lives.
-
-### Fixed
-
-- **`filenameFor` read its extension off the lookup with a truth test**, so
-  every name on `Object.prototype` passed for a format: `filenameFor({ format:
-  "constructor", title: "Splicing Array Elements" })` returned
-  `splicing-array-elements.function Object() { [native code] }` instead of the
-  error it documents, and `targetFor` resolved that into a path. It is
-  `Object.hasOwn` now, the guard `formatNamed` beside it already carried for the
-  same reason.
-- **`renderFragment` took the raster options and dropped them.** `scale`,
-  `quality`, `background` and `route` have no meaning for markup, and a fragment
-  is the one door that cannot report them as a note because it hands back a
-  string. `renderFragment(doc, { scale: 2 })` returned a fragment at the
-  composition's own size with nothing saying the option had been ignored, where
-  `renderSVG` refuses the same thing. It refuses it too.
-- **A test that asserted the format table's source text now asserts the
-  property.** It matched `route: "jpeg"` in `tools/cheatsheet.mjs` as a string,
-  so renaming the field turned a passing test red over something that had not
-  moved. It renders a `jpg` and reads the extension off the written file and
-  the marker out of its bytes instead, which is the claim it was always making.
