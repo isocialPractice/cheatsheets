@@ -233,6 +233,14 @@ test("the examples are offered in the order they are taught", () => {
       "Custom Elements",
       "The Shadow Root",
       "Styling The Boundary",
+      // Then the group's next subject, 2027.01.01, spread as siblings by the
+      // same path rule and queued from the same proposal as the six above it.
+      // A worker needs a file of its own, so the entry is still the one
+      // `demo/index.html` the group's every other sheet carries and the worker
+      // is built from a blob URL inside it.
+      "Dedicated Workers",
+      "Structured Clone",
+      "Broadcast Channel",
     ],
     // The third category, 2026.12.02, and its first set: from a heading to
     // the settings above a file's first line.

@@ -1,0 +1,32 @@
+{
+  "title": "Broadcast Channel",
+  "subtitle": "One name, many contexts",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "workers-broadcast-channel",
+  "composition": "html-css-workers",
+  "code": [
+    { "text": "// One name, one channel: every context that opens it", "role": "comment" },
+    { "text": "const channel = new BroadcastChannel(\"rows\");", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A sender never hears its own post, which is why two frames", "role": "comment" },
+    { "text": "channel.onmessage = (event) => report(event.data.from);", "role": "identifier" },
+    { "text": "channel.postMessage({ from: \"page\", rows: 3 });", "role": "identifier" },
+    { "text": "" },
+    { "text": "// Inside a same-origin frame, that name is the same bus", "role": "comment" },
+    { "text": "const frame = document.querySelector(\"iframe\").contentWindow;", "role": "identifier" },
+    { "text": "const inner = new frame.BroadcastChannel(\"rows\");", "role": "identifier" },
+    { "text": "inner.onmessage = (event) => draw(event.data.rows);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The message is structured-cloned, as a worker's is", "role": "comment" },
+    { "text": "try {", "role": "keyword" },
+    { "text": "  channel.postMessage({ run: () => 1 });", "role": "identifier" },
+    { "text": "} catch (error) {", "role": "keyword" },
+    { "text": "  warn(error.name);", "role": "identifier" },
+    { "text": "}", "role": "keyword" },
+    { "text": "" },
+    { "text": "// close leaves the bus; the others carry on without it", "role": "comment" },
+    { "text": "channel.close();", "role": "identifier" },
+    { "text": "// A post after that throws: this page is on no name now", "role": "comment" }
+  ]
+}

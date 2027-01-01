@@ -782,6 +782,98 @@ test("the catalog offers every demo folder in the tree, and no more", { skip }, 
   }
 });
 
+/**
+ * A demo document with its script and style blocks taken out, so what is
+ * counted below is markup rather than string data.
+ *
+ * A demo may hold a whole second document in a template literal - the
+ * `workers-broadcast-channel` demo writes the document its two witness frames
+ * run that way, because a `srcdoc` attribute in the markup would need both
+ * quotes escaped twice over - and that nested document closes its own `body`
+ * and `html`. Those closers are a script's data and not this file's markup, so
+ * a count taken over the raw source reads them and fails a document that is
+ * right.
+ *
+ * The strip is safe on exactly the shape that makes it necessary: a nested
+ * document's own `</script>` has to be written `<\/script>` or the outer block
+ * ends early, so the first literal `</script>` after an opening tag is always
+ * that block's own close and a non-greedy match lands on it.
+ *
+ * @param {string} source One demo document, as the file holds it.
+ * @returns {string}
+ */
+function markupOf(source) {
+  return source.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+}
+
+/** Every match of a pattern, as `[index, text]` pairs, in the order found. */
+const allOf = (pattern, text) => [...text.matchAll(pattern)].map((found) => [found.index, found[0]]);
+
+// **Read off the file rather than off the engine, because the engine is what
+// hides it.** The doubled `</body></html>` the three Web Components demos
+// carried until 1.0.0-alpha.1.37.1 was found by reading the source, and nothing
+// in `tools/` would have found it: the cases below press a demo's controls and
+// `tools/test-example-selection.mjs` selects it, and neither reads a document's
+// markup shape. The parser folds a second closing pair into whitespace at the
+// end of `body`, so all three parsed to one `body` and one `html` with nothing
+// after `body` while the file held two of each. A demo page is a document a
+// reader opens to learn from, so the file is the artifact the claim is about.
+//
+// It is the one case in this file that does not carry `{ skip }`. Every other
+// reads a page a browser drew, and this reads bytes; a missing browser has
+// nothing to do with it, and a guard over a defect the engine hides is the last
+// one that should go quiet when the engine is absent.
+test("every demo document closes body once and html once, in that order", () => {
+  // The strip is held on a sample rather than on the catalog, so the helper
+  // cannot go quiet the day no demo happens to nest a document.
+  const nested = [
+    "<!DOCTYPE html>",
+    "<html><body>",
+    '<script type="module">',
+    " const frame = `<!DOCTYPE html>",
+    "<html><body><p>one</p>",
+    "<script>",
+    ' document.title = "two";',
+    "<\\/script>",
+    "</body></html>`;",
+    ' document.querySelector("#one").srcdoc = frame;',
+    "</script>",
+    "</body></html>",
+    "",
+  ].join("\n");
+  assert.equal(allOf(/<\/html\s*>/gi, nested).length, 2, "the sample does not hold the shape the strip is for");
+  assert.equal(allOf(/<\/html\s*>/gi, markupOf(nested)).length, 1, "the strip did not take the nested document out");
+
+  const wrong = [];
+  let read = 0;
+  for (const demo of demos) {
+    const source = readFileSync(join(root, demo.payload), "utf8");
+    const markup = markupOf(source);
+    const bodies = allOf(/<\/body\s*>/gi, markup);
+    const htmls = allOf(/<\/html\s*>/gi, markup);
+    read += 1;
+    if (bodies.length !== 1 || htmls.length !== 1) {
+      wrong.push(
+        `${demo.payload} closes body ${bodies.length} time(s) and html ${htmls.length} time(s), and one of each is the document`
+      );
+      continue;
+    }
+    if (bodies[0][0] > htmls[0][0]) {
+      wrong.push(`${demo.payload} closes html before body, and body closes inside html`);
+      continue;
+    }
+    // The tail is read off the raw source, because what follows the document is
+    // the file's own end and a script cannot be after it.
+    const last = allOf(/<\/html\s*>/gi, source).at(-1);
+    const after = source.slice(last[0] + last[1].length);
+    if (after.trim() !== "") {
+      wrong.push(`${demo.payload} carries ${JSON.stringify(after.slice(0, 40))} after its last ${last[1]}`);
+    }
+  }
+  assert.deepEqual(wrong, [], "a demo document is not one document");
+  assert.equal(read, demos.length, `${read} of ${demos.length} demo documents were read`);
+});
+
 // **One page per demo, and one pressing pass, rather than one of each per
 // rule.** The five rules below were five cases to begin with, which opened five
 // pages per demo and pressed every control four times over. That is 25 page

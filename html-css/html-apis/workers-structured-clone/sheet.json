@@ -1,0 +1,33 @@
+{
+  "title": "Structured Clone",
+  "subtitle": "A deep copy, and what it refuses",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "workers-structured-clone",
+  "composition": "html-css-workers",
+  "rail": "right",
+  "code": [
+    { "text": "// structuredClone copies deeply, and keeps what JSON drops", "role": "comment" },
+    { "text": "const held = new Map([[\"rows\", [1, 2, 3]]]);", "role": "identifier" },
+    { "text": "const copy = structuredClone({ held, when: new Date() });", "role": "identifier" },
+    { "text": "report(copy.held instanceof Map && copy.when instanceof Date);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A cycle is copied as a cycle, where JSON.stringify throws", "role": "comment" },
+    { "text": "const loop = { name: \"root\" };", "role": "identifier" },
+    { "text": "loop.self = loop;", "role": "identifier" },
+    { "text": "report(structuredClone(loop).self.name);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The copy is its own: writing one leaves the other alone", "role": "comment" },
+    { "text": "copy.held.set(\"rows\", []);", "role": "identifier" },
+    { "text": "report(held.get(\"rows\").length);", "role": "identifier" },
+    { "text": "report(copy.held.get(\"rows\").length);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// What it refuses: a function, a symbol, a DOM node, a class", "role": "comment" },
+    { "text": "try {", "role": "keyword" },
+    { "text": "  structuredClone({ run: () => 1 });", "role": "identifier" },
+    { "text": "} catch (error) {", "role": "keyword" },
+    { "text": "  warn(error.name);", "role": "identifier" },
+    { "text": "}", "role": "keyword" },
+    { "text": "// DataCloneError, which is what every message port throws too", "role": "comment" }
+  ]
+}

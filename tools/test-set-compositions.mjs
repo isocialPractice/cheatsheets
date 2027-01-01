@@ -121,6 +121,7 @@ const SET_SIZE = {
   "html-css-maps": 3,
   "html-css-browser-apis": 4,
   "html-css-web-components": 3,
+  "html-css-workers": 3,
 };
 
 /**
@@ -346,6 +347,41 @@ const TREATMENT = {
         caps.slice(1).map((cap, index) => cap - caps[index]),
         [sixteenth, sixteenth],
         `${other} steps its three display runs by a sixteenth twice too, so the spacing is no longer this set's`
+      );
+    }
+  },
+  "html-css-workers": (scale) => {
+    // The treatment is the spacing too, and it is the other reading of the
+    // question the fourteenth left open: not how far apart the three display
+    // runs stand but whether the distance between them is the same at both
+    // steps. Read from the largest run down, these three open - a sixteenth of
+    // the anchor from the title to the wordmark, then a quarter from the
+    // wordmark to the follow line, which is four of the same division.
+    const display = [scale.title.cap, scale.masthead.cap, scale.followLine.cap].sort((a, b) => b - a);
+    const sixteenth = TYPE_ROLES.leadIn.cap / 16;
+    assert.deepEqual(
+      display.slice(1).map((cap, index) => display[index] - cap),
+      [sixteenth, sixteenth * 4],
+      `the three display runs are at ${display.join(", ")}, not a sixteenth of the anchor apart and then a quarter`
+    );
+    assert.ok(scale.title.cap > scale.masthead.cap, "the title leads the three");
+    assert.ok(scale.masthead.cap > scale.followLine.cap, "and the follow line is last of them");
+    assert.ok(scale.masthead.cap > scale.leadIn.cap, "the wordmark is still a display run and not body type");
+    // The opening is the treatment, so the case is not finished until it is the
+    // only one. Every composition before this one either narrows as it descends
+    // - the first two at 66 then 13, the fifth at 70 then 28, the sixth at 42
+    // then 14, the thirteenth at 63 then 7 - or steps evenly, or opens only
+    // because two of its runs are level, which is the ninth's treatment and the
+    // eleventh's. A set that widened its own second step without a tie would
+    // make this one's claim false while every figure in its table stayed right.
+    for (const other of COMPOSED.filter((id) => id !== "html-css-workers")) {
+      const theirs = compositionNamed(other).theme.scale;
+      const caps = [theirs.title.cap, theirs.masthead.cap, theirs.followLine.cap].sort((a, b) => b - a);
+      const gaps = caps.slice(1).map((cap, index) => caps[index] - cap);
+      assert.ok(
+        gaps[0] >= gaps[1] || gaps.includes(0),
+        `${other} opens its three display runs as they descend too, ${gaps.join(" then ")} with none of them ` +
+          "level, so the opening is no longer this set's"
       );
     }
   },
@@ -1220,6 +1256,7 @@ const ORDINALS = [
   "eleventh",
   "twelfth",
   "thirteenth",
+  "fourteenth",
 ];
 
 /**
@@ -1277,7 +1314,7 @@ test("the record's row counts are the counts the sets' own documents hold", () =
   const ownCount = /(\d+) rows? each\b|every one of the [a-z]+ is (\d+) rows?\b/g;
   // Another set named by the order it was drawn in, with its count: `the third
   // set's run 25 to 26 and the fourth's 24`.
-  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
+  const otherSet = /\bthe (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth)(?:(?: set| composition)?'s)? (?:run )?(\d+)(?: to (\d+))?/g;
   const wrong = [];
   const stated = new Set();
   let compared = 0;
@@ -1431,8 +1468,9 @@ test("every JavaScript set and every set since alternates its rail in catalog or
   assert.deepEqual(wrong, []);
   assert.equal(
     right,
-    33,
+    34,
     "27 of the 60 JavaScript sheets, 2 of the 4 markdown sheets, 1 of the 3 html-css-maps sheets, 2 of the 4 " +
-      "html-css-browser-apis sheets and 1 of the 3 html-css-web-components sheets draw their rail on the right"
+      "html-css-browser-apis sheets, 1 of the 3 html-css-web-components sheets and 1 of the 3 html-css-workers " +
+      "sheets draw their rail on the right"
   );
 });

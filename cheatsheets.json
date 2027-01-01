@@ -1230,6 +1230,51 @@
           "seed": "web-components-styling",
           "composition": "html-css-web-components",
           "order": 15
+        },
+        {
+          "id": "html-css/html-apis/workers-dedicated",
+          "path": "html-css/html-apis/workers-dedicated",
+          "title": "Dedicated Workers",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/workers-dedicated/demo/index.html",
+          "demoEntry": "html-css/html-apis/workers-dedicated/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "workers-dedicated",
+          "composition": "html-css-workers",
+          "order": 16
+        },
+        {
+          "id": "html-css/html-apis/workers-structured-clone",
+          "path": "html-css/html-apis/workers-structured-clone",
+          "title": "Structured Clone",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/workers-structured-clone/demo/index.html",
+          "demoEntry": "html-css/html-apis/workers-structured-clone/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "workers-structured-clone",
+          "composition": "html-css-workers",
+          "order": 17
+        },
+        {
+          "id": "html-css/html-apis/workers-broadcast-channel",
+          "path": "html-css/html-apis/workers-broadcast-channel",
+          "title": "Broadcast Channel",
+          "kind": "embed",
+          "group": "html-apis",
+          "groupTitle": "HTML APIs",
+          "payload": "html-css/html-apis/workers-broadcast-channel/demo/index.html",
+          "demoEntry": "html-css/html-apis/workers-broadcast-channel/demo/index.html",
+          "width": 3600,
+          "height": 3600,
+          "seed": "workers-broadcast-channel",
+          "composition": "html-css-workers",
+          "order": 18
         }
       ]
     },

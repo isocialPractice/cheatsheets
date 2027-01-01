@@ -158,6 +158,7 @@ const ACCENT_DRIFT = 2.3;
  * | `html-css-maps` | 24 px | a half |
  * | `html-css-browser-apis` | 24 px | a half |
  * | `html-css-web-components` | 36 px | three quarters |
+ * | `html-css-workers` | 60 px | a step and a quarter |
  *
  * The first two rows are the recorded head, which no document names: `SETS` is
  * built from the sheets that name a composition, so the eleven array sheets and
@@ -203,6 +204,7 @@ const CLEARANCE = {
   "html-css-maps": 24,
   "html-css-browser-apis": 24,
   "html-css-web-components": 36,
+  "html-css-workers": 60,
 };
 
 /** The paper a whole drawn row survives at, per width the page draws a sheet. */

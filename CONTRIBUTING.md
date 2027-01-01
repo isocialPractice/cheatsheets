@@ -1212,6 +1212,40 @@ folder holds none frames nothing, that a `run` sheet with a demo gets both its
 injected payload and its frame, that the frame comes down on the next selection
 and on a category change, and that the demo inside it answers its own controls.
 
+### One document, closed once
+
+A `demo/index.html` closes `body` once and `html` once, in that order, with
+nothing but whitespace after the `</html>`. It is the shape a reader meets when
+they open the file, and it is the one thing about a demo page the engine will
+not tell you: a parser folds a second closing pair into whitespace at the end of
+`body`, so a document holding two of each parses to one of each and every case
+that reads the rendered page stays green.
+
+That is how three demos shipped with `</script></body></html></body></html>` in
+1.37.0 and were found by reading the source rather than by any test. **A demo
+that holds a second document does so inside a script**, as a template literal
+for a `srcdoc`, and that nested document's closers are a script's data rather
+than this one's markup:
+
+```html
+<script type="module">
+ const WITNESS = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"></head><body>
+<p>Frame <b id="said">waiting</b></p>
+<script>
+ document.querySelector("#said").textContent = "heard";
+<\/script>
+</body></html>`;
+ document.querySelector("#one").srcdoc = WITNESS;
+</script>
+```
+
+The nested `</script>` has to be written `<\/script>` or the outer block ends at
+it, which is also what makes the claim readable: `node --test
+tools/test-demo-pages-browser.mjs` takes every script and style block out of the
+source before counting, so a document nested in a literal is not read as markup,
+and then reads the tail off the raw file.
+
 ### A chart a control moves
 
 A cheatsheet whose folder holds a demo may also declare a **chart** in its

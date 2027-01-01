@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadcast Channel</title>
+<style>
+ :root {
+  color-scheme: dark;
+  --ground: #020433;
+  --ink: #F8F8F9;
+  --accent: #4CAE50;
+  --edge: #6F6F8C;
+  /* What a report line is set in. The accent, until a page frames this demo
+     and sends the set composition's own - which may be an ink rather than the
+     accent, where a set's accent is a fill on its ground and not a reading. */
+  --report: var(--accent);
+ }
+ body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+ }
+ h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
+ p { margin: 0 0 1rem; max-width: 46ch; }
+ label { display: block; margin-bottom: 0.25rem; }
+ input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: 0.875rem/1.4 ui-monospace, monospace;
+ }
+ input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+ .row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+ button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+ }
+ button:hover { border-color: var(--accent); }
+ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+ pre {
+  margin: 0;
+  padding: 0 0.75rem;
+  min-height: 6rem;
+  max-height: 9rem;
+  /* The gutter the scroll cue below is drawn in. `overflow` clips content to
+     the padding box, so a transparent border is the one part of a scrolling
+     box no line of text is ever drawn over - and a band drawn anywhere inside
+     it is a band a line is read against, measured at 1.96:1 for a row and
+     1.36:1 for a report line on 2026.12.27, against the 4.5:1 text floor. No
+     colour answers that: on a dark ground a band a reader's ink clears the
+     floor on misses the 3:1 the band itself owes the ground. The 1px edge the
+     box is drawn with moves to an outline for the same reason the band moves
+     here: a border has one width a side, and that width is the gutter now. */
+  border: 0.875rem solid transparent;
+  border-left-width: 0;
+  border-right-width: 0;
+  border-radius: 6px;
+  outline: 1px solid var(--edge);
+  outline-offset: -1px;
+  overflow: auto;
+  /* What says there is more behind the scroll, drawn by the document rather
+     than left to the engine. A capped panel scrolls once a press writes past
+     it, and the engines a reader meets do not agree on saying so: headed
+     desktop Chromium draws a 15px classic scrollbar, while headless Chromium
+     and every phone engine draw an overlay one, measured at a 0px gutter - so
+     the end of an answer goes behind the fold with nothing on screen to say it
+     is there, and where the next line opens with indentation not even a sliver
+     of it shows. The band is drawn in the gutter above, where no line of text
+     can be drawn over it, and `--cue-top` and `--cue-bottom` are the
+     condition: a band at an edge that still has something past it and at
+     neither edge that does not. The document sets them from the box's own
+     scroll position, because no background layer can - a layer that scrolls
+     with the content is clipped to the scrollport whatever `background-clip`
+     asks for, measured in the engine on 2026.12.28, so the covers that used to
+     uncover a band by scroll position cannot reach the gutter the band now sits
+     in. A band is a line high and in the colour the box's own edge is drawn in:
+     shorter and it reads as the 1px edge it sits against, and drawn in the ink
+     or the accent it is a second boundary rather than a shadow that edge
+     casts. */
+  --cue-top: 0;
+  --cue-bottom: 0;
+  background:
+   linear-gradient(var(--edge), transparent) top / 100% var(--cue-top) border-box no-repeat,
+   linear-gradient(transparent, var(--edge)) bottom / 100% var(--cue-bottom) border-box no-repeat,
+   var(--ground);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.875rem/1.6 ui-monospace, monospace;
+ }
+ .ok { color: var(--report); }
+ .no { color: #FDC83A; }
+ /* The edges a bounded box still has content past, written onto it by the
+    script below after every write and every scroll. A band is drawn at those
+    and at no others, which is the whole of the cue's condition. */
+ [data-more~="top"] { --cue-top: 0.875rem; }
+ [data-more~="bottom"] { --cue-bottom: 0.875rem; }
+ /* The two witnesses, which are documents rather than controls. The height is
+    the frame's own content at one line of type plus its padding, so neither
+    scrolls and neither moves when a post arrives - a witness that reflowed
+    would put a reader's own answer somewhere else on every press. They wrap at
+    the narrow width rather than shrinking, because a box 140px across cannot
+    hold the line either of them writes. */
+ .frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+ }
+ .frames iframe {
+  flex: 1 1 14rem;
+  min-width: 0;
+  height: 3.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--ground);
+ }
+ /* The two frames carry no ring, because they carry no Tab stop either: both
+    are `tabindex="-1"`, and the markup says why. Nothing here can draw one.
+    Measured on 2027.01.01, Chromium makes a frame `document.activeElement`
+    when Tab moves into it and matches it with none of `:focus`,
+    `:focus-visible` or `:focus-within` - focus has gone to the document the
+    frame holds, not to the frame - so a rule on any of the three never
+    applies and the frame takes focus with `outline: none` whatever is
+    written here. */
+</style>
+</head>
+<body>
+<h1>Broadcast Channel</h1>
+<p>
+ One name is one bus. The two frames below open it too, so one post reaches
+ both of them.
+</p>
+<label for="rows">Rows to broadcast</label>
+<input id="rows" value="3">
+<div class="row">
+ <button id="open">Open the channel</button>
+ <button id="post">Broadcast a row</button>
+ <button id="refuse">Post something uncloneable</button>
+ <button id="close">Close the channel</button>
+ <button id="again">Broadcast after closing</button>
+</div>
+<!-- Out of the Tab order, and that is the accessible answer rather than a
+     convenience. Each frame holds one line of output and nothing to operate,
+     so a keyboard reader loses no control by skipping it, and the line stays
+     in the accessibility tree where a screen reader's own reading order
+     reaches it. The alternative is a Tab stop Chromium gives no focus ring
+     to, which is the rule above's reading. -->
+<div class="frames">
+ <iframe id="one" tabindex="-1" title="The first frame on the channel"></iframe>
+ <iframe id="two" tabindex="-1" title="The second frame on the channel"></iframe>
+</div>
+<pre id="log" aria-live="polite"></pre>
+<script type="module">
+ const log = document.querySelector("#log");
+
+ /**
+  * Draws the scroll cue at whichever edges of a bounded box still have content
+  * past them, which is what `data-more` carries into the stylesheet.
+  *
+  * The band is drawn in the box's own gutter, where no line of text is ever
+  * drawn over it, so the condition cannot be a background layer: a layer that
+  * scrolls with the content is clipped to the scrollport and never reaches the
+  * gutter. Asking the box is what is left, and it is the plainer reading of the
+  * two - `scrollTop` past 0 means there is something above, and short of the
+  * end means there is something below.
+  */
+ function cue(box) {
+  const past = Math.max(0, box.scrollHeight - box.clientHeight);
+  box.dataset.more = [box.scrollTop > 1 && "top", box.scrollTop < past - 1 && "bottom"]
+   .filter(Boolean)
+   .join(" ");
+ }
+
+ /**
+  * The cue kept true as a box fills and as a reader scrolls it.
+  *
+  * The observer is what makes it true after a write rather than only after a
+  * scroll: a press appends to the box without touching its scroll position, and
+  * a cue read once at load is a cue for an empty box.
+  */
+ function watchCue(box) {
+  cue(box);
+  box.addEventListener("scroll", () => cue(box));
+  new MutationObserver(() => cue(box)).observe(box, {
+   childList: true,
+   subtree: true,
+   characterData: true,
+  });
+ }
+
+ watchCue(log);
+
+ /**
+  * One line into the panel, in the tone the sender chose.
+  *
+  * The span is built and filled with `textContent` rather than interpolated
+  * into markup: a value here can arrive from a field, so
+  * `insertAdjacentHTML` would parse whatever markup one carried.
+  */
+ function line(tone, text) {
+  const span = document.createElement("span");
+  span.className = tone;
+  span.textContent = text;
+  log.append(span, "\n");
+ }
+
+ /** One line into the panel, the way the cheatsheet's `report` does. */
+ function report(text) {
+  line("ok", text);
+ }
+
+ /** The same, for the line a refusal leaves. */
+ function warn(text) {
+  line("no", text);
+ }
+
+ const rows = document.querySelector("#rows");
+
+ /** The name every context on this bus opens, which is the whole of the address. */
+ const NAME = "rows";
+
+ /**
+  * The document each frame runs: a box saying what it last heard, and a channel
+  * of the same name.
+  *
+  * Written from here rather than as a `srcdoc` attribute in the markup so that
+  * neither quote has to be escaped twice over, and kept to one element and one
+  * listener because the frame is a witness rather than a second demo. It echoes
+  * only the page's own posts, so two frames on one bus cannot answer each other
+  * round a loop.
+  */
+ const WITNESS = (which) => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+ body { margin: 0; padding: 0.5rem; font: 0.8125rem/1.4 ui-monospace, monospace;
+  background: #020433; color: #F8F8F9; }
+ b { color: #4CAE50; font-weight: 400; }
+ b.off { color: #FDC83A; }
+</style></head><body>
+<p>Frame ${which}: <b id="said">waiting</b></p>
+<script>
+ const said = document.querySelector("#said");
+ if (String(window.origin) === "null") {
+  said.className = "off";
+  said.textContent = "no origin, no bus";
+ } else {
+  const channel = new BroadcastChannel("${NAME}");
+  channel.onmessage = (event) => {
+   if (!event.data || event.data.from !== "page") return;
+   said.textContent = "heard " + event.data.rows + " row(s)";
+   channel.postMessage({ from: "frame ${which}" });
+  };
+ }
+<\/script>
+</body></html>`;
+
+ document.querySelector("#one").srcdoc = WITNESS("one");
+ document.querySelector("#two").srcdoc = WITNESS("two");
+
+ /** The page's own channel, or `null` while it has none. */
+ let channel = null;
+
+ /** What the page has heard back since the last broadcast. */
+ let heard = [];
+
+ /**
+  * Whether this context has an origin of its own.
+  *
+  * A bus is keyed by origin, and a sandboxed frame has an opaque one, so the
+  * constructor refuses there rather than handing back a channel nobody else
+  * can reach. Asked before the construction rather than caught after it,
+  * because the engine logs its own refusal on the way past and a demo that
+  * reads as a fault in the console is a demo a reader cannot tell from a
+  * broken one.
+  */
+ const OPAQUE = String(window.origin) === "null";
+
+ /**
+  * Opens the page's channel, or says why this context will not have one.
+  *
+  * The `try` is kept under the gate rather than instead of it: an engine that
+  * refuses the name for some reason of its own still has to leave a line in
+  * the panel rather than an exception in the console.
+  */
+ function openBus() {
+  if (OPAQUE) {
+   warn("no bus here: a frame with no origin of its own is not on any name");
+   return false;
+  }
+  try {
+   const opened = new BroadcastChannel(NAME);
+   opened.onmessage = (event) => {
+    if (!event.data || event.data.from === "page") return;
+    heard.push(event.data.from);
+   };
+   channel = opened;
+   return true;
+  } catch (error) {
+   warn("no bus here: " + error.name + ", which is the engine refusing the name");
+   return false;
+  }
+ }
+
+ /** How long a broadcast is given to come back round, which is a task or two. */
+ const ROUND = 400;
+
+ document.querySelector("#open").addEventListener("click", () => {
+  log.textContent = "";
+  if (channel !== null) {
+   warn("this page is on the bus already, and this press opened nothing new");
+   return;
+  }
+  if (openBus()) report("open, on the name " + NAME + ", which both frames opened too");
+ });
+
+ document.querySelector("#post").addEventListener("click", async () => {
+  log.textContent = "";
+  if (channel === null) {
+   warn("this page is not on the bus, so this press broadcast nothing");
+   return;
+  }
+  heard = [];
+  const count = Number(rows.value.trim()) || 1;
+  channel.postMessage({ from: "page", rows: count });
+  report("broadcast, and the sender is never its own listener");
+  await new Promise((settle) => setTimeout(settle, ROUND));
+  // Read off what came back rather than off what was sent: the claim is that
+  // the frames are on the bus, and an echo is the only evidence of it there is.
+  if (heard.length === 0) warn("nothing came back, so nothing else is on this name");
+  else report("heard back from: " + heard.sort().join(", "));
+ });
+
+ document.querySelector("#refuse").addEventListener("click", () => {
+  log.textContent = "";
+  if (channel === null) {
+   warn("this page is not on the bus, so this press broadcast nothing");
+   return;
+  }
+  try {
+   channel.postMessage({ from: "page", run: () => 1 });
+   report("the function went over, which this engine should not allow");
+  } catch (error) {
+   warn("refused: " + error.name + ", because a post is structured-cloned like a worker's");
+  }
+ });
+
+ document.querySelector("#close").addEventListener("click", () => {
+  log.textContent = "";
+  if (channel === null) {
+   warn("this page is not on the bus, so this press closed nothing");
+   return;
+  }
+  channel.close();
+  channel = null;
+  report("closed, and the frames carry on without this page on the name");
+ });
+
+ document.querySelector("#again").addEventListener("click", () => {
+  log.textContent = "";
+  if (channel !== null) {
+   warn("this page is still on the bus, so close it before pressing this");
+   return;
+  }
+  warn("nothing was sent: this page holds no channel on this name");
+ });
+</script>
+<script type="module">
+ // The sheet's own colours, when this demo is framed under one.
+ //
+ // The page sends the palette of the set composition its cheatsheet is drawn
+ // in, so the controls read as part of the sheet they illustrate rather than
+ // as a second design beside it. It arrives as five values over the named
+ // channel and nothing else: this document has no origin of its own and cannot
+ // reach the page, which is what makes a message the only route there is.
+ //
+ // Opened in its own tab the demo receives nothing and keeps the site's dark
+ // theme, which is what the `:root` block above holds - so this is an addition
+ // to the page rather than a dependency of it.
+ const PALETTE = ["ground", "ink", "accent", "edge", "report"];
+ const COLOUR = /^#[0-9A-Fa-f]{6}$/;
+ addEventListener("message", (event) => {
+  if (event.source !== parent) return;
+  const note = event.data;
+  if (!note || typeof note !== "object" || note.channel !== "cheatsheet-demo") return;
+  if (note.type !== "palette" || !note.palette || typeof note.palette !== "object") return;
+  for (const name of PALETTE) {
+   const value = note.palette[name];
+   // A hex and nothing else. A custom property takes whatever string it is
+   // given, so an unchecked value would let the page write a CSS expression
+   // into this document; six hex digits cannot be one.
+   if (typeof value === "string" && COLOUR.test(value)) {
+    document.documentElement.style.setProperty(`--${name}`, value);
+   }
+  }
+ });
+</script>
+</body>
+</html>
