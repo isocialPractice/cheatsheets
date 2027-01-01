@@ -1,0 +1,32 @@
+{
+  "title": "Dedicated Workers",
+  "subtitle": "A thread of its own, by message",
+  "kind": "embed",
+  "language": "javascript",
+  "seed": "workers-dedicated",
+  "composition": "html-css-workers",
+  "code": [
+    { "text": "// A worker runs in a context of its own: no DOM, nothing shared", "role": "comment" },
+    { "text": "const source = \"onmessage = (e) => postMessage(e.data.rows.length);\";", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A blob URL is the file a page writes for itself", "role": "comment" },
+    { "text": "const blob = new Blob([source], { type: \"text/javascript\" });", "role": "identifier" },
+    { "text": "const worker = new Worker(URL.createObjectURL(blob));", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The reply lands on the page's own task queue, not inline", "role": "comment" },
+    { "text": "worker.onmessage = (event) => report(event.data);", "role": "identifier" },
+    { "text": "worker.onerror = (event) => warn(event.message);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// The copy is made here, at the call, and never on arrival", "role": "comment" },
+    { "text": "worker.postMessage({ rows: [1, 2, 3] });", "role": "identifier" },
+    { "text": "" },
+    { "text": "// A transfer moves a buffer across and empties this side", "role": "comment" },
+    { "text": "const buffer = new Uint8Array(8).buffer;", "role": "identifier" },
+    { "text": "worker.postMessage(buffer, [buffer]);", "role": "identifier" },
+    { "text": "report(buffer.byteLength);", "role": "identifier" },
+    { "text": "" },
+    { "text": "// terminate stops it where it stands, with nothing unwound", "role": "comment" },
+    { "text": "worker.terminate();", "role": "identifier" },
+    { "text": "// The URL outlives it: revokeObjectURL is what frees the blob", "role": "comment" }
+  ]
+}

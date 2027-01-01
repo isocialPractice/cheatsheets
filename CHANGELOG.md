@@ -39,6 +39,117 @@ written, and renumbering them as versions would invent promises that were never
 made. Read the heading form to know which kind you are looking at: a component
 of four digits that scans as a year is a date.
 
+## [1.0.0-alpha.1.38.0]
+
+The two items the 2027.01.01 run held: the **Workers and Channels** subject, as
+three sheets under **HTML APIs**, and the markup-shape claim the 1.37.1 review
+left as a proposal. A minor - the catalog gains three cheatsheets and the design
+language a fifteenth set composition, so a document may name an id it could not
+name before, and nothing a caller already writes against changes meaning. The
+suite runs 2,214 cases, 52 more than the version before it, with 2,212 passing,
+one skipped, and one browser case that times out at its 30 second page wait when
+the whole suite runs at once and passes with its own file run alone -
+`tools/test-set-composition-bands-browser.mjs`, which takes 96 seconds on its own
+and is contention rather than a defect.
+
+**The fourteenth composition asked how far apart the three display runs stand;
+this one asks whether the distance is the same at both steps.** Read from the
+largest run down, this head opens - the title at 168, the wordmark at 161 and
+the follow line at 133, a sixteenth of the anchor and then four of them - and no
+composition in the catalog opens as it descends without levelling two of its
+runs. Five narrow, six step evenly, and the two that open do it with a gap of
+nothing at the top, which is the ninth's treatment and the eleventh's. The
+subject is the reason: three sheets about a message leaving one context and
+arriving in another as a copy are drawn as a widening.
+
+### Added
+
+- **The fifteenth set composition, `html-css-workers`: sage on garnet, the head
+  opening as it descends.** The fourth composition drawn for the `html-css`
+  category, recorded in full under **Set compositions** in `DESIGN_LANGUAGE.md`
+  and derived in `api/cheatsheet/compositions.mjs` the way the twelve composed
+  records before it are - a design language record, with its theme and its layout
+  derived from it by `themeFrom` and `layoutFor`.
+  - **The ground is the catalog's first garnet**, `#652340` at a hue of 355,
+    which sits in the 53 degree arc crossing zero between the eleventh's plum and
+    the twelfth's oxblood - the widest the fourteen grounds left. It keeps 17.88
+    by CIE76 from the oxblood and 17.89 from the plum, the fourth widest berth any
+    ground here keeps from its own nearest neighbour, and it moves one of the
+    readings above it: the oxblood's nearest was the bronze at 19.41 and is now
+    this ground. At a chroma of 32.9 it is the most coloured ground the catalog
+    draws, above the indigo the first two sets share at 32.4.
+  - **The accent is a sage**, `#9C9E67` at a hue of 109, and it keeps 36.36 from
+    the seventh's citron and 36.40 from the twelfth's jade - **the widest berth
+    any accent in the catalog keeps from its own nearest neighbour**, eight points
+    clear of the next. It is placed by colour rather than by degrees, and the
+    record carries why: the widest arc of degrees the fourteen accents leave that
+    is not a pink holds nothing with a berth at all, reaching 24.14 at best and
+    16.55 at a hue of 253, under the closest pair the catalog already has. The
+    substitution on paper is the same sage darkened to 4.51:1, within a tenth of a
+    chroma point and three tenths of a degree of it.
+  - **The panel's four coloured inks are a right-angled cross**, at 130.1, 220.0,
+    310.2 and 40.0, so the two pairs a reader confuses - `identifier` against
+    `keyword` and `string` against `number` - come out 180 degrees apart each,
+    which is the widest the wheel allows and the last answer to a question the
+    thirteenth answered at 87 degrees and the fourteenth at 109.
+  - **The head is paid for from both sides**, which no composition before it
+    does: the masthead band gives one step and the code field gives one, and the
+    heading band reaches sixteen, level with the fourteenth's and the deepest the
+    catalog draws. The rail comes down to two steps, the narrowest column here,
+    because a worker is reached by a name and a message and holds no part of the
+    page; two of its three steps go to the panel and the third to the right
+    margin, which is seven steps and the widest the catalog draws. The bars
+    flanking the title are 24 px over 36, a difference of 12 px - **the floor the
+    rule derives, and the first pair drawn at it** - and the upper bar leaves a
+    step and a quarter of paper under the masthead, the deepest any set leaves.
+- **Three `html-css/html-apis/` cheatsheets, a subject of that group rather than
+  a group of its own**, spread as siblings inside it by the path rule that stops at three levels:
+  `workers-dedicated`, `workers-structured-clone` and `workers-broadcast-channel`.
+  Each carries a `sheet.json` composed through the API, a `meta.json` and an
+  `embed` payload at `demo/index.html`. The three are 22 rows each, composing at
+  77.42 to 80.75 px of spacing and 0.851 to 0.887 of fill, with every title at 168
+  and no display run stepped down.
+  - **Dedicated Workers** builds its worker from a blob URL, because a worker
+    needs a file of its own and a demo page is one file, and walks `postMessage`,
+    the `message` handler, the transfer list and `terminate`. Its demo reports the
+    thread the answer came back on and the byte length the transferred buffer was
+    left with, rather than describing either. Its transfer line reads
+    `new Uint8Array(8).buffer` and not `new ArrayBuffer(8)`, for a measured reason
+    rather than a stylistic one: a token accent draws each run of a line as its own
+    element, the engine kerns a whole line and cannot kern across two elements, and
+    in the sheet face a space before a capital `A` is worth 3.78 composition units -
+    1.26 page pixels - which is over the one page pixel floor
+    `tools/test-sheet-accent-ink-browser.mjs` holds every glyph of a split line to.
+    **Draw a split code line at the kern the unsplit line is drawn at** under
+    **Rendering and Conversion** in `TODO.md` is the queued answer, with the two
+    ways of giving it; until one lands, a sheet keeps the pair off a split boundary.
+  - **Structured Clone** is the copy itself: a `Map` and a `Date` surviving, a
+    cycle surviving, the copy and the original moving apart under a write, a
+    function refused with the `DataCloneError` the engine gives, a buffer moved
+    rather than copied, and the cycle asked of `JSON.stringify` beside it, which
+    refuses what `structuredClone` had just taken.
+  - **Broadcast Channel** posts on a name rather than to a handle, and the page
+    carries two frames of its own listening on the same name so a reader can see
+    one message arrive twice. Closing the channel and posting again is a control,
+    because the refusal is the lesson. The two frames are `tabindex="-1"`: each
+    holds one line of output and nothing to operate, and measured on 2027.01.01
+    Chromium makes a frame `document.activeElement` when Tab moves into it while
+    matching it with none of `:focus`, `:focus-visible` or `:focus-within` - so a
+    frame left in the Tab order is a Tab stop no stylesheet can draw a ring on.
+- **A demo document closes `body` once and `html` once, in that order, with
+  nothing but whitespace after the `</html>`**, held over every `demoEntry` the
+  catalog records by `tools/test-demo-pages-browser.mjs`. This is the guard the
+  1.37.1 fix did not come with: the doubled pair on the three Web Components
+  demos was found by reading the source, and nothing in `tools/` would have found
+  it, because a parser folds a second closing pair into whitespace at the end of
+  `body` and every case that reads the rendered page stays green. The claim is
+  read off the file for that reason, and it takes script and style blocks out
+  before counting so a document nested in a template literal for a `srcdoc` -
+  which the Broadcast Channel demo carries, for its two witness frames - is read
+  as a script's data rather than as this document's markup. It is the one case in
+  the file that does not skip when no browser is installed, since it reads bytes.
+  **One document, closed once** in `CONTRIBUTING.md` is the rule for a contributor.
+
 ## [1.0.0-alpha.1.37.1]
 
 The two findings the 2026.12.30 review left under **UI/UX Override - the rule
